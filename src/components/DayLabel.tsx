@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { NumberBadge } from "./ui/NumberBadge";
 
 /**
  * Day Label (Figma: Day Label, 16:39440)
@@ -49,14 +50,10 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
         <span>{day}</span>
       </span>
       {today && (
-        <span
-          className={cn(
-            "relative flex items-center justify-center p-3xs typo-caption-1-tabular-regular text-label-alternative",
-            active ? "rounded-day-badge" : "rounded-md",
-          )}
-        >
+        // Number Badge 인스턴스: 배경을 숨기고, Active에서는 라운드 6
+        <NumberBadge filled={false} radius={active ? "day-badge" : "md"} className="relative">
           오늘
-        </span>
+        </NumberBadge>
       )}
     </div>
   );

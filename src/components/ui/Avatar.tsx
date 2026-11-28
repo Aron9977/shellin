@@ -1,0 +1,38 @@
+import { cn } from "@/lib/cn";
+import { Icon } from "./Icon";
+
+/**
+ * Avatar (Figma: Avatar, 4:188)
+ * variant 속성: Size = Small | Medium | Large | XL | XXL (+ Flag Badge, Line, Icon Badge, Bio)
+ * Home에서 쓰는 Size=Medium만 만든다.
+ *   32×32 원(radius/full). 사진이 없으면 Resource/Figure(Picture=Default):
+ *   배경 fill/normal, 사람 모양 label/assistive
+ */
+export type AvatarSize = "medium";
+
+type AvatarProps = {
+  size?: AvatarSize;
+  /** 사진 주소. 없으면 기본 사람 모양 */
+  src?: string;
+  /** 사진 설명 (스크린리더) */
+  alt?: string;
+  className?: string;
+};
+
+export function Avatar({ src, alt = "", className }: AvatarProps) {
+  return (
+    <span
+      className={cn(
+        "relative inline-flex size-control-md shrink-0 items-center justify-center overflow-clip rounded-full bg-fill-normal",
+        className,
+      )}
+    >
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- 사용자 사진 주소가 정해지지 않아 일반 img로 둔다
+        <img src={src} alt={alt} className="size-full object-cover" />
+      ) : (
+        <Icon name="avatar-figure" className="size-control-md text-label-assistive" />
+      )}
+    </span>
+  );
+}

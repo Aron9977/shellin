@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { Checkbox, type CheckboxState } from "./ui/Checkbox";
 import { Icon, IconImage } from "./ui/Icon";
+import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 
@@ -119,24 +120,14 @@ function ListItem({
               className="opacity-[var(--opacity-28)]"
             />
             {!favorite && (
-              <IconButton
-                variant="assistive"
-                label="중요 표시"
-                icon={<Icon name="star-line" className="text-label-alternative" />}
-                onClick={onFavoriteToggle}
-              />
+              <FavoriteButton active={false} onClick={onFavoriteToggle} />
             )}
           </div>
         }
       />
       {favorite && (
         <div className="relative flex shrink-0 pt-favorite-top">
-          <IconButton
-            variant="assistive"
-            label="중요 표시 해제"
-            icon={<Icon name="star" className="text-denotives-yellow" />}
-            onClick={onFavoriteToggle}
-          />
+          <FavoriteButton active onClick={onFavoriteToggle} />
         </div>
       )}
     </div>

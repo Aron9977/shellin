@@ -18,7 +18,9 @@ export type IconName =
   | "clock"
   | "arrow-up"
   | "timeblock-glow"
-  | "timeblock-edge";
+  | "timeblock-edge"
+  | "avatar-figure"
+  | "search";
 
 type IconProps = {
   name: IconName;

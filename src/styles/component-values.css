@@ -90,6 +90,11 @@
   --space-day-label-active-inset: -1px -3px -3px -5px;
   --blur-day-label-active: 12px;
 
+  /* Scroll Bar (Figma Size=Small 고정 값) */
+  --size-scrollbar: 9px;
+  --size-scrollbar-thumb: 3px;
+  --space-scrollbar-pad: 3px;
+
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
   --layout-home-height: 960px;

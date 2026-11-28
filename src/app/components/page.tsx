@@ -2,7 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { Checkbox, type CheckboxState } from "@/components/ui/Checkbox";
+import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
+import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import { NumberBadge } from "@/components/ui/NumberBadge";
+import { ScrollBar } from "@/components/ui/ScrollBar";
+import { TextField } from "@/components/ui/TextField";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton, type IconButtonVariant } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
@@ -93,6 +98,8 @@ const NEXT: Record<CheckboxState, CheckboxState> = {
 export default function ComponentsPage() {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [rowState, setRowState] = useState<CheckboxState>("unchecked");
+  const [favorite, setFavorite] = useState(true);
+  const [query, setQuery] = useState("");
 
   return (
     <main className="mx-auto flex max-w-timetable flex-col gap-5xl p-2xl">
@@ -241,6 +248,76 @@ export default function ComponentsPage() {
             <span className="typo-caption-1-tabular-regular text-label-assistive">Vertical=True</span>
             <Divider vertical />
           </div>
+        </div>
+      </Component>
+
+      <Component
+        name="Favorite Button"
+        figma="Favorite Button (42:77505) · Size=Small"
+        spec={["Icon Button(Assistive) + 별 18", "Active=True: Star_Fill denotives/yellow · Active=False: Star label/alternative"]}
+      >
+        <StateHeader />
+        <StateRow label="Active=True" render={(s) => <FavoriteButton active {...stateProps(s)} />} />
+        <StateRow label="Active=False" render={(s) => <FavoriteButton {...stateProps(s)} />} />
+        <div className="flex items-center gap-xs">
+          <FavoriteButton active={favorite} onClick={() => setFavorite(!favorite)} />
+          <span className="typo-caption-1-tabular-regular text-label-assistive">눌러서 바꾸기</span>
+        </div>
+      </Component>
+
+      <Component
+        name="TextField"
+        figma="TextField (21:43878) · Variant=Truncate, Size=32px, Error=False, Disable=False"
+        spec={[
+          "테두리 line/neutral, radius/md, 안쪽 space/2xs·space/xs·space/sm, 간격 space/xs",
+          "앞 아이콘 16 label/alternative · 글자 Label 1/Regular · 안내 문구 label/assistive",
+        ]}
+      >
+        <div className="w-today">
+          <TextField
+            label="일정 검색"
+            placeholder="일정을 검색하세요"
+            leadingIcon={<Icon name="search" />}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+      </Component>
+
+      <Component
+        name="Avatar"
+        figma="Avatar (4:188) · Size=Medium"
+        spec={["32×32 원, 사진이 없으면 배경 fill/normal + 사람 모양 label/assistive"]}
+      >
+        <Avatar />
+      </Component>
+
+      <Component
+        name="Number Badge"
+        figma="Number Badge (7:24372)"
+        spec={[
+          "배경 fill/normal, radius/md, 글자 Caption 1/Tabular - Regular label/alternative, 안쪽 space/3xs",
+          "Day Label 안에서는 배경을 숨긴다 (Home 인스턴스)",
+        ]}
+      >
+        <div className="flex items-center gap-md">
+          <NumberBadge>26</NumberBadge>
+          <NumberBadge filled={false}>오늘</NumberBadge>
+        </div>
+      </Component>
+
+      <Component
+        name="Scroll Bar"
+        figma="Scroll Bar (24:51608) · Size=Small, Position=Center"
+        spec={["너비 9(안쪽 3), 막대 3, radius/full, fill/strong, 배경 흐림 64", "Home 인스턴스는 투명도 61%"]}
+      >
+        <div className="flex h-[calc(var(--layout-hour-height)*3)] items-stretch gap-xl">
+          {(["75%", "50%"] as const).map((p) => (
+            <div key={p} className="flex items-stretch gap-xs">
+              <ScrollBar percent={p} />
+              <span className="self-center typo-caption-1-tabular-regular text-label-assistive">Percent={p}</span>
+            </div>
+          ))}
         </div>
       </Component>
     </main>

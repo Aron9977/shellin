@@ -3,6 +3,7 @@
 import type { InputHTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./ui/Icon";
+import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 
 /**
@@ -118,12 +119,7 @@ export function TaskInput({
             className="opacity-[var(--opacity-61)]"
             onClick={onTimeClick}
           />
-          <IconButton
-            variant="assistive"
-            label="중요 표시"
-            icon={<Icon name="star-line" className="text-label-alternative" />}
-            onClick={onFavoriteClick}
-          />
+          <FavoriteButton active={false} onClick={onFavoriteClick} />
         </div>
         {submit}
       </div>
