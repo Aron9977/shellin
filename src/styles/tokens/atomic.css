@@ -1,0 +1,151 @@
+/*
+ * Atomic Color — Figma 변수 컬렉션 "Atomic Color" (VariableCollectionId:7:16748, 125개)
+ * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: green/5 → --green-5
+ * 값: Figma 값 그대로 (모든 색의 alpha가 1이라 6자리 hex로 적는다)
+ * 이 파일은 Figma에서 다시 읽어 생성한다. 손으로 고치지 않는다.
+ */
+
+:root {
+  /* green */
+  --green-5: #011811;
+  --green-20: #044331;
+  --green-30: #056549;
+  --green-35: #067655;
+  --green-37: #077e5c;
+  --green-40: #078662;
+  --green-42: #088f68;
+  --green-45: #08976e;
+  --green-47: #09a074;
+  --green-50: #09a87a;
+  --green-55: #22b187;
+  --green-60: #3ab995;
+  --green-65: #53c2a2;
+  --green-70: #6bcbaf;
+  --green-75: #84d3bc;
+  --green-80: #9ddcca;
+  --green-85: #b5e5d7;
+  --green-90: #ceeee4;
+  --green-92: #daf2eb;
+  --green-95: #e6f6f2;
+  --green-98: #f5fcfa;
+
+  /* common */
+  --common-0: #000000;
+  --common-100: #ffffff;
+
+  /* red */
+  --red-10: #2d080a;
+  --red-15: #440b0f;
+  --red-20: #5b0f14;
+  --red-30: #88171f;
+  --red-40: #b61e29;
+  --red-45: #cc222e;
+  --red-50: #e32633;
+  --red-55: #e63c47;
+  --red-60: #e9515c;
+  --red-65: #eb6770;
+  --red-75: #f19299;
+  --red-80: #f4a8ad;
+  --red-85: #f7bec2;
+  --red-95: #fce9eb;
+  --red-97: #fefbfb;
+
+  /* orange */
+  --orange-10: #331e00;
+  --orange-15: #4d2d00;
+  --orange-20: #663c00;
+  --orange-25: #804b00;
+  --orange-30: #995900;
+  --orange-35: #b26800;
+  --orange-40: #cc7700;
+  --orange-45: #e58600;
+  --orange-50: #ff9500;
+  --orange-60: #ffaa33;
+  --orange-70: #ffbf66;
+  --orange-80: #ffd599;
+  --orange-90: #ffeacc;
+
+  /* yellow */
+  --yellow-10: #332900;
+  --yellow-15: #4d3d00;
+  --yellow-20: #665200;
+  --yellow-25: #806600;
+  --yellow-30: #997a00;
+  --yellow-35: #b28f00;
+  --yellow-40: #cca300;
+  --yellow-45: #e5b800;
+  --yellow-50: #ffcc00;
+  --yellow-60: #ffd633;
+  --yellow-70: #ffe066;
+  --yellow-80: #ffeb99;
+  --yellow-90: #fff5cc;
+
+  /* coolneutral */
+  --coolneutral-5: #0b0c0c;
+  --coolneutral-7: #101213;
+  --coolneutral-10: #151819;
+  --coolneutral-15: #202325;
+  --coolneutral-17: #25292b;
+  --coolneutral-20: #2b2f32;
+  --coolneutral-22: #2e3335;
+  --coolneutral-23: #303538;
+  --coolneutral-25: #363b3e;
+  --coolneutral-30: #40474a;
+  --coolneutral-40: #565e63;
+  --coolneutral-50: #6b767c;
+  --coolneutral-55: #7a8489;
+  --coolneutral-60: #899196;
+  --coolneutral-70: #a6adb0;
+  --coolneutral-80: #c4c8cb;
+  --coolneutral-90: #e1e4e5;
+  --coolneutral-95: #f0f1f2;
+  --coolneutral-96: #f3f4f5;
+  --coolneutral-97: #f6f7f7;
+  --coolneutral-98: #f9fafa;
+
+  /* skyblue */
+  --skyblue-10: #001c33;
+  --skyblue-20: #003866;
+  --skyblue-30: #005499;
+  --skyblue-40: #0070cc;
+  --skyblue-45: #007ee5;
+  --skyblue-50: #008cff;
+  --skyblue-55: #1a97ff;
+  --skyblue-60: #33a3ff;
+  --skyblue-65: #4dafff;
+  --skyblue-70: #66baff;
+  --skyblue-80: #99d1ff;
+  --skyblue-90: #cce8ff;
+  --skyblue-95: #e5f3ff;
+  --skyblue-97: #f2f9ff;
+
+  /* violet */
+  --violet-10: #0d1330;
+  --violet-20: #1a2661;
+  --violet-30: #283a91;
+  --violet-40: #354dc2;
+  --violet-45: #3b56da;
+  --violet-50: #4260f2;
+  --violet-55: #5570f3;
+  --violet-60: #6880f5;
+  --violet-65: #7b90f6;
+  --violet-70: #8ea0f7;
+  --violet-80: #b3bffa;
+  --violet-90: #d9dffc;
+  --violet-95: #eceffe;
+
+  /* aquatic */
+  --aquatic-10: #001c1c;
+  --aquatic-20: #003939;
+  --aquatic-30: #005555;
+  --aquatic-40: #007272;
+  --aquatic-45: #008080;
+  --aquatic-50: #008e8e;
+  --aquatic-55: #1a9999;
+  --aquatic-60: #33a5a5;
+  --aquatic-65: #4db0b0;
+  --aquatic-70: #66bbbb;
+  --aquatic-80: #99d2d2;
+  --aquatic-90: #cce8e8;
+  --aquatic-95: #e5f4f4;
+}

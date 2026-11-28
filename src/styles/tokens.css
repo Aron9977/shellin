@@ -3,6 +3,7 @@
  * 출처: Figma Shellin-Redesign > Home(126:82378)의 변수 (2026-11-28 추출)
  * Figma 변수 이름의 "/"를 "-"로 바꿔 CSS 변수 이름으로 쓴다. 예: label/normal → --label-normal
  * 이 파일이 색·글자·간격 값을 직접 적는 유일한 곳이다. 컴포넌트는 이 변수만 참조한다.
+ * 아토믹 컬러(tokens/atomic.css)와 값이 같은 색은 아토믹 변수를 참조한다.
  */
 
 :root {
@@ -10,17 +11,17 @@
   --primary-normal: #2e90ff;
 
   /* ── Color: Label ───────────────────────────── */
-  --label-strong: #ffffff;
-  --label-normal: #f9fafa;
+  --label-strong: var(--common-100);
+  --label-normal: var(--coolneutral-98);
   --label-neutral: #e1e4e5e0;
   --label-alternative: #c4c9cb9c;
   --label-assistive: #c4c9cb47;
   --label-disable: #a6adb029;
 
   /* ── Color: Background ──────────────────────── */
-  --background-normal: #101213;
-  --background-alternative: #0b0c0c;
-  --background-elevated: #202325;
+  --background-normal: var(--coolneutral-7);
+  --background-alternative: var(--coolneutral-5);
+  --background-elevated: var(--coolneutral-15);
 
   /* ── Color: Line ────────────────────────────── */
   --line-normal: #6b747c52;
@@ -31,19 +32,19 @@
   --fill-normal: #6b747c38;
   --fill-strong: #6b747c47;
   --fill-alternative: #6b747c1f;
-  --fill-disable: #25292b;
+  --fill-disable: var(--coolneutral-17);
 
   /* ── Color: Status ──────────────────────────── */
-  --status-negative: #e9515c;
+  --status-negative: var(--red-60);
 
   /* ── Color: Denotives (카테고리 색) ─────────── */
-  --denotives-yellow: #ffcc00;
-  --denotives-violet: #5570f3;
-  --denotives-skyblue: #1a97ff;
+  --denotives-yellow: var(--yellow-50);
+  --denotives-violet: var(--violet-55);
+  --denotives-skyblue: var(--skyblue-55);
 
   /* ── Color: Static / Inverse ────────────────── */
-  --static-white: #ffffff;
-  --inverse-label: #0b0c0c;
+  --static-white: var(--common-100);
+  --inverse-label: var(--coolneutral-5);
 
   /* ── Opacity (Figma opacity/*, 0–1로 변환) ──── */
   --opacity-0: 0;
