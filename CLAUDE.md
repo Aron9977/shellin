@@ -111,6 +111,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 | `tokens/typography.css` | 텍스트 스타일 (40) | 스타일 하나 = 클래스 하나 (크기·줄 높이·자간·굵기·글꼴) | `Label 1/Medium` → `.typo-label-1-medium` |
 
 - 이름은 Figma 이름의 `/`와 공백을 `-`로 바꾼다. 예: `denotives/light brown` → `--denotives-light-brown`
+- 텍스트 스타일의 글꼴이 Figma API에서 mixed로 나오면 Figma 읽기 문제다. 스타일을 임시 텍스트 노드에 적용한 뒤 `getStyledTextSegments(['fontName', 'fontWeight'])`로 읽고, 임시 노드는 바로 지운다. 글꼴을 추정해서 채우지 않는다.
 - 앱 기본은 Dark다. `<html data-theme="light">`이면 Light 값을 쓴다. 한 영역만 바꾸려면 그 요소에 `data-theme`을 붙인다.
 - semantic.css에는 hex·rgba 값을 적지 않는다. 모든 값은 아토믹과 scale을 참조한다.
 - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹(`--coolneutral-50` 등)과 색상 값, px 값을 직접 쓰지 않는다.

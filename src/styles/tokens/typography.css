@@ -4,8 +4,8 @@
  *   예: Label 1/Medium → typo-label-1-medium, Caption 1/Tabular - Regular → typo-caption-1-tabular-regular
  * 각 스타일은 --이름(font 단축 속성)과 --이름-tracking(자간) 두 변수, typo-이름 유틸리티 하나로 만든다.
  * 줄 높이: Figma %를 배수로 (142.9% → 1.429). 자간: Figma %를 em으로 (1.45% → 0.0145em).
- * "추정" 표시: Figma에서 글꼴이 mixed로 나오고 이 파일에서 쓰는 곳이 없어, 같은 계열 스타일의 규칙
- *   (Pretendard, Bold = SemiBold 600)으로 채웠다. Figma 스타일의 글꼴을 고치면 다시 생성한다.
+ * 글꼴: Figma 스타일의 fontName. Figma API가 mixed로 돌려주는 스타일은 임시 텍스트 노드에 스타일을 적용하고
+ *   getStyledTextSegments(['fontName', 'fontWeight'])로 읽은 값이다 (읽은 뒤 노드는 지운다).
  * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
  */
 
@@ -40,16 +40,16 @@
   /* Display4/Bold */
   --display4-bold: 800 30px/45px var(--font-nanumsquare-neo);
   --display4-bold-tracking: -0.018em;
-  /* Title 1/Bold */ /* 추정: Figma 글꼴이 mixed */
-  --title-1-bold: 600 24px/1.334 var(--font-pretendard);
+  /* Title 1/Bold */
+  --title-1-bold: 700 24px/1.334 var(--font-pretendard);
   --title-1-bold-tracking: -0.023em;
-  /* Title 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  /* Title 1/Medium */
   --title-1-medium: 500 24px/1.334 var(--font-pretendard);
   --title-1-medium-tracking: -0.023em;
-  /* Title 2/Bold */ /* 추정: Figma 글꼴이 mixed */
+  /* Title 2/Bold */
   --title-2-bold: 600 20px/1.4 var(--font-pretendard);
   --title-2-bold-tracking: -0.012em;
-  /* Title 2/Medium */ /* 추정: Figma 글꼴이 mixed */
+  /* Title 2/Medium */
   --title-2-medium: 500 20px/1.4 var(--font-pretendard);
   --title-2-medium-tracking: -0.012em;
   /* Headline/Bold */
@@ -58,13 +58,13 @@
   /* Headline/Medium */
   --headline-medium: 500 18px/1.445 var(--font-pretendard);
   --headline-medium-tracking: -0.0002em;
-  /* Body 1/Bold */ /* 추정: Figma 글꼴이 mixed */
+  /* Body 1/Bold */
   --body-1-bold: 600 16px/1.5 var(--font-pretendard);
   --body-1-bold-tracking: 0.0057em;
-  /* Body 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  /* Body 1/Medium */
   --body-1-medium: 500 16px/1.5 var(--font-pretendard);
   --body-1-medium-tracking: 0.0057em;
-  /* Body 1/Regular */ /* 추정: Figma 글꼴이 mixed */
+  /* Body 1/Regular */
   --body-1-regular: 400 16px/1.5 var(--font-pretendard);
   --body-1-regular-tracking: 0.0057em;
   /* Body 2/Bold */
@@ -112,13 +112,13 @@
   /* Label 2/Tabular - Regular */
   --label-2-tabular-regular: 400 13px/1.385 var(--font-pretendard);
   --label-2-tabular-regular-tracking: -0.026em;
-  /* Caption 1/Bold */ /* 추정: Figma 글꼴이 mixed */
+  /* Caption 1/Bold */
   --caption-1-bold: 600 12px/1.334 var(--font-pretendard);
   --caption-1-bold-tracking: 0.0252em;
-  /* Caption 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  /* Caption 1/Medium */
   --caption-1-medium: 500 12px/1.334 var(--font-pretendard);
   --caption-1-medium-tracking: 0.0252em;
-  /* Caption 1/Regular */ /* 추정: Figma 글꼴이 mixed */
+  /* Caption 1/Regular */
   --caption-1-regular: 400 12px/1.334 var(--font-pretendard);
   --caption-1-regular-tracking: 0.0252em;
   /* Caption 1/Tabular - Bold */
@@ -130,7 +130,7 @@
   /* Caption 1/Tabular - Regular */
   --caption-1-tabular-regular: 400 12px/1.334 var(--font-noto-sans);
   --caption-1-tabular-regular-tracking: -0.03em;
-  /* Caption 2/Medium */ /* 추정: Figma 글꼴이 mixed */
+  /* Caption 2/Medium */
   --caption-2-medium: 500 11px/1.273 var(--font-pretendard);
   --caption-2-medium-tracking: 0.0311em;
   /* Caption 2/Regular */
