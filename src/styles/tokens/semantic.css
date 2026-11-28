@@ -1,0 +1,82 @@
+/*
+ * Semantic Color — Figma 변수 컬렉션 "Semantic Color" (32개 × Light/Dark)
+ * 모든 값은 atomic.css와 scale.css를 참조한다. 색상 값을 직접 적지 않는다.
+ * Figma에서 "아토믹 + opacity"로 묶인 값은 color-mix로 두 토큰을 조합한다.
+ * 앱 기본은 Dark. <html data-theme="light">이면 Light 값을 쓴다.
+ * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
+ */
+
+/* Dark (기본) */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary-normal: var(--skyblue-55);
+  --label-normal: var(--coolneutral-98);
+  --label-strong: var(--common-100);
+  --label-neutral: color-mix(in srgb, var(--coolneutral-90) var(--opacity-88), transparent);
+  --label-alternative: color-mix(in srgb, var(--coolneutral-80) var(--opacity-61), transparent);
+  --label-assistive: color-mix(in srgb, var(--coolneutral-80) var(--opacity-28), transparent);
+  --label-disable: color-mix(in srgb, var(--coolneutral-70) var(--opacity-16), transparent);
+  --background-normal: var(--coolneutral-7);
+  --background-alternative: var(--coolneutral-5);
+  --background-elevated: var(--coolneutral-15);
+  --line-normal: color-mix(in srgb, var(--coolneutral-50) var(--opacity-35), transparent);
+  --line-neutral: color-mix(in srgb, var(--coolneutral-50) var(--opacity-28), transparent);
+  --line-alternative: color-mix(in srgb, var(--coolneutral-50) var(--opacity-22), transparent);
+  --line-strong: color-mix(in srgb, var(--coolneutral-50) var(--opacity-52), transparent);
+  --fill-normal: color-mix(in srgb, var(--coolneutral-50) var(--opacity-22), transparent);
+  --inverse-primary: var(--green-47);
+  --fill-strong: color-mix(in srgb, var(--coolneutral-50) var(--opacity-28), transparent);
+  --inverse-background: var(--common-100);
+  --inverse-label: var(--coolneutral-5);
+  --fill-alternative: color-mix(in srgb, var(--coolneutral-50) var(--opacity-12), transparent);
+  --status-positive: var(--green-55);
+  --fill-accent: color-mix(in srgb, var(--green-80) var(--opacity-5), transparent);
+  --fill-disable: var(--coolneutral-17);
+  --status-negative: var(--red-60);
+  --static-white: var(--common-100);
+  --static-black: var(--common-0);
+  --denotives-yellow: var(--yellow-50);
+  --denotives-skyblue: var(--skyblue-55);
+  --denotives-violet: var(--violet-55);
+  --denotives-orange: var(--orange-50);
+  --denotives-light-brown: var(--yellow-35);
+  --overlay-dimmer: color-mix(in srgb, var(--coolneutral-7) var(--opacity-52), transparent);
+}
+
+/* Light */
+[data-theme="light"] {
+  color-scheme: light;
+  --primary-normal: var(--skyblue-50);
+  --label-normal: var(--coolneutral-10);
+  --label-strong: var(--common-0);
+  --label-neutral: color-mix(in srgb, var(--coolneutral-20) var(--opacity-88), transparent);
+  --label-alternative: color-mix(in srgb, var(--coolneutral-20) var(--opacity-61), transparent);
+  --label-assistive: color-mix(in srgb, var(--coolneutral-30) var(--opacity-28), transparent);
+  --label-disable: color-mix(in srgb, var(--coolneutral-30) var(--opacity-16), transparent);
+  --background-normal: var(--common-100);
+  --background-alternative: var(--coolneutral-98);
+  --background-elevated: var(--common-100);
+  --line-normal: color-mix(in srgb, var(--coolneutral-50) var(--opacity-22), transparent);
+  --line-neutral: color-mix(in srgb, var(--coolneutral-50) var(--opacity-16), transparent);
+  --line-alternative: color-mix(in srgb, var(--coolneutral-50) var(--opacity-8), transparent);
+  --line-strong: color-mix(in srgb, var(--coolneutral-50) var(--opacity-52), transparent);
+  --fill-normal: color-mix(in srgb, var(--coolneutral-50) var(--opacity-8), transparent);
+  --inverse-primary: var(--green-50);
+  --fill-strong: color-mix(in srgb, var(--coolneutral-50) var(--opacity-16), transparent);
+  --inverse-background: var(--coolneutral-7);
+  --inverse-label: var(--coolneutral-98);
+  --fill-alternative: color-mix(in srgb, var(--coolneutral-50) var(--opacity-5), transparent);
+  --status-positive: var(--green-42);
+  --fill-accent: color-mix(in srgb, var(--green-80) var(--opacity-12), transparent);
+  --fill-disable: var(--coolneutral-96);
+  --status-negative: var(--red-50);
+  --static-white: var(--common-100);
+  --static-black: var(--common-0);
+  --denotives-yellow: var(--yellow-50);
+  --denotives-skyblue: var(--skyblue-50);
+  --denotives-violet: var(--violet-50);
+  --denotives-orange: var(--orange-50);
+  --denotives-light-brown: var(--yellow-30);
+  --overlay-dimmer: color-mix(in srgb, var(--coolneutral-7) var(--opacity-52), transparent);
+}

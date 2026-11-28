@@ -1,13 +1,15 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 @import "../styles/tokens/atomic.css";
-@import "../styles/tokens.css";
+@import "../styles/tokens/scale.css";
+@import "../styles/tokens/semantic.css";
+@import "../styles/component-values.css";
 
 /*
  * 토큰(tokens.css)을 Tailwind 유틸리티 이름에 연결한다.
  * 예: text-label-normal, bg-background-elevated, p-xs, gap-2xs, rounded-md, size-control-md
  * 기본 색·라운드·그림자는 지우고 디자인 시스템 토큰만 남긴다.
- * 주의: --radius-*, --shadow-*는 토큰과 이름이 같다. tokens.css는 레이어 없이 불러와야
+ * 주의: --radius-*, --shadow-*는 토큰과 이름이 같다. 토큰 파일은 레이어 없이 불러와야
  * Tailwind theme 레이어보다 우선해서 값이 맞게 잡힌다. @layer로 감싸지 않는다.
  */
 @theme inline {
@@ -16,9 +18,10 @@
   --shadow-*: initial;
 
   /* Color */
+  /* Color: Semantic Color 32개 (tokens/semantic.css) */
   --color-primary-normal: var(--primary-normal);
-  --color-label-strong: var(--label-strong);
   --color-label-normal: var(--label-normal);
+  --color-label-strong: var(--label-strong);
   --color-label-neutral: var(--label-neutral);
   --color-label-alternative: var(--label-alternative);
   --color-label-assistive: var(--label-assistive);
@@ -29,16 +32,25 @@
   --color-line-normal: var(--line-normal);
   --color-line-neutral: var(--line-neutral);
   --color-line-alternative: var(--line-alternative);
+  --color-line-strong: var(--line-strong);
   --color-fill-normal: var(--fill-normal);
+  --color-inverse-primary: var(--inverse-primary);
   --color-fill-strong: var(--fill-strong);
+  --color-inverse-background: var(--inverse-background);
+  --color-inverse-label: var(--inverse-label);
   --color-fill-alternative: var(--fill-alternative);
+  --color-status-positive: var(--status-positive);
+  --color-fill-accent: var(--fill-accent);
   --color-fill-disable: var(--fill-disable);
   --color-status-negative: var(--status-negative);
-  --color-denotives-yellow: var(--denotives-yellow);
-  --color-denotives-violet: var(--denotives-violet);
-  --color-denotives-skyblue: var(--denotives-skyblue);
   --color-static-white: var(--static-white);
-  --color-inverse-label: var(--inverse-label);
+  --color-static-black: var(--static-black);
+  --color-denotives-yellow: var(--denotives-yellow);
+  --color-denotives-skyblue: var(--denotives-skyblue);
+  --color-denotives-violet: var(--denotives-violet);
+  --color-denotives-orange: var(--denotives-orange);
+  --color-denotives-light-brown: var(--denotives-light-brown);
+  --color-overlay-dimmer: var(--overlay-dimmer);
   --color-transparent: transparent;
 
   /* Space (p-*, m-*, gap-*) */
@@ -50,8 +62,11 @@
   --spacing-lg: var(--space-lg);
   --spacing-xl: var(--space-xl);
   --spacing-2xl: var(--space-2xl);
+  --spacing-3xl: var(--space-3xl);
+  --spacing-4xl: var(--space-4xl);
   --spacing-5xl: var(--space-5xl);
-  --spacing-segment-gap: var(--space-segment-gap);
+  --spacing-6xl: var(--space-6xl);
+  --spacing-7xl: var(--space-7xl);
   --spacing-text-button-gap: var(--space-text-button-gap);
   --spacing-list-cell-gap: var(--space-list-cell-gap);
   --spacing-text-button-gap-lg: var(--space-text-button-gap-lg);
@@ -66,7 +81,6 @@
   --spacing-icon-xl: var(--size-icon-xl);
   --spacing-control-sm: var(--size-control-sm);
   --spacing-control-md: var(--size-control-md);
-  --spacing-control-lg: var(--size-control-lg);
   --spacing-control-xl: var(--size-control-xl);
   --spacing-checkbox-sm: var(--size-checkbox-box-sm);
   --spacing-checkbox-md: var(--size-checkbox-box-md);
@@ -89,7 +103,6 @@
   --spacing-day-label: var(--size-day-label);
   --spacing-day-label-gap: var(--space-day-label-gap);
 
-  --color-line-strong: var(--line-strong);
   --color-timecell-border: var(--timecell-border);
 
   /* Border width */
@@ -97,17 +110,19 @@
 
   /* Radius */
   --radius-none: var(--radius-none);
+  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
   --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
   --radius-full: var(--radius-full);
   --radius-segment: var(--radius-segment);
   --radius-task-input: var(--radius-task-input);
   --radius-day-badge: var(--radius-day-badge);
 
   /* Shadow */
-  --shadow-xlarge: var(--shadow-xlarge);
   --shadow-segment-active: var(--shadow-segment-active), var(--shadow-segment-inner);
   --shadow-segment-highlight: var(--shadow-segment-highlight);
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);

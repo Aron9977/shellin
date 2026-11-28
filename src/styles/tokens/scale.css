@@ -1,0 +1,50 @@
+/*
+ * Scale — Figma 변수 컬렉션 "Scale" (37개: space, opacity, radius)
+ * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: space/md → --space-md
+ * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
+ */
+
+:root {
+  /* space: Figma 값(px) */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 56px;
+  --space-5xl: 64px;
+  --space-6xl: 80px;
+  --space-7xl: 160px;
+
+  /* opacity: Figma 값(0–100)을 퍼센트로. 예: opacity: var(--opacity-52), color-mix(… var(--opacity-88) …) */
+  --opacity-0: 0%;
+  --opacity-5: 5%;
+  --opacity-8: 8%;
+  --opacity-12: 12%;
+  --opacity-16: 16%;
+  --opacity-22: 22%;
+  --opacity-28: 28%;
+  --opacity-35: 35%;
+  --opacity-43: 43%;
+  --opacity-52: 52%;
+  --opacity-61: 61%;
+  --opacity-74: 74%;
+  --opacity-88: 88%;
+  --opacity-97: 97%;
+  --opacity-100: 100%;
+
+  /* radius: Figma 값(px) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 40px;
+  --radius-full: 9999px;
+}

@@ -1,93 +1,18 @@
 /*
- * Shellin 디자인 토큰
- * 출처: Figma Shellin-Redesign > Home(126:82378)의 변수 (2026-11-28 추출)
- * Figma 변수 이름의 "/"를 "-"로 바꿔 CSS 변수 이름으로 쓴다. 예: label/normal → --label-normal
- * 이 파일이 색·글자·간격 값을 직접 적는 유일한 곳이다. 컴포넌트는 이 변수만 참조한다.
- * 아토믹 컬러(tokens/atomic.css)와 값이 같은 색은 아토믹 변수를 참조한다.
+ * 컴포넌트 값 — Figma 변수(Atomic / Scale / Semantic)에 없는 값
+ * 텍스트 스타일, 그림자(Effect), 컴포넌트 고정 크기, 레이아웃 치수처럼
+ * Figma에서 변수가 아니라 스타일이나 고정 값으로 들어간 것들이다.
+ * 색·간격·라운드·투명도는 여기 두지 않는다 → tokens/atomic.css, scale.css, semantic.css
+ * 새 값을 추가하기 전에 Figma 변수로 만들 수 있는지 먼저 확인한다.
  */
 
 :root {
-  /* ── Color: Primary ─────────────────────────── */
-  --primary-normal: #2e90ff;
-
-  /* ── Color: Label ───────────────────────────── */
-  --label-strong: var(--common-100);
-  --label-normal: var(--coolneutral-98);
-  --label-neutral: #e1e4e5e0;
-  --label-alternative: #c4c9cb9c;
-  --label-assistive: #c4c9cb47;
-  --label-disable: #a6adb029;
-
-  /* ── Color: Background ──────────────────────── */
-  --background-normal: var(--coolneutral-7);
-  --background-alternative: var(--coolneutral-5);
-  --background-elevated: var(--coolneutral-15);
-
-  /* ── Color: Line ────────────────────────────── */
-  --line-normal: #6b747c52;
-  --line-neutral: #6b747c47;
-  --line-alternative: #6b747c38;
-
-  /* ── Color: Fill ────────────────────────────── */
-  --fill-normal: #6b747c38;
-  --fill-strong: #6b747c47;
-  --fill-alternative: #6b747c1f;
-  --fill-disable: var(--coolneutral-17);
-
-  /* ── Color: Status ──────────────────────────── */
-  --status-negative: var(--red-60);
-
-  /* ── Color: Denotives (카테고리 색) ─────────── */
-  --denotives-yellow: var(--yellow-50);
-  --denotives-violet: var(--violet-55);
-  --denotives-skyblue: var(--skyblue-55);
-
-  /* ── Color: Static / Inverse ────────────────── */
-  --static-white: var(--common-100);
-  --inverse-label: var(--coolneutral-5);
-
-  /* ── Opacity (Figma opacity/*, 0–1로 변환) ──── */
-  --opacity-0: 0;
-  --opacity-12: 0.12;
-  --opacity-16: 0.16;
-  --opacity-22: 0.22;
-  --opacity-28: 0.28;
-  --opacity-35: 0.35;
-  --opacity-43: 0.43;
-  --opacity-52: 0.52;
-  --opacity-61: 0.61;
-  --opacity-74: 0.74;
-  --opacity-88: 0.88;
-  --opacity-97: 0.97;
-  --opacity-100: 1;
-
-  /* Essential/Interaction 레이어 투명도 (Figma 컴포넌트 설명 기준) */
-  --interaction-hover: 0.05;
-  --interaction-focused: 0.08;
-  --interaction-pressed: 0.12;
-
-  /* ── Space ──────────────────────────────────── */
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 20px;
-  --space-xl: 24px;
-  --space-2xl: 32px;
-  --space-5xl: 64px;
-
-  /* ── Radius ─────────────────────────────────── */
-  --radius-none: 0px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-2xl: 20px;
-  --radius-full: 9999px;
+  /* Essential/Interaction 레이어 투명도 (Figma opacity/5, 8, 12) */
+  --interaction-hover: var(--opacity-5);
+  --interaction-focused: var(--opacity-8);
+  --interaction-pressed: var(--opacity-12);
 
   /* ── Shadow / Effect ────────────────────────── */
-  --shadow-xlarge: 0 24px 38px -10px #1717171f, 0 10px 15px -5px #1717171a;
-  --blur-chrome: 64px;
 
   /* ── Typography: 글꼴 ───────────────────────── */
   --font-pretendard: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
@@ -98,12 +23,10 @@
    * Figma letterSpacing은 % 단위 → em으로 변환 (1.45% = 0.0145em)
    */
   --headline-medium-size: 18px;
-  --headline-medium-weight: 500;
   --headline-medium-line-height: 1.445;
   --headline-medium-tracking: -0.0002em;
 
   --body2-medium-size: 15px;
-  --body2-medium-weight: 500;
   --body2-medium-line-height: 1.467;
   --body2-medium-tracking: 0.0096em;
 
@@ -134,7 +57,6 @@
   --size-icon-xl: 24px;
   --size-control-sm: 28px;
   --size-control-md: 32px;
-  --size-control-lg: 40px;
   --size-control-xl: 48px;
   --size-checkbox-box-sm: 16px;
   --size-checkbox-box-md: 20px;
@@ -144,7 +66,6 @@
   --size-checkbox-border: 1.5px;
 
   /* Figma에 토큰 없이 고정 값으로 들어간 간격 */
-  --space-segment-gap: 3px;
   --space-text-button-gap: 5px;
   --space-text-button-gap-lg: 6px;
   --space-text-button-assistive-y: 3px;
@@ -163,7 +84,6 @@
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
 
   /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
-  --line-strong: #6b747c85;
   --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;
   --space-favorite-top: 7px;
 

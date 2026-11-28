@@ -1,8 +1,9 @@
 /*
- * Atomic Color — Figma 변수 컬렉션 "Atomic Color" (VariableCollectionId:7:16748, 125개)
- * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: green/5 → --green-5
- * 값: Figma 값 그대로 (모든 색의 alpha가 1이라 6자리 hex로 적는다)
- * 이 파일은 Figma에서 다시 읽어 생성한다. 손으로 고치지 않는다.
+ * Atomic Color — Figma 변수 컬렉션 "Atomic Color" (125개)
+ * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: coolneutral/20 → --coolneutral-20
+ * 값: Figma 값 그대로 (모든 색의 alpha가 1이라 6자리 hex)
+ * 컴포넌트에서 직접 쓰지 않는다. semantic.css가 참조한다.
+ * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
  */
 
 :root {

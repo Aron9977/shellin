@@ -40,7 +40,10 @@
 ## 작업 규칙 (PRD 8장)
 
 - **한 번에 컴포넌트 하나, 기능 하나만** 작업한다. 요청 범위를 넘는 수정은 하지 않는다.
-- **색, 글자, 간격은 토큰만 쓴다.** 코드에 hex·rgb 색상 값이나 px 값을 직접 적지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다. 패널 너비(368/342/852px), 시간표 1시간 높이(50px) 같은 레이아웃 수치도 CSS 변수로 정의해 쓴다.
+- **토큰 규칙** (자세한 내용은 아래 "토큰" 장)
+  - 토큰은 atomic → scale → semantic 3개 파일로 관리한다.
+  - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.
+  - 토큰은 Figma 변수가 기준이고, 필요한 토큰이 없으면 임의로 만들지 말고 먼저 물어본다.
 - 화면 작업은 Figma 링크를 기준으로 한다. 링크가 없으면 요청자에게 받는다.
   - 홈 화면: https://www.figma.com/design/NqfmBtdHshBRkSvvi82YRn/Shellin-Redesign?node-id=126-82378
 - 동작을 확인할 때마다 커밋한다.
@@ -77,22 +80,41 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 
 ## 명령어
 
-- `npm run dev`: 개발 서버 (http://localhost:3000, 공용 컴포넌트 확인은 `/ui`)
-- `npm run build`: 프로덕션 빌드와 타입 검사
+- `npm run dev`: 개발 서버 (http://localhost:3000). 확인 페이지: `/ui` 공용 컴포넌트, `/ui/product` 제품 컴포넌트, `/tokens` 토큰 견본
+- `npm run build`: 프로덕션 빌드와 타입 검사. 개발 서버가 켜진 채로 돌리면 개발 서버의 `.next`가 깨지니 개발 서버를 끄고 돌린다.
 - `npm run lint`: ESLint
 
 ## 파일 위치
 
-- `src/styles/tokens.css`: 디자인 토큰. Figma 변수 이름의 `/`를 `-`로 바꾼 CSS 변수. 색·px 값은 이 파일에만 적는다.
+- `src/styles/tokens/`: 디자인 토큰 3개 파일 (아래 "토큰" 장)
+- `src/styles/component-values.css`: Figma 변수가 아닌 값 (텍스트 스타일, 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
 - `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ListCell, SegmentedControl, Divider, Icon)
+- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)
 - `public/icons/`: Figma에서 내려받은 SVG 아이콘
 
-## 토큰 쓰는 법
+## 토큰
 
-- 색: `text-label-normal`, `bg-background-elevated`, `border-line-neutral`
-- 간격: `p-xs`, `gap-2xs`, `px-sm` (Figma `space/*`)
-- 라운드: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full`
+토큰은 atomic → scale → semantic 3개 파일로 관리한다. 셋 다 Figma 변수 컬렉션과 1:1이고, Figma에서 다시 읽어 생성한다. 손으로 고치지 않는다.
+
+| 파일 | Figma 컬렉션 | 내용 | 예 |
+| --- | --- | --- | --- |
+| `tokens/atomic.css` | Atomic Color (125) | 색 원본 값 | `coolneutral/20` → `--coolneutral-20: #2b2f32` |
+| `tokens/scale.css` | Scale (37) | space(px), radius(px), opacity(%) | `space/md` → `--space-md: 16px`, `opacity/88` → `--opacity-88: 88%` |
+| `tokens/semantic.css` | Semantic Color (32 × Light/Dark) | 아토믹을 `var()`로 참조. 아토믹 + opacity는 `color-mix`로 조합 | `--label-neutral: color-mix(in srgb, var(--coolneutral-90) var(--opacity-88), transparent)` |
+
+- 이름은 Figma 이름의 `/`와 공백을 `-`로 바꾼다. 예: `denotives/light brown` → `--denotives-light-brown`
+- 앱 기본은 Dark다. `<html data-theme="light">`이면 Light 값을 쓴다. 한 영역만 바꾸려면 그 요소에 `data-theme`을 붙인다.
+- semantic.css에는 hex·rgba 값을 적지 않는다. 모든 값은 아토믹과 scale을 참조한다.
+- 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹(`--coolneutral-50` 등)과 색상 값, px 값을 직접 쓰지 않는다.
+- 토큰은 Figma 변수가 기준이고, 필요한 토큰이 없으면 임의로 만들지 말고 먼저 물어본다.
+
+### 쓰는 법
+
+- 색: `text-label-normal`, `bg-background-elevated`, `border-line-neutral` (시맨틱 32개 모두 Tailwind 색으로 연결돼 있다)
+- 간격: `p-xs`, `gap-2xs`, `px-sm` (`space/*`)
+- 라운드: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full` (`radius/*`)
+- 투명도: `opacity-[var(--opacity-52)]` (`opacity/*`, 값이 퍼센트라 그대로 쓴다)
 - 글자: `typo-label1 font-medium`처럼 텍스트 스타일과 굵기를 함께 쓴다 (Figma "Label 1/Medium")
-- 크기: `size-icon-sm`, `size-control-md`, `w-today` 등. 필요한 크기가 없으면 `tokens.css`에 추가하고 `globals.css`에 연결한다.
-- 클릭할 수 있는 요소에는 `interaction` 클래스를 붙인다 (hover 5%, focus 8%, pressed 12%).
+- 크기: `size-icon-sm`, `size-control-md`, `w-today` 등 (`component-values.css`). 필요한 크기가 없으면 먼저 묻는다.
+- 클릭할 수 있는 요소에는 `interaction` 클래스를 붙인다 (hover `opacity/5`, focus `opacity/8`, pressed `opacity/12`).

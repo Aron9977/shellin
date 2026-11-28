@@ -1,59 +1,160 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { ReactNode } from "react";
 
 /**
- * 아토믹 컬러 견본 페이지
- * src/styles/tokens/atomic.css를 빌드할 때 직접 읽어서 그린다. 견본 목록을 따로 관리하지 않는다.
+ * 토큰 견본 페이지
+ * src/styles/tokens/의 3개 파일을 빌드할 때 직접 읽어서 그린다. 견본 목록을 따로 관리하지 않는다.
+ * 견본 칸의 색·크기는 보여주려는 토큰 자체라서 style로 넣는다.
  */
 
-type Swatch = { name: string; hex: string; step: number };
+export const metadata = { title: "Tokens · Shellin" };
 
-function readAtomicColors(): Map<string, Swatch[]> {
-  const css = readFileSync(path.join(process.cwd(), "src/styles/tokens/atomic.css"), "utf8");
-  const groups = new Map<string, Swatch[]>();
-  for (const match of css.matchAll(/--([a-z]+)-(\d+):\s*(#[0-9a-f]{6});/g)) {
-    const [, group, step, hex] = match;
-    const list = groups.get(group) ?? [];
-    list.push({ name: `--${group}-${step}`, hex, step: Number(step) });
-    groups.set(group, list);
-  }
-  return groups;
+const read = (file: string) =>
+  readFileSync(path.join(process.cwd(), "src/styles/tokens", file), "utf8");
+
+/** "--name: value;" 목록 */
+function declarations(css: string) {
+  return [...css.matchAll(/^\s*--([\w-]+):\s*(.+?);\s*$/gm)].map(([, name, value]) => ({
+    name,
+    value,
+  }));
 }
 
-export const metadata = { title: "Atomic Color · Shellin" };
+function groupBy<T>(list: T[], key: (item: T) => string) {
+  const map = new Map<string, T[]>();
+  for (const item of list) map.set(key(item), [...(map.get(key(item)) ?? []), item]);
+  return map;
+}
+
+/** semantic 값에서 참조한 토큰 이름만 뽑는다. 예: "coolneutral-90 + opacity-88" */
+const refs = (value: string) =>
+  [...value.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1]).join(" + ");
+
+function Section({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-md">
+      <header className="flex items-baseline gap-xs">
+        <h2 className="typo-headline font-medium text-label-strong">{title}</h2>
+        <span className="typo-label2 text-label-alternative">{count}</span>
+      </header>
+      {children}
+    </section>
+  );
+}
 
 export default function TokensPage() {
-  const groups = readAtomicColors();
-  const total = [...groups.values()].reduce((sum, list) => sum + list.length, 0);
+  const atomic = declarations(read("atomic.css"));
+  const scale = declarations(read("scale.css"));
+  const semanticCss = read("semantic.css");
+  const [darkBlock, lightBlock] = semanticCss.split("/* Light */");
+  const dark = declarations(darkBlock).filter((d) => d.name !== "color-scheme");
+  const light = new Map(declarations(lightBlock).map((d) => [d.name, d.value]));
+
+  const atomicGroups = groupBy(atomic, (d) => d.name.replace(/-\d+$/, ""));
+  const scaleGroups = groupBy(scale, (d) => d.name.split("-")[0]);
+  const semanticGroups = groupBy(dark, (d) => d.name.split("-")[0]);
 
   return (
-    <main className="mx-auto flex max-w-timetable flex-col gap-2xl p-2xl">
+    <main className="mx-auto flex max-w-timetable flex-col gap-5xl p-2xl">
       <header className="flex flex-col gap-2xs">
-        <h1 className="typo-headline font-medium text-label-strong">Atomic Color</h1>
+        <h1 className="typo-headline font-medium text-label-strong">Tokens</h1>
         <p className="typo-label2 text-label-alternative">
-          Figma 변수 컬렉션 &quot;Atomic Color&quot; · {groups.size}개 그룹 · {total}개 변수
+          Figma 변수 컬렉션 3개 · atomic → scale → semantic
         </p>
       </header>
 
-      {[...groups].map(([group, swatches]) => (
-        <section key={group} className="flex flex-col gap-sm">
-          <h2 className="typo-label1 font-semibold text-label-neutral">
-            {group} <span className="font-normal text-label-assistive">{swatches.length}</span>
-          </h2>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(calc(var(--layout-hour-height)*2),1fr))] gap-xs">
-            {swatches.map((swatch) => (
-              <li key={swatch.name} className="flex min-w-0 flex-col gap-2xs">
-                <span
-                  className="h-control-xl w-full rounded-md border border-line-alternative"
-                  style={{ background: `var(${swatch.name})` }}
-                />
-                <span className="truncate typo-caption2 text-label-neutral">{swatch.name}</span>
-                <span className="typo-caption2 text-label-assistive uppercase">{swatch.hex}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {/* ── Semantic ── */}
+      <Section title="Semantic Color" count={`${dark.length}개 × Dark / Light`}>
+        {[...semanticGroups].map(([group, items]) => (
+          <div key={group} className="flex flex-col gap-xs">
+            <h3 className="typo-label1 font-semibold text-label-neutral">{group}</h3>
+            <div className="flex flex-col gap-2xs">
+              {items.map(({ name, value }) => (
+                <div
+                  key={name}
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-sm"
+                >
+                  <span className="truncate typo-caption1 text-label-normal">--{name}</span>
+                  {(["dark", "light"] as const).map((mode) => (
+                    <div
+                      key={mode}
+                      data-theme={mode}
+                      className="flex min-w-0 items-center gap-xs rounded-md bg-background-normal p-2xs"
+                    >
+                      <span
+                        className="size-control-md shrink-0 rounded-sm border border-line-alternative"
+                        style={{ background: `var(--${name})` }}
+                      />
+                      <span className="truncate typo-caption2 text-label-alternative">
+                        {refs(mode === "dark" ? value : (light.get(name) ?? ""))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <p className="typo-caption1 text-label-assistive">가운데 칸은 Dark, 오른쪽 칸은 Light 값이다.</p>
+      </Section>
+
+      {/* ── Scale ── */}
+      <Section title="Scale" count={`${scale.length}개`}>
+        {[...scaleGroups].map(([group, items]) => (
+          <div key={group} className="flex flex-col gap-xs">
+            <h3 className="typo-label1 font-semibold text-label-neutral">
+              {group} <span className="font-normal text-label-assistive">{items.length}</span>
+            </h3>
+            <div className="flex flex-wrap items-end gap-md">
+              {items.map(({ name, value }) => (
+                <div key={name} className="flex flex-col items-start gap-2xs">
+                  {group === "space" && (
+                    <span className="h-xs bg-primary-normal" style={{ width: `var(--${name})` }} />
+                  )}
+                  {group === "radius" && (
+                    <span
+                      className="size-control-xl border border-line-strong bg-fill-normal"
+                      style={{ borderRadius: `var(--${name})` }}
+                    />
+                  )}
+                  {group === "opacity" && (
+                    <span
+                      className="size-control-xl rounded-sm bg-label-normal"
+                      style={{ opacity: `var(--${name})` }}
+                    />
+                  )}
+                  <span className="typo-caption2 text-label-neutral">--{name}</span>
+                  <span className="typo-caption2 text-label-assistive">{value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </Section>
+
+      {/* ── Atomic ── */}
+      <Section title="Atomic Color" count={`${atomic.length}개`}>
+        {[...atomicGroups].map(([group, swatches]) => (
+          <div key={group} className="flex flex-col gap-xs">
+            <h3 className="typo-label1 font-semibold text-label-neutral">
+              {group} <span className="font-normal text-label-assistive">{swatches.length}</span>
+            </h3>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(calc(var(--layout-hour-height)*2),1fr))] gap-xs">
+              {swatches.map(({ name, value }) => (
+                <li key={name} className="flex min-w-0 flex-col gap-2xs">
+                  <span
+                    className="h-control-xl w-full rounded-md border border-line-alternative"
+                    style={{ background: `var(--${name})` }}
+                  />
+                  <span className="truncate typo-caption2 text-label-neutral">--{name}</span>
+                  <span className="typo-caption2 uppercase text-label-assistive">{value}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </Section>
     </main>
   );
 }
