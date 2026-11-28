@@ -27,7 +27,6 @@
   --size-control-md: 32px;
   --size-control-xl: 48px;
   --size-checkbox-box-sm: 16px;
-  --size-checkbox-box-md: 20px;
   --size-list-label-min: 24px;
   --size-segment-item: 24px;
   --size-hairline: 1px;
@@ -48,8 +47,12 @@
   --shadow-segment-highlight: inset 1px 1px 2px 0 var(--static-white);
 
   /* Icon Button Floated 그림자 (Figma 고정 값) */
-  --shadow-floated: 0 1.333px 1.333px #1717170f, 0 2.667px 2px #1717170f;
+  --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
+  /* Solid Button 배경 흐림 (Figma 효과 스타일 iOS/Materials/Chrome) */
+  --blur-chrome: 64px;
+  /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */
+  --space-segment-gap: 3px;
 
   /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
   --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;

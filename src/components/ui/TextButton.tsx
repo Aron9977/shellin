@@ -4,71 +4,41 @@ import { cn } from "@/lib/cn";
 /**
  * Text Button (Figma: Text Button, 7:16087)
  * variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
+ * Home에서 쓰는 조합만 만든다: Variant=Tertiary, Disable=False
+ *   높이 24, 위아래 space/3xs, 간격 5, 라운드 radius/md, 글자 Label 1/Bold, 아이콘 14
+ *   글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
  */
-export type TextButtonVariant = "primary" | "secondary" | "tertiary" | "assistive" | "underlined";
+export type TextButtonVariant = "tertiary";
 
-type TextButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
+type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: TextButtonVariant;
-  disable?: boolean;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
 };
 
-const variantClass: Record<TextButtonVariant, string> = {
-  // Body 2/Bold, 아이콘 16
-  primary:
-    "gap-text-button-gap-lg py-3xs rounded-md typo-body-2-bold [--interaction-color:var(--primary-normal)] [&_img]:size-icon-sm",
-  secondary:
-    "gap-text-button-gap-lg py-3xs rounded-md typo-body-2-bold [&_img]:size-icon-sm",
-  // Label 1/Bold, 아이콘 14
-  tertiary:
-    "gap-text-button-gap py-3xs rounded-md typo-label-1-bold [&_img]:size-icon-xs",
-  // Label 2/Medium, 아이콘 14
-  assistive:
-    "gap-2xs py-text-button-assistive-y rounded-md typo-label-2-medium [&_img]:size-icon-xs",
-  // Label 2/Regular + 밑줄, 아이콘 14
-  underlined:
-    "gap-2xs py-3xs rounded-md typo-label-2-regular [&_img]:size-icon-xs",
-};
-
-/** 글자색. 비활성일 때는 모두 label-disable로 바꾼다. */
-const colorClass: Record<TextButtonVariant, string> = {
-  primary: "text-primary-normal",
-  secondary: "text-label-normal",
-  tertiary: "text-label-neutral",
-  assistive: "text-label-neutral",
-  underlined: "text-label-alternative",
-};
-
 export function TextButton({
-  variant = "primary",
-  disable = false,
   leadingIcon,
   trailingIcon,
   className,
   children,
   type = "button",
+  variant: _variant,
   ...rest
 }: TextButtonProps) {
+  void _variant;
   return (
     <button
       type={type}
-      disabled={disable}
       className={cn(
-        "interaction inline-flex shrink-0 items-center justify-center whitespace-nowrap",
+        "interaction inline-flex shrink-0 items-center justify-center gap-text-button-gap whitespace-nowrap rounded-md py-3xs",
+        "typo-label-1-bold text-label-neutral [&>[aria-hidden]]:size-icon-xs",
         "[--interaction-inset:0_calc(-1*var(--space-text-button-interaction-x))]",
-        variantClass[variant],
-        disable ? "cursor-not-allowed text-label-disable" : colorClass[variant],
         className,
       )}
       {...rest}
     >
       {leadingIcon}
-      {variant === "underlined" ? (
-        <span className="border-b border-current pb-3xs">{children}</span>
-      ) : (
-        children
-      )}
+      {children}
       {trailingIcon}
     </button>
   );

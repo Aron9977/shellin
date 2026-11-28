@@ -35,7 +35,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "flex h-control-sm items-center rounded-segment bg-fill-alternative p-3xs",
+        "flex h-control-sm items-center rounded-segment bg-fill-normal p-3xs",
         className,
       )}
     >
@@ -50,6 +50,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               "interaction flex h-segment-item min-w-0 flex-1 items-center justify-center overflow-clip rounded-md px-segment-x",
+              !active && "[--interaction-radius:var(--radius-sm)]",
               active && "bg-background-elevated shadow-segment-active",
             )}
           >
@@ -61,7 +62,7 @@ export function SegmentedControl<T extends string>({
             )}
             <span
               className={cn(
-                "relative truncate typo-label-2-medium",
+                "relative flex items-center gap-segment-gap truncate typo-label-2-medium",
                 active
                   ? "text-label-normal"
                   : "text-label-alternative opacity-[var(--opacity-88)]",

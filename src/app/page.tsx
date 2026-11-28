@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-md">
       <h1 className="typo-headline-medium text-label-strong">Shellin</h1>
-      <Link href="/ui" className="typo-label-1-medium text-primary-normal">
+      <Link href="/components" className="typo-label-1-medium text-primary-normal">
         공용 컴포넌트 보기
       </Link>
     </main>

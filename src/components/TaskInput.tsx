@@ -121,7 +121,7 @@ export function TaskInput({
           <IconButton
             variant="assistive"
             label="중요 표시"
-            icon={<Icon name="star-line" />}
+            icon={<Icon name="star-line" className="text-label-alternative" />}
             onClick={onFavoriteClick}
           />
         </div>

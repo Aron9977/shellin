@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 /**
  * List Cell (Figma: List Cell, 7:20369)
  * 리스트 한 줄. Leading/Trailing 자리에 체크박스, 아이콘 버튼 등을 넣는다.
- * 글자: 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular
+ * 인터랙션: Interaction/Light (Normal 값 × 0.75), 좌우 space/sm 안쪽, 라운드 radius/md\n * 글자: 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular
  */
 type ListCellProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   label: ReactNode;
@@ -32,7 +32,7 @@ export function ListCell({
     <div
       className={cn(
         "relative flex w-full min-w-0 items-start gap-xs rounded-md px-xs py-2xs",
-        interactive && "interaction [--interaction-inset:0_var(--space-sm)]",
+        interactive && "interaction [--interaction-inset:0_var(--space-sm)] [--interaction-weight:0.75]",
         className,
       )}
       {...rest}

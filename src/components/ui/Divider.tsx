@@ -2,21 +2,24 @@ import { cn } from "@/lib/cn";
 
 /**
  * Divider (Figma: Divider/Divider, 21:48395)
- * 1px 선, line-alternative 색에 투명도 35%
+ * variant 속성: Variant = Normal, Vertical = True | False
+ *   Vertical=False: 1px 선, line/alternative
+ *   Vertical=True: 1px 선, line/normal
+ * Figma Home의 GNB 안 Divider는 인스턴스에서 투명도를 따로 낮춘 것이라, 쓰는 곳에서 className으로 준다.
  */
 type DividerProps = {
-  orientation?: "horizontal" | "vertical";
+  vertical?: boolean;
   className?: string;
 };
 
-export function Divider({ orientation = "horizontal", className }: DividerProps) {
+export function Divider({ vertical = false, className }: DividerProps) {
   return (
     <div
       role="separator"
-      aria-orientation={orientation}
+      aria-orientation={vertical ? "vertical" : "horizontal"}
       className={cn(
-        "shrink-0 bg-line-alternative opacity-[var(--opacity-35)]",
-        orientation === "horizontal" ? "h-hairline w-full" : "w-hairline self-stretch",
+        "shrink-0",
+        vertical ? "w-hairline self-stretch bg-line-normal" : "h-hairline w-full bg-line-alternative",
         className,
       )}
     />

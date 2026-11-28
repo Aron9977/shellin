@@ -4,7 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { Checkbox, type CheckboxState } from "./ui/Checkbox";
-import { Icon } from "./ui/Icon";
+import { Icon, IconImage } from "./ui/Icon";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 
@@ -103,7 +103,6 @@ function ListItem({
         leadingContent={
           type === "today" ? (
             <Checkbox
-              tight
               label="상태 바꾸기"
               state={CHECKBOX_STATE[status]}
               color={color}
@@ -116,14 +115,14 @@ function ListItem({
             <IconButton
               variant="assistive"
               label="더보기"
-              icon={<Icon name="hover-trailing" />}
+              icon={<Icon name="hover-trailing" className="text-label-normal" />}
               className="opacity-[var(--opacity-28)]"
             />
             {!favorite && (
               <IconButton
                 variant="assistive"
                 label="중요 표시"
-                icon={<Icon name="star-line" />}
+                icon={<Icon name="star-line" className="text-label-alternative" />}
                 onClick={onFavoriteToggle}
               />
             )}
@@ -135,7 +134,7 @@ function ListItem({
           <IconButton
             variant="assistive"
             label="중요 표시 해제"
-            icon={<Icon name="star" />}
+            icon={<Icon name="star" className="text-denotives-yellow" />}
             onClick={onFavoriteToggle}
           />
         </div>
@@ -194,13 +193,13 @@ function TimeblockItem({
           {title}
         </p>
         <div className="flex w-full items-center gap-3xs">
-          {favorite && <Icon name="star-fill-sm" className="size-icon-2xs" />}
+          {favorite && <Icon name="star-fill-sm" className="size-icon-2xs text-denotives-yellow" />}
           {caption && (
             <p className="whitespace-nowrap typo-caption-1-tabular-regular text-label-alternative">
               {caption}
             </p>
           )}
-          {status === "in_progress" && <Icon name="etc-fill" className="size-icon-2xs" />}
+          {status === "in_progress" && <Icon name="etc-fill" className="size-icon-2xs text-label-assistive" />}
         </div>
       </div>
 
@@ -210,7 +209,7 @@ function TimeblockItem({
           aria-hidden
           className="pointer-events-none absolute bottom-[var(--space-timeblock-glow-bottom)] right-[var(--space-timeblock-glow-right)] size-timeblock-glow"
         >
-          <Icon
+          <IconImage
             name="timeblock-glow"
             className="absolute inset-[-256.67%] max-w-none opacity-[var(--opacity-52)]"
           />
@@ -222,7 +221,7 @@ function TimeblockItem({
           aria-hidden
           className="absolute inset-x-[var(--space-timeblock-edge-x)] bottom-0 h-hairline"
         >
-          <Icon name="timeblock-edge" className="size-full" />
+          <Icon name="timeblock-edge" className="size-full text-label-normal" />
         </span>
       )}
     </div>
