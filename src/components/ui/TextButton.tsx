@@ -17,18 +17,27 @@ type TextButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled">
 const variantClass: Record<TextButtonVariant, string> = {
   // Body 2/Bold, 아이콘 16
   primary:
-    "gap-text-button-gap-lg py-3xs rounded-md typo-body2 font-semibold text-primary-normal [--interaction-color:var(--primary-normal)] [&_img]:size-icon-sm",
+    "gap-text-button-gap-lg py-3xs rounded-md typo-body2 font-semibold [--interaction-color:var(--primary-normal)] [&_img]:size-icon-sm",
   secondary:
-    "gap-text-button-gap-lg py-3xs rounded-md typo-body2 font-semibold text-label-normal [&_img]:size-icon-sm",
+    "gap-text-button-gap-lg py-3xs rounded-md typo-body2 font-semibold [&_img]:size-icon-sm",
   // Label 1/Bold, 아이콘 14
   tertiary:
-    "gap-text-button-gap py-3xs rounded-md typo-label1 font-semibold text-label-neutral [&_img]:size-icon-xs",
+    "gap-text-button-gap py-3xs rounded-md typo-label1 font-semibold [&_img]:size-icon-xs",
   // Label 2/Medium, 아이콘 14
   assistive:
-    "gap-2xs py-text-button-assistive-y rounded-md typo-label2 font-medium text-label-neutral [&_img]:size-icon-xs",
+    "gap-2xs py-text-button-assistive-y rounded-md typo-label2 font-medium [&_img]:size-icon-xs",
   // Label 2/Regular + 밑줄, 아이콘 14
   underlined:
-    "gap-2xs py-3xs rounded-md typo-label2 font-normal text-label-alternative [&_img]:size-icon-xs",
+    "gap-2xs py-3xs rounded-md typo-label2 font-normal [&_img]:size-icon-xs",
+};
+
+/** 글자색. 비활성일 때는 모두 label-disable로 바꾼다. */
+const colorClass: Record<TextButtonVariant, string> = {
+  primary: "text-primary-normal",
+  secondary: "text-label-normal",
+  tertiary: "text-label-neutral",
+  assistive: "text-label-neutral",
+  underlined: "text-label-alternative",
 };
 
 export function TextButton({
@@ -49,7 +58,7 @@ export function TextButton({
         "interaction inline-flex shrink-0 items-center justify-center whitespace-nowrap",
         "[--interaction-inset:0_calc(-1*var(--space-text-button-interaction-x))]",
         variantClass[variant],
-        disable && "cursor-not-allowed text-label-disable",
+        disable ? "cursor-not-allowed text-label-disable" : colorClass[variant],
         className,
       )}
       {...rest}
