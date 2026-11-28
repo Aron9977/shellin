@@ -39,6 +39,10 @@ const preview: Preview = {
     },
   ],
   parameters: {
+    // 사이드바: 파운데이션(토큰)을 먼저, 그다음 컴포넌트
+    options: {
+      storySort: { order: ["Foundations", ["Color", "Scale", "Typography"], "*"] },
+    },
     // 배경은 테마(background/normal)가 정한다
     backgrounds: { disable: true },
     layout: "fullscreen",
