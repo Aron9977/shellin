@@ -1,0 +1,172 @@
+/*
+ * Shellin 디자인 토큰
+ * 출처: Figma Shellin-Redesign > Home(126:82378)의 변수 (2026-11-28 추출)
+ * Figma 변수 이름의 "/"를 "-"로 바꿔 CSS 변수 이름으로 쓴다. 예: label/normal → --label-normal
+ * 이 파일이 색·글자·간격 값을 직접 적는 유일한 곳이다. 컴포넌트는 이 변수만 참조한다.
+ */
+
+:root {
+  /* ── Color: Primary ─────────────────────────── */
+  --primary-normal: #2e90ff;
+
+  /* ── Color: Label ───────────────────────────── */
+  --label-strong: #ffffff;
+  --label-normal: #f9fafa;
+  --label-neutral: #e1e4e5e0;
+  --label-alternative: #c4c9cb9c;
+  --label-assistive: #c4c9cb47;
+  --label-disable: #a6adb029;
+
+  /* ── Color: Background ──────────────────────── */
+  --background-normal: #101213;
+  --background-alternative: #0b0c0c;
+  --background-elevated: #202325;
+
+  /* ── Color: Line ────────────────────────────── */
+  --line-normal: #6b747c52;
+  --line-neutral: #6b747c47;
+  --line-alternative: #6b747c38;
+
+  /* ── Color: Fill ────────────────────────────── */
+  --fill-normal: #6b747c38;
+  --fill-strong: #6b747c47;
+  --fill-alternative: #6b747c1f;
+  --fill-disable: #25292b;
+
+  /* ── Color: Status ──────────────────────────── */
+  --status-negative: #e9515c;
+
+  /* ── Color: Denotives (카테고리 색) ─────────── */
+  --denotives-yellow: #ffcc00;
+  --denotives-violet: #5570f3;
+  --denotives-skyblue: #1a97ff;
+
+  /* ── Color: Static / Inverse ────────────────── */
+  --static-white: #ffffff;
+  --inverse-label: #0b0c0c;
+
+  /* ── Opacity (Figma opacity/*, 0–1로 변환) ──── */
+  --opacity-0: 0;
+  --opacity-12: 0.12;
+  --opacity-16: 0.16;
+  --opacity-22: 0.22;
+  --opacity-28: 0.28;
+  --opacity-35: 0.35;
+  --opacity-43: 0.43;
+  --opacity-52: 0.52;
+  --opacity-61: 0.61;
+  --opacity-74: 0.74;
+  --opacity-88: 0.88;
+  --opacity-97: 0.97;
+  --opacity-100: 1;
+
+  /* Essential/Interaction 레이어 투명도 (Figma 컴포넌트 설명 기준) */
+  --interaction-hover: 0.05;
+  --interaction-focused: 0.08;
+  --interaction-pressed: 0.12;
+
+  /* ── Space ──────────────────────────────────── */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-5xl: 64px;
+
+  /* ── Radius ─────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* ── Shadow / Effect ────────────────────────── */
+  --shadow-xlarge: 0 24px 38px -10px #1717171f, 0 10px 15px -5px #1717171a;
+  --blur-chrome: 64px;
+
+  /* ── Typography: 글꼴 ───────────────────────── */
+  --font-pretendard: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+  --font-noto-sans: var(--font-noto-sans-loaded, "Noto Sans"), system-ui, sans-serif;
+
+  /*
+   * ── Typography: 텍스트 스타일 ─────────────────
+   * Figma letterSpacing은 % 단위 → em으로 변환 (1.45% = 0.0145em)
+   */
+  --headline-medium-size: 18px;
+  --headline-medium-weight: 500;
+  --headline-medium-line-height: 1.445;
+  --headline-medium-tracking: -0.0002em;
+
+  --body2-medium-size: 15px;
+  --body2-medium-weight: 500;
+  --body2-medium-line-height: 1.467;
+  --body2-medium-tracking: 0.0096em;
+
+  --label1-size: 14px;
+  --label1-line-height: 1.429;
+  --label1-tracking: 0.0145em;
+
+  --label2-size: 13px;
+  --label2-line-height: 1.385;
+  --label2-tracking: 0.0194em;
+
+  --caption1-size: 12px;
+  --caption1-line-height: 1.334;
+  --caption1-tracking: -0.03em;
+
+  --caption2-size: 11px;
+  --caption2-line-height: 1.273;
+  --caption2-tracking: -0.02em;
+
+  /*
+   * ── Size: 컴포넌트 치수 ──────────────────────
+   * Figma 공용 컴포넌트에 고정 값으로 들어간 크기. 토큰 변수가 없어서 여기서 이름을 붙였다.
+   */
+  --size-icon-xs: 14px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 18px;
+  --size-icon-lg: 20px;
+  --size-icon-xl: 24px;
+  --size-control-sm: 28px;
+  --size-control-md: 32px;
+  --size-control-lg: 40px;
+  --size-control-xl: 48px;
+  --size-checkbox-box-sm: 16px;
+  --size-checkbox-box-md: 20px;
+  --size-list-label-min: 24px;
+  --size-segment-item: 24px;
+  --size-hairline: 1px;
+  --size-checkbox-border: 1.5px;
+
+  /* Figma에 토큰 없이 고정 값으로 들어간 간격 */
+  --space-segment-gap: 3px;
+  --space-text-button-gap: 5px;
+  --space-text-button-gap-lg: 6px;
+  --space-text-button-assistive-y: 3px;
+  --space-text-button-interaction-x: 3.5px;
+  --space-list-cell-gap: 6px;
+  --space-segment-padding-x: 10px;
+  --radius-segment: 10px;
+
+  /* 세그먼트 컨트롤 활성 항목 그림자 (Figma 고정 값) */
+  --shadow-segment-active: 0 2px 4px -2px #1717171a, 0 4px 6px -1px #1717171c;
+  --shadow-segment-inner: inset 0 1px 1px 0 #ffffff14;
+  --shadow-segment-highlight: inset 1px 1px 2px 0 var(--static-white);
+
+  /* Icon Button Floated 그림자 (Figma 고정 값) */
+  --shadow-floated: 0 1.333px 1.333px #1717170f, 0 2.667px 2px #1717170f;
+  --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
+
+  /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
+  --layout-home-width: 1594px;
+  --layout-home-height: 960px;
+  --layout-gnb-width: 368px;
+  --layout-today-width: 342px;
+  --layout-timetable-width: 852px;
+  --layout-panel-gap: 8px;
+  --layout-hour-height: 50px;
+}

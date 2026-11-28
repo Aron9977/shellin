@@ -1,0 +1,278 @@
+# Shellin 프로젝트 정의서
+
+Nov 28, 2026 · @황민규
+
+## 1. 제품 개요
+
+Shellin은 떠오른 일정을 한곳에 쏟아내고, 오늘 할 일로 옮기고, 시간에 배치하는 과정을 화면 전환 없이 끝내는 웹 일정 관리 서비스입니다. 이 문서는 리디자인 화면을 Claude Code로 직접 구현해 2주 안에 배포하기 위한 기준 문서입니다.
+
+**해결하는 문제**
+
+- 플래너 사용자 84명 조사에서 78.6%가 일정 관리 수단을 두 개 이상 썼고, 가장 많은 조합은 구글캘린더와 메모앱이었습니다(66명 중 48명).
+- 수단을 2개 쓰는 사용자는 48%가 불편하다고 답해, 1개만 쓰는 사용자(23%)의 약 2배였습니다.
+- 원인은 두 가지입니다. 캘린더는 확정된 일정만 기록할 수 있고, 일정을 수정할 때 전체 일정이 가려집니다.
+
+**핵심 가치 세 가지**
+
+1. **쏟아내기**: 미확정 일정과 떠오른 생각을 인박스에 채팅하듯 빠르게 적습니다.
+2. **드래그로 조정**: 인박스, 투데이, 타임블록을 한 화면에서 보며 드래그로 날짜와 시간을 정합니다.
+3. **일정 피드백**: 진행중 상태, 마감기한, 컨트롤 탭의 현황 메뉴로 누락을 줄입니다.
+
+기존 MVP 테스트에서 메모장 병행 횟수는 참여자 A가 11번에서 3번(72% 감소), 참여자 B가 9번에서 4번(56% 감소)으로 줄었습니다.
+
+## 2. 범위
+
+2주 MVP는 홈 화면 하나에서 쏟아내기, 날짜 지정, 시간 배치가 실제로 동작하고 데이터가 저장되는 것까지입니다.
+
+| 구분 | 기능 | 비고 |
+| --- | --- | --- |
+| 포함 | 홈 화면 3패널 (사이드바, 투데이, 타임블록 7일 뷰) | 데스크톱 웹, 다크 테마 |
+| 포함 | 인박스 빠른 입력 | "제목/설명" 형식 자동 분리, Tab 키로 컨트롤과 인박스 전환 |
+| 포함 | 일정 상태 3종과 중요 표시 | 미완료, 진행중, 완료 |
+| 포함 | 카테고리 | 기본 4종(업무, 학업, 개인, 루틴)과 추가 |
+| 포함 | 드래그로 일정 이동 | 인박스 → 투데이 → 타임블록, 양방향 |
+| 포함 | 컨트롤 탭 | 미니 캘린더, 현황 메뉴, 상태·카테고리 필터 |
+| 포함 | 마감기한 D-day 표시 | 진행 기간과 별도로 등록 |
+| 포함 | 로그인과 데이터 저장 | Supabase |
+| 여유 있으면 | 진행중 일정의 다음 날 자동 이월 | 완료 전까지 유지 |
+| 여유 있으면 | 일정 검색 | 사이드바 검색창 |
+| 제외 | 타임블록 길이 리사이즈 | 시간 변경은 드래그 이동으로만 |
+| 제외 | 반복 일정 자동 생성 | 루틴은 카테고리로만 구분 |
+| 제외 | 5일, 3일, 매트릭스 뷰 | 7일 뷰만 구현 |
+| 제외 | 구글캘린더 연동, 모바일 대응, 설정 화면 | 2주 이후 |
+
+범위를 늘리고 싶어지면 이 표의 "제외"를 먼저 확인합니다. 일정이 밀리면 드래그와 컨트롤 탭 순서로 줄입니다.
+
+## 3. 화면 구조
+
+홈 화면은 1594×960 기준으로 왼쪽부터 GNB, 투데이 패널, 타임 테이블 세 영역이 8px 간격으로 나란히 놓입니다. 페이지 이동은 없고 모든 조작이 이 한 화면에서 일어납니다.
+
+| 영역 | Figma 컴포넌트 | 너비 | 역할 |
+| --- | --- | --- | --- |
+| GNB | GNB | 368px | 아이콘 메뉴와 사이드 패널. 패널은 인박스와 컨트롤 두 탭으로 전환 |
+| 투데이 | Today Panel | 342px | 선택한 날짜의 할 일을 카테고리별로 표시 |
+| 타임블록 | Time Table | 852px | 주간 7일 시간표에 시간이 정해진 일정을 블록으로 표시 |
+
+투데이와 타임블록은 Figma에서 `Workspace` 프레임으로 묶여 있습니다.
+
+```
+Home
+├─ GNB
+│  ├─ Menu (아이콘 버튼)
+│  ├─ Inbox 탭: Search panel, Inbox List > Inbox Row > Task Item, Task Input
+│  └─ Control 탭: Calender, Menu(현황), Status Filter, Category Filter
+└─ Workspace
+   ├─ Today Panel
+   │  ├─ Header (날짜, 이전/다음/오늘)
+   │  └─ Task List > Category Group > Today Row > Task Item
+   └─ Time Table
+      ├─ Header (월, Navigation, View Control, Day Header > Day Label, All day)
+      ├─ Grid: Time Axis, Day Columns > Day Column > Time Cell
+      ├─ Timeblocks > Task Item
+      └─ Now (현재 시각 선)
+```
+
+## 4. 데이터 구조
+
+저장하는 데이터는 일정(`tasks`)과 카테고리(`categories`) 두 가지뿐입니다. 인박스, 투데이, 타임블록은 별도 데이터가 아니라 같은 일정이 어떤 값을 가졌는지에 따라 결정됩니다.
+
+**어느 영역에 보이는가**
+
+| 영역 | 조건 | Task Item의 Type |
+| --- | --- | --- |
+| 인박스 | `date`가 비어 있음 | Inbox |
+| 투데이 | `date`가 있음 (시간은 있어도 없어도 됨) | Today |
+| 타임블록 | `date`, `start_time`, `end_time`이 모두 있음 | Timeblock |
+
+드래그는 이 값을 채우거나 비우는 동작입니다. 인박스에서 투데이로 끌면 `date`가 채워지고, 타임블록에 놓으면 시작·종료 시간이 채워집니다.
+
+**tasks**
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | uuid | 고유 값 |
+| `user_id` | uuid | 소유자 |
+| `title` | text | 제목. 필수 |
+| `description` | text | 설명. 선택 |
+| `category_id` | uuid | 카테고리. 인박스에서는 비어 있을 수 있음 |
+| `status` | `not_started` \| `in_progress` \| `completed` | Figma의 Status=Not Started / In Progress / Completed |
+| `is_starred` | boolean | 중요 표시 |
+| `date` | date | 할 날짜. 비어 있으면 인박스 |
+| `start_time`, `end_time` | time | 타임블록 시간. 15분 단위 |
+| `due_date` | date | 마감기한. D-day 계산에 사용 |
+| `sort_order` | number | 목록 안 순서 |
+| `created_at` | timestamp | 생성 시각 |
+
+**categories**
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | uuid | 고유 값 |
+| `user_id` | uuid | 소유자 |
+| `name` | text | 업무, 학업, 개인, 루틴 |
+| `color` | text | 디자인 시스템 컬러 토큰 이름 |
+| `sort_order` | number | 표시 순서 |
+
+컨트롤 탭의 숫자는 저장하지 않고 일정에서 계산합니다. 중요 일정은 `is_starred`, 마감기한 임박은 `due_date`, 미시작은 `status`로 셉니다.
+
+## 5. 화면별 동작 명세
+
+모든 동작은 홈 화면 안에서 일어나며, 일정을 바꾸면 세 영역에 즉시 반영됩니다.
+
+### GNB: 인박스 탭
+
+- **Task Input**: 입력 후 Enter로 일정을 추가합니다. `제목/설명` 형식이면 첫 `/`를 기준으로 제목과 설명을 나눕니다. 추가 후에도 입력창에 포커스가 남아 연속으로 적을 수 있습니다.
+- **Inbox List**: 날짜가 없는 일정을 보여주고, 새로 추가한 일정이 맨 위에 옵니다.
+- **Inbox Row**: 별 아이콘으로 중요 표시를 켜고 끕니다. 행을 끌어 투데이나 타임블록에 놓을 수 있습니다.
+- **Tab 키**: 컨트롤과 인박스 탭을 전환합니다. 인박스로 오면 입력창이 바로 활성화됩니다.
+
+### GNB: 컨트롤 탭
+
+- **Calender**: 날짜를 누르면 투데이의 날짜와 타임블록의 주가 그 날짜로 이동합니다.
+- **현황 메뉴**: 중요 일정, 마감기한 임박 일정, 미시작 일정의 개수를 보여줍니다.
+- **Status Filter**: 미완료한 일정, 진행중인 일정, 완료한 일정을 체크해 투데이와 타임블록에 보일 일정을 거릅니다.
+- **Category Filter**: 카테고리별로 보이기를 켜고 끄며, "카테고리 추가"로 새 카테고리를 만듭니다.
+
+### Today Panel
+
+- **Header**: 선택한 날짜를 보여주고, 이전·다음 버튼과 "오늘" 버튼으로 날짜를 옮깁니다.
+- **Category Group**: 카테고리 이름 옆 `+`로 그 카테고리에 일정을 바로 추가합니다.
+- **Today Row**: 제목 아래에 `시간 · 설명`을 보여주고, 마감기한이 있으면 `D-2` 같은 배지를 붙입니다. 완료한 일정은 취소선으로 표시합니다.
+- **체크박스**: 상태는 미완료, 진행중, 완료 세 가지입니다.
+
+### Time Table
+
+- **Grid**: 06:00부터 다음 날 02:00까지, 1시간이 50px이고 Time Cell 하나가 15분 단위 Quarter Slot 4개로 나뉩니다.
+- **Timeblocks**: 시간이 정해진 일정을 시작 시각과 길이에 맞춰 배치합니다. 색은 카테고리 색을 따르고, 완료한 일정은 흐리게 표시합니다.
+- **Day Header**: 오늘 날짜의 Day Label을 Active 상태로 강조합니다.
+- **Now**: 현재 시각 위치에 선을 그리고 1분마다 갱신합니다.
+- **Navigation**: 이전·다음 버튼으로 한 주씩 이동하고 "오늘"로 돌아옵니다.
+
+### 드래그 규칙
+
+| 어디서 | 어디로 | 바뀌는 값 |
+| --- | --- | --- |
+| 인박스 | 투데이 | `date` = 투데이의 날짜, `category_id` = 놓은 그룹 |
+| 인박스, 투데이 | 타임블록 | `date` = 놓은 열의 날짜, `start_time` = 놓은 위치(15분 단위), `end_time` = 시작 + 1시간 |
+| 타임블록 | 타임블록 | `date`, `start_time`, `end_time` 이동 (길이는 유지) |
+| 타임블록 | 투데이 | `start_time`, `end_time` 비움 |
+| 투데이 | 인박스 | `date`, `start_time`, `end_time` 비움 |
+
+### 구현 전에 정할 것
+
+- [ ] 체크박스를 눌렀을 때 상태가 바뀌는 순서 (제안: 누를 때마다 미완료 → 진행중 → 완료)
+- [ ] Task Input의 `+`, 시계 아이콘이 하는 일
+- [ ] 현황 메뉴를 눌렀을 때 목록을 어디에 보여줄지
+- [ ] "마감기한 임박"의 기준 일수
+- [ ] 종일(All day) 행에 표시할 일정의 조건
+
+## 6. 컴포넌트·레이어 이름 사전
+
+Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름이고, Figma의 variant 속성이 코드의 props입니다. 아래 이름은 2026-11-28에 Figma 원본 컴포넌트에 반영했습니다.
+
+**제품 컴포넌트**
+
+| Figma 이름 | 코드 이름 | 이전 Figma 이름 | 역할 |
+| --- | --- | --- | --- |
+| GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
+| Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
+| Inbox Row | `InboxRow` | CheckBox | 인박스 목록의 한 행 (Task Item + 중요 버튼) |
+| Today Row | `TodayRow` | CheckBox | 투데이 목록의 한 행 |
+| Task Input | `TaskInput` | Textfield | 인박스 하단 빠른 입력창 |
+| Today Panel | `TodayPanel` | Checklist | 투데이 영역 전체 |
+| Task List | `TaskList` | Task Box | 투데이의 카테고리별 일정 목록 |
+| Time Table | `TimeTable` | (변경 없음) | 타임블록 영역 전체 |
+| Time Cell | `TimeCell` | Component 1 | 시간표의 1시간 칸 |
+| Day Label | `DayLabel` | Component 24 | 요일 헤더의 날짜·요일 표시 |
+| Timeblocks | `Timeblocks` | Checkboxes | 시간표 위에 놓이는 일정 블록 묶음 |
+
+**variant 속성 (코드의 props)**
+
+| 컴포넌트 | 속성 | 값 | 이전 표기 |
+| --- | --- | --- | --- |
+| Task Item | Type | Inbox, Today, Timeblock | Form = Inbox, Checkbox, Timeblock |
+| Task Item | Status | Not Started, In Progress, Completed | Variant |
+| Task Item | Interaction | Default, Hover, Pressed, Focused | Defualt 오타 수정 |
+| Inbox Row, Today Row | Variant | Default, Focused, Empty (Inbox Row는 Drop Target 추가) | Defualt 오타 수정 |
+| Task Input | State | Expanded, Collapsed | Active = 기본, 베리언트2 |
+| Time Cell | State | Default, Highlighted, Guide | 속성 1 = Frame 2147224576, 베리언트3, Frame 2147224577 |
+| Day Label | State | Default, Active | 속성 1 = Defualt, Active |
+
+**주요 내부 레이어**
+
+| 위치 | 레이어 이름 | 이전 이름 |
+| --- | --- | --- |
+| Home 화면 | Workspace | Frame 2147224628 |
+| GNB (인박스) | Inbox, Inbox List, Input Area | Control, Checkboxes, Input field |
+| GNB (컨트롤) | Status Filter, Category Filter | Filter 1, Filter 2 |
+| Today Panel | Header | header |
+| Task List | Category Group, Header | wrapper, wrapper |
+| Time Table | Grid, Time Axis, Time Labels, Day Columns, Day Column | Time boxes, week, Time table, Time Table, week |
+| Time Table | Day Header, Navigation, View Control | Date, Icon. Button, Frame 2147224588 |
+| Time Table > Now | Time, Line | 17:36, Group 1 |
+| Time Cell | Quarter Slot, Weekend | Frame 2085669064\~67, weekend |
+| Day Label | Date, Weekday | 12, 화 |
+
+**이름 규칙**
+
+- 컴포넌트와 레이어는 역할을 영문 단어로 적고, 단어 사이는 띄웁니다(기존 디자인 시스템 컴포넌트 표기와 동일).
+- 텍스트 레이어는 내용이 아니라 역할로 이름 짓습니다: Title, Label, Time, Date, Weekday.
+- 간격만 잡는 프레임은 `wrapper`로 둡니다.
+- 버튼, 리스트 셀, 아이콘 같은 디자인 시스템 공용 컴포넌트의 이름과 내부는 바꾸지 않았습니다.
+
+**확정한 이름과 그대로 둔 것**
+
+- Time Cell의 State 값(Default, Highlighted, Guide)과 Task Input의 State 값(Expanded, Collapsed)은 현재 이름으로 확정했습니다.
+- Inbox Row에 두 개였던 `Variant=Focused` 중, 사용처가 없고 `+` 아이콘만 있는 빈 행을 `Variant=Drop Target`으로 바꿨습니다. 드래그 중 놓을 자리를 표시하는 행입니다.
+- 홈 화면 프레임 이름은 `Home`으로 확정했습니다.
+- GNB의 `Variant=Variant4`, `Variant5`(인박스 그리드형 1차 시안), Time Table의 `Variants=Variants5`, 슬롯 이름 `Checkboxes`는 그대로 둡니다.
+
+## 7. 구현 순서
+
+14일을 여섯 단계로 나누고, 각 단계가 끝날 때마다 배포된 주소에서 동작을 확인합니다. 4단계까지만 끝나도 쏟아내고 오늘 할 일로 정리하는 핵심 흐름은 쓸 수 있습니다.
+
+1. **토큰과 공용 컴포넌트 (1\~2일차)**
+   - 프로젝트 생성, 첫 배포
+   - 디자인 시스템 토큰(Primary, Label, Background, Line, Status 등)을 CSS 변수로 옮기기
+   - Icon Button, Solid Button, Text Button, Check box, List Cell, Segmented Control, Divider
+2. **정적 화면 (3\~4일차)**
+   - Task Item, Inbox Row, Today Row, Task Input, Time Cell, Day Label
+   - GNB, Today Panel, Time Table을 가짜 데이터로 조립해 Figma와 대조
+3. **인박스와 투데이 동작 (5\~7일차)**
+   - 빠른 입력과 제목/설명 분리, Tab 전환
+   - 상태 변경, 중요 표시, 카테고리 그룹, 날짜 이동
+4. **저장과 로그인 (8\~9일차)**
+   - Supabase 테이블 생성, 로그인, 일정·카테고리 읽기와 쓰기
+   - 로딩, 빈 상태, 에러 표시
+5. **타임블록과 드래그 (10\~12일차)**
+   - 시간에 맞춰 블록 배치, 현재 시각 선, 주 이동
+   - 인박스, 투데이, 타임블록 사이 드래그
+6. **컨트롤 탭과 마무리 (13\~14일차)**
+   - 미니 캘린더, 현황 메뉴, 필터, D-day
+   - 지인 2\~3명 사용 테스트, 수정, README 정리
+
+## 8. 기술 스택과 Claude Code 작업 규칙
+
+스택은 자료가 많고 Claude Code가 잘 다루는 조합으로 고정합니다. 이 문서를 Markdown으로 내려받아 프로젝트 폴더에 넣어두면 Claude Code가 작업할 때마다 참고합니다.
+
+| 용도 | 선택 |
+| --- | --- |
+| 화면 | Next.js (App Router), React, TypeScript |
+| 스타일 | Tailwind CSS, 토큰은 CSS 변수 |
+| 데이터와 로그인 | Supabase |
+| 드래그 | dnd-kit |
+| 배포 | GitHub + Vercel |
+
+**디자인 원본**
+
+- 홈 화면: [Shellin-Redesign 홈 화면](https://www.figma.com/design/NqfmBtdHshBRkSvvi82YRn/Shellin-Redesign?node-id=126-82378)
+- 기획안 장표: [02. 일정 관리 서비스](https://www.figma.com/design/NqfmBtdHshBRkSvvi82YRn/Shellin-Redesign?node-id=171-89726)
+
+**작업 규칙**
+
+- 컴포넌트 이름과 props는 6장 이름 사전을 그대로 따릅니다. 새 이름이 필요하면 Figma와 이 문서를 먼저 고칩니다.
+- 색, 글자, 간격은 토큰만 씁니다. 코드에 색상 값이나 px 값을 직접 적지 않습니다.
+- 한 번에 컴포넌트 하나, 기능 하나만 요청합니다. 화면은 Figma 링크를 함께 줍니다.
+- 동작을 확인할 때마다 커밋합니다.
+- 2장의 "제외" 항목은 만들지 않습니다.
+- API 키 같은 비밀 값은 `.env.local`에만 두고 커밋하지 않습니다.

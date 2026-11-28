@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { Noto_Sans } from "next/font/google";
+import "./globals.css";
+
+// Caption 텍스트 스타일(Figma: Noto Sans)용. Pretendard는 globals.css에서 불러온다.
+const notoSans = Noto_Sans({
+  variable: "--font-noto-sans-loaded",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+export const metadata: Metadata = {
+  title: "Shellin",
+  description: "떠오른 일정을 쏟아내고, 오늘 할 일로 옮기고, 시간에 배치하는 일정 관리",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="ko" className={notoSans.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

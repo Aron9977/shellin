@@ -1,0 +1,186 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * 토큰(tokens.css)을 Tailwind 유틸리티 이름에 연결한다.
+ * 예: text-label-normal, bg-background-elevated, p-xs, gap-2xs, rounded-md, size-control-md
+ * 기본 색·라운드·그림자는 지우고 디자인 시스템 토큰만 남긴다.
+ * 주의: --radius-*, --shadow-*는 토큰과 이름이 같다. tokens.css는 레이어 없이 불러와야
+ * Tailwind theme 레이어보다 우선해서 값이 맞게 잡힌다. @layer로 감싸지 않는다.
+ */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Color */
+  --color-primary-normal: var(--primary-normal);
+  --color-label-strong: var(--label-strong);
+  --color-label-normal: var(--label-normal);
+  --color-label-neutral: var(--label-neutral);
+  --color-label-alternative: var(--label-alternative);
+  --color-label-assistive: var(--label-assistive);
+  --color-label-disable: var(--label-disable);
+  --color-background-normal: var(--background-normal);
+  --color-background-alternative: var(--background-alternative);
+  --color-background-elevated: var(--background-elevated);
+  --color-line-normal: var(--line-normal);
+  --color-line-neutral: var(--line-neutral);
+  --color-line-alternative: var(--line-alternative);
+  --color-fill-normal: var(--fill-normal);
+  --color-fill-strong: var(--fill-strong);
+  --color-fill-alternative: var(--fill-alternative);
+  --color-fill-disable: var(--fill-disable);
+  --color-status-negative: var(--status-negative);
+  --color-denotives-yellow: var(--denotives-yellow);
+  --color-denotives-violet: var(--denotives-violet);
+  --color-denotives-skyblue: var(--denotives-skyblue);
+  --color-static-white: var(--static-white);
+  --color-inverse-label: var(--inverse-label);
+  --color-transparent: transparent;
+
+  /* Space (p-*, m-*, gap-*) */
+  --spacing-3xs: var(--space-3xs);
+  --spacing-2xs: var(--space-2xs);
+  --spacing-xs: var(--space-xs);
+  --spacing-sm: var(--space-sm);
+  --spacing-md: var(--space-md);
+  --spacing-lg: var(--space-lg);
+  --spacing-xl: var(--space-xl);
+  --spacing-2xl: var(--space-2xl);
+  --spacing-5xl: var(--space-5xl);
+  --spacing-segment-gap: var(--space-segment-gap);
+  --spacing-text-button-gap: var(--space-text-button-gap);
+  --spacing-list-cell-gap: var(--space-list-cell-gap);
+  --spacing-text-button-gap-lg: var(--space-text-button-gap-lg);
+  --spacing-text-button-assistive-y: var(--space-text-button-assistive-y);
+  --spacing-segment-x: var(--space-segment-padding-x);
+
+  /* Size (size-*, w-*, h-*, min-h-*) */
+  --spacing-icon-xs: var(--size-icon-xs);
+  --spacing-icon-sm: var(--size-icon-sm);
+  --spacing-icon-md: var(--size-icon-md);
+  --spacing-icon-lg: var(--size-icon-lg);
+  --spacing-icon-xl: var(--size-icon-xl);
+  --spacing-control-sm: var(--size-control-sm);
+  --spacing-control-md: var(--size-control-md);
+  --spacing-control-lg: var(--size-control-lg);
+  --spacing-control-xl: var(--size-control-xl);
+  --spacing-checkbox-sm: var(--size-checkbox-box-sm);
+  --spacing-checkbox-md: var(--size-checkbox-box-md);
+  --spacing-list-label: var(--size-list-label-min);
+  --spacing-segment-item: var(--size-segment-item);
+  --spacing-hairline: var(--size-hairline);
+  --spacing-gnb: var(--layout-gnb-width);
+  --spacing-today: var(--layout-today-width);
+  --spacing-timetable: var(--layout-timetable-width);
+  --spacing-panel-gap: var(--layout-panel-gap);
+  --spacing-hour: var(--layout-hour-height);
+
+  /* Border width */
+  --border-width-checkbox: var(--size-checkbox-border);
+
+  /* Radius */
+  --radius-none: var(--radius-none);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-2xl: var(--radius-2xl);
+  --radius-full: var(--radius-full);
+  --radius-segment: var(--radius-segment);
+
+  /* Shadow */
+  --shadow-xlarge: var(--shadow-xlarge);
+  --shadow-segment-active: var(--shadow-segment-active), var(--shadow-segment-inner);
+  --shadow-segment-highlight: var(--shadow-segment-highlight);
+  --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
+
+  /* Font family */
+  --font-sans: var(--font-pretendard);
+  --font-caption: var(--font-noto-sans);
+}
+
+/* ── 텍스트 스타일 (Figma Text Style 이름 기준) ── */
+@utility typo-headline {
+  font-family: var(--font-pretendard);
+  font-size: var(--headline-medium-size);
+  line-height: var(--headline-medium-line-height);
+  letter-spacing: var(--headline-medium-tracking);
+}
+@utility typo-body2 {
+  font-family: var(--font-pretendard);
+  font-size: var(--body2-medium-size);
+  line-height: var(--body2-medium-line-height);
+  letter-spacing: var(--body2-medium-tracking);
+}
+@utility typo-label1 {
+  font-family: var(--font-pretendard);
+  font-size: var(--label1-size);
+  line-height: var(--label1-line-height);
+  letter-spacing: var(--label1-tracking);
+  font-feature-settings: "ss10" 1, "lnum" 1, "pnum" 1;
+}
+@utility typo-label2 {
+  font-family: var(--font-pretendard);
+  font-size: var(--label2-size);
+  line-height: var(--label2-line-height);
+  letter-spacing: var(--label2-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-caption1 {
+  font-family: var(--font-noto-sans);
+  font-size: var(--caption1-size);
+  line-height: var(--caption1-line-height);
+  letter-spacing: var(--caption1-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-caption2 {
+  font-family: var(--font-noto-sans);
+  font-size: var(--caption2-size);
+  line-height: var(--caption2-line-height);
+  letter-spacing: var(--caption2-tracking);
+}
+
+/*
+ * Essential/Interaction 레이어
+ * 요소 위에 label-normal 색 레이어를 덮고 상태에 따라 투명도만 바꾼다.
+ * 부모에 relative가 필요하다. 레이어 크기를 바꾸려면 --interaction-inset을 덮어쓴다.
+ */
+@utility interaction {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: var(--interaction-inset, 0);
+    border-radius: var(--interaction-radius, inherit);
+    background: var(--interaction-color, var(--label-normal));
+    opacity: var(--opacity-0);
+    pointer-events: none;
+    transition: opacity 120ms ease-out;
+  }
+  &:hover::after {
+    opacity: var(--interaction-hover);
+  }
+  &:focus-visible::after {
+    opacity: var(--interaction-focused);
+  }
+  &:active::after {
+    opacity: var(--interaction-pressed);
+  }
+  &:disabled::after,
+  &[aria-disabled="true"]::after {
+    opacity: var(--opacity-0);
+  }
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background-alternative);
+  color: var(--label-normal);
+  font-family: var(--font-pretendard);
+  -webkit-font-smoothing: antialiased;
+}
