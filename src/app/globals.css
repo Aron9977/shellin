@@ -77,6 +77,19 @@
   --spacing-timetable: var(--layout-timetable-width);
   --spacing-panel-gap: var(--layout-panel-gap);
   --spacing-hour: var(--layout-hour-height);
+  --spacing-favorite-top: var(--space-favorite-top);
+  --spacing-timeblock-x: var(--space-timeblock-x);
+  --spacing-timeblock-y: var(--space-timeblock-y);
+  --spacing-timeblock-bar: var(--size-timeblock-bar);
+  --spacing-timeblock-glow: var(--size-timeblock-glow);
+  --spacing-icon-2xs: var(--size-icon-2xs);
+  --spacing-row-drop-y: var(--space-row-drop-y);
+  --spacing-task-input-outer-y: var(--space-task-input-outer-y);
+  --spacing-day-label: var(--size-day-label);
+  --spacing-day-label-gap: var(--space-day-label-gap);
+
+  --color-line-strong: var(--line-strong);
+  --color-timecell-border: var(--timecell-border);
 
   /* Border width */
   --border-width-checkbox: var(--size-checkbox-border);
@@ -89,12 +102,16 @@
   --radius-2xl: var(--radius-2xl);
   --radius-full: var(--radius-full);
   --radius-segment: var(--radius-segment);
+  --radius-task-input: var(--radius-task-input);
+  --radius-day-badge: var(--radius-day-badge);
 
   /* Shadow */
   --shadow-xlarge: var(--shadow-xlarge);
   --shadow-segment-active: var(--shadow-segment-active), var(--shadow-segment-inner);
   --shadow-segment-highlight: var(--shadow-segment-highlight);
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
+  --shadow-large: var(--shadow-large);
+  --shadow-task-input: var(--shadow-task-input), var(--shadow-task-input-inner);
 
   /* Font family */
   --font-sans: var(--font-pretendard);
@@ -159,13 +176,16 @@
     pointer-events: none;
     transition: opacity 120ms ease-out;
   }
-  &:hover::after {
+  &:hover::after,
+  &[data-interaction="hover"]::after {
     opacity: var(--interaction-hover);
   }
-  &:focus-visible::after {
+  &:focus-visible::after,
+  &[data-interaction="focused"]::after {
     opacity: var(--interaction-focused);
   }
-  &:active::after {
+  &:active::after,
+  &[data-interaction="pressed"]::after {
     opacity: var(--interaction-pressed);
   }
   &:disabled::after,

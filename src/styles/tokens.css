@@ -161,6 +161,44 @@
   --shadow-floated: 0 1.333px 1.333px #1717170f, 0 2.667px 2px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
 
+  /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
+  --line-strong: #6b747c85;
+  --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;
+  --space-favorite-top: 7px;
+
+  /* Timeblock */
+  --space-timeblock-x: 10px;
+  --space-timeblock-y: 6px;
+  --size-timeblock-bar: 2px;
+  --size-timeblock-glow: 60px;
+  --space-timeblock-glow-bottom: -28px;
+  --space-timeblock-glow-right: -30px;
+  --space-timeblock-edge-x: 3.5px;
+  --size-icon-2xs: 12px;
+
+  /* Inbox Row / Today Row */
+  --space-row-drop-y: 10px;
+  --space-inbox-focus-x: -3px;
+
+  /* Task Input */
+  --space-task-input-outer-y: 10px;
+  --radius-task-input: 24px;
+  --shadow-task-input: 0 10px 7.5px #1717171a, 0 24px 19px #1717171f;
+  --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
+
+  /* Time Cell */
+  --timecell-border: #272c2d;
+  --size-timecell-border: 0.5px;
+  --size-timecell-guide: 1.143px;
+
+  /* Day Label */
+  --size-day-label: 20px;
+  --space-day-label-gap: 1px;
+  --radius-day-badge: 6px;
+  --space-day-label-active-inset: -1px -3px -3px -5px;
+  --blur-day-label-active: 12px;
+  --caption1-medium-tracking: -0.024em;
+
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
   --layout-home-height: 960px;

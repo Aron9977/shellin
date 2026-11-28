@@ -14,6 +14,8 @@ type ListCellProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   trailingContent?: ReactNode;
   /** 제목 글자 스타일 덮어쓰기 (완료 일정의 취소선 등) */
   labelClassName?: string;
+  /** false면 자체 hover/pressed 레이어를 끈다. 부모가 상태 표시를 맡을 때 쓴다. */
+  interactive?: boolean;
 };
 
 export function ListCell({
@@ -22,14 +24,15 @@ export function ListCell({
   leadingContent,
   trailingContent,
   labelClassName,
+  interactive = true,
   className,
   ...rest
 }: ListCellProps) {
   return (
     <div
       className={cn(
-        "interaction flex w-full min-w-0 items-start gap-xs rounded-md px-xs py-2xs",
-        "[--interaction-inset:0_var(--space-sm)]",
+        "relative flex w-full min-w-0 items-start gap-xs rounded-md px-xs py-2xs",
+        interactive && "interaction [--interaction-inset:0_var(--space-sm)]",
         className,
       )}
       {...rest}
@@ -43,8 +46,9 @@ export function ListCell({
             <div className="flex min-h-list-label w-full items-center gap-xs">
               <p
                 className={cn(
-                  "min-w-0 flex-1 break-words typo-label1 font-medium text-label-normal",
-                  labelClassName,
+                  "min-w-0 flex-1 break-words typo-label1",
+                  // 덮어쓰는 클래스가 있으면 기본 굵기·색을 빼서 충돌을 막는다
+                  labelClassName ?? "font-medium text-label-normal",
                 )}
               >
                 {label}

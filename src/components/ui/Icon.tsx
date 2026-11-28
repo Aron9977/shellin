@@ -8,7 +8,17 @@ export type IconName =
   | "star"
   | "text-button-trailing"
   | "check"
-  | "dot-horizontal";
+  | "dot-horizontal"
+  | "star-line"
+  | "star-fill-sm"
+  | "hover-trailing"
+  | "etc-fill"
+  | "plus"
+  | "plus-fill"
+  | "clock"
+  | "arrow-up"
+  | "timeblock-glow"
+  | "timeblock-edge";
 
 type IconProps = {
   name: IconName;
