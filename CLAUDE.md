@@ -40,6 +40,10 @@
 ## 작업 규칙 (PRD 8장)
 
 - **한 번에 컴포넌트 하나, 기능 하나만** 작업한다. 요청 범위를 넘는 수정은 하지 않는다.
+- **컴포넌트를 만들 때마다 스토리도 같이 만든다.** 컴포넌트 옆에 `이름.stories.tsx`를 둔다.
+  - 스토리 제목(`title`)은 Figma 컴포넌트 이름과 같게 한다. 예: `Icon Button`, `List Cell`, `Check box`
+  - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
+  - 스토리 하나는 Figma variant 하나다. 예: `Variant=Assistive`, `State=In Progress`
 - **토큰 규칙** (자세한 내용은 아래 "토큰" 장)
   - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일 하나로 관리한다.
   - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.
@@ -84,6 +88,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `npm run dev`: 개발 서버 (http://localhost:3000). 확인 페이지: `/components` 공용 컴포넌트, `/ui/product` 제품 컴포넌트, `/tokens` 토큰 견본
 - `npm run build`: 프로덕션 빌드와 타입 검사. 개발 서버가 켜진 채로 돌리면 개발 서버의 `.next`가 깨지니 개발 서버를 끄고 돌린다.
 - `npm run lint`: ESLint
+- `npm run storybook`: Storybook (http://localhost:6006). 앱과 같은 토큰 CSS를 쓴다. 툴바 Theme에서 Dark(기본)와 Light를 바꾼다.
 
 ## 파일 위치
 

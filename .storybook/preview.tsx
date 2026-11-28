@@ -1,0 +1,60 @@
+import type { Preview } from "@storybook/nextjs-vite";
+import { useEffect } from "react";
+// 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
+import "../src/app/globals.css";
+
+/**
+ * 테마: 앱 기본과 같이 Dark. 툴바의 Theme에서 Light로 바꾼다.
+ * semantic.css가 <html data-theme>에 따라 값을 바꾸므로 같은 방식으로 전환한다.
+ */
+const preview: Preview = {
+  globalTypes: {
+    theme: {
+      description: "Semantic Color 모드",
+      toolbar: {
+        title: "Theme",
+        icon: "mirror",
+        items: [
+          { value: "dark", title: "Dark" },
+          { value: "light", title: "Light" },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    theme: "dark",
+  },
+  decorators: [
+    (Story, context) => {
+      const theme = context.globals.theme === "light" ? "light" : "dark";
+      useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+      }, [theme]);
+      return (
+        <div data-theme={theme} className="min-h-dvh bg-background-normal p-xl text-label-normal">
+          <Story />
+        </div>
+      );
+    },
+  ],
+  parameters: {
+    // 배경은 테마(background/normal)가 정한다
+    backgrounds: { disable: true },
+    layout: "fullscreen",
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+    a11y: {
+      // 'todo' - show a11y violations in the test UI only
+      // 'error' - fail CI on a11y violations
+      // 'off' - skip a11y checks entirely
+      test: "todo",
+    },
+  },
+};
+
+export default preview;
