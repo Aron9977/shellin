@@ -1,6 +1,6 @@
 /*
  * 컴포넌트 값 — Figma 변수(Atomic / Scale / Semantic)에 없는 값
- * 텍스트 스타일, 그림자(Effect), 컴포넌트 고정 크기, 레이아웃 치수처럼
+ * 그림자(Effect), 컴포넌트 고정 크기, 레이아웃 치수처럼
  * Figma에서 변수가 아니라 스타일이나 고정 값으로 들어간 것들이다.
  * 색·간격·라운드·투명도는 여기 두지 않는다 → tokens/atomic.css, scale.css, semantic.css
  * 새 값을 추가하기 전에 Figma 변수로 만들 수 있는지 먼저 확인한다.
@@ -13,38 +13,6 @@
   --interaction-pressed: var(--opacity-12);
 
   /* ── Shadow / Effect ────────────────────────── */
-
-  /* ── Typography: 글꼴 ───────────────────────── */
-  --font-pretendard: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
-  --font-noto-sans: var(--font-noto-sans-loaded, "Noto Sans"), system-ui, sans-serif;
-
-  /*
-   * ── Typography: 텍스트 스타일 ─────────────────
-   * Figma letterSpacing은 % 단위 → em으로 변환 (1.45% = 0.0145em)
-   */
-  --headline-medium-size: 18px;
-  --headline-medium-line-height: 1.445;
-  --headline-medium-tracking: -0.0002em;
-
-  --body2-medium-size: 15px;
-  --body2-medium-line-height: 1.467;
-  --body2-medium-tracking: 0.0096em;
-
-  --label1-size: 14px;
-  --label1-line-height: 1.429;
-  --label1-tracking: 0.0145em;
-
-  --label2-size: 13px;
-  --label2-line-height: 1.385;
-  --label2-tracking: 0.0194em;
-
-  --caption1-size: 12px;
-  --caption1-line-height: 1.334;
-  --caption1-tracking: -0.03em;
-
-  --caption2-size: 11px;
-  --caption2-line-height: 1.273;
-  --caption2-tracking: -0.02em;
 
   /*
    * ── Size: 컴포넌트 치수 ──────────────────────
@@ -118,7 +86,6 @@
   --radius-day-badge: 6px;
   --space-day-label-active-inset: -1px -3px -3px -5px;
   --blur-day-label-active: 12px;
-  --caption1-medium-tracking: -0.024em;
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;

@@ -99,7 +99,7 @@ function ListItem({
         className="flex-1"
         label={title}
         caption={type === "today" ? caption : undefined}
-        labelClassName={completed ? "font-normal text-label-alternative line-through" : undefined}
+        labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
         leadingContent={
           type === "today" ? (
             <Checkbox
@@ -187,7 +187,7 @@ function TimeblockItem({
       <div className="relative flex h-full min-w-0 flex-1 flex-col">
         <p
           className={cn(
-            "w-full break-words typo-caption1 font-normal",
+            "w-full break-words typo-caption-1-tabular-regular",
             completed ? "text-label-alternative" : "text-label-normal",
           )}
         >
@@ -196,7 +196,7 @@ function TimeblockItem({
         <div className="flex w-full items-center gap-3xs">
           {favorite && <Icon name="star-fill-sm" className="size-icon-2xs" />}
           {caption && (
-            <p className="whitespace-nowrap typo-caption1 font-normal text-label-alternative">
+            <p className="whitespace-nowrap typo-caption-1-tabular-regular text-label-alternative">
               {caption}
             </p>
           )}

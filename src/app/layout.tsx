@@ -6,7 +6,7 @@ import "./globals.css";
 const notoSans = Noto_Sans({
   variable: "--font-noto-sans-loaded",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {

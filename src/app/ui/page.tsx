@@ -21,7 +21,7 @@ const NEXT_STATE: Record<CheckboxState, CheckboxState> = {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-sm">
-      <h2 className="typo-label2 font-medium text-label-alternative">{title}</h2>
+      <h2 className="typo-label-2-medium text-label-alternative">{title}</h2>
       <div className="flex flex-wrap items-center gap-xl rounded-lg bg-background-normal p-xl">
         {children}
       </div>
@@ -35,7 +35,7 @@ export default function UiPage() {
 
   return (
     <main className="mx-auto flex max-w-timetable flex-col gap-2xl p-2xl">
-      <h1 className="typo-headline font-medium text-label-strong">공용 컴포넌트</h1>
+      <h1 className="typo-headline-medium text-label-strong">공용 컴포넌트</h1>
 
       <Section title="Icon Button">
         <IconButton variant="secondary" label="이전" icon={<Icon name="chevron-left" />} />
@@ -97,7 +97,7 @@ export default function UiPage() {
             }
             labelClassName={
               rowState === "checked"
-                ? "font-normal text-label-alternative line-through"
+                ? "typo-label-1-regular text-label-alternative line-through"
                 : undefined
             }
             trailingContent={
@@ -107,7 +107,7 @@ export default function UiPage() {
           <ListCell
             label="클라이언트 피드백 반영"
             caption="11:15–12:30 · 수정 요청 3건 반영"
-            labelClassName="font-normal text-label-alternative line-through"
+            labelClassName="typo-label-1-regular text-label-alternative line-through"
             leadingContent={
               <Checkbox
                 tight

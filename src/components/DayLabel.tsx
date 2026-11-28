@@ -39,10 +39,10 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
       )}
       <span
         className={cn(
-          "relative flex items-center gap-day-label-gap whitespace-nowrap typo-caption1",
+          "relative flex items-center gap-day-label-gap whitespace-nowrap",
           active
-            ? "font-medium tracking-[var(--caption1-medium-tracking)] text-label-normal"
-            : "font-normal text-label-neutral",
+            ? "typo-caption-1-tabular-medium text-label-normal"
+            : "typo-caption-1-tabular-regular text-label-neutral",
         )}
       >
         <span>{date}</span>
@@ -51,7 +51,7 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
       {today && (
         <span
           className={cn(
-            "relative flex items-center justify-center p-3xs typo-caption1 font-normal text-label-alternative",
+            "relative flex items-center justify-center p-3xs typo-caption-1-tabular-regular text-label-alternative",
             active ? "rounded-day-badge" : "rounded-md",
           )}
         >

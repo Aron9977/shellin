@@ -46,16 +46,16 @@ export function ListCell({
             <div className="flex min-h-list-label w-full items-center gap-xs">
               <p
                 className={cn(
-                  "min-w-0 flex-1 break-words typo-label1",
-                  // 덮어쓰는 클래스가 있으면 기본 굵기·색을 빼서 충돌을 막는다
-                  labelClassName ?? "font-medium text-label-normal",
+                  "min-w-0 flex-1 break-words",
+                  // 덮어쓰는 클래스가 있으면 기본 글자 스타일·색을 빼서 충돌을 막는다 (Label 1/Medium)
+                  labelClassName ?? "typo-label-1-medium text-label-normal",
                 )}
               >
                 {label}
               </p>
             </div>
             {caption && (
-              <p className="w-full pb-2xs typo-caption1 font-normal text-label-alternative">
+              <p className="w-full pb-2xs typo-caption-1-tabular-regular text-label-alternative">
                 {caption}
               </p>
             )}

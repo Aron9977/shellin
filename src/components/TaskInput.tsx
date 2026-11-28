@@ -62,8 +62,8 @@ export function TaskInput({
       aria-label="일정 입력"
       className={cn(
         "h-list-label min-w-0 flex-1 truncate bg-transparent outline-none",
-        "typo-body2 font-medium text-label-normal",
-        "placeholder:font-normal placeholder:text-label-assistive",
+        "typo-body-2-medium text-label-normal",
+        "placeholder:typo-body-2-regular placeholder:text-label-assistive",
       )}
       {...rest}
     />

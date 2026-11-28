@@ -3,6 +3,7 @@
 @import "../styles/tokens/atomic.css";
 @import "../styles/tokens/scale.css";
 @import "../styles/tokens/semantic.css";
+@import "../styles/tokens/typography.css";
 @import "../styles/component-values.css";
 
 /*
@@ -134,46 +135,7 @@
   --font-caption: var(--font-noto-sans);
 }
 
-/* ── 텍스트 스타일 (Figma Text Style 이름 기준) ── */
-@utility typo-headline {
-  font-family: var(--font-pretendard);
-  font-size: var(--headline-medium-size);
-  line-height: var(--headline-medium-line-height);
-  letter-spacing: var(--headline-medium-tracking);
-}
-@utility typo-body2 {
-  font-family: var(--font-pretendard);
-  font-size: var(--body2-medium-size);
-  line-height: var(--body2-medium-line-height);
-  letter-spacing: var(--body2-medium-tracking);
-}
-@utility typo-label1 {
-  font-family: var(--font-pretendard);
-  font-size: var(--label1-size);
-  line-height: var(--label1-line-height);
-  letter-spacing: var(--label1-tracking);
-  font-feature-settings: "ss10" 1, "lnum" 1, "pnum" 1;
-}
-@utility typo-label2 {
-  font-family: var(--font-pretendard);
-  font-size: var(--label2-size);
-  line-height: var(--label2-line-height);
-  letter-spacing: var(--label2-tracking);
-  font-feature-settings: "ss10" 1;
-}
-@utility typo-caption1 {
-  font-family: var(--font-noto-sans);
-  font-size: var(--caption1-size);
-  line-height: var(--caption1-line-height);
-  letter-spacing: var(--caption1-tracking);
-  font-feature-settings: "lnum" 1, "tnum" 1;
-}
-@utility typo-caption2 {
-  font-family: var(--font-noto-sans);
-  font-size: var(--caption2-size);
-  line-height: var(--caption2-line-height);
-  letter-spacing: var(--caption2-tracking);
-}
+/* 텍스트 스타일(typo-*)은 tokens/typography.css에 있다 */
 
 /*
  * Essential/Interaction 레이어

@@ -14,7 +14,7 @@ import type { TaskStatus } from "@/types/task";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-sm">
-      <h2 className="typo-label2 font-medium text-label-alternative">{title}</h2>
+      <h2 className="typo-label-2-medium text-label-alternative">{title}</h2>
       <div className="flex flex-wrap items-start gap-xl rounded-lg bg-background-normal p-xl">
         {children}
       </div>
@@ -31,7 +31,7 @@ export default function ProductUiPage() {
 
   return (
     <main className="mx-auto flex max-w-timetable flex-col gap-2xl p-2xl">
-      <h1 className="typo-headline font-medium text-label-strong">제품 컴포넌트</h1>
+      <h1 className="typo-headline-medium text-label-strong">제품 컴포넌트</h1>
 
       <Section title="Task Item · Type=Today (Status, Interaction)">
         <div className="flex w-today flex-col">
@@ -128,7 +128,7 @@ export default function ProductUiPage() {
             onSubmit={() => {}}
           />
           {items.length > 0 && (
-            <ul className="typo-label2 text-label-alternative">
+            <ul className="typo-label-2-regular text-label-alternative">
               {items.map((item, index) => (
                 <li key={index}>Enter로 추가됨: {item}</li>
               ))}
@@ -140,7 +140,7 @@ export default function ProductUiPage() {
       <Section title="Time Cell · State (Weekend)">
         {(["default", "highlighted", "guide"] as const).map((state) => (
           <div key={state} className="flex w-today flex-col gap-2xs">
-            <span className="typo-caption1 text-label-assistive">{state}</span>
+            <span className="typo-caption-1-tabular-regular text-label-assistive">{state}</span>
             <div className="flex">
               <TimeCell state={state} />
               <TimeCell state={state} weekend />

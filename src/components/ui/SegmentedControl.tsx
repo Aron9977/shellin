@@ -61,7 +61,7 @@ export function SegmentedControl<T extends string>({
             )}
             <span
               className={cn(
-                "relative truncate typo-label2 font-medium",
+                "relative truncate typo-label-2-medium",
                 active
                   ? "text-label-normal"
                   : "text-label-alternative opacity-[var(--opacity-88)]",

@@ -41,8 +41,9 @@
 
 - **한 번에 컴포넌트 하나, 기능 하나만** 작업한다. 요청 범위를 넘는 수정은 하지 않는다.
 - **토큰 규칙** (자세한 내용은 아래 "토큰" 장)
-  - 토큰은 atomic → scale → semantic 3개 파일로 관리한다.
+  - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일 하나로 관리한다.
   - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.
+  - 글자 스타일은 typography 클래스만 쓴다.
   - 토큰은 Figma 변수가 기준이고, 필요한 토큰이 없으면 임의로 만들지 말고 먼저 물어본다.
 - 화면 작업은 Figma 링크를 기준으로 한다. 링크가 없으면 요청자에게 받는다.
   - 홈 화면: https://www.figma.com/design/NqfmBtdHshBRkSvvi82YRn/Shellin-Redesign?node-id=126-82378
@@ -102,6 +103,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 | `tokens/atomic.css` | Atomic Color (125) | 색 원본 값 | `coolneutral/20` → `--coolneutral-20: #2b2f32` |
 | `tokens/scale.css` | Scale (37) | space(px), radius(px), opacity(%) | `space/md` → `--space-md: 16px`, `opacity/88` → `--opacity-88: 88%` |
 | `tokens/semantic.css` | Semantic Color (32 × Light/Dark) | 아토믹을 `var()`로 참조. 아토믹 + opacity는 `color-mix`로 조합 | `--label-neutral: color-mix(in srgb, var(--coolneutral-90) var(--opacity-88), transparent)` |
+| `tokens/typography.css` | 텍스트 스타일 (40) | 스타일 하나 = 클래스 하나 (크기·줄 높이·자간·굵기·글꼴) | `Label 1/Medium` → `.typo-label-1-medium` |
 
 - 이름은 Figma 이름의 `/`와 공백을 `-`로 바꾼다. 예: `denotives/light brown` → `--denotives-light-brown`
 - 앱 기본은 Dark다. `<html data-theme="light">`이면 Light 값을 쓴다. 한 영역만 바꾸려면 그 요소에 `data-theme`을 붙인다.
@@ -115,6 +117,6 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - 간격: `p-xs`, `gap-2xs`, `px-sm` (`space/*`)
 - 라운드: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full` (`radius/*`)
 - 투명도: `opacity-[var(--opacity-52)]` (`opacity/*`, 값이 퍼센트라 그대로 쓴다)
-- 글자: `typo-label1 font-medium`처럼 텍스트 스타일과 굵기를 함께 쓴다 (Figma "Label 1/Medium")
+- 글자: 글자 스타일은 typography 클래스만 쓴다. Figma 스타일 이름 그대로 `typo-label-1-medium` ("Label 1/Medium"), `typo-caption-1-tabular-regular` ("Caption 1/Tabular - Regular"). `font-medium`, `text-[13px]` 같은 굵기·크기 유틸리티를 따로 쓰지 않는다.
 - 크기: `size-icon-sm`, `size-control-md`, `w-today` 등 (`component-values.css`). 필요한 크기가 없으면 먼저 묻는다.
 - 클릭할 수 있는 요소에는 `interaction` 클래스를 붙인다 (hover `opacity/5`, focus `opacity/8`, pressed `opacity/12`).

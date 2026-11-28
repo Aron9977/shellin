@@ -26,7 +26,7 @@ export function SolidButton({
       disabled={disable}
       className={cn(
         "interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg border border-line-neutral px-sm",
-        "typo-label2 font-medium whitespace-nowrap",
+        "typo-label-2-medium whitespace-nowrap",
         disable ? "cursor-not-allowed text-label-disable" : "text-label-normal",
         className,
       )}

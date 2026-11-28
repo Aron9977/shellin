@@ -1,0 +1,343 @@
+/*
+ * Typography — Figma 텍스트 스타일 40개
+ * 이름: Figma 스타일 이름을 소문자로, 공백·"/"·" - "를 "-"로 바꾼다.
+ *   예: Label 1/Medium → typo-label-1-medium, Caption 1/Tabular - Regular → typo-caption-1-tabular-regular
+ * 각 스타일은 --이름(font 단축 속성)과 --이름-tracking(자간) 두 변수, typo-이름 유틸리티 하나로 만든다.
+ * 줄 높이: Figma %를 배수로 (142.9% → 1.429). 자간: Figma %를 em으로 (1.45% → 0.0145em).
+ * "추정" 표시: Figma에서 글꼴이 mixed로 나오고 이 파일에서 쓰는 곳이 없어, 같은 계열 스타일의 규칙
+ *   (Pretendard, Bold = SemiBold 600)으로 채웠다. Figma 스타일의 글꼴을 고치면 다시 생성한다.
+ * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
+ */
+
+:root {
+  /* 글꼴 */
+  --font-pretendard: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+  --font-noto-sans: var(--font-noto-sans-loaded, "Noto Sans"), system-ui, sans-serif;
+  /* NanumSquare Neo는 아직 프로젝트에 글꼴 파일이 없다. Display 스타일은 대체 글꼴로 보인다. */
+  --font-nanumsquare-neo: "NanumSquare Neo OTF", "NanumSquare Neo", var(--font-pretendard);
+
+  /* Display 1/Heavy */
+  --display-1-heavy: 900 60px/82px var(--font-nanumsquare-neo);
+  --display-1-heavy-tracking: -0.013em;
+  /* Display 1/Bold */
+  --display-1-bold: 800 60px/82px var(--font-nanumsquare-neo);
+  --display-1-bold-tracking: -0.013em;
+  /* Display 2/Heavy */
+  --display-2-heavy: 900 42px/60px var(--font-nanumsquare-neo);
+  --display-2-heavy-tracking: -0.015em;
+  /* Display 2/Bold */
+  --display-2-bold: 800 42px/60px var(--font-nanumsquare-neo);
+  --display-2-bold-tracking: -0.015em;
+  /* Display 3/Heavy */
+  --display-3-heavy: 900 36px/52px var(--font-nanumsquare-neo);
+  --display-3-heavy-tracking: -0.018em;
+  /* Display 3/Bold */
+  --display-3-bold: 800 36px/52px var(--font-nanumsquare-neo);
+  --display-3-bold-tracking: -0.018em;
+  /* Display4/Heavy */
+  --display4-heavy: 900 30px/45px var(--font-nanumsquare-neo);
+  --display4-heavy-tracking: -0.018em;
+  /* Display4/Bold */
+  --display4-bold: 800 30px/45px var(--font-nanumsquare-neo);
+  --display4-bold-tracking: -0.018em;
+  /* Title 1/Bold */ /* 추정: Figma 글꼴이 mixed */
+  --title-1-bold: 600 24px/1.334 var(--font-pretendard);
+  --title-1-bold-tracking: -0.023em;
+  /* Title 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  --title-1-medium: 500 24px/1.334 var(--font-pretendard);
+  --title-1-medium-tracking: -0.023em;
+  /* Title 2/Bold */ /* 추정: Figma 글꼴이 mixed */
+  --title-2-bold: 600 20px/1.4 var(--font-pretendard);
+  --title-2-bold-tracking: -0.012em;
+  /* Title 2/Medium */ /* 추정: Figma 글꼴이 mixed */
+  --title-2-medium: 500 20px/1.4 var(--font-pretendard);
+  --title-2-medium-tracking: -0.012em;
+  /* Headline/Bold */
+  --headline-bold: 600 18px/1.445 var(--font-pretendard);
+  --headline-bold-tracking: -0.0002em;
+  /* Headline/Medium */
+  --headline-medium: 500 18px/1.445 var(--font-pretendard);
+  --headline-medium-tracking: -0.0002em;
+  /* Body 1/Bold */ /* 추정: Figma 글꼴이 mixed */
+  --body-1-bold: 600 16px/1.5 var(--font-pretendard);
+  --body-1-bold-tracking: 0.0057em;
+  /* Body 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  --body-1-medium: 500 16px/1.5 var(--font-pretendard);
+  --body-1-medium-tracking: 0.0057em;
+  /* Body 1/Regular */ /* 추정: Figma 글꼴이 mixed */
+  --body-1-regular: 400 16px/1.5 var(--font-pretendard);
+  --body-1-regular-tracking: 0.0057em;
+  /* Body 2/Bold */
+  --body-2-bold: 600 15px/1.467 var(--font-pretendard);
+  --body-2-bold-tracking: 0.0096em;
+  /* Body 2/Medium */
+  --body-2-medium: 500 15px/1.467 var(--font-pretendard);
+  --body-2-medium-tracking: 0.0096em;
+  /* Body 2/Regular */
+  --body-2-regular: 400 15px/1.467 var(--font-pretendard);
+  --body-2-regular-tracking: 0.0096em;
+  /* Label 1/Bold */
+  --label-1-bold: 600 14px/1.429 var(--font-pretendard);
+  --label-1-bold-tracking: 0.0145em;
+  /* Label 1/Medium */
+  --label-1-medium: 500 14px/1.429 var(--font-pretendard);
+  --label-1-medium-tracking: 0.0145em;
+  /* Label 1/Regular */
+  --label-1-regular: 400 14px/1.429 var(--font-pretendard);
+  --label-1-regular-tracking: 0.0145em;
+  /* Label 1/Tabular - Bold */
+  --label-1-tabular-bold: 600 14px/1.429 var(--font-noto-sans);
+  --label-1-tabular-bold-tracking: -0.03em;
+  /* Label 1/Tabular - Medium */
+  --label-1-tabular-medium: 500 14px/1.429 var(--font-noto-sans);
+  --label-1-tabular-medium-tracking: -0.045em;
+  /* Label 1/Tabular - Regular */
+  --label-1-tabular-regular: 400 14px/1.429 var(--font-noto-sans);
+  --label-1-tabular-regular-tracking: -0.045em;
+  /* Label 2/Bold */
+  --label-2-bold: 600 13px/1.385 var(--font-pretendard);
+  --label-2-bold-tracking: 0.0194em;
+  /* Label 2/Medium */
+  --label-2-medium: 500 13px/1.385 var(--font-pretendard);
+  --label-2-medium-tracking: 0.0194em;
+  /* Label 2/Regular */
+  --label-2-regular: 400 13px/1.385 var(--font-pretendard);
+  --label-2-regular-tracking: 0.0194em;
+  /* Label 2/Tabular - Bold */
+  --label-2-tabular-bold: 600 13px/1.385 var(--font-pretendard);
+  --label-2-tabular-bold-tracking: -0.026em;
+  /* Label 2/Tabular - Medium */
+  --label-2-tabular-medium: 500 13px/1.385 var(--font-pretendard);
+  --label-2-tabular-medium-tracking: -0.026em;
+  /* Label 2/Tabular - Regular */
+  --label-2-tabular-regular: 400 13px/1.385 var(--font-pretendard);
+  --label-2-tabular-regular-tracking: -0.026em;
+  /* Caption 1/Bold */ /* 추정: Figma 글꼴이 mixed */
+  --caption-1-bold: 600 12px/1.334 var(--font-pretendard);
+  --caption-1-bold-tracking: 0.0252em;
+  /* Caption 1/Medium */ /* 추정: Figma 글꼴이 mixed */
+  --caption-1-medium: 500 12px/1.334 var(--font-pretendard);
+  --caption-1-medium-tracking: 0.0252em;
+  /* Caption 1/Regular */ /* 추정: Figma 글꼴이 mixed */
+  --caption-1-regular: 400 12px/1.334 var(--font-pretendard);
+  --caption-1-regular-tracking: 0.0252em;
+  /* Caption 1/Tabular - Bold */
+  --caption-1-tabular-bold: 600 12px/1.334 var(--font-noto-sans);
+  --caption-1-tabular-bold-tracking: -0.024em;
+  /* Caption 1/Tabular - Medium */
+  --caption-1-tabular-medium: 500 12px/1.334 var(--font-noto-sans);
+  --caption-1-tabular-medium-tracking: -0.024em;
+  /* Caption 1/Tabular - Regular */
+  --caption-1-tabular-regular: 400 12px/1.334 var(--font-noto-sans);
+  --caption-1-tabular-regular-tracking: -0.03em;
+  /* Caption 2/Medium */ /* 추정: Figma 글꼴이 mixed */
+  --caption-2-medium: 500 11px/1.273 var(--font-pretendard);
+  --caption-2-medium-tracking: 0.0311em;
+  /* Caption 2/Regular */
+  --caption-2-regular: 400 11px/1.273 var(--font-noto-sans);
+  --caption-2-regular-tracking: -0.02em;
+}
+
+@utility typo-display-1-heavy {
+  font: var(--display-1-heavy);
+  letter-spacing: var(--display-1-heavy-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display-1-bold {
+  font: var(--display-1-bold);
+  letter-spacing: var(--display-1-bold-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display-2-heavy {
+  font: var(--display-2-heavy);
+  letter-spacing: var(--display-2-heavy-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display-2-bold {
+  font: var(--display-2-bold);
+  letter-spacing: var(--display-2-bold-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display-3-heavy {
+  font: var(--display-3-heavy);
+  letter-spacing: var(--display-3-heavy-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display-3-bold {
+  font: var(--display-3-bold);
+  letter-spacing: var(--display-3-bold-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display4-heavy {
+  font: var(--display4-heavy);
+  letter-spacing: var(--display4-heavy-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-display4-bold {
+  font: var(--display4-bold);
+  letter-spacing: var(--display4-bold-tracking);
+  font-feature-settings: normal;
+}
+@utility typo-title-1-bold {
+  font: var(--title-1-bold);
+  letter-spacing: var(--title-1-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-title-1-medium {
+  font: var(--title-1-medium);
+  letter-spacing: var(--title-1-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-title-2-bold {
+  font: var(--title-2-bold);
+  letter-spacing: var(--title-2-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-title-2-medium {
+  font: var(--title-2-medium);
+  letter-spacing: var(--title-2-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-headline-bold {
+  font: var(--headline-bold);
+  letter-spacing: var(--headline-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-headline-medium {
+  font: var(--headline-medium);
+  letter-spacing: var(--headline-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-1-bold {
+  font: var(--body-1-bold);
+  letter-spacing: var(--body-1-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-1-medium {
+  font: var(--body-1-medium);
+  letter-spacing: var(--body-1-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-1-regular {
+  font: var(--body-1-regular);
+  letter-spacing: var(--body-1-regular-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-2-bold {
+  font: var(--body-2-bold);
+  letter-spacing: var(--body-2-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-2-medium {
+  font: var(--body-2-medium);
+  letter-spacing: var(--body-2-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-body-2-regular {
+  font: var(--body-2-regular);
+  letter-spacing: var(--body-2-regular-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-1-bold {
+  font: var(--label-1-bold);
+  letter-spacing: var(--label-1-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-1-medium {
+  font: var(--label-1-medium);
+  letter-spacing: var(--label-1-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-1-regular {
+  font: var(--label-1-regular);
+  letter-spacing: var(--label-1-regular-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-1-tabular-bold {
+  font: var(--label-1-tabular-bold);
+  letter-spacing: var(--label-1-tabular-bold-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-label-1-tabular-medium {
+  font: var(--label-1-tabular-medium);
+  letter-spacing: var(--label-1-tabular-medium-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-label-1-tabular-regular {
+  font: var(--label-1-tabular-regular);
+  letter-spacing: var(--label-1-tabular-regular-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-label-2-bold {
+  font: var(--label-2-bold);
+  letter-spacing: var(--label-2-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-2-medium {
+  font: var(--label-2-medium);
+  letter-spacing: var(--label-2-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-2-regular {
+  font: var(--label-2-regular);
+  letter-spacing: var(--label-2-regular-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-label-2-tabular-bold {
+  font: var(--label-2-tabular-bold);
+  letter-spacing: var(--label-2-tabular-bold-tracking);
+  font-feature-settings: "ss10" 1, "lnum" 1, "tnum" 1;
+}
+@utility typo-label-2-tabular-medium {
+  font: var(--label-2-tabular-medium);
+  letter-spacing: var(--label-2-tabular-medium-tracking);
+  font-feature-settings: "ss10" 1, "lnum" 1, "tnum" 1;
+}
+@utility typo-label-2-tabular-regular {
+  font: var(--label-2-tabular-regular);
+  letter-spacing: var(--label-2-tabular-regular-tracking);
+  font-feature-settings: "ss10" 1, "lnum" 1, "tnum" 1;
+}
+@utility typo-caption-1-bold {
+  font: var(--caption-1-bold);
+  letter-spacing: var(--caption-1-bold-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-caption-1-medium {
+  font: var(--caption-1-medium);
+  letter-spacing: var(--caption-1-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-caption-1-regular {
+  font: var(--caption-1-regular);
+  letter-spacing: var(--caption-1-regular-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-caption-1-tabular-bold {
+  font: var(--caption-1-tabular-bold);
+  letter-spacing: var(--caption-1-tabular-bold-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-caption-1-tabular-medium {
+  font: var(--caption-1-tabular-medium);
+  letter-spacing: var(--caption-1-tabular-medium-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-caption-1-tabular-regular {
+  font: var(--caption-1-tabular-regular);
+  letter-spacing: var(--caption-1-tabular-regular-tracking);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+@utility typo-caption-2-medium {
+  font: var(--caption-2-medium);
+  letter-spacing: var(--caption-2-medium-tracking);
+  font-feature-settings: "ss10" 1;
+}
+@utility typo-caption-2-regular {
+  font: var(--caption-2-regular);
+  letter-spacing: var(--caption-2-regular-tracking);
+  font-feature-settings: normal;
+}
+
+/* 사용 여부와 관계없이 40개 클래스를 모두 생성한다 */
+@source inline("typo-display-1-heavy typo-display-1-bold typo-display-2-heavy typo-display-2-bold typo-display-3-heavy typo-display-3-bold typo-display4-heavy typo-display4-bold typo-title-1-bold typo-title-1-medium typo-title-2-bold typo-title-2-medium typo-headline-bold typo-headline-medium typo-body-1-bold typo-body-1-medium typo-body-1-regular typo-body-2-bold typo-body-2-medium typo-body-2-regular typo-label-1-bold typo-label-1-medium typo-label-1-regular typo-label-1-tabular-bold typo-label-1-tabular-medium typo-label-1-tabular-regular typo-label-2-bold typo-label-2-medium typo-label-2-regular typo-label-2-tabular-bold typo-label-2-tabular-medium typo-label-2-tabular-regular typo-caption-1-bold typo-caption-1-medium typo-caption-1-regular typo-caption-1-tabular-bold typo-caption-1-tabular-medium typo-caption-1-tabular-regular typo-caption-2-medium typo-caption-2-regular");

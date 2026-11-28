@@ -4,8 +4,8 @@ import Link from "next/link";
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-md">
-      <h1 className="typo-headline font-medium text-label-strong">Shellin</h1>
-      <Link href="/ui" className="typo-label1 font-medium text-primary-normal">
+      <h1 className="typo-headline-medium text-label-strong">Shellin</h1>
+      <Link href="/ui" className="typo-label-1-medium text-primary-normal">
         공용 컴포넌트 보기
       </Link>
     </main>
