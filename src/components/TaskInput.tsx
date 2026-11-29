@@ -2,7 +2,6 @@
 
 import type { InputHTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "@/lib/cn";
-import { Icon } from "./ui/Icon";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 
@@ -74,7 +73,7 @@ export function TaskInput({
     <IconButton
       variant="floated"
       label="추가"
-      icon={<Icon name="arrow-up" />}
+      icon="arrow-up"
       onClick={onSubmit}
     />
   );
@@ -83,7 +82,7 @@ export function TaskInput({
     <IconButton
       variant="assistive"
       label="더하기"
-      icon={<Icon name="plus" />}
+      icon="plus"
       className="opacity-[var(--opacity-61)]"
       onClick={onAddClick}
     />
@@ -115,7 +114,7 @@ export function TaskInput({
           <IconButton
             variant="assistive"
             label="시간"
-            icon={<Icon name="clock" />}
+            icon="clock"
             className="opacity-[var(--opacity-61)]"
             onClick={onTimeClick}
           />

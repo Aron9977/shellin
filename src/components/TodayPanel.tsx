@@ -3,7 +3,6 @@
 import type { Category, Task } from "@/data/sample";
 import { dateParts } from "@/lib/schedule";
 import { TaskList } from "./TaskList";
-import { Icon } from "./ui/Icon";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { SolidButton } from "./ui/SolidButton";
@@ -46,8 +45,8 @@ export function TodayPanel({ date, today, categories, tasks, onPrev, onNext, onT
           {isToday && <span className="typo-label-1-regular text-label-alternative">오늘</span>}
         </div>
         <div className="flex items-center gap-2xs">
-          <IconButton variant="secondary" label="이전 날" icon={<Icon name="chevron-left" />} onClick={onPrev} />
-          <IconButton variant="secondary" label="다음 날" icon={<Icon name="chevron-right" />} onClick={onNext} />
+          <IconButton variant="secondary" label="이전 날" icon="arrows-left" onClick={onPrev} />
+          <IconButton variant="secondary" label="다음 날" icon="arrows-right" onClick={onNext} />
           <SolidButton disable={isToday} onClick={onToday}>
             오늘
           </SolidButton>

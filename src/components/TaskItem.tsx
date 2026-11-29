@@ -4,7 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { Checkbox, type CheckboxState } from "./ui/Checkbox";
-import { Icon, IconImage } from "./ui/Icon";
+import { Icon } from "./ui/Icon";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
@@ -116,7 +116,7 @@ function ListItem({
             <IconButton
               variant="assistive"
               label="더보기"
-              icon={<Icon name="hover-trailing" className="text-label-normal" />}
+              icon="dot-horizontal" iconClassName="text-label-normal"
               className="opacity-[var(--opacity-28)]"
             />
             {!favorite && (
@@ -184,13 +184,13 @@ function TimeblockItem({
           {title}
         </p>
         <div className="flex w-full items-center gap-3xs">
-          {favorite && <Icon name="star-fill-sm" className="size-icon-2xs text-denotives-yellow" />}
+          {favorite && <Icon name="star-fill" size={12} className="text-denotives-yellow" />}
           {caption && (
             <p className="whitespace-nowrap typo-caption-1-tabular-regular text-label-alternative">
               {caption}
             </p>
           )}
-          {status === "in_progress" && <Icon name="etc-fill" className="size-icon-2xs text-label-assistive" />}
+          {status === "in_progress" && <Icon name="etc-fill" size={12} className="text-label-assistive" />}
         </div>
       </div>
 
@@ -200,20 +200,22 @@ function TimeblockItem({
           aria-hidden
           className="pointer-events-none absolute bottom-[var(--space-timeblock-glow-bottom)] right-[var(--space-timeblock-glow-right)] size-timeblock-glow"
         >
-          <IconImage
-            name="timeblock-glow"
+          {/* 빛 번짐 이미지 (아이콘 아님, public/assets) */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- 고정 장식 이미지라 next/image 최적화가 필요 없다 */}
+          <img
+            src="/assets/timeblock-glow.svg"
+            alt=""
             className="absolute inset-[-256.67%] max-w-none opacity-[var(--opacity-52)]"
           />
         </span>
       )}
 
       {edge && (
+        // Figma Edge: 아래쪽 1px 선 (label/normal). 아이콘이 아니라 선이라 div로 그린다
         <span
           aria-hidden
-          className="absolute inset-x-[var(--space-timeblock-edge-x)] bottom-0 h-hairline"
-        >
-          <Icon name="timeblock-edge" className="size-full text-label-normal" />
-        </span>
+          className="absolute inset-x-[var(--space-timeblock-edge-x)] bottom-0 h-hairline bg-label-normal"
+        />
       )}
     </div>
   );

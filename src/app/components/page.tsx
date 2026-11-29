@@ -8,7 +8,7 @@ import { FavoriteButton } from "@/components/ui/FavoriteButton";
 import { NumberBadge } from "@/components/ui/NumberBadge";
 import { ScrollBar } from "@/components/ui/ScrollBar";
 import { TextField } from "@/components/ui/TextField";
-import { Icon } from "@/components/ui/Icon";
+import type { IconName } from "@/components/ui/Icon";
 import { IconButton, type IconButtonVariant } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -82,11 +82,11 @@ function StateHeader() {
   );
 }
 
-const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: ReactNode }[] = [
-  { variant: "assistive", figma: "Variant=Assistive", icon: <Icon name="sidebar" /> },
-  { variant: "tertiary", figma: "Variant=Tertiary", icon: <Icon name="plus" /> },
-  { variant: "secondary", figma: "Variant=Secondary", icon: <Icon name="chevron-left" /> },
-  { variant: "floated", figma: "Variant=Floated", icon: <Icon name="arrow-up" /> },
+const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: IconName }[] = [
+  { variant: "assistive", figma: "Variant=Assistive", icon: "drawer" },
+  { variant: "tertiary", figma: "Variant=Tertiary", icon: "calendar" },
+  { variant: "secondary", figma: "Variant=Secondary", icon: "arrows-left" },
+  { variant: "floated", figma: "Variant=Floated", icon: "arrow-up" },
 ];
 
 const NEXT: Record<CheckboxState, CheckboxState> = {
@@ -152,7 +152,7 @@ export default function ComponentsPage() {
         <StateRow
           label="Variant=Tertiary"
           render={(s) => (
-            <TextButton trailingIcon={<Icon name="text-button-trailing" />} {...stateProps(s)}>
+            <TextButton trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]" {...stateProps(s)}>
               업무
             </TextButton>
           )}
@@ -277,7 +277,7 @@ export default function ComponentsPage() {
           <TextField
             label="일정 검색"
             placeholder="일정을 검색하세요"
-            leadingIcon={<Icon name="search" />}
+            leadingIcon="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

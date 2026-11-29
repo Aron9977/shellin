@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Icon } from "./Icon";
+import { iconNames } from "@/icons";
 import { TextButton } from "./TextButton";
 
 /** Figma: Text Button (7:16087). Home에서 쓰는 Variant=Tertiary, Disable=False만. */
-type Args = React.ComponentProps<typeof TextButton> & { showTrailingIcon: boolean };
+type Args = React.ComponentProps<typeof TextButton>;
 
 const meta = {
   title: "Text Button",
@@ -15,14 +15,12 @@ const meta = {
       control: { type: "radio", labels: { tertiary: "Tertiary" } },
     },
     children: { name: "Text", control: "text" },
-    showTrailingIcon: { name: "Trailing Icon", control: "boolean" },
-    leadingIcon: { table: { disable: true } },
-    trailingIcon: { table: { disable: true } },
+    leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
+    trailingIcon: { name: "Trailing Icon", options: [undefined, ...iconNames], control: { type: "select" } },
+    iconClassName: { table: { disable: true } },
   },
-  args: { variant: "tertiary", children: "업무", showTrailingIcon: true },
-  render: ({ showTrailingIcon, ...args }) => (
-    <TextButton {...args} trailingIcon={showTrailingIcon ? <Icon name="text-button-trailing" /> : undefined} />
-  ),
+  // Home 카테고리 헤더: Plus_Fill, 아이콘 투명도 52%
+  args: { variant: "tertiary", children: "업무", trailingIcon: "plus-fill", iconClassName: "opacity-[var(--opacity-52)]" },
 } satisfies Meta<Args>;
 
 export default meta;

@@ -48,6 +48,9 @@
   - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일 하나로 관리한다.
   - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.
   - 글자 스타일은 typography 클래스만 쓴다.
+- **아이콘 규칙**
+  - 아이콘은 src/icons에 등록된 것만 쓴다. 이름은 Figma의 Icon/Normal 이름을 kebab-case로 바꾼 것이다.
+  - 필요한 아이콘이 없으면 Figma에서 가져와 등록한다. SVG를 컴포넌트에 직접 붙여넣지 않는다.
   - 토큰은 Figma 변수가 기준이고, 필요한 토큰이 없으면 임의로 만들지 말고 먼저 물어본다.
 - 화면 작업은 Figma 링크를 기준으로 한다. 링크가 없으면 요청자에게 받는다.
   - 홈 화면: https://www.figma.com/design/NqfmBtdHshBRkSvvi82YRn/Shellin-Redesign?node-id=126-82378
@@ -88,6 +91,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `npm run dev`: 개발 서버 (http://localhost:3000). 확인 페이지: `/components` 공용 컴포넌트, `/ui/product` 제품 컴포넌트, `/tokens` 토큰 견본
 - `npm run build`: 프로덕션 빌드와 타입 검사. 개발 서버가 켜진 채로 돌리면 개발 서버의 `.next`가 깨지니 개발 서버를 끄고 돌린다.
 - `npm run lint`: ESLint
+- `npm run icons`: `src/icons/*.svg`로 아이콘 레지스트리(`src/icons/index.ts`)를 다시 만든다. 아이콘을 추가·변경한 뒤 실행한다.
 - `npm run chromatic -- --project-token=<토큰>`: Storybook을 Chromatic에 올린다. 토큰은 커밋하지 않는다.
 - `npm run storybook`: Storybook (http://localhost:6006). 앱과 같은 토큰 CSS를 쓴다. 툴바 Theme에서 Dark(기본)와 Light를 바꾼다. 사이드바 맨 위 Foundations에서 컬러·스케일·타이포 토큰을 본다(토큰 파일을 그대로 읽어 그린다).
 
@@ -100,7 +104,8 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
 - `src/data/sample.ts`: 2단계 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 4단계에서 Supabase로 바꾼다.
 - `src/lib/schedule.ts`: 시간·날짜 계산 (타임블록 위치, "시간 · 설명" 문구)
-- `public/icons/`: Figma에서 내려받은 SVG 아이콘. 색을 빼고 모양만 남긴다(`fill="black"`). `<Icon>`이 마스크로 그리고 색은 `text-*` 시맨틱 컬러로 준다.
+- `src/icons/`: 아이콘 SVG (Figma icon 페이지 `Icon/Normal/…`, 16×16, 색은 `currentColor`). `index.ts`는 `npm run icons`로 생성하는 레지스트리다. 손으로 고치지 않는다.
+- `public/assets/`: 아이콘이 아닌 이미지 (아바타 기본 모양, 타임블록 빛 번짐)
 
 ## 토큰
 
@@ -128,4 +133,6 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - 투명도: `opacity-[var(--opacity-52)]` (`opacity/*`, 값이 퍼센트라 그대로 쓴다)
 - 글자: 글자 스타일은 typography 클래스만 쓴다. Figma 스타일 이름 그대로 `typo-label-1-medium` ("Label 1/Medium"), `typo-caption-1-tabular-regular` ("Caption 1/Tabular - Regular"). `font-medium`, `text-[13px]` 같은 굵기·크기 유틸리티를 따로 쓰지 않는다.
 - 크기: `size-icon-sm`, `size-control-md`, `w-today` 등 (`component-values.css`). 필요한 크기가 없으면 먼저 묻는다.
+- 아이콘: `<Icon name="star-fill" size={16} />`. name은 등록된 이름만, size는 12·14·16·18·20·24만 받는다. 색은 부모 글자색(`text-*`)을 따른다. 컴포넌트에는 `icon="star-fill"`처럼 이름을 넘긴다.
+  - 등록 순서: Figma icon 페이지에서 SVG를 받아 `src/icons/<이름>.svg`로 저장하고, 색을 `currentColor`로 바꾼 뒤 `npm run icons`
 - 클릭할 수 있는 요소에는 `interaction` 클래스를 붙인다 (hover `opacity/5`, focus `opacity/8`, pressed `opacity/12`).

@@ -1,5 +1,6 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "./Icon";
 
 /**
  * TextField (Figma: TextField, 21:43878)
@@ -15,8 +16,8 @@ export type TextFieldSize = "32px";
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   variant?: TextFieldVariant;
   size?: TextFieldSize;
-  /** 앞 아이콘 (Leading Icon) */
-  leadingIcon?: ReactNode;
+  /** 앞 아이콘 (Leading Icon) — 등록된 아이콘 이름 (16) */
+  leadingIcon?: IconName;
   /** 스크린리더용 이름. placeholder만으로는 부족할 때 */
   label?: string;
 };
@@ -36,11 +37,11 @@ export function TextField({
       className={cn(
         // Figma 테두리는 안쪽(stroke INSIDE)이라 높이에 더해지지 않는다 → border 대신 inset ring
         "relative flex w-full items-center gap-xs rounded-md ring-1 ring-line-neutral ring-inset pt-2xs pb-2xs pl-xs pr-sm",
-        "text-label-alternative [&>[aria-hidden]]:size-icon-sm",
+        "text-label-alternative",
         className,
       )}
     >
-      {leadingIcon}
+      {leadingIcon && <Icon name={leadingIcon} size={16} />}
       <input
         aria-label={label}
         className={cn(

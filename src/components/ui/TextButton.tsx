@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "./Icon";
 
 /**
  * Text Button (Figma: Text Button, 7:16087)
@@ -12,13 +13,17 @@ export type TextButtonVariant = "tertiary";
 
 type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: TextButtonVariant;
-  leadingIcon?: ReactNode;
-  trailingIcon?: ReactNode;
+  /** 등록된 아이콘 이름 (14) */
+  leadingIcon?: IconName;
+  trailingIcon?: IconName;
+  /** 아이콘에만 줄 클래스 (예: Home 카테고리 헤더의 + 아이콘 투명도 52%) */
+  iconClassName?: string;
 };
 
 export function TextButton({
   leadingIcon,
   trailingIcon,
+  iconClassName,
   className,
   children,
   type = "button",
@@ -31,15 +36,15 @@ export function TextButton({
       type={type}
       className={cn(
         "interaction inline-flex shrink-0 items-center justify-center gap-text-button-gap whitespace-nowrap rounded-md py-3xs",
-        "typo-label-1-bold text-label-neutral [&>[aria-hidden]]:size-icon-xs",
+        "typo-label-1-bold text-label-neutral",
         "[--interaction-inset:0_calc(-1*var(--space-text-button-interaction-x))]",
         className,
       )}
       {...rest}
     >
-      {leadingIcon}
+      {leadingIcon && <Icon name={leadingIcon} size={14} className={iconClassName} />}
       {children}
-      {trailingIcon}
+      {trailingIcon && <Icon name={trailingIcon} size={14} className={iconClassName} />}
     </button>
   );
 }

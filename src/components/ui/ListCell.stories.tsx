@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Checkbox, type CheckboxState } from "./Checkbox";
-import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
 
@@ -58,7 +57,7 @@ const meta = {
         leadingContent={leading === "none" ? undefined : <Checkbox label="상태" state={leading} />}
         trailingContent={
           trailing === "star" ? (
-            <IconButton variant="assistive" label="중요" icon={<Icon name="star" className="text-denotives-yellow" />} />
+            <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
           ) : undefined
         }
       />

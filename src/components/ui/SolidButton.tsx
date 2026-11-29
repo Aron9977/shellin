@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "./Icon";
 
 /**
  * Solid Button (Figma: Solid Button, 7:14245)
@@ -16,8 +17,9 @@ type SolidButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"
   variant?: SolidButtonVariant;
   size?: SolidButtonSize;
   disable?: boolean;
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
+  /** 등록된 아이콘 이름 (14) */
+  leftIcon?: IconName;
+  rightIcon?: IconName;
 };
 
 export function SolidButton({
@@ -39,7 +41,7 @@ export function SolidButton({
       disabled={disable}
       className={cn(
         "interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg border border-line-neutral px-sm",
-        "typo-label-2-medium whitespace-nowrap [&>[aria-hidden]]:size-icon-xs",
+        "typo-label-2-medium whitespace-nowrap",
         disable
           ? "cursor-not-allowed text-label-disable"
           : "text-label-neutral backdrop-blur-[var(--blur-chrome)]",
@@ -47,9 +49,9 @@ export function SolidButton({
       )}
       {...rest}
     >
-      {leftIcon}
+      {leftIcon && <Icon name={leftIcon} size={14} />}
       {children}
-      {rightIcon}
+      {rightIcon && <Icon name={rightIcon} size={14} />}
     </button>
   );
 }

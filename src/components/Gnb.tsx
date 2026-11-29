@@ -7,7 +7,6 @@ import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
 import { Divider } from "./ui/Divider";
-import { Icon } from "./ui/Icon";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -45,17 +44,17 @@ export function Gnb({ inbox, focusedId, className }: GnbProps) {
         <div className="flex flex-col items-center gap-5xl">
           <Avatar />
           <div className="flex flex-col items-center gap-2xl">
-            <IconButton variant="tertiary" label="캘린더" icon={<Icon name="calendar" />} />
-            <IconButton variant="tertiary" label="보기" icon={<Icon name="grid" />} />
-            <IconButton variant="tertiary" label="설정" icon={<Icon name="setting" />} />
+            <IconButton variant="tertiary" label="캘린더" icon="calendar" />
+            <IconButton variant="tertiary" label="보기" icon="grid" />
+            <IconButton variant="tertiary" label="설정" icon="setting" />
             {/* Figma에 설정 아이콘이 두 번 놓여 있다 */}
-            <IconButton variant="tertiary" label="설정" icon={<Icon name="setting" />} />
+            <IconButton variant="tertiary" label="설정" icon="setting" />
           </div>
         </div>
         <IconButton
           variant="tertiary"
           label="도움말"
-          icon={<Icon name="question" />}
+          icon="question"
           className="opacity-[var(--opacity-52)]"
         />
       </nav>
@@ -78,7 +77,7 @@ export function Gnb({ inbox, focusedId, className }: GnbProps) {
           <IconButton
             variant="assistive"
             label="패널 접기"
-            icon={<Icon name="sidebar" />}
+            icon="drawer"
             className="opacity-[var(--opacity-61)]"
           />
         </header>
@@ -87,14 +86,14 @@ export function Gnb({ inbox, focusedId, className }: GnbProps) {
           <TextField
             label="일정 검색"
             placeholder="일정을 검색하세요"
-            leadingIcon={<Icon name="search" />}
+            leadingIcon="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <IconButton
             variant="assistive"
             label="중요 일정만"
-            icon={<Icon name="star-line" />}
+            icon="star"
             className="opacity-[var(--opacity-61)]"
           />
         </div>

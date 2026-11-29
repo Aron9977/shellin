@@ -1,5 +1,4 @@
 import { cn } from "@/lib/cn";
-import { Icon } from "./Icon";
 
 /**
  * Avatar (Figma: Avatar, 4:188)
@@ -31,7 +30,17 @@ export function Avatar({ src, alt = "", className }: AvatarProps) {
         // eslint-disable-next-line @next/next/no-img-element -- 사용자 사진 주소가 정해지지 않아 일반 img로 둔다
         <img src={src} alt={alt} className="size-full object-cover" />
       ) : (
-        <Icon name="avatar-figure" className="size-control-md text-label-assistive" />
+        // Resource/Figure (Picture=Default): 아이콘이 아니라 이미지라 public/assets에 둔다. 모양만 마스크로 쓰고 색은 label/assistive
+        <span
+          aria-hidden
+          className="size-control-md bg-label-assistive"
+          style={{
+            maskImage: "url(/assets/avatar-figure.svg)",
+            WebkitMaskImage: "url(/assets/avatar-figure.svg)",
+            maskSize: "100% 100%",
+            WebkitMaskSize: "100% 100%",
+          }}
+        />
       )}
     </span>
   );

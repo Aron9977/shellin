@@ -7,7 +7,6 @@ import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
 import { Divider } from "./ui/Divider";
-import { Icon } from "./ui/Icon";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { SolidButton } from "./ui/SolidButton";
@@ -107,14 +106,14 @@ export function TimeTable({
           <div className="flex items-center gap-xs">
             <h2 className="typo-headline-medium text-label-strong">{dateParts(weekStart).month}월</h2>
             <div className="flex items-center gap-2xs">
-              <IconButton variant="secondary" label="이전 주" icon={<Icon name="chevron-left" />} onClick={onPrevWeek} />
-              <IconButton variant="secondary" label="다음 주" icon={<Icon name="chevron-right" />} onClick={onNextWeek} />
+              <IconButton variant="secondary" label="이전 주" icon="arrows-left" onClick={onPrevWeek} />
+              <IconButton variant="secondary" label="다음 주" icon="arrows-right" onClick={onNextWeek} />
               <SolidButton onClick={onToday}>오늘</SolidButton>
             </div>
           </div>
           <div className="flex items-center gap-2xs">
-            <SolidButton rightIcon={<Icon name="mini-arrow-down" />}>주</SolidButton>
-            <IconButton variant="secondary" label="날짜 선택" icon={<Icon name="calendar" />} />
+            <SolidButton rightIcon="mini-arrow-down">주</SolidButton>
+            <IconButton variant="secondary" label="날짜 선택" icon="calendar" />
           </div>
         </div>
 

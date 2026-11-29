@@ -39,7 +39,7 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
           className,
         )}
       >
-        <Icon name="plus-fill" className="size-icon-2xs text-label-assistive" />
+        <Icon name="plus-fill" size={12} className="text-label-assistive" />
       </div>
     );
   }

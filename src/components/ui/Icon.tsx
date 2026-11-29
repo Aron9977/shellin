@@ -1,65 +1,41 @@
 import { cn } from "@/lib/cn";
+import { icons, type IconName } from "@/icons";
 
-/** public/icons 에 있는 Figma 아이콘 이름 */
-export type IconName =
-  | "chevron-left"
-  | "chevron-right"
-  | "sidebar"
-  | "star"
-  | "text-button-trailing"
-  | "check"
-  | "dot-horizontal"
-  | "star-line"
-  | "star-fill-sm"
-  | "hover-trailing"
-  | "etc-fill"
-  | "plus"
-  | "plus-fill"
-  | "clock"
-  | "arrow-up"
-  | "timeblock-glow"
-  | "timeblock-edge"
-  | "avatar-figure"
-  | "search"
-  | "calendar"
-  | "grid"
-  | "setting"
-  | "question"
-  | "mini-arrow-down";
+export type { IconName } from "@/icons";
+
+/**
+ * Icon — src/icons에 등록된 아이콘만 그린다 (Figma Icon/Normal/…)
+ * 원본 SVG는 16×16, 색은 currentColor라 부모 글자색(text-* 시맨틱 컬러)을 따른다.
+ * size는 아이콘 크기 토큰이 있는 값만 받는다.
+ */
+export type IconSize = 12 | 14 | 16 | 18 | 20 | 24;
+
+const SIZE_CLASS: Record<IconSize, string> = {
+  12: "size-icon-2xs",
+  14: "size-icon-xs",
+  16: "size-icon-sm",
+  18: "size-icon-md",
+  20: "size-icon-lg",
+  24: "size-icon-xl",
+};
 
 type IconProps = {
   name: IconName;
-  /** 크기(size-icon-*)와 색(text-*) 유틸리티. 색을 주지 않으면 부모 글자색을 따른다. */
+  size?: IconSize;
+  /** 색(text-*)·투명도 등. 크기는 size로 정한다 */
   className?: string;
 };
 
-/**
- * Figma에서 내려받은 SVG 아이콘.
- * SVG에서 색을 빼고 모양만 마스크로 써서, 색은 시맨틱 컬러(text-*)로 정한다.
- * 장식용이라 스크린리더에서는 숨긴다.
- */
-export function Icon({ name, className }: IconProps) {
-  const url = `url(/icons/${name}.svg)`;
+export function Icon({ name, size = 16, className }: IconProps) {
+  const icon = icons[name];
   return (
-    <span
+    <svg
       aria-hidden
-      className={cn("block shrink-0 bg-current", className)}
-      style={{
-        maskImage: url,
-        WebkitMaskImage: url,
-        maskSize: "100% 100%",
-        WebkitMaskSize: "100% 100%",
-        maskRepeat: "no-repeat",
-        WebkitMaskRepeat: "no-repeat",
-      }}
+      focusable="false"
+      viewBox={icon.viewBox}
+      fill="none"
+      className={cn("block shrink-0", SIZE_CLASS[size], className)}
+      dangerouslySetInnerHTML={{ __html: icon.body }}
     />
-  );
-}
-
-/** 흐림 효과처럼 모양이 아니라 그림 자체인 에셋 (timeblock-glow) */
-export function IconImage({ name, className }: IconProps) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- 고정 크기 SVG라 next/image 최적화가 필요 없다
-    <img src={`/icons/${name}.svg`} alt="" aria-hidden className={cn("block shrink-0", className)} />
   );
 }

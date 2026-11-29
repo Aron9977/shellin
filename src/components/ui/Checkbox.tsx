@@ -58,10 +58,10 @@ export function Checkbox({
           <span className="absolute inset-0 rounded-sm bg-primary-normal opacity-[var(--opacity-52)]" />
         )}
         {state === "checked" && (
-          <Icon name="check" className="relative size-icon-xs text-static-white" />
+          <Icon name="check" size={14} className="relative text-static-white" />
         )}
         {state === "in-progress" && (
-          <Icon name="dot-horizontal" className="relative size-icon-xs text-static-white" />
+          <Icon name="dot-horizontal" size={14} className="relative text-static-white" />
         )}
       </span>
     </button>

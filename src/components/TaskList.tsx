@@ -4,7 +4,6 @@ import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
-import { Icon } from "./ui/Icon";
 import { TextButton } from "./ui/TextButton";
 
 /**
@@ -29,7 +28,7 @@ export function TaskList({ categories, tasks, onAddClick }: TaskListProps) {
           <section key={category.id} className="flex flex-col">
             <header className="flex py-2xs pl-2xs">
               <TextButton
-                trailingIcon={<Icon name="text-button-trailing" />}
+                trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
                 onClick={() => onAddClick?.(category.id)}
                 aria-label={`${category.name}에 일정 추가`}
               >

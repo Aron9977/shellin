@@ -1,13 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
-import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 
 /**
  * Favorite Button (Figma: Favorite Button, 42:77505)
  * variant 속성: Active = True | False, Size = Small
  *   Icon Button(Assistive) 안에 별 아이콘 18
- *   Active=True: Star_Fill, denotives/yellow
- *   Active=False: Star(외곽선), label/alternative
+ *   Active=True: Icon/Normal/Star_Fill (star-fill), denotives/yellow
+ *   Active=False: Icon/Normal/Star (star), label/alternative
  */
 export type FavoriteButtonSize = "small";
 
@@ -23,13 +22,8 @@ export function FavoriteButton({ active = false, size: _size, ...rest }: Favorit
       variant="assistive"
       label={active ? "중요 표시 해제" : "중요 표시"}
       aria-pressed={active}
-      icon={
-        active ? (
-          <Icon name="star" className="text-denotives-yellow" />
-        ) : (
-          <Icon name="star-line" className="text-label-alternative" />
-        )
-      }
+      icon={active ? "star-fill" : "star"}
+      iconClassName={active ? "text-denotives-yellow" : "text-label-alternative"}
       {...rest}
     />
   );
