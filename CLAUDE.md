@@ -88,6 +88,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `npm run dev`: 개발 서버 (http://localhost:3000). 확인 페이지: `/components` 공용 컴포넌트, `/ui/product` 제품 컴포넌트, `/tokens` 토큰 견본
 - `npm run build`: 프로덕션 빌드와 타입 검사. 개발 서버가 켜진 채로 돌리면 개발 서버의 `.next`가 깨지니 개발 서버를 끄고 돌린다.
 - `npm run lint`: ESLint
+- `npm run chromatic -- --project-token=<토큰>`: Storybook을 Chromatic에 올린다. 토큰은 커밋하지 않는다.
 - `npm run storybook`: Storybook (http://localhost:6006). 앱과 같은 토큰 CSS를 쓴다. 툴바 Theme에서 Dark(기본)와 Light를 바꾼다. 사이드바 맨 위 Foundations에서 컬러·스케일·타이포 토큰을 본다(토큰 파일을 그대로 읽어 그린다).
 
 ## 파일 위치
