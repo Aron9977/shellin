@@ -99,7 +99,7 @@ function ListItem({
         interactive={false}
         className="flex-1"
         label={title}
-        caption={type === "today" ? caption : undefined}
+        caption={caption}
         labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
         leadingContent={
           type === "today" ? (

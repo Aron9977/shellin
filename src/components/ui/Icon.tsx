@@ -20,7 +20,12 @@ export type IconName =
   | "timeblock-glow"
   | "timeblock-edge"
   | "avatar-figure"
-  | "search";
+  | "search"
+  | "calendar"
+  | "grid"
+  | "setting"
+  | "question"
+  | "mini-arrow-down";
 
 type IconProps = {
   name: IconName;

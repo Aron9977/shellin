@@ -1,13 +1,28 @@
-import Link from "next/link";
+import { Gnb } from "@/components/Gnb";
+import { TimeTable } from "@/components/TimeTable";
+import { TodayPanel } from "@/components/TodayPanel";
+import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, WEEK_START } from "@/data/sample";
 
-// 홈 화면은 2단계(정적 화면)에서 만든다. 지금은 공용 컴포넌트 페이지로 안내만 한다.
+/**
+ * Home (Figma: Home 126:82378)
+ * GNB · Today Panel · Time Table을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
+ * 2단계(정적 화면): 가짜 데이터로 조립한다. 동작과 저장은 3~5단계에서 붙인다.
+ */
 export default function Home() {
+  const inbox = SAMPLE_TASKS.filter((t) => !t.date);
+  const todayTasks = SAMPLE_TASKS.filter((t) => t.date === TODAY);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-md">
-      <h1 className="typo-headline-medium text-label-strong">Shellin</h1>
-      <Link href="/components" className="typo-label-1-medium text-primary-normal">
-        공용 컴포넌트 보기
-      </Link>
+    <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
+      <Gnb inbox={inbox} focusedId={inbox[0]?.id} />
+      <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
+      <TimeTable
+        weekStart={WEEK_START}
+        today={TODAY}
+        categories={CATEGORIES}
+        tasks={SAMPLE_TASKS}
+        now={SAMPLE_NOW}
+      />
     </main>
   );
 }

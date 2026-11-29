@@ -94,6 +94,7 @@
   --spacing-timetable: var(--layout-timetable-width);
   --spacing-panel-gap: var(--layout-panel-gap);
   --spacing-hour: var(--layout-hour-height);
+  --spacing-time-axis: var(--layout-time-axis-width);
   --spacing-favorite-top: var(--space-favorite-top);
   --spacing-timeblock-bar: var(--size-timeblock-bar);
   --spacing-timeblock-glow: var(--size-timeblock-glow);

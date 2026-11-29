@@ -97,7 +97,9 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/styles/component-values.css`: Figma 변수가 아닌 값 (텍스트 스타일, 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
 - `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon). Figma Home에서 쓰는 variant만 만든다.
-- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)
+- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
+- `src/data/sample.ts`: 2단계 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 4단계에서 Supabase로 바꾼다.
+- `src/lib/schedule.ts`: 시간·날짜 계산 (타임블록 위치, "시간 · 설명" 문구)
 - `public/icons/`: Figma에서 내려받은 SVG 아이콘. 색을 빼고 모양만 남긴다(`fill="black"`). `<Icon>`이 마스크로 그리고 색은 `text-*` 시맨틱 컬러로 준다.
 
 ## 토큰
