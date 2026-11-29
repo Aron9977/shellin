@@ -1,14 +1,19 @@
 /*
- * Scale — Figma 변수 컬렉션 "Scale" (37개: space, opacity, radius)
- * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: space/md → --space-md
+ * Scale — Figma 변수 컬렉션 "Scale" (41개: space, opacity, radius)
+ * 이름: Figma 이름의 "/"를 "-"로 바꾼다. 예: space/md → --space-md, space/10 → --space-10
+ * 그룹 안에서는 값이 작은 순서로 적는다.
  * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
  */
 
 :root {
   /* space: Figma 값(px) */
+  --space-1: 1px;
   --space-3xs: 2px;
+  --space-3: 3px;
   --space-2xs: 4px;
+  --space-6: 6px;
   --space-xs: 8px;
+  --space-10: 10px;
   --space-sm: 12px;
   --space-md: 16px;
   --space-lg: 20px;

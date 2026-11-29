@@ -55,6 +55,10 @@
   --color-transparent: transparent;
 
   /* Space (p-*, m-*, gap-*) */
+  --spacing-1: var(--space-1);
+  --spacing-3: var(--space-3);
+  --spacing-6: var(--space-6);
+  --spacing-10: var(--space-10);
   --spacing-3xs: var(--space-3xs);
   --spacing-2xs: var(--space-2xs);
   --spacing-xs: var(--space-xs);
