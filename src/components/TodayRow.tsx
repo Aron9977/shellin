@@ -34,7 +34,7 @@ export function TodayRow({ variant = "default", children, className }: TodayRowP
     return (
       <div
         className={cn(
-          "flex w-full items-center justify-center overflow-clip rounded-md bg-fill-alternative py-row-drop-y",
+          "flex w-full items-center justify-center overflow-clip rounded-md bg-fill-alternative py-10",
           className,
         )}
       >

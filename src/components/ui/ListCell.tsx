@@ -37,7 +37,7 @@ export function ListCell({
       )}
       {...rest}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-list-cell-gap">
+      <div className="flex min-w-0 flex-1 items-start gap-6">
         {leadingContent && (
           <div className="flex shrink-0 items-start pt-2xs">{leadingContent}</div>
         )}

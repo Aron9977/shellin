@@ -25,7 +25,7 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
   return (
     <div
       className={cn(
-        "interaction flex h-day-label items-center gap-day-label-gap pl-hairline",
+        "interaction flex h-day-label items-center gap-1 pl-1",
         "[--interaction-inset:calc(-1*var(--space-3xs))] [--interaction-radius:var(--radius-md)]",
         className,
       )}
@@ -40,7 +40,7 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
       )}
       <span
         className={cn(
-          "relative flex items-center gap-day-label-gap whitespace-nowrap",
+          "relative flex items-center gap-1 whitespace-nowrap",
           active
             ? "typo-caption-1-tabular-medium text-label-normal"
             : "typo-caption-1-tabular-regular text-label-neutral",

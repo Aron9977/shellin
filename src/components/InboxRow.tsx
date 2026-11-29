@@ -35,7 +35,7 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
     return (
       <div
         className={cn(
-          "flex w-full items-center justify-center rounded-md bg-fill-alternative py-row-drop-y",
+          "flex w-full items-center justify-center rounded-md bg-fill-alternative py-10",
           className,
         )}
       >
@@ -55,7 +55,7 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
       {variant === "focused" && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 inset-x-[var(--space-inbox-focus-x)] overflow-clip rounded-lg bg-fill-alternative opacity-[var(--opacity-61)]"
+          className="pointer-events-none absolute inset-y-0 inset-x-[calc(-1*var(--space-3))] overflow-clip rounded-lg bg-fill-alternative opacity-[var(--opacity-61)]"
         />
       )}
       {children}

@@ -73,14 +73,8 @@
   --spacing-6xl: var(--space-6xl);
   --spacing-7xl: var(--space-7xl);
   --spacing-text-button-gap: var(--space-text-button-gap);
-  --spacing-list-cell-gap: var(--space-list-cell-gap);
-  --spacing-text-button-gap-lg: var(--space-text-button-gap-lg);
-  --spacing-text-button-assistive-y: var(--space-text-button-assistive-y);
-  --spacing-segment-x: var(--space-segment-padding-x);
-  --spacing-segment-gap: var(--space-segment-gap);
   --spacing-scrollbar: var(--size-scrollbar);
   --spacing-scrollbar-thumb: var(--size-scrollbar-thumb);
-  --spacing-scrollbar-pad: var(--space-scrollbar-pad);
 
   /* Size (size-*, w-*, h-*, min-h-*) */
   --spacing-icon-xs: var(--size-icon-xs);
@@ -101,15 +95,10 @@
   --spacing-panel-gap: var(--layout-panel-gap);
   --spacing-hour: var(--layout-hour-height);
   --spacing-favorite-top: var(--space-favorite-top);
-  --spacing-timeblock-x: var(--space-timeblock-x);
-  --spacing-timeblock-y: var(--space-timeblock-y);
   --spacing-timeblock-bar: var(--size-timeblock-bar);
   --spacing-timeblock-glow: var(--size-timeblock-glow);
   --spacing-icon-2xs: var(--size-icon-2xs);
-  --spacing-row-drop-y: var(--space-row-drop-y);
-  --spacing-task-input-outer-y: var(--space-task-input-outer-y);
   --spacing-day-label: var(--size-day-label);
-  --spacing-day-label-gap: var(--space-day-label-gap);
 
   --color-timecell-border: var(--timecell-border);
 

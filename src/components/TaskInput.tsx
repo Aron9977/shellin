@@ -91,7 +91,7 @@ export function TaskInput({
 
   if (!expanded) {
     return (
-      <div className={cn("w-full px-xs py-task-input-outer-y", className)}>
+      <div className={cn("w-full px-xs py-10", className)}>
         <div className="relative flex w-full items-center gap-xs rounded-task-input bg-fill-disable py-2xs pl-md pr-2xs shadow-task-input">
           {addButton}
           {input}
@@ -108,7 +108,7 @@ export function TaskInput({
         className,
       )}
     >
-      <div className="flex w-full items-start py-hairline">{input}</div>
+      <div className="flex w-full items-start py-1">{input}</div>
       <div className="flex w-full items-end justify-between">
         <div className="flex items-center gap-sm pb-2xs">
           {addButton}

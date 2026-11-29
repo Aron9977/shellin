@@ -44,7 +44,7 @@ export function TextField({
       <input
         aria-label={label}
         className={cn(
-          "min-w-0 flex-1 truncate bg-transparent py-hairline outline-none",
+          "min-w-0 flex-1 truncate bg-transparent py-1 outline-none",
           "typo-label-1-regular text-label-normal placeholder:text-label-assistive",
         )}
         {...rest}

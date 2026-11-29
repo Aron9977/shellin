@@ -24,7 +24,7 @@ export function ScrollBar({ percent = "75%", className }: ScrollBarProps) {
   return (
     <div
       aria-hidden
-      className={cn("flex h-full w-scrollbar shrink-0 items-center justify-center p-scrollbar-pad", className)}
+      className={cn("flex h-full w-scrollbar shrink-0 items-center justify-center p-3", className)}
     >
       <div className="relative flex h-full w-scrollbar-thumb items-center">
         <span

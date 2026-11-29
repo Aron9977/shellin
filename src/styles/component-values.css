@@ -34,11 +34,7 @@
 
   /* Figma에 토큰 없이 고정 값으로 들어간 간격 */
   --space-text-button-gap: 5px;
-  --space-text-button-gap-lg: 6px;
-  --space-text-button-assistive-y: 3px;
   --space-text-button-interaction-x: 3.5px;
-  --space-list-cell-gap: 6px;
-  --space-segment-padding-x: 10px;
   --radius-segment: 10px;
 
   /* 세그먼트 컨트롤 활성 항목 그림자 (Figma 고정 값) */
@@ -52,15 +48,12 @@
   /* Solid Button 배경 흐림 (Figma 효과 스타일 iOS/Materials/Chrome) */
   --blur-chrome: 64px;
   /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */
-  --space-segment-gap: 3px;
 
   /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
   --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;
   --space-favorite-top: 7px;
 
   /* Timeblock */
-  --space-timeblock-x: 10px;
-  --space-timeblock-y: 6px;
   --size-timeblock-bar: 2px;
   --size-timeblock-glow: 60px;
   --space-timeblock-glow-bottom: -28px;
@@ -69,11 +62,8 @@
   --size-icon-2xs: 12px;
 
   /* Inbox Row / Today Row */
-  --space-row-drop-y: 10px;
-  --space-inbox-focus-x: -3px;
 
   /* Task Input */
-  --space-task-input-outer-y: 10px;
   --radius-task-input: 24px;
   --shadow-task-input: 0 10px 7.5px #1717171a, 0 24px 19px #1717171f;
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
@@ -85,7 +75,6 @@
 
   /* Day Label */
   --size-day-label: 20px;
-  --space-day-label-gap: 1px;
   --radius-day-badge: 6px;
   --space-day-label-active-inset: -1px -3px -3px -5px;
   --blur-day-label-active: 12px;
@@ -93,7 +82,6 @@
   /* Scroll Bar (Figma Size=Small 고정 값) */
   --size-scrollbar: 9px;
   --size-scrollbar-thumb: 3px;
-  --space-scrollbar-pad: 3px;
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;

@@ -160,7 +160,7 @@ function TimeblockItem({
       data-interaction={interaction}
       style={{ ...style, ["--task-color" as string]: color }}
       className={cn(
-        "interaction relative flex h-full items-start overflow-clip rounded-sm bg-background-normal px-timeblock-x py-timeblock-y",
+        "interaction relative flex h-full items-start overflow-clip rounded-sm bg-background-normal px-10 py-6",
         "[--interaction-radius:var(--radius-sm)]",
         completed && "opacity-[var(--opacity-52)]",
         className,
