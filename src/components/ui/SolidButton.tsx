@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
  * Solid Button (Figma: Solid Button, 7:14245)
@@ -17,24 +17,28 @@ type SolidButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"
   variant?: SolidButtonVariant;
   size?: SolidButtonSize;
   disable?: boolean;
-  /** 등록된 아이콘 이름 (14) */
-  leftIcon?: IconName;
-  rightIcon?: IconName;
+  /** Figma "Leading Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
+  leadingIcon?: IconName;
+  /** Figma "Trailing Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
+  trailingIcon?: IconName;
 };
+
+/** Size별 아이콘 크기 (Figma: Large 16, Medium 15, Small 14). Home은 Small만 쓴다 */
+const ICON_SIZE: Record<SolidButtonSize, IconSize> = { small: 14 };
 
 export function SolidButton({
   disable = false,
-  leftIcon,
-  rightIcon,
+  leadingIcon,
+  trailingIcon,
   className,
   children,
   type = "button",
   variant: _variant,
-  size: _size,
+  size = "small",
   ...rest
 }: SolidButtonProps) {
   void _variant;
-  void _size;
+  const iconSize = ICON_SIZE[size];
   return (
     <button
       type={type}
@@ -49,9 +53,9 @@ export function SolidButton({
       )}
       {...rest}
     >
-      {leftIcon && <Icon name={leftIcon} size={14} />}
+      {leadingIcon && <Icon name={leadingIcon} size={iconSize} />}
       {children}
-      {rightIcon && <Icon name={rightIcon} size={14} />}
+      {trailingIcon && <Icon name={trailingIcon} size={iconSize} />}
     </button>
   );
 }

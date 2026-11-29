@@ -112,7 +112,7 @@ export function TimeTable({
             </div>
           </div>
           <div className="flex items-center gap-2xs">
-            <SolidButton rightIcon="mini-arrow-down">주</SolidButton>
+            <SolidButton trailingIcon="mini-arrow-down">주</SolidButton>
             <IconButton variant="secondary" label="날짜 선택" icon="calendar" />
           </div>
         </div>

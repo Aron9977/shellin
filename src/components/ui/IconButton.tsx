@@ -11,9 +11,9 @@ export type IconButtonVariant = "assistive" | "tertiary" | "secondary" | "floate
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   variant?: IconButtonVariant;
-  /** 등록된 아이콘 이름 (src/icons). 크기와 기본 색은 variant가 정한다 */
+  /** Figma "Icon" — 등록된 아이콘 이름 (필수). 크기와 색은 variant가 정하고, 아이콘은 버튼 글자색을 상속한다 */
   icon: IconName;
-  /** 아이콘 색을 바꿀 때 (예: text-denotives-yellow) */
+  /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Button의 text-denotives-yellow) */
   iconClassName?: string;
   /** 스크린리더용 이름 (아이콘만 있으므로 필수) */
   label: string;
@@ -62,10 +62,10 @@ export function IconButton({
     <button
       type={type}
       aria-label={label}
-      className={cn("interaction inline-flex shrink-0 items-center justify-center", v.className, className)}
+      className={cn("interaction inline-flex shrink-0 items-center justify-center", v.className, v.color, className)}
       {...rest}
     >
-      <Icon name={icon} size={v.icon} className={iconClassName ?? v.color} />
+      <Icon name={icon} size={v.icon} className={iconClassName} />
     </button>
   );
 }

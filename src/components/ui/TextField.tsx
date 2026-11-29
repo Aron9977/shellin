@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
  * TextField (Figma: TextField, 21:43878)
@@ -16,22 +16,24 @@ export type TextFieldSize = "32px";
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   variant?: TextFieldVariant;
   size?: TextFieldSize;
-  /** 앞 아이콘 (Leading Icon) — 등록된 아이콘 이름 (16) */
+  /** Figma "Leading Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다. 색은 label/alternative를 상속 */
   leadingIcon?: IconName;
   /** 스크린리더용 이름. placeholder만으로는 부족할 때 */
   label?: string;
 };
+
+/** Size별 아이콘 크기 (Figma: 40px·32px 모두 16) */
+const ICON_SIZE: Record<TextFieldSize, IconSize> = { "32px": 16 };
 
 export function TextField({
   leadingIcon,
   label,
   className,
   variant: _variant,
-  size: _size,
+  size = "32px",
   ...rest
 }: TextFieldProps) {
   void _variant;
-  void _size;
   return (
     <label
       className={cn(
@@ -41,7 +43,7 @@ export function TextField({
         className,
       )}
     >
-      {leadingIcon && <Icon name={leadingIcon} size={16} />}
+      {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} />}
       <input
         aria-label={label}
         className={cn(

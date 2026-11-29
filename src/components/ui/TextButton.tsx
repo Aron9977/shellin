@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
  * Text Button (Figma: Text Button, 7:16087)
@@ -13,12 +13,16 @@ export type TextButtonVariant = "tertiary";
 
 type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: TextButtonVariant;
-  /** 등록된 아이콘 이름 (14) */
+  /** Figma "Leading Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
   leadingIcon?: IconName;
+  /** Figma "Trailing Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
   trailingIcon?: IconName;
   /** 아이콘에만 줄 클래스 (예: Home 카테고리 헤더의 + 아이콘 투명도 52%) */
   iconClassName?: string;
 };
+
+/** Variant별 아이콘 크기 (Figma: Primary·Secondary 16, Tertiary·Assistive·Underlined 14). Home은 Tertiary만 쓴다 */
+const ICON_SIZE: Record<TextButtonVariant, IconSize> = { tertiary: 14 };
 
 export function TextButton({
   leadingIcon,
@@ -27,10 +31,10 @@ export function TextButton({
   className,
   children,
   type = "button",
-  variant: _variant,
+  variant = "tertiary",
   ...rest
 }: TextButtonProps) {
-  void _variant;
+  const iconSize = ICON_SIZE[variant];
   return (
     <button
       type={type}
@@ -42,9 +46,9 @@ export function TextButton({
       )}
       {...rest}
     >
-      {leadingIcon && <Icon name={leadingIcon} size={14} className={iconClassName} />}
+      {leadingIcon && <Icon name={leadingIcon} size={iconSize} className={iconClassName} />}
       {children}
-      {trailingIcon && <Icon name={trailingIcon} size={14} className={iconClassName} />}
+      {trailingIcon && <Icon name={trailingIcon} size={iconSize} className={iconClassName} />}
     </button>
   );
 }
