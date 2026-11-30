@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="368" height="947" viewBox="0 0 368 947" preserveAspectRatio="none">
+  <!-- Figma GNB > Gradient > Rectangle 2 (방사형, #26292b → #0b0c0c). Figma gradientTransform을 그대로 옮긴 값. 투명도(61%·74%)는 코드에서 준다 -->
+  <defs>
+    <radialGradient id="gnb-gradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-637.150 1389.417 -652.853 -174.923 590.673 -363.446)">
+      <stop offset="0" stop-color="#26292b"/>
+      <stop offset="1" stop-color="#0b0c0c"/>
+    </radialGradient>
+  </defs>
+  <rect width="368" height="947" fill="url(#gnb-gradient)"/>
+</svg>

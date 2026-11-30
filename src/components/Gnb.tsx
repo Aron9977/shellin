@@ -30,7 +30,7 @@ import { TextField } from "./ui/TextField";
  *   GNB 아이콘 메뉴, Divider, Inbox
  *   Inbox > Input Area > Background: 목록 아래 64px를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
  *   값은 component-values.css (--gnb-glow-*, --gnb-fade)
- * GNB 바깥 그림자는 아직 넣지 않았다.
+ * GNB 바깥 그림자: Shadow/Xlarge
  */
 type GnbProps = {
   /** 인박스 일정 (date가 없는 일정). 새로 추가한 일정이 맨 위 */
@@ -90,18 +90,16 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
     <aside
       data-scrolled={scrolled}
       className={[
-        "relative isolate flex h-full w-gnb shrink-0 overflow-clip rounded-2xl bg-background-elevated",
+        "relative isolate flex h-full w-gnb shrink-0 overflow-clip rounded-2xl bg-background-elevated shadow-xlarge",
         className,
       ].join(" ")}
     >
       {/* Gradient: 패널 배경 위, 내용 아래 (-z). 누르는 것은 막지 않는다 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[var(--opacity-74)]">
-        {/* Rectangle 2: 큰 회전 타원 방사형 그라디언트 */}
-        <span
-          className="absolute top-[-38.4%] left-[160.5%] h-[var(--size-gnb-glow-h)] w-[var(--size-gnb-glow-w)] -translate-1/2 rotate-[var(--gnb-glow-rotate)] opacity-[var(--opacity-61)] bg-[radial-gradient(closest-side,var(--gnb-glow-from),var(--gnb-glow-to))]"
-        />
+        {/* Rectangle 2: 방사형 그라디언트 (Figma 값을 옮긴 SVG를 GNB 크기로 늘림) */}
+        <span className="absolute inset-0 bg-[url(/assets/gnb-gradient.svg)] bg-[length:100%_100%] opacity-[var(--opacity-61)]" />
         {/* Rectangle 1: 오른쪽 위 흐린 빛 */}
-        <span className="absolute top-0 right-0 h-[var(--size-gnb-glow-rect-h)] w-[var(--size-gnb-glow-rect-w)] bg-fill-alternative opacity-[var(--opacity-52)] blur-[var(--blur-gnb-glow-rect)]" />
+        <span className="absolute top-0 right-0 h-[var(--size-gnb-glow-rect-h)] w-[var(--size-gnb-glow-rect-w)] rounded-tr-2xl bg-fill-alternative opacity-[var(--opacity-52)] blur-[var(--blur-gnb-glow-rect)]" />
       </div>
 
       {/* 아이콘 메뉴 */}

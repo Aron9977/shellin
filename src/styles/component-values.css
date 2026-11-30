@@ -139,16 +139,12 @@
   --size-scrollbar-thumb: 3px;
 
   /*
-   * GNB 그라디언트 (Figma GNB > Gradient, 투명도 74%). 색은 변수 연결 없는 Figma 값
-   * Rectangle 2: 방사형 #26292b → #0b0c0c, 61%. Figma 그라디언트 핸들을 옮기면
-   *   중심이 GNB 오른쪽 위 바깥(가로 160.5%, 세로 -38.4%)인 1527×676 반지름 타원, 114.7° 회전
-   * Rectangle 1: 오른쪽 위 266×63, fill/alternative, 52%, 레이어 흐림 57 → blur 28.5px
+   * GNB 그라디언트 (Figma GNB > Gradient, 투명도 74%)
+   * Rectangle 2: 방사형 #26292b → #0b0c0c, 61% → public/assets/gnb-gradient.svg
+   *   Figma 방사형은 GNB 가로·세로 비율대로 늘어나 축이 비스듬한 타원이라 CSS radial-gradient로는 같은 모양이 안 나온다.
+   *   Figma gradientTransform을 SVG에 그대로 옮기고 GNB 크기로 늘려 깐다.
+   * Rectangle 1: 오른쪽 위 266×63(오른쪽 위 모서리 20), fill/alternative, 52%, 레이어 흐림 57 → blur 28.5px
    */
-  --gnb-glow-from: #26292b;
-  --gnb-glow-to: #0b0c0c;
-  --size-gnb-glow-w: 3054px;
-  --size-gnb-glow-h: 1352px;
-  --gnb-glow-rotate: 114.7deg;
   --size-gnb-glow-rect-w: 266px;
   --size-gnb-glow-rect-h: 63px;
   --blur-gnb-glow-rect: 28.5px;
