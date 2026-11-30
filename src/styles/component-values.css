@@ -46,8 +46,30 @@
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
-  /* Icon Button Floated의 Gradient 레이어 (Figma 고정 값, 토큰 연결 없음). Figma 그라데이션 핸들을 CSS 각도·위치로 옮겼다 */
-  --gradient-floated: linear-gradient(166.5deg, #066d4f00 9.7%, #00443078 144.4%);
+  /*
+   * Multiple Gradient, Direction=Bottom (Figma 234:93793) — Icon Button Floated 맨 아래 레이어
+   * Figma: Background(denotives/violet) 위에 Color(denotives/skyblue)를 Gradient 알파 마스크로 덮는다.
+   * 마스크 알파(위 100% → 아래 0%, 16단계)를 skyblue의 투명도로 옮겼다. 배경 violet은 bg-denotives-violet으로 깐다.
+   */
+  --multiple-gradient-bottom: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--denotives-skyblue) 100%, transparent) 0%,
+    color-mix(in srgb, var(--denotives-skyblue) 97.9%, transparent) 4.7%,
+    color-mix(in srgb, var(--denotives-skyblue) 95.6%, transparent) 8.9%,
+    color-mix(in srgb, var(--denotives-skyblue) 93%, transparent) 12.8%,
+    color-mix(in srgb, var(--denotives-skyblue) 89.9%, transparent) 16.56%,
+    color-mix(in srgb, var(--denotives-skyblue) 86.3%, transparent) 20.37%,
+    color-mix(in srgb, var(--denotives-skyblue) 82.1%, transparent) 24.4%,
+    color-mix(in srgb, var(--denotives-skyblue) 77.1%, transparent) 28.83%,
+    color-mix(in srgb, var(--denotives-skyblue) 71.4%, transparent) 33.84%,
+    color-mix(in srgb, var(--denotives-skyblue) 64.7%, transparent) 39.6%,
+    color-mix(in srgb, var(--denotives-skyblue) 57%, transparent) 46.3%,
+    color-mix(in srgb, var(--denotives-skyblue) 48.2%, transparent) 54.1%,
+    color-mix(in srgb, var(--denotives-skyblue) 38.2%, transparent) 63.2%,
+    color-mix(in srgb, var(--denotives-skyblue) 26.9%, transparent) 73.76%,
+    color-mix(in srgb, var(--denotives-skyblue) 14.2%, transparent) 85.97%,
+    color-mix(in srgb, var(--denotives-skyblue) 0%, transparent) 100%
+  );
   /* Solid Button 배경 흐림 (Figma 효과 스타일 iOS/Materials/Chrome) */
   --blur-chrome: 64px;
   /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */

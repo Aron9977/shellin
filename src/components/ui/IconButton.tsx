@@ -49,11 +49,11 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
     icon: 16,
     color: "text-label-neutral",
   },
-  // Figma 레이어 → 코드
+  // Figma 레이어 → 코드 (아래에서 위 순서)
   //   Variant=Floated (프레임): 32×32 원(radius/full), 배경 primary/normal, 그림자 → <button> + shadow-floated
-  //   Icon: 16, static/white → <Icon>
-  //   Interaction: 버튼과 같은 32×32 원, 색 label/normal → interaction 레이어(::after), inset 0, 라운드 상속
-  //   Gradient: 맨 위 32×32 원형 그라데이션 → 아래 <span> (--gradient-floated). Figma처럼 Icon·Interaction보다 위
+  //   Multiple Gradient (Direction=Bottom): 32×32 원, violet 위에 skyblue가 위→아래로 사라짐 → 아래 <span>
+  //   Icon: 16, static/white → <Icon> (그라데이션 위에 오도록 relative)
+  //   Interaction: 버튼과 같은 32×32 원, 색 label/normal → interaction 레이어(::after, 맨 위), inset 0, 라운드 상속
   floated: {
     className:
       "size-control-md rounded-full bg-primary-normal shadow-floated [--interaction-color:var(--label-normal)]",
@@ -79,13 +79,13 @@ export function IconButton({
       className={cn("interaction inline-flex shrink-0 items-center justify-center", v.className, v.color, className)}
       {...rest}
     >
-      <Icon name={icon} size={v.icon} className={iconClassName} />
       {variant === "floated" && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-10 rounded-full bg-[image:var(--gradient-floated)]"
+          className="pointer-events-none absolute inset-0 overflow-clip rounded-full bg-denotives-violet bg-[image:var(--multiple-gradient-bottom)]"
         />
       )}
+      <Icon name={icon} size={v.icon} className={cn(variant === "floated" && "relative", iconClassName)} />
     </button>
   );
 }
