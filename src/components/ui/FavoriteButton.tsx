@@ -9,7 +9,7 @@ import { IconButton } from "./IconButton";
  * variant 속성: Active = True | False, Size = Small
  *   Icon Button(Assistive) 안에 별 아이콘 18
  *   Active=True: Icon/Normal/Star_Fill (star-fill), denotives/yellow, 투명도 100%
- *   Active=False: Icon/Normal/Star (star), label/alternative, 컴포넌트 투명도 61% (opacity/61)
+ *   Active=False: Icon/Normal/Star (star), label/neutral, 컴포넌트 투명도 61% (opacity/61)
  * 누를 때마다 Active가 True ↔ False로 바뀌고 그 상태로 남는다.
  *   active를 주지 않으면 버튼이 스스로 상태를 기억한다 (처음 값은 defaultActive).
  *   active를 주면 바깥에서 정한 값을 따른다 (예: 일정의 is_starred). 이때는 onActiveChange로 바꾼다.
@@ -53,7 +53,7 @@ export function FavoriteButton({
       label={active ? "중요 표시 해제" : "중요 표시"}
       aria-pressed={active}
       icon={active ? "star-fill" : "star"}
-      iconClassName={active ? "text-denotives-yellow" : "text-label-alternative"}
+      iconClassName={active ? "text-denotives-yellow" : "text-label-neutral"}
       onClick={handleClick}
       className={cn(!active && "opacity-[var(--opacity-61)]", className)}
       {...rest}
