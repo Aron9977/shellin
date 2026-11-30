@@ -21,7 +21,11 @@ import { IconButton } from "./ui/IconButton";
  *   공통: 배경 fill/disable, 라운드 24, 그림자 Shadow/Xlarge + 안쪽 그림자
  *   속도와 곡선: --duration-task-input, --ease-task-input
  * +, 시계 버튼이 하는 일은 아직 정하지 않았다 (PRD 5장). 지금은 onClick만 받는다.
- * Figma의 빛 번짐(Shadow·Highlight·Gradient 타원)은 장식이라 넣지 않았다.
+ * Figma 빛 번짐 레이어
+ *   Shadow: Background 뒤 타원(inverse/label, 흐림). Collapsed는 위쪽 가운데 52%, Expanded는 아래쪽으로 넓게 97%
+ *   Highlight: 보내기 버튼 가운데 청록 타원 35%(흐림). Expanded는 버튼 뒤, Collapsed는 버튼 위 (Figma 레이어 순서)
+ *   Gradient 타원은 아직 넣지 않았다.
+ *   값은 component-values.css (--blur-task-input-*, --size-task-input-highlight, --color-task-input-highlight)
  */
 export type TaskInputState = "expanded" | "collapsed";
 
@@ -92,7 +96,7 @@ export function TaskInput({
       onFocus={() => setFocused(true)}
       onBlur={handleBlur}
       className={cn(
-        "group w-full transition-[padding]",
+        "group isolate w-full transition-[padding]",
         MOTION,
         "px-xs py-10 data-[state=expanded]:p-0",
         className,
@@ -108,6 +112,18 @@ export function TaskInput({
           "group-data-[state=expanded]:h-[calc(var(--space-xs)*2+var(--size-list-label-min)+var(--size-control-md))]",
         )}
       >
+        {/* Shadow: Field 배경 뒤 (-z), 바깥 wrapper가 isolate라 패널 배경보다는 위 */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute -z-10 rounded-full bg-inverse-label blur-[var(--blur-task-input-shadow)]",
+            "transition-[left,top,width,height,opacity]",
+            MOTION,
+            "top-0 left-[26.1%] h-[65%] w-[43.6%] opacity-[var(--opacity-52)]",
+            "group-data-[state=expanded]:top-[25%] group-data-[state=expanded]:left-[7.4%] group-data-[state=expanded]:h-[75%] group-data-[state=expanded]:w-[80.9%] group-data-[state=expanded]:opacity-[var(--opacity-97)]",
+          )}
+        />
+
         {/* Resource/Text: 입력 */}
         <input
           ref={setInputRef}
@@ -161,15 +177,24 @@ export function TaskInput({
           </div>
         </div>
 
-        {/* 보내기 (Icon Button Floated) */}
+        {/* 보내기 (Icon Button Floated) + Highlight */}
         <div
           className={cn(
-            "absolute right-2xs bottom-2xs transition-[right,bottom]",
+            "absolute isolate right-2xs bottom-2xs transition-[right,bottom]",
             MOTION,
             "group-data-[state=expanded]:right-xs group-data-[state=expanded]:bottom-xs",
           )}
         >
           <IconButton variant="floated" label="추가" icon="arrow-up" onClick={onSubmit} />
+          {/* Highlight: 버튼 가운데. Collapsed는 버튼 위, Expanded는 버튼 뒤 */}
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute top-1/2 left-1/2 size-[var(--size-task-input-highlight)] -translate-1/2 rounded-full",
+              "bg-[var(--color-task-input-highlight)] opacity-[var(--opacity-35)] blur-[var(--blur-task-input-highlight)]",
+              "z-10 group-data-[state=expanded]:-z-10",
+            )}
+          />
         </div>
       </div>
     </div>

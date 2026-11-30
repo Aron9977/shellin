@@ -95,6 +95,16 @@
   /* Collapsed ↔ Expanded 전환 시간과 곡선 (Figma 값 없음, 코드에서 정함) */
   --duration-task-input: 320ms;
   --ease-task-input: cubic-bezier(0.22, 1, 0.36, 1);
+  /*
+   * Task Input 빛 번짐 레이어 (Figma 고정 값). 레이어 흐림은 Figma 값의 절반을 CSS blur로 쓴다 (Figma CSS 변환과 같음)
+   * Shadow: 타원, inverse/label, 레이어 흐림 64 → blur 32px. Collapsed 52%, Expanded 97%
+   *   위치는 Field 대비 비율: Collapsed x 26.1%·위 0·너비 43.6%·높이 65% / Expanded x 7.4%·위 25%·너비 80.9%·높이 75%
+   * Highlight: 23×23 타원, #80d6bd(변수 연결 없음) 35%, 레이어 흐림 34 → blur 17px, 보내기 버튼 가운데
+   */
+  --blur-task-input-shadow: 32px;
+  --blur-task-input-highlight: 17px;
+  --size-task-input-highlight: 23px;
+  --color-task-input-highlight: #80d6bd;
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */
