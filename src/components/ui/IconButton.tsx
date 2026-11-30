@@ -53,7 +53,7 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
   //   Variant=Floated (프레임): 32×32 원(radius/full), 배경 primary/normal, 그림자 → <button> + shadow-floated
   //   Icon: 16, static/white → <Icon>
   //   Interaction: 버튼과 같은 32×32 원, 색 label/normal → interaction 레이어(::after), inset 0, 라운드 상속
-  //   Gradient: 맨 위 원형 그라데이션. 색이 토큰에 연결돼 있지 않아 아직 넣지 않았다
+  //   Gradient: 맨 위 32×32 원형 그라데이션 → 아래 <span> (--gradient-floated). Figma처럼 Icon·Interaction보다 위
   floated: {
     className:
       "size-control-md rounded-full bg-primary-normal shadow-floated [--interaction-color:var(--label-normal)]",
@@ -80,6 +80,12 @@ export function IconButton({
       {...rest}
     >
       <Icon name={icon} size={v.icon} className={iconClassName} />
+      {variant === "floated" && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 rounded-full bg-[image:var(--gradient-floated)]"
+        />
+      )}
     </button>
   );
 }

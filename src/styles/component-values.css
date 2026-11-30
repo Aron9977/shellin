@@ -46,6 +46,8 @@
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
+  /* Icon Button Floated의 Gradient 레이어 (Figma 고정 값, 토큰 연결 없음). Figma 그라데이션 핸들을 CSS 각도·위치로 옮겼다 */
+  --gradient-floated: linear-gradient(166.5deg, #066d4f00 9.7%, #00443078 144.4%);
   /* Solid Button 배경 흐림 (Figma 효과 스타일 iOS/Materials/Chrome) */
   --blur-chrome: 64px;
   /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */
