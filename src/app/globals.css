@@ -131,8 +131,8 @@
   --shadow-segment-active: var(--shadow-segment-active), var(--shadow-segment-inner);
   --shadow-segment-highlight: var(--shadow-segment-highlight);
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
-  /* Task Input: Figma Shadow/Xlarge + 안쪽 그림자 */
-  --shadow-task-input: var(--shadow-xlarge), var(--shadow-task-input-inner);
+  /* Task Input Background 레이어의 안쪽 그림자 (바깥 Shadow/Xlarge는 Field에 shadow-xlarge) */
+  --shadow-task-input-inner: var(--shadow-task-input-inner);
 
   /* Font family */
   --font-sans: var(--font-pretendard);

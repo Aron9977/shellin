@@ -113,6 +113,14 @@
   --blur-task-input-gradient: 82px;
   --size-task-input-gradient-collapsed: 237px;
   --size-task-input-gradient-expanded: 167px;
+  /*
+   * Background > Ellipse 10: Collapsed에만 있는 배경 안쪽 빛. 156×106 타원, #d9d9d9(변수 연결 없음) 35%,
+   *   레이어 흐림 234 → blur 117px. Background 모양으로 잘림. 가운데는 Field 대비 50.5%·42.5%
+   */
+  --blur-task-input-ellipse: 117px;
+  --size-task-input-ellipse-w: 156px;
+  --size-task-input-ellipse-h: 106px;
+  --color-task-input-ellipse: #d9d9d9;
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */

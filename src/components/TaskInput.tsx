@@ -24,6 +24,7 @@ import { IconButton } from "./ui/IconButton";
  * Figma 빛 번짐 레이어
  *   Shadow: Background 뒤 타원(inverse/label, 흐림). Collapsed는 위쪽 가운데 52%, Expanded는 아래쪽으로 넓게 97%
  *   Highlight: 보내기 버튼 가운데 청록 타원 35%(흐림). Expanded는 버튼 뒤, Collapsed는 버튼 위 (Figma 레이어 순서)
+ *   Background > Ellipse 10: Collapsed에만 있는 배경 안쪽 빛(#d9d9d9 35%, 흐림). Expanded가 되면 사라진다
  *   Gradient: Field 모양으로 잘린 맨 위 레이어, 양 끝 원 2개(fill/alternative 88%, 흐림). Collapsed가 Expanded보다 원이 크다
  *   값은 component-values.css (--blur-task-input-*, --size-task-input-*, --color-task-input-highlight)
  */
@@ -96,7 +97,7 @@ export function TaskInput({
       onFocus={() => setFocused(true)}
       onBlur={handleBlur}
       className={cn(
-        "group isolate w-full transition-[padding]",
+        "group w-full transition-[padding]",
         MOTION,
         "px-xs py-10 data-[state=expanded]:p-0",
         className,
@@ -106,23 +107,44 @@ export function TaskInput({
       <div
         onMouseDown={focusInput}
         className={cn(
-          "relative w-full cursor-text rounded-task-input bg-fill-disable shadow-task-input transition-[height]",
+          // Field: 바깥 그림자 Shadow/Xlarge만. 배경은 아래 Background 레이어가 그린다
+          "relative w-full cursor-text rounded-task-input shadow-xlarge transition-[height]",
           MOTION,
           "h-[calc(var(--space-xs)*2+var(--size-list-label-min))]",
           "group-data-[state=expanded]:h-[calc(var(--space-xs)*2+var(--size-list-label-min)+var(--size-control-md))]",
         )}
       >
-        {/* Shadow: Field 배경 뒤 (-z), 바깥 wrapper가 isolate라 패널 배경보다는 위 */}
-        <span
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute -z-10 rounded-full bg-inverse-label blur-[var(--blur-task-input-shadow)]",
+        {/* Figma 레이어 순서 (아래 → 위): Shadow → Background(+Ellipse 10) → Text → Highlight → Trailing Content → Gradient */}
+
+        {/* Shadow: 맨 아래. Field 모양으로 잘려 입력창 밖으로 나오지 않는다 */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-task-input">
+          <span
+            className={cn(
+            "absolute rounded-full bg-inverse-label blur-[var(--blur-task-input-shadow)]",
             "transition-[left,top,width,height,opacity]",
             MOTION,
             "top-0 left-[26.1%] h-[65%] w-[43.6%] opacity-[var(--opacity-52)]",
             "group-data-[state=expanded]:top-[25%] group-data-[state=expanded]:left-[7.4%] group-data-[state=expanded]:h-[75%] group-data-[state=expanded]:w-[80.9%] group-data-[state=expanded]:opacity-[var(--opacity-97)]",
-          )}
-        />
+            )}
+          />
+        </span>
+
+        {/* Background: fill/disable + 안쪽 그림자. 안의 Ellipse 10은 배경 모양으로 잘리고 Collapsed에만 보인다 */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 overflow-clip rounded-task-input bg-fill-disable shadow-task-input-inner"
+        >
+          <span
+            className={cn(
+              "absolute top-[42.5%] left-[50.5%] -translate-1/2 rounded-full",
+              "h-[var(--size-task-input-ellipse-h)] w-[var(--size-task-input-ellipse-w)]",
+              "bg-[var(--color-task-input-ellipse)] blur-[var(--blur-task-input-ellipse)]",
+              "transition-opacity",
+              MOTION,
+              "opacity-[var(--opacity-35)] group-data-[state=expanded]:opacity-0",
+            )}
+          />
+        </span>
 
         {/* Resource/Text: 입력 */}
         <input
