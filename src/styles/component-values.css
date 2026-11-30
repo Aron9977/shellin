@@ -105,6 +105,14 @@
   --blur-task-input-highlight: 17px;
   --size-task-input-highlight: 23px;
   --color-task-input-highlight: #80d6bd;
+  /*
+   * Gradient: Field 모양으로 잘린 맨 위 레이어. 원 2개, fill/alternative 88%, 레이어 흐림 164 → blur 82px
+   *   원 지름 Collapsed 237 / Expanded 167. 위치(원 가운데, Field 대비):
+   *   Ellipse 6 왼쪽 끝 0%·50%, Ellipse 5 오른쪽 Collapsed 99.6%·51% / Expanded 97.7%·43%
+   */
+  --blur-task-input-gradient: 82px;
+  --size-task-input-gradient-collapsed: 237px;
+  --size-task-input-gradient-expanded: 167px;
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */
