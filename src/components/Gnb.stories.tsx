@@ -13,6 +13,14 @@ const meta = {
   argTypes: {
     inbox: { table: { disable: true } },
     onAddTask: { table: { disable: true } },
+    scrolled: {
+      name: "Scrolled",
+      options: [undefined, false, true],
+      control: {
+        type: "radio",
+        labels: { undefined: "자동 (목록 스크롤)", false: "False", true: "True" },
+      },
+    },
     className: { table: { disable: true } },
     focusedId: {
       name: "강조할 인박스 일정",
@@ -39,4 +47,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Inbox: Story = { name: "Variant=Inbox" };
+/** 목록 아래에 더 있음: 스크롤 바 표시 */
+export const ScrolledFalse: Story = { name: "Variant=Inbox, Scrolled=False", args: { scrolled: false } };
+/** 맨 아래까지 내림: 스크롤 바 숨김 */
+export const ScrolledTrue: Story = { name: "Variant=Inbox, Scrolled=True", args: { scrolled: true } };
 export const Empty: Story = { name: "인박스 비어 있음", args: { inbox: [], focusedId: undefined } };

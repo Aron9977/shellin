@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Task } from "@/data/sample";
 import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
 import { InboxRow } from "./InboxRow";
@@ -20,7 +20,17 @@ import { TextField } from "./ui/TextField";
  * 왼쪽 아이콘 메뉴(48) + 세로 Divider + 인박스·컨트롤 패널(318)
  *   배경 background/elevated, 라운드 radius/2xl
  * 컨트롤 탭(미니 캘린더, 현황, 필터)은 PRD 7장 6단계에서 만든다. 지금은 인박스 탭만 그린다.
- * Figma의 배경 그라데이션·그림자는 장식이라 넣지 않았다.
+ *
+ * variant 속성: Scrolled = True | False (Figma 58:97144, 251:89009)
+ *   인박스 목록을 맨 아래까지 내렸으면(또는 넘치지 않으면) True, 아래에 더 있으면 False.
+ *   False: 스크롤 바(61%)가 보이고 실제 스크롤 위치를 따라 움직인다. True: 스크롤 바를 숨긴다.
+ *   scrolled를 주면 그 상태로 고정한다(스토리용).
+ * Figma 레이어 (아래 → 위)
+ *   Gradient(74%): 방사형 그라디언트(61%) + 오른쪽 위 흐린 사각형(52%) → 패널 배경 바로 위
+ *   GNB 아이콘 메뉴, Divider, Inbox
+ *   Inbox > Input Area > Background: 목록 아래 64px를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
+ *   값은 component-values.css (--gnb-glow-*, --gnb-fade)
+ * GNB 바깥 그림자는 아직 넣지 않았다.
  */
 type GnbProps = {
   /** 인박스 일정 (date가 없는 일정). 새로 추가한 일정이 맨 위 */
@@ -29,15 +39,41 @@ type GnbProps = {
   focusedId?: string;
   /** Task Input에서 Enter(또는 보내기). "제목/설명"은 나눠서 넘긴다. 제목이 비면 부르지 않는다 */
   onAddTask?: (draft: TaskDraft) => void;
+  /** Figma "Scrolled". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
+  scrolled?: boolean;
   className?: string;
 };
 
-export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
+export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  // 목록 스크롤: 보이는 비율, 위치, 맨 아래 도착 여부
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atEnd: true });
+
+  const measure = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScroll({
+      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
+      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
+      atEnd: max <= 1 || el.scrollTop >= max - 1,
+    });
+  }, []);
+
+  useEffect(() => {
+    measure();
+    const el = listRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure, inbox.length]);
+
+  const scrolled = scrolledProp ?? scroll.atEnd;
 
   // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
   const submitDraft = () => {
@@ -52,11 +88,22 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
 
   return (
     <aside
+      data-scrolled={scrolled}
       className={[
-        "flex h-full w-gnb shrink-0 overflow-clip rounded-2xl bg-background-elevated",
+        "relative isolate flex h-full w-gnb shrink-0 overflow-clip rounded-2xl bg-background-elevated",
         className,
       ].join(" ")}
     >
+      {/* Gradient: 패널 배경 위, 내용 아래 (-z). 누르는 것은 막지 않는다 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[var(--opacity-74)]">
+        {/* Rectangle 2: 큰 회전 타원 방사형 그라디언트 */}
+        <span
+          className="absolute top-[-38.4%] left-[160.5%] h-[var(--size-gnb-glow-h)] w-[var(--size-gnb-glow-w)] -translate-1/2 rotate-[var(--gnb-glow-rotate)] opacity-[var(--opacity-61)] bg-[radial-gradient(closest-side,var(--gnb-glow-from),var(--gnb-glow-to))]"
+        />
+        {/* Rectangle 1: 오른쪽 위 흐린 빛 */}
+        <span className="absolute top-0 right-0 h-[var(--size-gnb-glow-rect-h)] w-[var(--size-gnb-glow-rect-w)] bg-fill-alternative opacity-[var(--opacity-52)] blur-[var(--blur-gnb-glow-rect)]" />
+      </div>
+
       {/* 아이콘 메뉴 */}
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-5xl">
         <div className="flex flex-col items-center gap-5xl">
@@ -113,7 +160,12 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
           <Divider className="opacity-[var(--opacity-35)]" />
 
           <div className="relative min-h-0 flex-1">
-            <ul ref={listRef} className="flex h-full flex-col overflow-y-auto px-xs pb-xs [scrollbar-width:none]">
+            {/* 아래 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
+            <ul
+              ref={listRef}
+              onScroll={measure}
+              className="flex h-full flex-col overflow-y-auto px-xs pb-5xl [scrollbar-width:none]"
+            >
               {inbox.map((task) => (
                 <li key={task.id}>
                   <InboxRow variant={task.id === focusedId ? "focused" : "default"}>
@@ -127,7 +179,19 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
                 </li>
               ))}
             </ul>
-            <ScrollBar percent="75%" className="absolute inset-y-0 right-0 opacity-[var(--opacity-61)]" />
+            {/* Input Area > Background: 목록 아래 64px 페이드 */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl bg-[linear-gradient(to_bottom,transparent_18%,var(--gnb-fade))] backdrop-blur-[var(--blur-gnb-fade)]"
+            />
+            {/* Scrolled=False일 때만 스크롤 바 (61%) */}
+            {!scrolled && (
+              <ScrollBar
+                percent={scroll.percent}
+                position={scroll.position}
+                className="absolute inset-y-0 right-0 opacity-[var(--opacity-61)]"
+              />
+            )}
           </div>
 
           <div className="flex flex-col justify-end px-xs pb-xl">
