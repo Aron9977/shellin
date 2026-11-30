@@ -154,6 +154,24 @@
    */
   --gnb-fade: #181a1b;
   --blur-gnb-fade: 2px;
+  /*
+   * 페이드 색 레이어. Figma는 위 18% → 아래 100%로 완만하지만, 흐려진 흰 글자가 번져 보이고 색 층이 생겨서
+   * 위에서 시작해 높이 80% 지점에서 완전히 덮이도록 부드러운 곡선(smoothstep, 11단계)으로 바꿨다 (사용자 요청)
+   */
+  --gnb-fade-gradient: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gnb-fade) 0.0%, transparent) 0.0%,
+    color-mix(in srgb, var(--gnb-fade) 2.8%, transparent) 8.0%,
+    color-mix(in srgb, var(--gnb-fade) 10.4%, transparent) 16.0%,
+    color-mix(in srgb, var(--gnb-fade) 21.6%, transparent) 24.0%,
+    color-mix(in srgb, var(--gnb-fade) 35.2%, transparent) 32.0%,
+    color-mix(in srgb, var(--gnb-fade) 50.0%, transparent) 40.0%,
+    color-mix(in srgb, var(--gnb-fade) 64.8%, transparent) 48.0%,
+    color-mix(in srgb, var(--gnb-fade) 78.4%, transparent) 56.0%,
+    color-mix(in srgb, var(--gnb-fade) 89.6%, transparent) 64.0%,
+    color-mix(in srgb, var(--gnb-fade) 97.2%, transparent) 72.0%,
+    color-mix(in srgb, var(--gnb-fade) 100.0%, transparent) 80.0%
+  );
   /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
   --duration-scrollbar: 200ms;
 
