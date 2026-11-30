@@ -49,9 +49,14 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
     icon: 16,
     color: "text-label-neutral",
   },
-  // 32×32 원, primary/normal 배경, 아이콘 16 static/white, 그림자, 인터랙션은 바깥 8px까지
+  // Figma 레이어 → 코드
+  //   Variant=Floated (프레임): 32×32 원(radius/full), 배경 primary/normal, 그림자 → <button> + shadow-floated
+  //   Icon: 16, static/white → <Icon>
+  //   Interaction: 버튼과 같은 32×32 원, 색 label/normal → interaction 레이어(::after), inset 0, 라운드 상속
+  //   Gradient: 맨 위 원형 그라데이션. 색이 토큰에 연결돼 있지 않아 아직 넣지 않았다
   floated: {
-    className: "size-control-md rounded-full bg-primary-normal shadow-floated [--interaction-inset:calc(-1*var(--space-xs))]",
+    className:
+      "size-control-md rounded-full bg-primary-normal shadow-floated [--interaction-color:var(--label-normal)]",
     icon: 16,
     color: "text-static-white",
   },
