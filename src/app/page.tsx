@@ -1,26 +1,36 @@
+"use client";
+
+import { useState } from "react";
 import { Gnb } from "@/components/Gnb";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, WEEK_START } from "@/data/sample";
+import { createInboxTask, type TaskDraft } from "@/lib/tasks";
 
 /**
  * Home (Figma: Home 126:82378)
  * GNB · Today Panel · Time Table을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
- * 2단계(정적 화면): 가짜 데이터로 조립한다. 동작과 저장은 3~5단계에서 붙인다.
+ * 일정은 여기 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
+ * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
  */
 export default function Home() {
-  const inbox = SAMPLE_TASKS.filter((t) => !t.date);
-  const todayTasks = SAMPLE_TASKS.filter((t) => t.date === TODAY);
+  const [tasks, setTasks] = useState(SAMPLE_TASKS);
+
+  const inbox = tasks.filter((t) => !t.date);
+  const todayTasks = tasks.filter((t) => t.date === TODAY);
+
+  // 새 일정은 인박스 맨 위에 온다 (PRD 5장)
+  const addTask = (draft: TaskDraft) => setTasks((prev) => [createInboxTask(draft), ...prev]);
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedId={inbox[0]?.id} />
+      <Gnb inbox={inbox} focusedId={inbox[0]?.id} onAddTask={addTask} />
       <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
       <TimeTable
         weekStart={WEEK_START}
         today={TODAY}
         categories={CATEGORIES}
-        tasks={SAMPLE_TASKS}
+        tasks={tasks}
         now={SAMPLE_NOW}
       />
     </main>

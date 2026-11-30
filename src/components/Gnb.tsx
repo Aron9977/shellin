@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Task } from "@/data/sample";
+import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
 import { InboxRow } from "./InboxRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
@@ -24,13 +25,28 @@ type GnbProps = {
   inbox: Task[];
   /** 강조할 인박스 일정 (Inbox Row Variant=Focused) */
   focusedId?: string;
+  /** Task Input에서 Enter(또는 보내기). "제목/설명"은 나눠서 넘긴다. 제목이 비면 부르지 않는다 */
+  onAddTask?: (draft: TaskDraft) => void;
   className?: string;
 };
 
-export function Gnb({ inbox, focusedId, className }: GnbProps) {
+export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
+  const submitDraft = () => {
+    inputRef.current?.focus();
+    const parsed = parseTaskInput(draft);
+    if (!parsed) return;
+    onAddTask?.(parsed);
+    setDraft("");
+    // 새 일정은 맨 위에 오므로 목록을 맨 위로 올린다
+    listRef.current?.scrollTo({ top: 0 });
+  };
 
   return (
     <aside
@@ -102,7 +118,7 @@ export function Gnb({ inbox, focusedId, className }: GnbProps) {
           <Divider className="opacity-[var(--opacity-35)]" />
 
           <div className="relative min-h-0 flex-1">
-            <ul className="flex h-full flex-col overflow-y-auto px-xs pb-xs [scrollbar-width:none]">
+            <ul ref={listRef} className="flex h-full flex-col overflow-y-auto px-xs pb-xs [scrollbar-width:none]">
               {inbox.map((task) => (
                 <li key={task.id}>
                   <InboxRow variant={task.id === focusedId ? "focused" : "default"}>
@@ -120,7 +136,13 @@ export function Gnb({ inbox, focusedId, className }: GnbProps) {
           </div>
 
           <div className="flex flex-col justify-end px-xs pb-xl">
-            <TaskInput state="expanded" value={draft} onValueChange={setDraft} onSubmit={() => setDraft("")} />
+            <TaskInput
+              state="expanded"
+              value={draft}
+              onValueChange={setDraft}
+              onSubmit={submitDraft}
+              inputRef={inputRef}
+            />
           </div>
         </div>
       </section>
