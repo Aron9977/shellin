@@ -11,6 +11,7 @@ import { TextField } from "@/components/ui/TextField";
 import type { IconName } from "@/components/ui/Icon";
 import { IconButton, type IconButtonVariant } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
+import { ResourceButton } from "@/components/ui/ResourceButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SolidButton } from "@/components/ui/SolidButton";
 import { TextButton } from "@/components/ui/TextButton";
@@ -228,11 +229,10 @@ export default function ComponentsPage() {
           label="패널 전환"
           value={tab}
           onChange={setTab}
-          options={[
-            { value: "control", label: "컨트롤" },
-            { value: "inbox", label: "인박스" },
-          ]}
-        />
+        >
+          <ResourceButton value="control" label="컨트롤" />
+          <ResourceButton value="inbox" label="인박스" />
+        </SegmentedControl>
       </Component>
 
       <Component

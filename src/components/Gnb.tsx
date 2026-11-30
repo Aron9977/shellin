@@ -10,6 +10,7 @@ import { Avatar } from "./ui/Avatar";
 import { Divider } from "./ui/Divider";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
+import { ResourceButton } from "./ui/ResourceButton";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { TextField } from "./ui/TextField";
 
@@ -85,11 +86,10 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
             label="패널 전환"
             value={tab}
             onChange={setTab}
-            options={[
-              { value: "control", label: "컨트롤" },
-              { value: "inbox", label: "인박스" },
-            ]}
-          />
+          >
+            <ResourceButton value="control" label="컨트롤" />
+            <ResourceButton value="inbox" label="인박스" />
+          </SegmentedControl>
           <IconButton
             variant="assistive"
             label="패널 접기"

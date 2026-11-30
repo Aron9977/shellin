@@ -1,59 +1,71 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useArgs } from "storybook/preview-api";
 import { iconNames, type IconName } from "@/icons";
+import { ResourceButton } from "./ResourceButton";
 import { SegmentedControl } from "./SegmentedControl";
 
-type Args = React.ComponentProps<typeof SegmentedControl<"control" | "inbox">> & {
-  /** 스토리 전용: Resource/Button "Leading Icon"을 모든 옵션에 넣어 본다 */
+/**
+ * Figma: Segmented Control (21:48484). Home에서 쓰는 Variant=Solid, Size=Small만.
+ * Segment 1, 2는 Resource/Button이고, Label은 각 Segment에서 입력한다.
+ */
+type Args = {
+  variant: "solid";
+  size: "small";
+  /** 활성 Segment */
+  value: "segment-1" | "segment-2";
+  label: string;
+  /** Segment 1 · Resource/Button "Label" */
+  segment1: string;
+  /** Segment 2 · Resource/Button "Label" */
+  segment2: string;
+  /** 두 Segment의 Resource/Button "Leading Icon" (스토리에서 같이 바꿔 본다) */
   leadingIcon?: IconName;
 };
 
-/** Figma: Segmented Control (21:48484). Home에서 쓰는 Variant=Solid, Size=Small만. */
 const meta = {
   title: "Segmented Control",
-  component: SegmentedControl<"control" | "inbox">,
   argTypes: {
     variant: { name: "Variant", options: ["solid"], control: { type: "radio", labels: { solid: "Solid" } } },
     size: { name: "Size", options: ["small"], control: { type: "radio", labels: { small: "Small" } } },
     value: {
       name: "Active",
-      options: ["control", "inbox"],
-      control: { type: "radio", labels: { control: "컨트롤", inbox: "인박스" } },
+      options: ["segment-1", "segment-2"],
+      control: { type: "radio", labels: { "segment-1": "Segment 1", "segment-2": "Segment 2" } },
     },
+    segment1: { name: "Segment 1 · Label", control: "text" },
+    segment2: { name: "Segment 2 · Label", control: "text" },
     leadingIcon: {
-      name: "Leading Icon (Resource/Button)",
+      name: "Segment · Leading Icon",
       options: [undefined, ...iconNames],
       control: { type: "select" },
     },
-    options: { table: { disable: true } },
-    onChange: { table: { disable: true } },
     label: { name: "label (스크린리더)" },
   },
   args: {
     variant: "solid",
     size: "small",
-    value: "inbox",
+    value: "segment-2",
     label: "패널 전환",
-    options: [
-      { value: "control", label: "컨트롤" },
-      { value: "inbox", label: "인박스" },
-    ],
-    onChange: () => {},
+    segment1: "컨트롤",
+    segment2: "인박스",
   },
-  render: function Render({ leadingIcon, ...args }) {
-    const [, updateArgs] = useArgs();
+  render: function Render({ value, label, segment1, segment2, leadingIcon }) {
+    const [, updateArgs] = useArgs<Args>();
     return (
       <SegmentedControl
-        {...args}
-        options={args.options.map((o) => ({ ...o, leadingIcon }))}
+        label={label}
+        value={value}
+        onChange={(next) => updateArgs({ value: next })}
         className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-        onChange={(value) => updateArgs({ value })}
-      />
+      >
+        <ResourceButton value="segment-1" label={segment1} leadingIcon={leadingIcon} />
+        <ResourceButton value="segment-2" label={segment2} leadingIcon={leadingIcon} />
+      </SegmentedControl>
     );
   },
 } satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Solid: Story = { name: "Variant=Solid, Size=Small" };
