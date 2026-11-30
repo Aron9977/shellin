@@ -43,12 +43,14 @@ type GnbProps = {
   focusedId?: string;
   /** Task Input에서 Enter(또는 보내기). "제목/설명"은 나눠서 넘긴다. 제목이 비면 부르지 않는다 */
   onAddTask?: (draft: TaskDraft) => void;
+  /** 인박스 일정의 별을 눌렀을 때 (중요 표시 켜고 끄기) */
+  onToggleStar?: (id: string) => void;
   /** Figma "Scrolled". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
   scrolled?: boolean;
   className?: string;
 };
 
-export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, className }: GnbProps) {
+export function Gnb({ inbox, focusedId, onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
@@ -188,6 +190,7 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
                       title={task.title}
                       caption={task.description}
                       favorite={task.isStarred}
+                      onFavoriteToggle={() => onToggleStar?.(task.id)}
                     />
                   </InboxRow>
                 </li>

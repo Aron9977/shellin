@@ -73,7 +73,7 @@ function ListItem({
 
   // hover·focus 때 나오는 배경 (fill-alternative 52% + Shadow/Large)
 
-  // 더보기·별 버튼은 Hover에서만 보인다 (Figma Focused에는 없음)
+  // 더보기는 Hover에서만 보인다 (Figma Focused에는 없음)
   const hoverOnly =
     interaction === "hover"
       ? "flex"
@@ -97,7 +97,7 @@ function ListItem({
       />
       <ListCell
         interactive={false}
-        className="flex-1"
+        className="min-w-0 flex-1"
         label={title}
         caption={caption}
         labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
@@ -111,25 +111,27 @@ function ListItem({
             />
           ) : undefined
         }
-        trailingContent={
-          <div className={cn("items-center gap-xs pl-xs", hoverOnly)}>
-            <IconButton
-              variant="assistive"
-              label="더보기"
-              icon="dot-horizontal" iconClassName="text-label-normal"
-              className="opacity-[var(--opacity-28)]"
-            />
-            {!favorite && (
-              <FavoriteButton active={false} onClick={onFavoriteToggle} />
-            )}
-          </div>
-        }
       />
-      {favorite && (
-        <div className="relative flex shrink-0 pt-favorite-top">
-          <FavoriteButton active onClick={onFavoriteToggle} />
-        </div>
-      )}
+      {/*
+        Trailing Content: [더보기][별]. Figma처럼 별은 호버 전후 모두 같은 자리(행 오른쪽 끝에서 space/xs)에 있고,
+        더보기는 호버 때만 별 왼쪽에 space/xs 간격으로 나타난다. 그래서 별을 켜고 꺼도 위치가 바뀌지 않는다.
+        별은 중요 표시면 항상, 아니면 호버 때만 보인다.
+      */}
+      <div className="relative flex shrink-0 items-center gap-xs pt-favorite-top pl-xs">
+        {/* 보이기·숨기기는 감싼 요소에 건다 (버튼의 inline-flex와 hidden이 부딪히지 않게) */}
+        <span className={hoverOnly}>
+          <IconButton
+            variant="assistive"
+            label="더보기"
+            icon="dot-horizontal"
+            iconClassName="text-label-normal"
+            className="opacity-[var(--opacity-28)]"
+          />
+        </span>
+        <span className={favorite ? "flex" : hoverOnly}>
+          <FavoriteButton active={favorite} onClick={onFavoriteToggle} />
+        </span>
+      </div>
     </div>
   );
 }

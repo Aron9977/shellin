@@ -21,10 +21,13 @@ export default function Home() {
 
   // 새 일정은 인박스 맨 위에 온다 (PRD 5장)
   const addTask = (draft: TaskDraft) => setTasks((prev) => [createInboxTask(draft), ...prev]);
+  // 별: 중요 표시(is_starred) 켜고 끄기. 같은 일정이 보이는 세 영역에 바로 반영된다
+  const toggleStar = (id: string) =>
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedId={inbox[0]?.id} onAddTask={addTask} />
+      <Gnb inbox={inbox} focusedId={inbox[0]?.id} onAddTask={addTask} onToggleStar={toggleStar} />
       <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
       <TimeTable
         weekStart={WEEK_START}
