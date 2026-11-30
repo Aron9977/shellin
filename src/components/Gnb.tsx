@@ -137,7 +137,6 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
 
           <div className="flex flex-col justify-end px-xs pb-xl">
             <TaskInput
-              state="expanded"
               value={draft}
               onValueChange={setDraft}
               onSubmit={submitDraft}

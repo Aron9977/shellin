@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes, KeyboardEvent, Ref } from "react";
+import { useRef, useState, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from "react";
 import { cn } from "@/lib/cn";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
@@ -9,13 +9,24 @@ import { IconButton } from "./ui/IconButton";
  * Task Input (Figma: Task Input, 84:37764)
  * 인박스 하단 빠른 입력창.
  * variant 속성 (PRD 6장): State = Expanded | Collapsed
- *   Collapsed: 한 줄 (+ · 입력 · 보내기)
- *   Expanded: 입력 줄 아래에 +, 시계, 별 버튼과 보내기 버튼
+ *   입력에 포커스가 있거나 값이 있으면 Expanded, 아니면 Collapsed. state를 주면 그 상태로 고정한다(스토리용).
+ *
+ * Figma 값 (두 State를 한 구조로 그리고, 바뀌는 값만 애니메이션한다 → 아래에서 위로 늘어나고 줄어든다)
+ *                 Collapsed                         Expanded
+ *   바깥 여백      위아래 space/10, 좌우 space/xs     없음
+ *   Field 높이     40 = xs + 입력 24 + xs            72 = xs + 입력 24 + 버튼 32 + xs
+ *   입력           위 xs, 왼쪽 + 버튼 다음, 오른쪽 보내기 앞   위 xs, 왼쪽 md, 오른쪽 xs
+ *   + (·시계·별)   왼쪽 md, 세로 가운데 (시계·별 숨김)     왼쪽 md, 아래 xs+2xs (간격 space/sm)
+ *   보내기         오른쪽·아래 2xs                    오른쪽·아래 xs
+ *   공통: 배경 fill/disable, 라운드 24, 그림자 Shadow/Xlarge + 안쪽 그림자
+ *   속도와 곡선: --duration-task-input, --ease-task-input
  * +, 시계 버튼이 하는 일은 아직 정하지 않았다 (PRD 5장). 지금은 onClick만 받는다.
+ * Figma의 빛 번짐(Shadow·Highlight·Gradient 타원)은 장식이라 넣지 않았다.
  */
 export type TaskInputState = "expanded" | "collapsed";
 
 type TaskInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubmit" | "size"> & {
+  /** 고정할 State. 없으면 포커스·값으로 정한다 */
   state?: TaskInputState;
   value: string;
   onValueChange: (value: string) => void;
@@ -27,8 +38,11 @@ type TaskInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubmit" | "
   inputRef?: Ref<HTMLInputElement>;
 };
 
+/** 모든 위치·크기 전환에 같은 속도와 곡선을 쓴다 */
+const MOTION = "duration-[var(--duration-task-input)] ease-[var(--ease-task-input)] motion-reduce:transition-none";
+
 export function TaskInput({
-  state = "collapsed",
+  state: stateProp,
   value,
   onValueChange,
   onSubmit,
@@ -41,7 +55,9 @@ export function TaskInput({
   onKeyDown,
   ...rest
 }: TaskInputProps) {
-  const expanded = state === "expanded";
+  const [focused, setFocused] = useState(false);
+  const ownInputRef = useRef<HTMLInputElement | null>(null);
+  const expanded = stateProp ? stateProp === "expanded" : focused || value.length > 0;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
@@ -52,75 +68,109 @@ export function TaskInput({
     }
   };
 
-  const input = (
-    <input
-      ref={inputRef}
-      value={value}
-      onChange={(event) => onValueChange(event.target.value)}
-      onKeyDown={handleKeyDown}
-      placeholder={placeholder}
-      aria-label="일정 입력"
-      className={cn(
-        "h-list-label min-w-0 flex-1 truncate bg-transparent outline-none",
-        "typo-body-2-medium text-label-normal",
-        "placeholder:typo-body-2-regular placeholder:text-label-assistive",
-      )}
-      {...rest}
-    />
-  );
+  // 안쪽 버튼으로 포커스가 옮겨가도 Expanded를 유지한다
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+  };
 
-  const submit = (
-    <IconButton
-      variant="floated"
-      label="추가"
-      icon="arrow-up"
-      onClick={onSubmit}
-    />
-  );
+  // 버튼이 아닌 빈 곳을 눌러도 입력으로 포커스한다
+  const focusInput = (event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button, input")) return;
+    event.preventDefault();
+    ownInputRef.current?.focus();
+  };
 
-  const addButton = (
-    <IconButton
-      variant="assistive"
-      label="더하기"
-      icon="plus"
-      className="opacity-[var(--opacity-61)]"
-      onClick={onAddClick}
-    />
-  );
-
-  if (!expanded) {
-    return (
-      <div className={cn("w-full px-xs py-10", className)}>
-        <div className="relative flex w-full items-center gap-xs rounded-task-input bg-fill-disable py-2xs pl-md pr-2xs shadow-task-input">
-          {addButton}
-          {input}
-          {submit}
-        </div>
-      </div>
-    );
-  }
+  const setInputRef = (node: HTMLInputElement | null) => {
+    ownInputRef.current = node;
+    if (typeof inputRef === "function") inputRef(node);
+    else if (inputRef) inputRef.current = node;
+  };
 
   return (
     <div
+      data-state={expanded ? "expanded" : "collapsed"}
+      onFocus={() => setFocused(true)}
+      onBlur={handleBlur}
       className={cn(
-        "relative flex w-full flex-col rounded-task-input bg-fill-disable py-xs pl-md pr-xs shadow-task-input",
+        "group w-full transition-[padding]",
+        MOTION,
+        "px-xs py-10 data-[state=expanded]:p-0",
         className,
       )}
     >
-      <div className="flex w-full items-start py-1">{input}</div>
-      <div className="flex w-full items-end justify-between">
-        <div className="flex items-center gap-sm pb-2xs">
-          {addButton}
+      {/* Field */}
+      <div
+        onMouseDown={focusInput}
+        className={cn(
+          "relative w-full cursor-text rounded-task-input bg-fill-disable shadow-task-input transition-[height]",
+          MOTION,
+          "h-[calc(var(--space-xs)*2+var(--size-list-label-min))]",
+          "group-data-[state=expanded]:h-[calc(var(--space-xs)*2+var(--size-list-label-min)+var(--size-control-md))]",
+        )}
+      >
+        {/* Resource/Text: 입력 */}
+        <input
+          ref={setInputRef}
+          value={value}
+          onChange={(event) => onValueChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          aria-label="일정 입력"
+          className={cn(
+            "absolute top-xs h-list-label min-w-0 truncate bg-transparent outline-none transition-[left,right]",
+            MOTION,
+            "left-[calc(var(--space-md)+var(--size-icon-md)+var(--space-xs))] right-[calc(var(--space-2xs)+var(--size-control-md)+var(--space-xs))]",
+            "group-data-[state=expanded]:left-md group-data-[state=expanded]:right-xs",
+            "typo-body-2-medium text-label-normal",
+            "placeholder:typo-body-2-regular placeholder:text-label-assistive",
+          )}
+          {...rest}
+        />
+
+        {/* Trailing Content / wrapper: +, 시계, 별. Collapsed에서는 +만 보인다 */}
+        <div
+          className={cn(
+            "absolute left-md flex items-center gap-sm transition-[bottom]",
+            MOTION,
+            "bottom-[calc((var(--space-xs)*2+var(--size-list-label-min)-var(--size-icon-md))/2)]",
+            "group-data-[state=expanded]:bottom-[calc(var(--space-xs)+var(--space-2xs))]",
+          )}
+        >
           <IconButton
             variant="assistive"
-            label="시간"
-            icon="clock"
+            label="더하기"
+            icon="plus"
             className="opacity-[var(--opacity-61)]"
-            onClick={onTimeClick}
+            onClick={onAddClick}
           />
-          <FavoriteButton active={false} onClick={onFavoriteClick} />
+          <div
+            className={cn(
+              "flex items-center gap-sm transition-[opacity,visibility]",
+              MOTION,
+              "invisible opacity-0 group-data-[state=expanded]:visible group-data-[state=expanded]:opacity-100",
+            )}
+          >
+            <IconButton
+              variant="assistive"
+              label="시간"
+              icon="clock"
+              className="opacity-[var(--opacity-61)]"
+              onClick={onTimeClick}
+            />
+            <FavoriteButton active={false} onClick={onFavoriteClick} />
+          </div>
         </div>
-        {submit}
+
+        {/* 보내기 (Icon Button Floated) */}
+        <div
+          className={cn(
+            "absolute right-2xs bottom-2xs transition-[right,bottom]",
+            MOTION,
+            "group-data-[state=expanded]:right-xs group-data-[state=expanded]:bottom-xs",
+          )}
+        >
+          <IconButton variant="floated" label="추가" icon="arrow-up" onClick={onSubmit} />
+        </div>
       </div>
     </div>
   );

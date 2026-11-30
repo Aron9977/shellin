@@ -4,6 +4,7 @@ import { TaskInput } from "./TaskInput";
 
 /**
  * Figma: Task Input (84:37764). State = Expanded | Collapsed
+ * State를 "자동"으로 두면 실제처럼 포커스하거나 입력이 있으면 Expanded, 아니면 Collapsed로 바뀐다.
  * 입력하고 Enter를 누르면 아래 목록에 추가된다 (스토리에서 보기용).
  */
 type Args = Pick<React.ComponentProps<typeof TaskInput>, "state" | "placeholder">;
@@ -13,17 +14,20 @@ const meta = {
   argTypes: {
     state: {
       name: "State",
-      options: ["collapsed", "expanded"],
-      control: { type: "radio", labels: { collapsed: "Collapsed", expanded: "Expanded" } },
+      options: [undefined, "collapsed", "expanded"],
+      control: {
+        type: "radio",
+        labels: { undefined: "자동 (포커스·입력)", collapsed: "Collapsed", expanded: "Expanded" },
+      },
     },
     placeholder: { name: "Placeholder", control: "text" },
   },
-  args: { state: "collapsed", placeholder: "마음껏 쏟아내세요" },
+  args: { state: undefined, placeholder: "마음껏 쏟아내세요" },
   render: function Render(args) {
     const [value, setValue] = useState(args.state === "expanded" ? "DS 2차 기획안 제출/ 프론트팀 민성님" : "");
     const [added, setAdded] = useState<string[]>([]);
     return (
-      <div className="flex w-gnb flex-col gap-md">
+      <div className="flex h-[calc(var(--size-control-xl)*3)] w-gnb flex-col justify-end gap-md">
         <TaskInput
           {...args}
           value={value}
@@ -48,5 +52,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Collapsed: Story = { name: "State=Collapsed" };
+/** 실제 동작: 눌러서 포커스하면 위로 늘어나고, 비운 채 밖을 누르면 줄어든다 */
+export const Auto: Story = { name: "자동 (포커스·입력)" };
+export const Collapsed: Story = { name: "State=Collapsed", args: { state: "collapsed" } };
 export const Expanded: Story = { name: "State=Expanded", args: { state: "expanded" } };

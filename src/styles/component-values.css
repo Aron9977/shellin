@@ -92,6 +92,9 @@
 
   /* Task Input */
   --radius-task-input: 24px;
+  /* Collapsed ↔ Expanded 전환 시간과 곡선 (Figma 값 없음, 코드에서 정함) */
+  --duration-task-input: 320ms;
+  --ease-task-input: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */
