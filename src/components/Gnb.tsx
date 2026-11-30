@@ -173,11 +173,12 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
           <Divider className="opacity-[var(--opacity-35)]" />
 
           <div className="relative min-h-0 flex-1">
-            {/* 아래 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
+            {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
+                아래는 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
             <ul
               ref={listRef}
               onScroll={handleScroll}
-              className="flex h-full flex-col overflow-y-auto px-xs pb-5xl [scrollbar-width:none]"
+              className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
               {inbox.map((task) => (
                 <li key={task.id}>
