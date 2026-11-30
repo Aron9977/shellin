@@ -8,6 +8,7 @@ import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
 import { Divider } from "./ui/Divider";
+import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { ResourceButton } from "./ui/ResourceButton";
@@ -64,8 +65,6 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
             <IconButton variant="tertiary" label="캘린더" icon="calendar" />
             <IconButton variant="tertiary" label="보기" icon="grid" />
             <IconButton variant="tertiary" label="설정" icon="setting" />
-            {/* Figma에 설정 아이콘이 두 번 놓여 있다 */}
-            <IconButton variant="tertiary" label="설정" icon="setting" />
           </div>
         </div>
         <IconButton
@@ -106,12 +105,8 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <IconButton
-            variant="assistive"
-            label="중요 일정만"
-            icon="star"
-            className="opacity-[var(--opacity-61)]"
-          />
+          {/* 중요 일정만 보기. Figma는 Icon Button(Assistive)+별이지만 눌러서 켜고 끄도록 Favorite Button을 쓴다. 투명도 61%는 Figma대로 */}
+          <FavoriteButton aria-label="중요 일정만 보기" className="opacity-[var(--opacity-61)]" />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-lg">
