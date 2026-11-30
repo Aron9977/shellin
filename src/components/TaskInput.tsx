@@ -25,7 +25,7 @@ import { IconButton } from "./ui/IconButton";
  *   Shadow: Background 뒤 타원(inverse/label, 흐림). Collapsed는 위쪽 가운데 52%, Expanded는 아래쪽으로 넓게 97%
  *   Highlight: 보내기 버튼 가운데 청록 타원 35%(흐림). Expanded는 버튼 뒤, Collapsed는 버튼 위 (Figma 레이어 순서)
  *   Background > Ellipse 10: Collapsed에만 있는 배경 안쪽 빛(#d9d9d9 35%, 흐림). Expanded가 되면 사라진다
- *   Gradient: Field 모양으로 잘린 맨 위 레이어, 양 끝 원 2개(fill/alternative 88%, 흐림). Collapsed가 Expanded보다 원이 크다
+ *   Gradient: Field 모양으로 잘린 맨 위 레이어, 양 끝 원 2개(fill/alternative 88%, 흐림). Collapsed에만 보이고 Expanded에서는 사라진다
  *   값은 component-values.css (--blur-task-input-*, --size-task-input-*, --color-task-input-highlight)
  */
 export type TaskInputState = "expanded" | "collapsed";
@@ -219,8 +219,15 @@ export function TaskInput({
           />
         </div>
 
-        {/* Gradient: Field 모양으로 잘린 맨 위 레이어 (누르는 것은 막지 않는다) */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-clip rounded-task-input">
+        {/* Gradient: Field 모양으로 잘린 맨 위 레이어 (누르는 것은 막지 않는다). Collapsed에만 보이고 Expanded가 되면 사라진다 */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 z-20 overflow-clip rounded-task-input transition-opacity",
+            MOTION,
+            "group-data-[state=expanded]:opacity-0",
+          )}
+        >
           {[
             // Ellipse 6: 왼쪽 끝
             "left-0 top-1/2",
