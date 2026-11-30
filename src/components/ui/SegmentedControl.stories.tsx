@@ -13,7 +13,7 @@ type Args = {
   size: "small";
   /** 활성 Segment */
   value: "segment-1" | "segment-2";
-  label: string;
+  ariaLabel: string;
   /** Segment 1 · Resource/Button "Label" */
   segment1: string;
   /** Segment 2 · Resource/Button "Label" */
@@ -39,21 +39,21 @@ const meta = {
       options: [undefined, ...iconNames],
       control: { type: "select" },
     },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
   args: {
     variant: "solid",
     size: "small",
     value: "segment-2",
-    label: "패널 전환",
+    ariaLabel: "패널 전환",
     segment1: "컨트롤",
     segment2: "인박스",
   },
-  render: function Render({ value, label, segment1, segment2, leadingIcon }) {
+  render: function Render({ value, ariaLabel, segment1, segment2, leadingIcon }) {
     const [, updateArgs] = useArgs<Args>();
     return (
       <SegmentedControl
-        label={label}
+        ariaLabel={ariaLabel}
         value={value}
         onChange={(next) => updateArgs({ value: next })}
         className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"

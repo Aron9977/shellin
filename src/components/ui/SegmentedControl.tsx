@@ -14,7 +14,7 @@ import { ResourceButton, SegmentedContext, type ResourceButtonSize } from "./Res
  *   → <SegmentedControl> 안에 <ResourceButton>을 Segment 수만큼 넣는다. Label은 각 Segment에서 정한다.
  *   Figma의 Segment 3~6 표시 토글은 따로 없고, 넣은 Resource/Button 수가 곧 Segment 수다.
  *
- *   <SegmentedControl label="패널 전환" value={tab} onChange={setTab}>
+ *   <SegmentedControl ariaLabel="패널 전환" value={tab} onChange={setTab}>
  *     <ResourceButton value="control" label="컨트롤" />
  *     <ResourceButton value="inbox" label="인박스" />
  *   </SegmentedControl>
@@ -30,8 +30,8 @@ type SegmentedControlProps<T extends string> = {
   size?: SegmentedControlSize;
   value: T;
   onChange: (value: T) => void;
-  /** 스크린리더용 그룹 이름 */
-  label: string;
+  /** 스크린리더용 그룹 이름 (화면에 보이지 않음, Figma 속성 아님). Segment의 글자는 각 ResourceButton의 label */
+  ariaLabel: string;
   /** Segment 1, 2 … = <ResourceButton> */
   children: ReactNode;
   className?: string;
@@ -40,7 +40,7 @@ type SegmentedControlProps<T extends string> = {
 export function SegmentedControl<T extends string>({
   value,
   onChange,
-  label,
+  ariaLabel,
   size = "small",
   children,
   className,
@@ -54,7 +54,7 @@ export function SegmentedControl<T extends string>({
     <SegmentedContext.Provider value={{ value, onChange: (v) => onChange(v as T), size }}>
       <div
         role="tablist"
-        aria-label={label}
+        aria-label={ariaLabel}
         className={cn(
           "relative flex h-control-sm items-center rounded-segment bg-fill-normal p-3xs",
           className,

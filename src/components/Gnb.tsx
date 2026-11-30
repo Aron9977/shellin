@@ -83,7 +83,7 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
         <header className="flex items-center justify-between px-sm">
           <SegmentedControl
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-            label="패널 전환"
+            ariaLabel="패널 전환"
             value={tab}
             onChange={setTab}
           >
