@@ -192,11 +192,12 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
                 </li>
               ))}
             </ul>
-            {/* Input Area > Background: 목록 아래 64px 페이드 */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl bg-[linear-gradient(to_bottom,transparent_18%,var(--gnb-fade))] backdrop-blur-[var(--blur-gnb-fade)]"
-            />
+            {/* Input Area > Background: 목록 아래 64px 페이드.
+                흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl">
+              <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_18%,var(--gnb-fade))]" />
+            </div>
             {/* 스크롤 바 (61%): Scrolled=False이고 스크롤하는 중일 때만 나타난다 */}
             {scroll.percent < 100 && (
               <ScrollBar
