@@ -195,7 +195,7 @@ export function TaskInput({
               className="opacity-[var(--opacity-61)]"
               onClick={onTimeClick}
             />
-            <FavoriteButton active={false} onClick={onFavoriteClick} />
+            <FavoriteButton onClick={onFavoriteClick} />
           </div>
         </div>
 

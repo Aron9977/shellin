@@ -261,7 +261,7 @@ export default function ComponentsPage() {
         <StateRow label="Active=True" render={(s) => <FavoriteButton active {...stateProps(s)} />} />
         <StateRow label="Active=False" render={(s) => <FavoriteButton {...stateProps(s)} />} />
         <div className="flex items-center gap-xs">
-          <FavoriteButton active={favorite} onClick={() => setFavorite(!favorite)} />
+          <FavoriteButton active={favorite} onActiveChange={setFavorite} />
           <span className="typo-caption-1-tabular-regular text-label-assistive">눌러서 바꾸기</span>
         </div>
       </Component>

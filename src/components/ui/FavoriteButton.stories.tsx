@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useArgs } from "storybook/preview-api";
 import { FavoriteButton } from "./FavoriteButton";
 
-/** Figma: Favorite Button (42:77505). Active = True | False, Size = Small. 누르면 Active가 바뀐다. */
+/**
+ * Figma: Favorite Button (42:77505). Active = True | False, Size = Small.
+ * 누를 때마다 Active가 True ↔ False로 바뀌고 그대로 남는다 (컨트롤의 Active도 같이 바뀐다).
+ */
 const meta = {
   title: "Favorite Button",
   component: FavoriteButton,
@@ -13,7 +16,7 @@ const meta = {
   args: { active: false, size: "small" },
   render: function Render(args) {
     const [{ active }, updateArgs] = useArgs();
-    return <FavoriteButton {...args} onClick={() => updateArgs({ active: !active })} />;
+    return <FavoriteButton {...args} active={active} onActiveChange={(next) => updateArgs({ active: next })} />;
   },
 } satisfies Meta<typeof FavoriteButton>;
 
