@@ -105,8 +105,8 @@ export function Gnb({ inbox, focusedId, onAddTask, className }: GnbProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          {/* 중요 일정만 보기. Figma는 Icon Button(Assistive)+별이지만 눌러서 켜고 끄도록 Favorite Button을 쓴다. 투명도 61%는 Figma대로 */}
-          <FavoriteButton aria-label="중요 일정만 보기" className="opacity-[var(--opacity-61)]" />
+          {/* 중요 일정만 보기. 눌러서 켜고 끄는 Favorite Button (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
+          <FavoriteButton aria-label="중요 일정만 보기" />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-lg">
