@@ -41,9 +41,11 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
     icon: 20,
     color: "text-label-normal",
   },
-  // 32×32, 테두리 line/neutral, 라운드 radius/lg, 아이콘 16 label/neutral, 인터랙션 라운드 radius/sm
+  // 32×32, 테두리 line/neutral, 라운드 radius/lg, 아이콘 16 label/neutral
+  // 인터랙션: 버튼 전체 32×32(테두리 1px까지 덮도록 바깥으로 hairline), 라운드 radius/lg, 색 label/normal(기본값)
   secondary: {
-    className: "size-control-md rounded-lg border border-line-neutral [--interaction-radius:var(--radius-sm)]",
+    className:
+      "size-control-md rounded-lg border border-line-neutral [--interaction-inset:calc(-1*var(--size-hairline))] [--interaction-radius:var(--radius-lg)]",
     icon: 16,
     color: "text-label-neutral",
   },
