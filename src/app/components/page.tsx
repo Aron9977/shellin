@@ -83,6 +83,7 @@ function StateHeader() {
 }
 
 const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: IconName }[] = [
+  { variant: "primary", figma: "Variant=Primary", icon: "calendar" },
   { variant: "assistive", figma: "Variant=Assistive", icon: "drawer" },
   { variant: "tertiary", figma: "Variant=Tertiary", icon: "calendar" },
   { variant: "secondary", figma: "Variant=Secondary", icon: "arrows-left" },

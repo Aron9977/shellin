@@ -5,9 +5,9 @@ import { Icon, type IconName, type IconSize } from "./Icon";
 /**
  * Icon Button (Figma: Icon Button, 7:13410)
  * variant 속성: Variant = Floated | Primary | Secondary | Tertiary | Assistive, Disable = True | False
- * Home에서 쓰는 조합만 만든다: Assistive, Tertiary, Secondary, Floated (모두 Disable=False)
+ * 만든 조합: Assistive, Tertiary, Secondary, Floated (Home에서 씀), Primary (모두 Disable=False)
  */
-export type IconButtonVariant = "assistive" | "tertiary" | "secondary" | "floated";
+export type IconButtonVariant = "primary" | "assistive" | "tertiary" | "secondary" | "floated";
 
 type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   variant?: IconButtonVariant;
@@ -20,6 +20,13 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
 };
 
 const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; color: string }> = {
+  // 24×24, 아이콘 24 label/normal, 인터랙션 40px 원 (label/neutral) = 버튼 바깥 space/xs까지
+  primary: {
+    className:
+      "size-icon-xl rounded-full [--interaction-color:var(--label-neutral)] [--interaction-inset:calc(-1*var(--space-xs))]",
+    icon: 24,
+    color: "text-label-normal",
+  },
   // 18×18, 아이콘 label/neutral, 인터랙션 32px 원 (label/neutral)
   assistive: {
     className:

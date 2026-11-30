@@ -9,10 +9,10 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["assistive", "tertiary", "secondary", "floated"],
+      options: ["primary", "assistive", "tertiary", "secondary", "floated"],
       control: {
         type: "radio",
-        labels: { assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary", floated: "Floated" },
+        labels: { primary: "Primary", assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary", floated: "Floated" },
       },
     },
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
@@ -25,6 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const Primary: Story = { name: "Variant=Primary", args: { variant: "primary", icon: "calendar" } };
 export const Assistive: Story = { name: "Variant=Assistive", args: { variant: "assistive", icon: "drawer" } };
 export const Tertiary: Story = { name: "Variant=Tertiary", args: { variant: "tertiary", icon: "calendar" } };
 export const Secondary: Story = { name: "Variant=Secondary", args: { variant: "secondary", icon: "arrows-left" } };
