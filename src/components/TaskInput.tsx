@@ -116,8 +116,8 @@ export function TaskInput({
       >
         {/* Figma 레이어 순서 (아래 → 위): Shadow → Background(+Ellipse 10) → Text → Highlight → Trailing Content → Gradient */}
 
-        {/* Shadow: 맨 아래. Field 모양으로 잘려 입력창 밖으로 나오지 않는다 */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 overflow-clip rounded-task-input">
+        {/* Shadow: 맨 아래. Figma처럼 Field에 잘리지 않아 흐린 빛이 입력창 밖으로 번진다 (안쪽은 Background가 가린다) */}
+        <span aria-hidden className="pointer-events-none absolute inset-0">
           <span
             className={cn(
             "absolute rounded-full bg-inverse-label blur-[var(--blur-task-input-shadow)]",
