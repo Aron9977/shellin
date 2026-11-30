@@ -42,6 +42,9 @@
   --shadow-segment-active: 0 2px 4px -2px #1717171a, 0 4px 6px -1px #1717171c;
   --shadow-segment-inner: inset 0 1px 1px 0 #ffffff14;
   --shadow-segment-highlight: inset 1px 1px 2px 0 var(--static-white);
+  /* 세그먼트 컨트롤 활성 배경이 옆 탭으로 미끄러지는 시간과 곡선 (Figma 값 없음, 코드에서 정함) */
+  --duration-segment: 280ms;
+  --ease-segment: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;

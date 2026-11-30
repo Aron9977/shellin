@@ -42,15 +42,30 @@ export function SegmentedControl<T extends string>({
   size = "small",
   className,
 }: SegmentedControlProps<T>) {
+  const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
   return (
     <div
       role="tablist"
       aria-label={label}
       className={cn(
-        "flex h-control-sm items-center rounded-segment bg-fill-normal p-3xs",
+        "relative flex h-control-sm items-center rounded-segment bg-fill-normal p-3xs",
         className,
       )}
     >
+      {/*
+        활성 배경 하나를 탭 사이로 옆으로 미끄러뜨린다 (--duration-segment, --ease-segment).
+        너비 = 안쪽 너비 / 탭 수, 위치 = 활성 탭 순서 × 자기 너비. 탭 버튼은 이보다 뒤에 있어 위에 그려진다.
+      */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-3xs left-3xs h-segment-item rounded-md bg-background-elevated shadow-segment-active transition-transform duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none"
+        style={{
+          width: `calc((100% - var(--space-3xs) * 2) / ${options.length})`,
+          transform: `translateX(${activeIndex * 100}%)`,
+        }}
+      >
+        <span className="absolute inset-0 rounded-md bg-static-white opacity-[var(--opacity-16)] shadow-segment-highlight" />
+      </span>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -63,18 +78,12 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "interaction flex h-segment-item min-w-0 flex-1 items-center justify-center overflow-clip rounded-md px-10",
               !active && "[--interaction-radius:var(--radius-sm)]",
-              active && "bg-background-elevated shadow-segment-active",
             )}
           >
-            {active && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-md bg-static-white opacity-[var(--opacity-16)] shadow-segment-highlight"
-              />
-            )}
             <span
               className={cn(
                 "relative flex items-center gap-3 truncate typo-label-2-medium",
+                "transition-colors duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none",
                 active
                   ? "text-label-normal"
                   : "text-label-alternative opacity-[var(--opacity-88)]",
