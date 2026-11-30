@@ -23,7 +23,8 @@ import { TextField } from "./ui/TextField";
  *
  * variant 속성: Scrolled = True | False (Figma 58:97144, 251:89009)
  *   인박스 목록을 맨 아래까지 내렸으면(또는 넘치지 않으면) True, 아래에 더 있으면 False.
- *   False: 스크롤 바(61%)가 보이고 실제 스크롤 위치를 따라 움직인다. True: 스크롤 바를 숨긴다.
+ *   False: 스크롤 바(61%)가 실제 스크롤 위치를 따라 움직인다. True: 스크롤 바를 숨긴다.
+ *   스크롤 바는 스크롤하는 동안에만 나타나고, 멈추고 잠시 뒤(SCROLLBAR_HIDE_DELAY) 사라진다.
  *   scrolled를 주면 그 상태로 고정한다(스토리용).
  * Figma 레이어 (아래 → 위)
  *   Gradient(74%): 방사형 그라디언트(61%) + 오른쪽 위 흐린 사각형(52%) → 패널 배경 바로 위
@@ -32,6 +33,9 @@ import { TextField } from "./ui/TextField";
  *   값은 component-values.css (--gnb-glow-*, --gnb-fade)
  * GNB 바깥 그림자: Shadow/Xlarge
  */
+/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) */
+const SCROLLBAR_HIDE_DELAY = 800;
+
 type GnbProps = {
   /** 인박스 일정 (date가 없는 일정). 새로 추가한 일정이 맨 위 */
   inbox: Task[];
@@ -52,6 +56,9 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
   const listRef = useRef<HTMLUListElement>(null);
   // 목록 스크롤: 보이는 비율, 위치, 맨 아래 도착 여부
   const [scroll, setScroll] = useState({ percent: 100, position: 0, atEnd: true });
+  // 스크롤하는 동안만 true
+  const [scrolling, setScrolling] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const measure = useCallback(() => {
     const el = listRef.current;
@@ -63,6 +70,14 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
       atEnd: max <= 1 || el.scrollTop >= max - 1,
     });
   }, []);
+
+  const handleScroll = () => {
+    measure();
+    setScrolling(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
+  };
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   useEffect(() => {
     measure();
@@ -161,7 +176,7 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
             {/* 아래 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
             <ul
               ref={listRef}
-              onScroll={measure}
+              onScroll={handleScroll}
               className="flex h-full flex-col overflow-y-auto px-xs pb-5xl [scrollbar-width:none]"
             >
               {inbox.map((task) => (
@@ -182,12 +197,15 @@ export function Gnb({ inbox, focusedId, onAddTask, scrolled: scrolledProp, class
               aria-hidden
               className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl bg-[linear-gradient(to_bottom,transparent_18%,var(--gnb-fade))] backdrop-blur-[var(--blur-gnb-fade)]"
             />
-            {/* Scrolled=False일 때만 스크롤 바 (61%) */}
-            {!scrolled && (
+            {/* 스크롤 바 (61%): Scrolled=False이고 스크롤하는 중일 때만 나타난다 */}
+            {scroll.percent < 100 && (
               <ScrollBar
                 percent={scroll.percent}
                 position={scroll.position}
-                className="absolute inset-y-0 right-0 opacity-[var(--opacity-61)]"
+                className={[
+                  "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                  !scrolled && (scrolling || scrolledProp === false) ? "opacity-[var(--opacity-61)]" : "opacity-0",
+                ].join(" ")}
               />
             )}
           </div>

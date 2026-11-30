@@ -154,6 +154,8 @@
    */
   --gnb-fade: #181a1b;
   --blur-gnb-fade: 2px;
+  /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
+  --duration-scrollbar: 200ms;
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
