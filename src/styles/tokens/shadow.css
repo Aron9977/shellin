@@ -1,0 +1,20 @@
+/*
+ * Shadow — Figma 효과 스타일 5개 (Shadow/Xsmall ~ Shadow/Xlarge)
+ * 이름: Figma 스타일 이름을 소문자로, "/"를 "-"로 바꾼다. 예: Shadow/Xlarge → --shadow-xlarge, 클래스 shadow-xlarge
+ * 값: Figma Drop shadow의 X, Y, Blur, Spread, 색을 box-shadow로 그대로 옮긴다 (Figma 효과 순서대로).
+ * 색: Figma 스타일에 변수 연결 없이 들어간 값이다(#171717 + 알파). 그래서 atomic·semantic을 참조하지 않는다.
+ * Figma에서 다시 읽어 생성하는 파일이다. 손으로 고치지 않는다.
+ */
+
+:root {
+  /* Shadow/Xsmall */
+  --shadow-xsmall: 0 1px 2px -1px #1717171a;
+  /* Shadow/Small */
+  --shadow-small: 0 4px 6px -1px #1717170f, 0 2px 4px -2px #1717170f;
+  /* Shadow/Medium */
+  --shadow-medium: 0 10px 15px -3px #17171712, 0 4px 6px -2px #17171712;
+  /* Shadow/Large */
+  --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;
+  /* Shadow/Xlarge */
+  --shadow-xlarge: 0 24px 38px -10px #1717171f, 0 10px 15px -5px #1717171a;
+}

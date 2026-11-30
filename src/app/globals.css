@@ -4,6 +4,7 @@
 @import "../styles/tokens/scale.css";
 @import "../styles/tokens/semantic.css";
 @import "../styles/tokens/typography.css";
+@import "../styles/tokens/shadow.css";
 @import "../styles/component-values.css";
 
 /*
@@ -120,12 +121,18 @@
   --radius-task-input: var(--radius-task-input);
   --radius-day-badge: var(--radius-day-badge);
 
-  /* Shadow */
+  /* Shadow: Figma 효과 스타일 5개 (tokens/shadow.css) */
+  --shadow-xsmall: var(--shadow-xsmall);
+  --shadow-small: var(--shadow-small);
+  --shadow-medium: var(--shadow-medium);
+  --shadow-large: var(--shadow-large);
+  --shadow-xlarge: var(--shadow-xlarge);
+  /* Shadow: 컴포넌트 그림자 (component-values.css). Figma 스타일 + 안쪽 그림자처럼 조합한 것 */
   --shadow-segment-active: var(--shadow-segment-active), var(--shadow-segment-inner);
   --shadow-segment-highlight: var(--shadow-segment-highlight);
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
-  --shadow-large: var(--shadow-large);
-  --shadow-task-input: var(--shadow-task-input), var(--shadow-task-input-inner);
+  /* Task Input: Figma Shadow/Xlarge + 안쪽 그림자 */
+  --shadow-task-input: var(--shadow-xlarge), var(--shadow-task-input-inner);
 
   /* Font family */
   --font-sans: var(--font-pretendard);

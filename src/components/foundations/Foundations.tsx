@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { parseAtomic, parseScale, parseSemantic, parseTypography, references } from "@/lib/tokens";
+import { parseAtomic, parseScale, parseSemantic, parseShadow, parseTypography, references } from "@/lib/tokens";
 
 /**
  * 파운데이션(토큰) 견본. /tokens 페이지와 Storybook Foundations가 같이 쓴다.
@@ -160,6 +160,37 @@ export function TypographyTokens({ css, sample = "쏟아내고 정리하기 Shel
           </ul>
         </div>
       ))}
+    </Section>
+  );
+}
+
+/**
+ * Shadow: 스타일마다 견본 카드, Figma 이름, 클래스, 그림자 층(box-shadow 값)
+ * 그림자 색이 어두운(#171717) 값이라 Dark 배경에서는 거의 안 보인다. 견본 영역만 Light로 보여 준다.
+ */
+export function ShadowTokens({ css }: { css: string }) {
+  const { count, styles } = parseShadow(css);
+  return (
+    <Section title="Shadow" count={`${count}개 · Figma 효과 스타일`}>
+      <ul data-theme="light" className="grid grid-cols-5 gap-xl rounded-lg bg-background-normal p-2xl">
+        {styles.map((style) => (
+          <li key={style.name} className="flex flex-col gap-md">
+            <span
+              className="h-control-xl rounded-lg bg-background-elevated"
+              style={{ boxShadow: `var(--${style.name})` }}
+            />
+            <span className="flex flex-col">
+              <span className="typo-caption-1-tabular-medium text-label-neutral">{style.figma}</span>
+              <span className="typo-caption-2-regular text-label-alternative">.{style.className}</span>
+              {style.layers.map((layer) => (
+                <span key={layer} className="typo-caption-2-regular text-label-assistive">
+                  {layer}
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

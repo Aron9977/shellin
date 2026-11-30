@@ -45,7 +45,7 @@
   - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
   - 스토리 하나는 Figma variant 하나다. 예: `Variant=Assistive`, `State=In Progress`
 - **토큰 규칙** (자세한 내용은 아래 "토큰" 장)
-  - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일 하나로 관리한다.
+  - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일, 그림자는 shadow 파일 하나로 관리한다.
   - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.
   - 글자 스타일은 typography 클래스만 쓴다.
 - **아이콘 규칙**
@@ -97,8 +97,8 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 
 ## 파일 위치
 
-- `src/styles/tokens/`: 디자인 토큰 3개 파일 (아래 "토큰" 장)
-- `src/styles/component-values.css`: Figma 변수가 아닌 값 (텍스트 스타일, 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
+- `src/styles/tokens/`: 디자인 토큰 3개 파일과 typography, shadow (아래 "토큰" 장)
+- `src/styles/component-values.css`: Figma 변수·스타일이 아닌 값 (컴포넌트에 직접 넣은 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
 - `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon). Figma Home에서 쓰는 variant만 만든다.
 - `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
@@ -117,6 +117,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 | `tokens/scale.css` | Scale (37) | space(px), radius(px), opacity(%) | `space/md` → `--space-md: 16px`, `opacity/88` → `--opacity-88: 88%` |
 | `tokens/semantic.css` | Semantic Color (32 × Light/Dark) | 아토믹을 `var()`로 참조. 아토믹 + opacity는 `color-mix`로 조합 | `--label-neutral: color-mix(in srgb, var(--coolneutral-90) var(--opacity-88), transparent)` |
 | `tokens/typography.css` | 텍스트 스타일 (40) | 스타일 하나 = 클래스 하나 (크기·줄 높이·자간·굵기·글꼴) | `Label 1/Medium` → `.typo-label-1-medium` |
+| `tokens/shadow.css` | 효과 스타일 (5) | 스타일 하나 = 변수 하나 = 클래스 하나. Drop shadow X·Y·Blur·Spread·색을 box-shadow로 | `Shadow/Xlarge` → `--shadow-xlarge`, `.shadow-xlarge` |
 
 - 이름은 Figma 이름의 `/`와 공백을 `-`로 바꾼다. 예: `denotives/light brown` → `--denotives-light-brown`
 - 텍스트 스타일의 글꼴이 Figma API에서 mixed로 나오면 Figma 읽기 문제다. 스타일을 임시 텍스트 노드에 적용한 뒤 `getStyledTextSegments(['fontName', 'fontWeight'])`로 읽고, 임시 노드는 바로 지운다. 글꼴을 추정해서 채우지 않는다.
@@ -130,6 +131,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - 색: `text-label-normal`, `bg-background-elevated`, `border-line-neutral` (시맨틱 32개 모두 Tailwind 색으로 연결돼 있다)
 - 간격: `p-xs`, `gap-2xs`, `px-sm` (`space/*`)
 - 라운드: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-full` (`radius/*`)
+- 그림자: Figma 효과 스타일은 `shadow-xsmall`, `shadow-small`, `shadow-medium`, `shadow-large`, `shadow-xlarge`만 쓴다. Figma 인스턴스에 스타일 없이 직접 넣은 그림자(안쪽 그림자 포함)는 component-values.css에 이름을 붙여 둔다. `shadow-[...]` 임의값은 쓰지 않는다.
 - 투명도: `opacity-[var(--opacity-52)]` (`opacity/*`, 값이 퍼센트라 그대로 쓴다)
 - 글자: 글자 스타일은 typography 클래스만 쓴다. Figma 스타일 이름 그대로 `typo-label-1-medium` ("Label 1/Medium"), `typo-caption-1-tabular-regular` ("Caption 1/Tabular - Regular"). `font-medium`, `text-[13px]` 같은 굵기·크기 유틸리티를 따로 쓰지 않는다.
 - 크기: `size-icon-sm`, `size-control-md`, `w-today` 등 (`component-values.css`). 필요한 크기가 없으면 먼저 묻는다.

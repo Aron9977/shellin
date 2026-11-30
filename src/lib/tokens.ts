@@ -40,6 +40,16 @@ export function parseSemantic(css: string) {
   return { count: dark.length, groups: groupBy(dark, (d) => d.name.split("-")[0]), light };
 }
 
+export type ShadowStyle = { figma: string; name: string; className: string; layers: string[] };
+
+/** shadow.css: "/* Shadow/Xsmall *\/\n  --shadow-xsmall: 그림자, 그림자;" */
+export function parseShadow(css: string) {
+  const styles: ShadowStyle[] = [...css.matchAll(/\/\* (.+?) \*\/\n\s*--(shadow-[\w-]+): (.+?);/g)].map(
+    ([, figma, name, value]) => ({ figma, name, className: name, layers: value.split(/,\s*(?![^(]*\))/) }),
+  );
+  return { count: styles.length, styles };
+}
+
 export type TextStyle = { figma: string; guess: boolean; className: string; spec: string };
 
 /** typography.css: "/* Figma 이름 *\/[ /* 추정 … *\/]\n  --slug: 값;\n  --slug-tracking: 값;" */

@@ -4,6 +4,7 @@ import {
   AtomicColors,
   ScaleTokens,
   SemanticColors,
+  ShadowTokens,
   TypographyTokens,
 } from "@/components/foundations/Foundations";
 
@@ -24,10 +25,11 @@ export default function TokensPage() {
       <header className="flex flex-col gap-2xs">
         <h1 className="typo-headline-medium text-label-strong">Tokens</h1>
         <p className="typo-label-2-regular text-label-alternative">
-          Figma 변수 컬렉션 3개 (atomic → scale → semantic) · 텍스트 스타일
+          Figma 변수 컬렉션 3개 (atomic → scale → semantic) · 텍스트 스타일 · 효과 스타일
         </p>
       </header>
       <TypographyTokens css={read("typography.css")} />
+      <ShadowTokens css={read("shadow.css")} />
       <SemanticColors css={read("semantic.css")} />
       <ScaleTokens css={read("scale.css")} />
       <AtomicColors css={read("atomic.css")} />

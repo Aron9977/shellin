@@ -13,6 +13,7 @@
   --interaction-pressed: var(--opacity-12);
 
   /* ── Shadow / Effect ────────────────────────── */
+  /* Figma 효과 스타일(Shadow/Xsmall ~ Xlarge)은 tokens/shadow.css에 있다. 여기는 스타일이 아닌 고정 그림자만 둔다 */
 
   /*
    * ── Size: 컴포넌트 치수 ──────────────────────
@@ -50,7 +51,6 @@
   /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */
 
   /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
-  --shadow-large: 0 16px 24px -6px #17171714, 0 6px 10px -4px #17171714;
   --space-favorite-top: 7px;
 
   /* Timeblock */
@@ -65,7 +65,6 @@
 
   /* Task Input */
   --radius-task-input: 24px;
-  --shadow-task-input: 0 10px 7.5px #1717171a, 0 24px 19px #1717171f;
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */
