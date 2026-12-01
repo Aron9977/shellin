@@ -566,7 +566,7 @@ function ControlPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-      <Calendar selected={selectedDate} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
+      <Calendar selected={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
       <Divider className="opacity-[var(--opacity-28)]" />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">

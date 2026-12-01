@@ -13,12 +13,13 @@ const meta = {
   component: Calendar,
   argTypes: {
     selected: { name: "선택한 날짜 (투데이)", control: "text" },
+    today: { name: "오늘 (Focus)", control: "text" },
     rangeStart: { name: "기간 시작일 (타임블록)", control: "text" },
     rangeDays: { name: "기간 일수", options: [3, 5, 7], control: { type: "radio" } },
     onSelect: { table: { disable: true } },
     className: { table: { disable: true } },
   },
-  args: { selected: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
+  args: { selected: "2026-10-24", today: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
   render: function Render(args) {
     const [, updateArgs] = useArgs<typeof args>();
     return (

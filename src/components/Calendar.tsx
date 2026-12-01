@@ -17,6 +17,7 @@ import { IconButton } from "./ui/IconButton";
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
  *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day
  *     선택(파란색, Calendar Day Selected) = 투데이가 보는 날짜
+ *     오늘(Calendar Day Focus) = 항상 표시. 오늘을 선택하면 Selected가 우선
  *     Background(fill/alternative, radius/md) = 타임블록이 보여 주는 기간. 기간이 7일이 아니면(3·5일) 그 칸만큼만 덮고,
  *     줄을 넘으면 줄마다 나눠 그린다. 둘은 따로 움직일 수 있다 (기본은 기간이 선택한 날짜를 따라간다)
  * 동작 (PRD 5장): 날짜를 누르면 onSelect → 투데이의 날짜와 타임블록의 주가 그 날짜로 옮겨진다.
@@ -27,6 +28,8 @@ const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 type CalendarProps = {
   /** 선택한 날짜 "2026-10-22" (투데이 날짜) */
   selected: string;
+  /** 오늘 날짜. Calendar Day Focus로 늘 표시한다 */
+  today?: string;
   /** 회색 배경으로 보여 줄 기간의 시작일 (타임블록). 없으면 선택한 날짜가 든 주 */
   rangeStart?: string;
   /** 기간 일수. 기본 7 */
@@ -35,7 +38,7 @@ type CalendarProps = {
   className?: string;
 };
 
-export function Calendar({ selected, rangeStart, rangeDays = 7, onSelect, className }: CalendarProps) {
+export function Calendar({ selected, today, rangeStart, rangeDays = 7, onSelect, className }: CalendarProps) {
   const [month, setMonth] = useState(monthOf(selected));
   // 바깥에서 선택한 날짜가 다른 달로 바뀌면 그 달을 보여 준다
   const [shownFor, setShownFor] = useState(selected);
@@ -101,7 +104,16 @@ export function Calendar({ selected, rangeStart, rangeDays = 7, onSelect, classN
             <div key={date} className="flex flex-1 justify-center">
               <CalendarDay
                 day={Number(date.slice(8))}
-                state={date === selected ? "selected" : monthOf(date) === month ? "default" : "disable"}
+                state={
+                  date === selected
+                    ? "selected"
+                    : date === today
+                      ? "focus"
+                      : monthOf(date) === month
+                        ? "default"
+                        : "disable"
+                }
+                aria-current={date === today ? "date" : undefined}
                 aria-label={date}
                 onClick={() => select(date)}
               />

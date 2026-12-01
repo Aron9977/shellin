@@ -202,7 +202,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
 | GNB Menu | Active | True, False | (변경 없음) |
 | Calendar | Variant | Default | 속성 1 = 기본 |
-| Calendar Day | State | Default, Selected, Disable | variant = Defualt, Selected, Disable |
+| Calendar Day | State | Default, Selected, Disable, Focus(오늘) | variant = Defualt, Selected, Disable |
 
 **주요 내부 레이어**
 
