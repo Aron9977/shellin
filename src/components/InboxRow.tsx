@@ -58,7 +58,7 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
         aria-hidden
         className={cn(
           "pointer-events-none absolute inset-0 overflow-clip rounded-lg bg-fill-alternative",
-          "transition-opacity duration-[var(--duration-task-input)] ease-[var(--ease-task-input)] motion-reduce:transition-none",
+          "transition-opacity duration-[var(--duration-inbox-row-fade)] ease-[var(--ease-inbox-row-fade)] motion-reduce:transition-none",
           variant === "focused" ? "opacity-[var(--opacity-61)]" : "opacity-0",
         )}
       />

@@ -148,6 +148,8 @@
   --size-gnb-glow-rect-w: 266px;
   --size-gnb-glow-rect-h: 63px;
   --blur-gnb-glow-rect: 28.5px;
+  /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
+  --size-gnb-menu: 26px;
   /*
    * GNB Input Area > Background: 인박스 목록 아래 64px를 덮는 페이드.
    * #181a1b(변수 연결 없음) 위 18% 지점 투명 → 아래 불투명, 배경 흐림 4 → backdrop blur 2px
@@ -174,6 +176,9 @@
   );
   /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
   --duration-scrollbar: 200ms;
+  /* Inbox Row Focused 배경이 사라질 때: 천천히, 처음과 끝이 부드럽게 */
+  --duration-inbox-row-fade: 900ms;
+  --ease-inbox-row-fade: cubic-bezier(0.45, 0, 0.55, 1);
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
