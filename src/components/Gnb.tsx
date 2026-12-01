@@ -54,6 +54,9 @@ type GnbProps = {
 export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
+  // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
+  const [starredOnly, setStarredOnly] = useState(false);
+  const visibleInbox = starredOnly ? inbox.filter((task) => task.isStarred) : inbox;
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -90,7 +93,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [measure, inbox.length]);
+  }, [measure, visibleInbox.length]);
 
   const scrolled = scrolledProp ?? scroll.atEnd;
 
@@ -162,8 +165,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          {/* 중요 일정만 보기. 눌러서 켜고 끄는 Favorite Button (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
-          <FavoriteButton aria-label="중요 일정만 보기" />
+          {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
+          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
@@ -192,7 +195,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
               onScroll={handleScroll}
               className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
-              {inbox.map((task) => (
+              {visibleInbox.map((task) => (
                 <li key={task.id}>
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
