@@ -537,7 +537,7 @@ const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
  *   Divider (28%)
  *   Status Filter / Category Filter: 좌우 space/2xs, 제목과 목록 간격 space/xs
  *     Title: Label 2/Bold label/normal, 위아래 space/2xs, 왼쪽 space/xs, 오른쪽 space/md
- *       Category Filter Title 오른쪽: "카테고리 추가" Icon Button(Assistive, Plus, 61%), 이때 오른쪽 여백 space/2xs
+ *       Category Filter Title 오른쪽: "카테고리 추가" Icon Button(Assistive, Plus_Fill, 61%), 이때 오른쪽 여백 space/2xs
  *     List Cell: Leading Check box + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
  *   숫자는 일정에서 센다 (PRD 4장): 상태·카테고리는 날짜가 있는 일정(투데이·타임블록)만
  */
@@ -593,7 +593,7 @@ function ControlPanel({
           <IconButton
             variant="assistive"
             label="카테고리 추가"
-            icon="plus"
+            icon="plus-fill"
             className="opacity-[var(--opacity-61)]"
             onClick={onAddCategory}
           />
