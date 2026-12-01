@@ -18,7 +18,8 @@ import { InListCellContext } from "./ListCell";
  *   Unchecked: 테두리 1.5 line/normal
  *   Checked: Color Chip(primary/normal, color로 바꿀 수 있음) + Check
  *     체크는 공용 Icon/Normal/Check가 아니라 체크박스 안에 따로 그린 더 두꺼운 모양 → 아이콘 checkbox-check
- *   In Progress: Color Chip(primary/normal) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
+ *   In Progress: Color Chip(Checked와 같은 color) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
+ *   color는 일정의 카테고리 색이다. 투데이 행과 GNB 카테고리 필터가 같은 카테고리 색을 쓴다
  *   Disable: 전체 43%, 인터랙션 없음
  *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
  *     List Cell 안(Leading Content)에 있으면 셀의 인터랙션 레이어만 쓰고 체크박스 자체 레이어는 없다
@@ -31,7 +32,7 @@ type ResourceCheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role
   state?: ResourceCheckboxState;
   tight?: boolean;
   disable?: boolean;
-  /** Checked 상태의 채움 색. 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
+  /** Checked·In Progress의 채움 색 (카테고리 색). 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
   color?: string;
   /** 스크린리더용 이름 */
   label: string;
@@ -91,7 +92,7 @@ export function ResourceCheckbox({
         )}
       >
         {state === "in-progress" && (
-          <span className={cn("absolute inset-0 rounded-sm bg-primary-normal", progressOpacity)} />
+          <span className={cn("absolute inset-0 rounded-sm bg-[var(--checkbox-color)]", progressOpacity)} />
         )}
         {state === "checked" && <Icon name="checkbox-check" size={iconSize} className="relative text-static-white" />}
         {state === "in-progress" && (
