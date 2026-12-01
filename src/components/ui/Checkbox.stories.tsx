@@ -1,40 +1,35 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import { Checkbox } from "./Checkbox";
 
-/** Figma: Resource/Check box (7:25112). Home에서 쓰는 Size=Small, Tight=True, Disable=False만. */
-const COLORS = {
-  "primary/normal": "var(--primary-normal)",
-  "denotives/violet": "var(--denotives-violet)",
-  "denotives/skyblue": "var(--denotives-skyblue)",
-  "denotives/yellow": "var(--denotives-yellow)",
-  "denotives/orange": "var(--denotives-orange)",
-};
-
+/** Figma: Checkbox (7:24980). Resource/Check box + Label. 상자나 글자를 누르면 체크가 바뀐다 */
 const meta = {
-  title: "Check box",
+  title: "Checkbox",
   component: Checkbox,
   argTypes: {
-    state: {
-      name: "State",
-      options: ["unchecked", "checked", "in-progress"],
-      control: {
-        type: "radio",
-        labels: { unchecked: "Unchecked", checked: "Checked", "in-progress": "In Progress" },
-      },
-    },
-    color: {
-      name: "Color (Checked 채움, 시맨틱 컬러)",
-      options: Object.values(COLORS),
-      control: { type: "select", labels: Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [v, k])) },
-    },
-    label: { name: "label (스크린리더)" },
+    size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },
+    checked: { name: "Variant (Checked)", control: "boolean" },
+    tight: { name: "Tight", control: "boolean" },
+    bold: { name: "Bold", control: "boolean" },
+    disable: { name: "Disable", control: "boolean" },
+    label: { name: "┗ Label", control: "text" },
+    ariaLabel: { table: { disable: true } },
+    color: { table: { disable: true } },
+    onCheckedChange: { table: { disable: true } },
+    className: { table: { disable: true } },
   },
-  args: { state: "unchecked", color: "var(--primary-normal)", label: "상태 바꾸기" },
+  args: { size: "medium", checked: false, tight: false, bold: false, disable: false, label: "텍스트" },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <Checkbox {...args} onCheckedChange={(checked) => updateArgs({ checked })} />;
+  },
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Unchecked: Story = { name: "State=Unchecked" };
-export const Checked: Story = { name: "State=Checked", args: { state: "checked" } };
-export const InProgress: Story = { name: "State=In Progress", args: { state: "in-progress" } };
+export const MediumUnchecked: Story = { name: "Size=Medium, Variant=Unchecked, Tight=False, Bold=False" };
+export const MediumChecked: Story = { name: "Size=Medium, Variant=Checked, Tight=False, Bold=False", args: { checked: true } };
+export const MediumBold: Story = { name: "Size=Medium, Variant=Checked, Tight=False, Bold=True", args: { checked: true, bold: true } };
+export const SmallTight: Story = { name: "Size=Small, Variant=Checked, Tight=True, Bold=False", args: { size: "small", tight: true, checked: true } };
+export const Disable: Story = { name: "Size=Medium, Variant=Checked, Disable=True", args: { checked: true, disable: true } };

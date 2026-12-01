@@ -1,0 +1,98 @@
+"use client";
+
+import type { ButtonHTMLAttributes } from "react";
+import { cn } from "@/lib/cn";
+import { Icon } from "./Icon";
+
+/**
+ * Resource/Check box (Figma: Resource/Check box, 7:25112)
+ * 글자 없는 네모 체크박스. List Cell의 Leading Content, Checkbox(글자 포함) 안에서 쓴다.
+ * variant 속성: Size = Small | Medium, State = Unchecked | Checked | In Progress, Tight = True | False, Disable = True | False
+ *
+ *                Small            Medium
+ *   Box          16               18            라운드 radius/sm
+ *   아이콘        14               16            Check / Dot_Horizontal, static/white
+ *   Tight=True   위아래 space/3xs  위아래 space/3, 좌우 space/1
+ *   Tight=False  사방 space/3xs    사방 space/3
+ *   Unchecked: 테두리 1.5 line/normal
+ *   Checked: Color Chip(primary/normal, color로 바꿀 수 있음) + Check
+ *   In Progress: Color Chip(primary/normal) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
+ *   Disable: 전체 43%, 인터랙션 없음
+ *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
+ */
+export type ResourceCheckboxState = "unchecked" | "checked" | "in-progress";
+export type ResourceCheckboxSize = "small" | "medium";
+
+type ResourceCheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | "aria-checked"> & {
+  size?: ResourceCheckboxSize;
+  state?: ResourceCheckboxState;
+  tight?: boolean;
+  disable?: boolean;
+  /** Checked 상태의 채움 색. 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
+  color?: string;
+  /** 스크린리더용 이름 */
+  label: string;
+};
+
+const PADDING = {
+  small: { tight: "py-3xs", loose: "p-3xs" },
+  medium: { tight: "px-1 py-3", loose: "p-3" },
+} as const;
+
+export function ResourceCheckbox({
+  size = "small",
+  state = "unchecked",
+  tight = true,
+  disable = false,
+  color = "var(--primary-normal)",
+  label,
+  className,
+  style,
+  type = "button",
+  ...rest
+}: ResourceCheckboxProps) {
+  const small = size === "small";
+  const iconSize = small ? 14 : 16;
+  const progressOpacity = !small && !tight ? "opacity-[var(--opacity-74)]" : "opacity-[var(--opacity-52)]";
+  return (
+    <button
+      type={type}
+      role="checkbox"
+      aria-checked={state === "checked" ? true : state === "in-progress" ? "mixed" : false}
+      aria-label={label}
+      disabled={disable}
+      style={{ ...style, ["--checkbox-color" as string]: color }}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center",
+        PADDING[size][tight ? "tight" : "loose"],
+        disable
+          ? "opacity-[var(--opacity-43)]"
+          : cn(
+              "interaction [--interaction-radius:var(--radius-full)] [--interaction-weight:0.5]",
+              tight
+                ? "[--interaction-inset:calc(-1*var(--space-2xs))_calc(-1*(var(--space-2xs)+var(--space-3xs)))]"
+                : "[--interaction-inset:calc(-1*var(--space-2xs))]",
+            ),
+        className,
+      )}
+      {...rest}
+    >
+      <span
+        className={cn(
+          "relative flex items-center justify-center rounded-sm",
+          small ? "size-checkbox-sm" : "size-checkbox-md",
+          state === "unchecked" && "border-checkbox border-line-normal",
+          state === "checked" && "bg-[var(--checkbox-color)]",
+        )}
+      >
+        {state === "in-progress" && (
+          <span className={cn("absolute inset-0 rounded-sm bg-primary-normal", progressOpacity)} />
+        )}
+        {state === "checked" && <Icon name="check" size={iconSize} className="relative text-static-white" />}
+        {state === "in-progress" && (
+          <Icon name="dot-horizontal" size={iconSize} className="relative text-static-white" />
+        )}
+      </span>
+    </button>
+  );
+}

@@ -3,7 +3,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
-import { Checkbox, type CheckboxState } from "./ui/Checkbox";
+import { ResourceCheckbox, type ResourceCheckboxState } from "./ui/ResourceCheckbox";
 import { Icon } from "./ui/Icon";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
@@ -42,7 +42,7 @@ type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   onFavoriteToggle?: () => void;
 };
 
-const CHECKBOX_STATE: Record<TaskStatus, CheckboxState> = {
+const CHECKBOX_STATE: Record<TaskStatus, ResourceCheckboxState> = {
   not_started: "unchecked",
   in_progress: "in-progress",
   completed: "checked",
@@ -103,7 +103,7 @@ function ListItem({
         labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
         leadingContent={
           type === "today" ? (
-            <Checkbox
+            <ResourceCheckbox
               label="상태 바꾸기"
               state={CHECKBOX_STATE[status]}
               color={color}

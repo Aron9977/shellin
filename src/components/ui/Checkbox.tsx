@@ -1,69 +1,91 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Icon } from "./Icon";
+import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox";
 
 /**
- * Check box (Figma: Resource/Check box, 7:25112)
- * variant 속성: Size = Small | Medium, State = Unchecked | Checked | In Progress, Tight, Disable
- * Home에서 쓰는 조합만 만든다: Size=Small, Tight=True, Disable=False, State 3종
- *   16×20 (위아래 space/3xs), 상자 16 라운드 radius/sm
- *   Unchecked: 테두리 1.5 line/normal
- *   Checked: 채움 primary/normal (카테고리 색으로 바꿀 수 있음) + 체크 static/white
- *   In Progress: primary/normal 52% + 가로 점 static/white
- *   인터랙션: 28×28 원, Figma에서 프레임 투명도 50% → --interaction-weight 0.5
+ * Checkbox (Figma: Checkbox, 7:24980)
+ * 선택 또는 동의 사항을 표시할 때 쓴다. Resource/Check box + Label
+ * variant 속성: Size = Small | Medium, Variant = Unchecked | Checked, Tight = True | False, Bold = True | False, Disable = True | False
+ * 컴포넌트 속성: Label(보이기) → label이 있으면 보인다, ┗ Label(문구) → label
+ *
+ *   간격: Small·Tight space/6, Medium·Tight space/10, Tight=False space/xs
+ *   Label 글자          Bold=False        Bold=True
+ *     Small            Label 1/Regular   Label 1/Bold
+ *     Medium (위아래 1) Label 1/Medium    Body 2/Bold
+ *   글자 색 label/normal, Disable이면 label/disable (Resource/Check box는 43%)
+ *   글자를 눌러도 체크가 바뀐다.
  */
-export type CheckboxState = "unchecked" | "checked" | "in-progress";
+export type CheckboxSize = ResourceCheckboxSize;
 
-type CheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | "aria-checked"> & {
-  state?: CheckboxState;
-  /** Checked 상태의 채움 색. 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
+type CheckboxProps = {
+  size?: CheckboxSize;
+  /** Figma Variant: Checked면 true */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  tight?: boolean;
+  bold?: boolean;
+  disable?: boolean;
+  /** Figma ┗ Label. 없으면 글자 없이 상자만 (Label=False) */
+  label?: ReactNode;
+  /** 글자가 없을 때 스크린리더용 이름 */
+  ariaLabel?: string;
+  /** Checked 채움 색 (시맨틱 컬러 변수) */
   color?: string;
-  /** 스크린리더용 이름 */
-  label: string;
+  className?: string;
 };
 
+const GAP = {
+  small: { tight: "gap-6", loose: "gap-xs" },
+  medium: { tight: "gap-10", loose: "gap-xs" },
+} as const;
+
+const LABEL_TYPO = {
+  small: { regular: "typo-label-1-regular", bold: "typo-label-1-bold" },
+  medium: { regular: "typo-label-1-medium", bold: "typo-body-2-bold" },
+} as const;
+
 export function Checkbox({
-  state = "unchecked",
-  color = "var(--primary-normal)",
+  size = "medium",
+  checked = false,
+  onCheckedChange,
+  tight = false,
+  bold = false,
+  disable = false,
   label,
+  ariaLabel,
+  color,
   className,
-  style,
-  type = "button",
-  ...rest
 }: CheckboxProps) {
+  const labelId = useId();
+  const toggle = () => !disable && onCheckedChange?.(!checked);
   return (
-    <button
-      type={type}
-      role="checkbox"
-      aria-checked={state === "checked" ? true : state === "in-progress" ? "mixed" : false}
-      aria-label={label}
-      style={{ ...style, ["--checkbox-color" as string]: color }}
-      className={cn(
-        "interaction inline-flex shrink-0 items-center justify-center py-3xs",
-        "[--interaction-inset:calc(-1*var(--space-2xs))_calc(-1*(var(--space-2xs)+var(--space-3xs)))] [--interaction-radius:var(--radius-full)] [--interaction-weight:0.5]",
-        className,
+    <div className={cn("inline-flex items-start", GAP[size][tight ? "tight" : "loose"], className)}>
+      <ResourceCheckbox
+        size={size}
+        state={checked ? "checked" : "unchecked"}
+        tight={tight}
+        disable={disable}
+        color={color}
+        label={typeof label === "string" ? label : (ariaLabel ?? "")}
+        aria-labelledby={label ? labelId : undefined}
+        onClick={toggle}
+      />
+      {label && (
+        <span
+          id={labelId}
+          onClick={toggle}
+          className={cn(
+            "whitespace-nowrap",
+            size === "medium" && "py-1",
+            LABEL_TYPO[size][bold ? "bold" : "regular"],
+            disable ? "text-label-disable" : "cursor-pointer text-label-normal",
+          )}
+        >
+          {label}
+        </span>
       )}
-      {...rest}
-    >
-      <span
-        className={cn(
-          "relative flex size-checkbox-sm items-center justify-center rounded-sm",
-          state === "unchecked" && "border-checkbox border-line-normal",
-          state === "checked" && "bg-[var(--checkbox-color)]",
-        )}
-      >
-        {state === "in-progress" && (
-          <span className="absolute inset-0 rounded-sm bg-primary-normal opacity-[var(--opacity-52)]" />
-        )}
-        {state === "checked" && (
-          <Icon name="check" size={14} className="relative text-static-white" />
-        )}
-        {state === "in-progress" && (
-          <Icon name="dot-horizontal" size={14} className="relative text-static-white" />
-        )}
-      </span>
-    </button>
+    </div>
   );
 }

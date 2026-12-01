@@ -111,6 +111,7 @@
   --spacing-control-md: var(--size-control-md);
   --spacing-control-xl: var(--size-control-xl);
   --spacing-checkbox-sm: var(--size-checkbox-box-sm);
+  --spacing-checkbox-md: var(--size-checkbox-box-md);
   --spacing-list-label: var(--size-list-label-min);
   --spacing-segment-item: var(--size-segment-item);
   --spacing-hairline: var(--size-hairline);

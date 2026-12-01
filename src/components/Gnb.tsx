@@ -19,7 +19,7 @@ import { InboxRow } from "./InboxRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
-import { Checkbox } from "./ui/Checkbox";
+import { ResourceCheckbox } from "./ui/ResourceCheckbox";
 import { Divider } from "./ui/Divider";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
@@ -580,7 +580,7 @@ function FilterRow({
       verticalAlign="center"
       className="cursor-pointer"
       onClick={onToggle}
-      leadingContent={<Checkbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
+      leadingContent={<ResourceCheckbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
         <NumberBadge filled={false} className="pl-lg">
           {count}

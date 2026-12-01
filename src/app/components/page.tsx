@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Checkbox, type CheckboxState } from "@/components/ui/Checkbox";
+import { ResourceCheckbox, type ResourceCheckboxState } from "@/components/ui/ResourceCheckbox";
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
 import { FavoriteButton } from "@/components/ui/FavoriteButton";
@@ -91,7 +91,7 @@ const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: IconName 
   { variant: "floated", figma: "Variant=Floated", icon: "arrow-up" },
 ];
 
-const NEXT: Record<CheckboxState, CheckboxState> = {
+const NEXT: Record<ResourceCheckboxState, ResourceCheckboxState> = {
   unchecked: "in-progress",
   "in-progress": "checked",
   checked: "unchecked",
@@ -99,7 +99,7 @@ const NEXT: Record<CheckboxState, CheckboxState> = {
 
 export default function ComponentsPage() {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
-  const [rowState, setRowState] = useState<CheckboxState>("unchecked");
+  const [rowState, setRowState] = useState<ResourceCheckboxState>("unchecked");
   const [favorite, setFavorite] = useState(true);
   const [query, setQuery] = useState("");
 
@@ -162,7 +162,7 @@ export default function ComponentsPage() {
       </Component>
 
       <Component
-        name="Check box"
+        name="Resource/Check box"
         figma="Resource/Check box (7:25112) · Size=Small, Tight=True, Disable=False"
         spec={[
           "16×20, 상자 16 radius/sm",
@@ -175,7 +175,7 @@ export default function ComponentsPage() {
           <StateRow
             key={state}
             label={`State=${state === "in-progress" ? "In Progress" : state[0].toUpperCase() + state.slice(1)}`}
-            render={(s) => <Checkbox label={state} state={state} {...stateProps(s)} />}
+            render={(s) => <ResourceCheckbox label={state} state={state} {...stateProps(s)} />}
           />
         ))}
       </Component>
@@ -185,7 +185,7 @@ export default function ComponentsPage() {
         figma="List Cell (7:20369) · Vertical Padding=4px, Vertical Align=Top"
         spec={[
           "안쪽 space/2xs·space/xs, 앞 콘텐츠와 간격 6, 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular",
-          "인터랙션 Interaction/Light (75% 가중치), 좌우 space/sm 안쪽, radius/md",
+          "인터랙션 Interaction/Light (75% 가중치), 셀 전체, radius/md",
         ]}
       >
         <div className="flex w-today flex-col">
@@ -193,7 +193,7 @@ export default function ComponentsPage() {
             label="서비스 홈 화면 시안 정리"
             caption="09:30–11:00 · 홈 시안 2종 정리"
             leadingContent={
-              <Checkbox
+              <ResourceCheckbox
                 label="상태 바꾸기"
                 state={rowState}
                 color="var(--denotives-violet)"
@@ -208,7 +208,7 @@ export default function ComponentsPage() {
             <ListCell
               key={s}
               label={`Interaction=${s[0].toUpperCase() + s.slice(1)}`}
-              leadingContent={<Checkbox label="상태" state="unchecked" />}
+              leadingContent={<ResourceCheckbox label="상태" state="unchecked" />}
               data-interaction={s}
             />
           ))}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Checkbox, type CheckboxState } from "./Checkbox";
+import { ResourceCheckbox, type ResourceCheckboxState } from "./ResourceCheckbox";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
 import { NumberBadge } from "./NumberBadge";
@@ -11,7 +11,7 @@ import { NumberBadge } from "./NumberBadge";
  * Leading/Trailing 콘텐츠는 Figma의 Instance Swap 자리라 보기용 컨트롤로 둔다.
  */
 type Args = React.ComponentProps<typeof ListCell> & {
-  leading: "none" | CheckboxState;
+  leading: "none" | ResourceCheckboxState;
   trailing: "none" | "star" | "number";
 };
 
@@ -62,7 +62,7 @@ const meta = {
     <div className="w-today">
       <ListCell
         {...args}
-        leadingContent={leading === "none" ? undefined : <Checkbox label="상태" state={leading} />}
+        leadingContent={leading === "none" ? undefined : <ResourceCheckbox label="상태" state={leading} />}
         trailingContent={
           trailing === "star" ? (
             <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
