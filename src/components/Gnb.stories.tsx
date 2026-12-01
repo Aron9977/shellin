@@ -22,16 +22,16 @@ const meta = {
       },
     },
     className: { table: { disable: true } },
-    focusedId: {
+    focusedIds: {
       name: "강조할 인박스 일정",
-      options: [undefined, ...inbox.map((t) => t.id)],
+      options: inbox.map((t) => t.id),
       control: {
-        type: "select",
-        labels: Object.fromEntries([["undefined", "없음"], ...inbox.map((t) => [t.id, t.title])]),
+        type: "check",
+        labels: Object.fromEntries(inbox.map((t) => [t.id, t.title])),
       },
     },
   },
-  args: { inbox, focusedId: inbox[0]?.id },
+  args: { inbox, focusedIds: inbox[0] ? [inbox[0].id] : [] },
   // Task Input에 입력하고 Enter → 인박스 맨 위에 추가된다 ("제목/설명" 형식이면 나눈다)
   render: function Render(args) {
     const [, updateArgs] = useArgs();
@@ -51,4 +51,4 @@ export const Inbox: Story = { name: "Variant=Inbox" };
 export const ScrolledFalse: Story = { name: "Variant=Inbox, Scrolled=False", args: { scrolled: false } };
 /** 맨 아래까지 내림: 스크롤 바 숨김 */
 export const ScrolledTrue: Story = { name: "Variant=Inbox, Scrolled=True", args: { scrolled: true } };
-export const Empty: Story = { name: "인박스 비어 있음", args: { inbox: [], focusedId: undefined } };
+export const Empty: Story = { name: "인박스 비어 있음", args: { inbox: [], focusedIds: [] } };

@@ -18,10 +18,14 @@ const FOCUS_DURATION = 1000;
  */
 export default function Home() {
   const [tasks, setTasks] = useState(SAMPLE_TASKS);
-  // 방금 추가한 일정. FOCUS_DURATION 동안만 Focused로 강조하고 흐려지며 사라진다
-  const [justAddedId, setJustAddedId] = useState<string>();
-  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(focusTimer.current), []);
+  // 방금 추가한 일정들. 일정마다 FOCUS_DURATION 동안 Focused로 강조하고 흐려지며 사라진다.
+  // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
+  const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
+  const focusTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = focusTimers.current;
+    return () => timers.forEach(clearTimeout);
+  }, []);
 
   const inbox = tasks.filter((t) => !t.date);
   const todayTasks = tasks.filter((t) => t.date === TODAY);
@@ -30,9 +34,12 @@ export default function Home() {
   const addTask = (draft: TaskDraft) => {
     const task = createInboxTask(draft);
     setTasks((prev) => [task, ...prev]);
-    setJustAddedId(task.id);
-    clearTimeout(focusTimer.current);
-    focusTimer.current = setTimeout(() => setJustAddedId(undefined), FOCUS_DURATION);
+    setJustAddedIds((prev) => [...prev, task.id]);
+    const timer = setTimeout(() => {
+      focusTimers.current.delete(timer);
+      setJustAddedIds((prev) => prev.filter((id) => id !== task.id));
+    }, FOCUS_DURATION);
+    focusTimers.current.add(timer);
   };
   // 별: 중요 표시(is_starred) 켜고 끄기. 같은 일정이 보이는 세 영역에 바로 반영된다
   const toggleStar = (id: string) =>
@@ -40,7 +47,7 @@ export default function Home() {
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedId={justAddedId} onAddTask={addTask} onToggleStar={toggleStar} />
+      <Gnb inbox={inbox} focusedIds={justAddedIds} onAddTask={addTask} onToggleStar={toggleStar} />
       <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
       <TimeTable
         weekStart={WEEK_START}

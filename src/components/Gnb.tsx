@@ -39,8 +39,8 @@ const SCROLLBAR_HIDE_DELAY = 800;
 type GnbProps = {
   /** 인박스 일정 (date가 없는 일정). 새로 추가한 일정이 맨 위 */
   inbox: Task[];
-  /** 강조할 인박스 일정 (Inbox Row Variant=Focused) */
-  focusedId?: string;
+  /** 강조할 인박스 일정들 (Inbox Row Variant=Focused). 여러 개를 함께 강조할 수 있다 */
+  focusedIds?: readonly string[];
   /** Task Input에서 Enter(또는 보내기). "제목/설명"은 나눠서 넘긴다. 제목이 비면 부르지 않는다 */
   onAddTask?: (draft: TaskDraft) => void;
   /** 인박스 일정의 별을 눌렀을 때 (중요 표시 켜고 끄기) */
@@ -50,7 +50,7 @@ type GnbProps = {
   className?: string;
 };
 
-export function Gnb({ inbox, focusedId, onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
+export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
@@ -184,7 +184,7 @@ export function Gnb({ inbox, focusedId, onAddTask, onToggleStar, scrolled: scrol
             >
               {inbox.map((task) => (
                 <li key={task.id}>
-                  <InboxRow variant={task.id === focusedId ? "focused" : "default"}>
+                  <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
                       title={task.title}

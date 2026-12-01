@@ -23,7 +23,7 @@ export const Home: Story = {
   name: "Home",
   render: () => (
     <div className="-m-xl flex h-[var(--layout-home-height)] w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedId={inbox[0]?.id} />
+      <Gnb inbox={inbox} focusedIds={inbox[0] ? [inbox[0].id] : []} />
       <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
       <TimeTable weekStart={WEEK_START} today={TODAY} categories={CATEGORIES} tasks={SAMPLE_TASKS} now={SAMPLE_NOW} />
     </div>
