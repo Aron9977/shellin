@@ -59,7 +59,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
         const items = sortByStatus(tasks.filter((t) => t.categoryId === category.id));
         return (
           <section key={category.id} className="flex flex-col">
-            <header data-scroll-item className="flex py-2xs pl-2xs">
+            <header className="flex py-2xs pl-2xs">
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
                 onClick={() => onAddClick?.(category.id)}
@@ -75,7 +75,6 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                   if (el) rowRefs.current.set(task.id, el);
                   else rowRefs.current.delete(task.id);
                 }}
-                data-scroll-item
                 className="relative"
               >
               <TodayRow>
