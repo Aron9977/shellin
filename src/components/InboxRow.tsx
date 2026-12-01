@@ -52,12 +52,16 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
         className,
       )}
     >
-      {variant === "focused" && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 inset-x-[calc(-1*var(--space-3))] overflow-clip rounded-lg bg-fill-alternative opacity-[var(--opacity-61)]"
-        />
-      )}
+      {/* Focused 배경: 행 너비 그대로 (목록 여백 왼쪽 space/xs, 오른쪽 space/2xs 안쪽).
+          Default로 돌아가면 사라지지 않고 서서히 흐려진다 */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 overflow-clip rounded-lg bg-fill-alternative",
+          "transition-opacity duration-[var(--duration-task-input)] ease-[var(--ease-task-input)] motion-reduce:transition-none",
+          variant === "focused" ? "opacity-[var(--opacity-61)]" : "opacity-0",
+        )}
+      />
       {children}
     </div>
   );

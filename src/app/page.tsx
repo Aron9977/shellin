@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Gnb } from "@/components/Gnb";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, WEEK_START } from "@/data/sample";
 import { createInboxTask, type TaskDraft } from "@/lib/tasks";
+
+/** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
+const FOCUS_DURATION = 1000;
 
 /**
  * Home (Figma: Home 126:82378)
@@ -15,19 +18,29 @@ import { createInboxTask, type TaskDraft } from "@/lib/tasks";
  */
 export default function Home() {
   const [tasks, setTasks] = useState(SAMPLE_TASKS);
+  // 방금 추가한 일정. FOCUS_DURATION 동안만 Focused로 강조하고 흐려지며 사라진다
+  const [justAddedId, setJustAddedId] = useState<string>();
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(focusTimer.current), []);
 
   const inbox = tasks.filter((t) => !t.date);
   const todayTasks = tasks.filter((t) => t.date === TODAY);
 
   // 새 일정은 인박스 맨 위에 온다 (PRD 5장)
-  const addTask = (draft: TaskDraft) => setTasks((prev) => [createInboxTask(draft), ...prev]);
+  const addTask = (draft: TaskDraft) => {
+    const task = createInboxTask(draft);
+    setTasks((prev) => [task, ...prev]);
+    setJustAddedId(task.id);
+    clearTimeout(focusTimer.current);
+    focusTimer.current = setTimeout(() => setJustAddedId(undefined), FOCUS_DURATION);
+  };
   // 별: 중요 표시(is_starred) 켜고 끄기. 같은 일정이 보이는 세 영역에 바로 반영된다
   const toggleStar = (id: string) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedId={inbox[0]?.id} onAddTask={addTask} onToggleStar={toggleStar} />
+      <Gnb inbox={inbox} focusedId={justAddedId} onAddTask={addTask} onToggleStar={toggleStar} />
       <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
       <TimeTable
         weekStart={WEEK_START}
