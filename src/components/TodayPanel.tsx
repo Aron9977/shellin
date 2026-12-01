@@ -33,6 +33,10 @@ type TodayPanelProps = {
   onPrev?: () => void;
   onNext?: () => void;
   onToday?: () => void;
+  /** 일정의 체크박스를 눌렀을 때 */
+  onStatusClick?: (id: string) => void;
+  /** 일정의 별을 눌렀을 때 */
+  onToggleStar?: (id: string) => void;
   /** Figma "Scroll". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
   scroll?: boolean;
   className?: string;
@@ -51,6 +55,8 @@ export function TodayPanel({
   onPrev,
   onNext,
   onToday,
+  onStatusClick,
+  onToggleStar,
   scroll: scrollProp,
   className,
 }: TodayPanelProps) {
@@ -151,7 +157,7 @@ export function TodayPanel({
 
       <div className="relative min-h-0 flex-1">
         <div ref={listRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
-          <TaskList categories={categories} tasks={tasks} />
+          <TaskList categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
         </div>
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
         {scroll.percent < 100 && (

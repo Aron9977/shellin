@@ -68,3 +68,13 @@ export function allCategories(categories: Category[]): CategoryFilter {
 export function passesFilters(task: Task, status: StatusFilter, category: CategoryFilter): boolean {
   return status[task.status] && (!task.categoryId || category[task.categoryId] !== false);
 }
+
+/**
+ * 체크박스를 누를 때마다 바뀌는 상태 (PRD 5장, 2026-12-01 결정)
+ * 미완료 → 진행중 → 완료 → 다시 미완료
+ */
+export const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
+  not_started: "in_progress",
+  in_progress: "completed",
+  completed: "not_started",
+};

@@ -10,6 +10,7 @@ import {
   ALL_STATUSES,
   allCategories,
   createInboxTask,
+  NEXT_STATUS,
   passesFilters,
   type CategoryFilter,
   type StatusFilter,
@@ -72,6 +73,9 @@ export default function Home() {
   // 별: 중요 표시(is_starred) 켜고 끄기. 같은 일정이 보이는 세 영역에 바로 반영된다
   const toggleStar = (id: string) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
+  // 체크박스: 미완료 → 진행중 → 완료 → 미완료 (PRD 5장)
+  const cycleStatus = (id: string) =>
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
@@ -102,6 +106,8 @@ export default function Home() {
         onPrev={() => setSelectedDate((d) => addDays(d, -1))}
         onNext={() => setSelectedDate((d) => addDays(d, 1))}
         onToday={() => setSelectedDate(TODAY)}
+        onStatusClick={cycleStatus}
+        onToggleStar={toggleStar}
       />
       <TimeTable
         weekStart={timelineStart}

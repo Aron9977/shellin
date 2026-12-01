@@ -17,9 +17,13 @@ type TaskListProps = {
   tasks: Task[];
   /** 카테고리 이름 옆 +: 그 카테고리에 일정 추가 (PRD 5장) */
   onAddClick?: (categoryId: string) => void;
+  /** 체크박스를 눌렀을 때 (다음 상태는 부모가 정한다: 미완료 → 진행중 → 완료 → 미완료) */
+  onStatusClick?: (id: string) => void;
+  /** 별을 눌렀을 때 (중요 표시 켜고 끄기) */
+  onToggleStar?: (id: string) => void;
 };
 
-export function TaskList({ categories, tasks, onAddClick }: TaskListProps) {
+export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
   return (
     <div className="flex flex-col gap-xs px-xs py-md">
       {categories.map((category) => {
@@ -44,6 +48,8 @@ export function TaskList({ categories, tasks, onAddClick }: TaskListProps) {
                   caption={todayCaption(task)}
                   favorite={task.isStarred}
                   color={`var(--${category.color})`}
+                  onStatusClick={() => onStatusClick?.(task.id)}
+                  onFavoriteToggle={() => onToggleStar?.(task.id)}
                 />
               </TodayRow>
             ))}
