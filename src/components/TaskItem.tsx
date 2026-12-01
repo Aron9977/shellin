@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { ResourceCheckbox, type ResourceCheckboxState } from "./ui/ResourceCheckbox";
@@ -157,6 +157,30 @@ function TimeblockItem({
   void _onFavoriteToggle;
   const completed = status === "completed";
 
+  // 제목은 블록 높이에 들어가는 줄 수까지만 보이고, 넘치면 끝을 …으로 줄인다
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
+  const [titleLines, setTitleLines] = useState(1);
+  // 제목 한 줄과 시간 줄이 다 들어가지 않을 만큼 짧은 블록이면 시간 줄은 숨긴다 (반쯤 잘려 보이지 않게)
+  const [showMeta, setShowMeta] = useState(true);
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const titleEl = titleRef.current;
+    if (!body || !titleEl) return;
+    const fit = () => {
+      const lineHeight = parseFloat(getComputedStyle(titleEl).lineHeight) || 16;
+      const metaHeight = metaRef.current?.offsetHeight ?? 0;
+      const fitsMeta = body.clientHeight >= lineHeight + metaHeight;
+      setShowMeta(fitsMeta);
+      setTitleLines(Math.max(1, Math.floor((body.clientHeight - (fitsMeta ? metaHeight : 0)) / lineHeight)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       data-interaction={interaction}
@@ -176,19 +200,21 @@ function TimeblockItem({
       />
       <span aria-hidden className="absolute inset-y-0 left-0 w-timeblock-bar bg-[var(--task-color)]" />
 
-      <div className="relative flex h-full min-w-0 flex-1 flex-col">
+      <div ref={bodyRef} className="relative flex h-full min-w-0 flex-1 flex-col overflow-clip">
         <p
+          ref={titleRef}
           className={cn(
-            "w-full break-words typo-caption-1-tabular-regular",
+            "w-full shrink-0 overflow-clip break-words text-ellipsis typo-caption-1-tabular-regular [display:-webkit-box] [-webkit-box-orient:vertical]",
             completed ? "text-label-alternative" : "text-label-normal",
           )}
+          style={{ WebkitLineClamp: titleLines }}
         >
           {title}
         </p>
-        <div className="flex w-full items-center gap-3xs">
+        <div ref={metaRef} className={cn("flex w-full min-w-0 items-center gap-3xs", !showMeta && "invisible")}>
           {favorite && <Icon name="star-fill" size={12} className="text-denotives-yellow" />}
           {caption && (
-            <p className="whitespace-nowrap typo-caption-1-tabular-regular text-label-alternative">
+            <p className="min-w-0 truncate typo-caption-1-tabular-regular text-label-alternative">
               {caption}
             </p>
           )}
