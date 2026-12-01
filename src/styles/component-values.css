@@ -170,7 +170,6 @@
   /*
    * Today Panel (Figma 24:52563, Scroll = True | False)
    *   그림자: Shadow/Xlarge + 안쪽 흰색 10% 흐림 2 (효과 스타일 없이 직접 넣은 값)
-   *     안쪽 그림자는 위·아래 가장자리에만 둔다. 좌우에 밝은 선이 보이지 않게 (사용자 요청)
    *   Header 아래 선 0.5px(안쪽):
    *     Scroll=False #6b767c 10%
    *     Scroll=True 왼→오 그라데이션 22%: #101213 → #c3d7e2 40% (16.5%) → #282d30 (93.9%)
@@ -178,10 +177,7 @@
    *     (Figma에는 배경 흐림 45도 있지만 흐린 타원 안의 배경 흐림은 CSS로 같게 못 그려 뺐다)
    *   Gradient (둘 다): 타원 467×595, 왼쪽 -213·위 503, #121516 22%, 레이어 흐림 244 → 122px
    */
-  --shadow-today-panel:
-    var(--shadow-xlarge),
-    inset 0 2px 2px -2px rgb(255 255 255 / 10%),
-    inset 0 -2px 2px -2px rgb(255 255 255 / 10%);
+  --shadow-today-panel: var(--shadow-xlarge), inset 0 0 2px rgb(255 255 255 / 10%);
   --size-today-header-line: 0.5px;
   --today-header-line: rgb(107 118 124 / 10%);
   --today-header-line-scrolled: linear-gradient(
