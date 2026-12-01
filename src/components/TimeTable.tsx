@@ -185,7 +185,8 @@ export function TimeTable({
           </div>
           <div className="grid flex-1 grid-cols-7">
             {dates.map((date) => (
-              <TimeCell key={date} size="all-day" />
+              // Figma All day의 Time Cell은 테두리가 없다 (줄 아래 0.5px 선만)
+              <TimeCell key={date} size="all-day" className="border-0" />
             ))}
           </div>
         </div>
@@ -216,12 +217,14 @@ export function TimeTable({
             </div>
 
             {/* Day Columns */}
-            <div className="relative grid flex-1 grid-cols-7">
+            {/* Figma Time Cell 테두리는 가운데 정렬 0.5px라 이웃 칸과 한 줄을 나눠 쓴다.
+                칸마다 오른쪽·아래만 그리고 맨 왼쪽 선은 여기서 한 번 그려 두 줄로 겹치지 않게 한다 */}
+            <div className="relative grid flex-1 grid-cols-7 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border">
               {dates.map((date) => (
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: GRID_ROWS }, (_, r) => (
                     // Figma Home의 Time Cell은 모두 Weekend=True로 놓여 있다
-                    <TimeCell key={r} weekend />
+                    <TimeCell key={r} weekend className="border-t-0 border-l-0" />
                   ))}
                 </div>
               ))}
