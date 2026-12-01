@@ -135,11 +135,12 @@ export function TimeTable({
     >
       {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}
       <header className="relative z-20 isolate flex flex-col overflow-clip bg-background-normal">
-        {/* Header > Gradient: 은은한 빛 (글자 뒤) */}
+        {/* Header > Gradient: 은은한 빛 (글자 뒤). 가로 가운데, 너비는 패널을 따라 늘어난다.
+            스크롤이 없을 때(헤더 아래 그림자가 없을 때)는 없고, 그림자와 함께 16%까지 진해진다 */}
         <span
           aria-hidden
-          className="pointer-events-none absolute -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] rounded-full bg-background-elevated opacity-[var(--opacity-16)] blur-[var(--blur-timetable-glow)]"
-          style={{ left: "var(--space-timetable-glow-left)", top: "var(--space-timetable-glow-top)" }}
+          className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)]"
+          style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scroll.shadow})` }}
         />
         {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
         <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
