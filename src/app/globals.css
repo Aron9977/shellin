@@ -133,6 +133,7 @@
   --spacing-gnb-panel: calc(var(--layout-gnb-width) - var(--layout-gnb-collapsed-width) - var(--size-hairline));
   --spacing-gnb-control-panel: calc(var(--layout-gnb-control-width) - var(--layout-gnb-collapsed-width) - var(--size-hairline));
   --spacing-chevron: var(--size-chevron-width);
+  --spacing-half-hairline: var(--size-half-hairline);
 
   --color-timecell-border: var(--timecell-border);
 
