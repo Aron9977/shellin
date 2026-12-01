@@ -18,7 +18,8 @@ import { SolidButton } from "./ui/SolidButton";
  * variant 속성: Scroll = True | False (Figma 24:52562, 66:24635)
  *   목록을 내려 일정이 헤더 밑으로 올라가 있으면 True, 맨 위면 False. scroll을 주면 그 상태로 고정한다(스토리용)
  *   True: 헤더 아래 Shadow(어두운 흐린 타원)가 나타나 위로 올라간 일정이 흐려지고, 헤더 아래 선이 그라데이션으로 바뀌며,
- *         헤더 안 왼쪽 아래에 은은한 흰 빛(Header > Gradient)이 켜진다
+ *         헤더 안 왼쪽 아래에 은은한 흰 빛(Header > Gradient)이 켜진다. 빛은 내용이 헤더에 닿은 뒤
+ *         더 올라갈수록 16 → 28 → 43 → 52%로 진해지고, 내리면 반대로 옅어진다 (GLOW_STEP)
  *   스크롤 바(61%)는 다른 패널처럼 스크롤하는 동안에만 나타난다. 두 상태 사이는 부드럽게 바뀐다
  *   Gradient(왼쪽 아래 흐린 타원)와 패널 그림자는 두 상태 공통
  *   값은 component-values.css (Today Panel)
@@ -45,6 +46,19 @@ type TodayPanelProps = {
 
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB와 같다 */
 const SCROLLBAR_HIDE_DELAY = 800;
+/**
+ * 헤더 안 흰 빛(Header > Gradient)은 목록 내용이 헤더 아래 선에 닿는 순간부터 켜지고, 더 올라갈수록 진해진다.
+ * GLOW_STEP(px)마다 한 단계씩 16 → 28 → 43 → 52%. 반대로 내리면 같은 순서로 옅어진다
+ */
+const GLOW_STEP = 12;
+const GLOW_OPACITY = [
+  "opacity-0",
+  "opacity-[var(--opacity-16)]",
+  "opacity-[var(--opacity-28)]",
+  "opacity-[var(--opacity-43)]",
+  "opacity-[var(--opacity-52)]",
+] as const;
+
 /** Scroll 상태가 바뀔 때 Shadow·헤더 선이 바뀌는 속도 */
 const FADE = "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none";
 
@@ -65,7 +79,7 @@ export function TodayPanel({
   const isToday = date === today;
 
   const listRef = useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true });
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, glow: 0 });
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -73,10 +87,16 @@ export function TodayPanel({
     const el = listRef.current;
     if (!el) return;
     const max = el.scrollHeight - el.clientHeight;
+    // 목록 위 여백(Task List 위쪽 space/md)만큼 올라가면 첫 내용이 헤더 아래 선에 닿는다
+    const content = el.firstElementChild;
+    const padTop = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
+    const under = el.scrollTop - padTop;
+    const glow = under <= 0 ? 0 : Math.min(GLOW_OPACITY.length - 1, Math.floor(under / GLOW_STEP) + 1);
     setScroll({
       percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
+      glow,
     });
   }, []);
 
@@ -124,7 +144,8 @@ export function TodayPanel({
           className={cn(
             "pointer-events-none absolute -z-10 h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
             FADE,
-            scrolled ? "opacity-[var(--opacity-52)]" : "opacity-0",
+            // scroll을 고정한 스토리에서는 True면 끝 단계(52%)
+            GLOW_OPACITY[scrollProp === undefined ? scroll.glow : scrollProp ? GLOW_OPACITY.length - 1 : 0],
           )}
           style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
         />
