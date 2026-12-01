@@ -28,10 +28,10 @@ import { TextField } from "./ui/TextField";
  *   스크롤 바는 스크롤하는 동안에만 나타나고, 멈추고 잠시 뒤(SCROLLBAR_HIDE_DELAY) 사라진다.
  *   scrolled를 주면 그 상태로 고정한다(스토리용).
  * Figma 레이어 (아래 → 위)
- *   Gradient(74%): 방사형 그라디언트(61%) + 오른쪽 위 흐린 사각형(52%) → 패널 배경 바로 위
+ *   Gradient: Figma에서 숨김 (Rectangle 1, 2 모두 꺼짐) → 그리지 않는다
  *   GNB 아이콘 메뉴, Divider, Inbox
  *   Inbox > Input Area > Background: 목록 아래 64px를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
- *   값은 component-values.css (--gnb-glow-*, --gnb-fade)
+ *   값은 component-values.css (--gnb-fade)
  * GNB 바깥 그림자: Shadow/Xlarge
  */
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) */
@@ -113,14 +113,6 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
         className,
       ].join(" ")}
     >
-      {/* Gradient: 패널 배경 위, 내용 아래 (-z). 누르는 것은 막지 않는다 */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[var(--opacity-74)]">
-        {/* Rectangle 2: 방사형 그라디언트 (Figma 값을 옮긴 SVG를 GNB 크기로 늘림) */}
-        <span className="absolute inset-0 bg-[url(/assets/gnb-gradient.svg)] bg-[length:100%_100%] opacity-[var(--opacity-61)]" />
-        {/* Rectangle 1: 오른쪽 위 흐린 빛 */}
-        <span className="absolute top-0 right-0 h-[var(--size-gnb-glow-rect-h)] w-[var(--size-gnb-glow-rect-w)] rounded-tr-2xl bg-fill-alternative opacity-[var(--opacity-52)] blur-[var(--blur-gnb-glow-rect)]" />
-      </div>
-
       {/* 아이콘 메뉴 */}
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-5xl">
         <div className="flex flex-col items-center gap-5xl">
@@ -175,8 +167,21 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
-        <div className="flex min-h-0 flex-1 flex-col gap-xs">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-xs">
           <Divider className="opacity-[var(--opacity-35)]" />
+          {/* Trailing Content > Background (Figma 274:25405): 맨 위(Divider부터) 48px(space/3xl) 페이드, Divider·목록 위.
+              background/elevated가 위에서 불투명 → 82% 지점 투명, 배경 흐림 4 → 2px (흐림도 위에서 아래로 약해지게 마스크).
+              목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
+          <div
+            aria-hidden
+            className={[
+              "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+              scroll.atStart ? "opacity-0" : "opacity-100",
+            ].join(" ")}
+          >
+            <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_top,transparent,black)]" />
+            <div className="absolute inset-0 bg-[image:var(--gnb-fade-top-gradient)]" />
+          </div>
 
           <div className="relative min-h-0 flex-1">
             {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
@@ -200,18 +205,6 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                 </li>
               ))}
             </ul>
-            {/* Trailing Content > Background (Figma 274:25405): 목록 맨 위 48px(space/3xl) 페이드.
-                아래 페이드를 위아래로 뒤집은 것(Figma도 세로 반전). 목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
-            <div
-              aria-hidden
-              className={[
-                "pointer-events-none absolute inset-x-0 top-0 h-3xl -scale-y-100 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-                scroll.atStart ? "opacity-0" : "opacity-100",
-              ].join(" ")}
-            >
-              <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
-              <div className="absolute inset-0 bg-[image:var(--gnb-fade-gradient)]" />
-            </div>
             {/* Input Area > Background (Figma 166:73343): 목록 아래 64px 페이드. 입력창 뒤에 늘 깔린다.
                 흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl">

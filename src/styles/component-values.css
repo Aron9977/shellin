@@ -138,25 +138,23 @@
   --size-scrollbar: 9px;
   --size-scrollbar-thumb: 3px;
 
-  /*
-   * GNB 그라디언트 (Figma GNB > Gradient, 투명도 74%)
-   * Rectangle 2: 방사형 #26292b → #0b0c0c, 61% → public/assets/gnb-gradient.svg
-   *   Figma 방사형은 GNB 가로·세로 비율대로 늘어나 축이 비스듬한 타원이라 CSS radial-gradient로는 같은 모양이 안 나온다.
-   *   Figma gradientTransform을 SVG에 그대로 옮기고 GNB 크기로 늘려 깐다.
-   * Rectangle 1: 오른쪽 위 266×63(오른쪽 위 모서리 20), fill/alternative, 52%, 레이어 흐림 57 → blur 28.5px
-   */
-  --size-gnb-glow-rect-w: 266px;
-  --size-gnb-glow-rect-h: 63px;
-  --blur-gnb-glow-rect: 28.5px;
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
   /*
    * GNB Input Area > Background: 인박스 목록 아래 64px를 덮는 페이드.
-   * 같은 값을 뒤집어 목록 맨 위 48px 페이드(Trailing Content > Background)에도 쓴다.
-   * #181a1b(변수 연결 없음) 위 18% 지점 투명 → 아래 불투명, 배경 흐림 4 → backdrop blur 2px
+   * background/elevated(GNB 배경과 같은 색) 위 18% 지점 투명 → 아래 불투명, 배경 흐림 4 → backdrop blur 2px
    */
-  --gnb-fade: #181a1b;
+  --gnb-fade: var(--background-elevated);
   --blur-gnb-fade: 2px;
+  /*
+   * GNB Trailing Content > Background (Figma 274:25405): 목록 맨 위 48px 페이드 (세로 반전된 프레임).
+   * background/elevated, 위 0% 불투명 → 82% 투명 (Figma gradientTransform 역변환: 프레임 18%~100%를 뒤집은 것)
+   */
+  --gnb-fade-top-gradient: linear-gradient(
+    to bottom,
+    var(--background-elevated) 0%,
+    color-mix(in srgb, var(--background-elevated) 0%, transparent) 82%
+  );
   /*
    * 페이드 색 레이어. Figma는 위 18% → 아래 100%로 완만하지만, 흐려진 흰 글자가 번져 보이고 색 층이 생겨서
    * 위에서 시작해 높이 80% 지점에서 완전히 덮이도록 부드러운 곡선(smoothstep, 11단계)으로 바꿨다 (사용자 요청)
