@@ -249,8 +249,8 @@ export function TimeTable({
               {dates.map((date) => (
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: GRID_ROWS }, (_, r) => (
-                    // Figma Home의 Time Cell은 모두 Weekend=True로 놓여 있다
-                    <TimeCell key={r} weekend edges="end" />
+                    // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
+                    <TimeCell key={r} edges="end" />
                   ))}
                 </div>
               ))}
