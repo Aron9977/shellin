@@ -29,7 +29,6 @@ import { NumberBadge } from "./ui/NumberBadge";
 import { ScrollBar } from "./ui/ScrollBar";
 import { ResourceButton } from "./ui/ResourceButton";
 import { SegmentedControl } from "./ui/SegmentedControl";
-import { TextButton } from "./ui/TextButton";
 import { TextField } from "./ui/TextField";
 
 /**
@@ -536,10 +535,10 @@ const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
  *   Divider (28%)
  *   Menu(현황): 좌우 space/2xs, List Cell 3개 (숫자 + ┗ Chevron). 누르면 할 일은 아직 정하지 않았다 (PRD 5장)
  *   Divider (28%)
- *   Status Filter / Category Filter: 좌우 space/2xs, 간격 space/2xs
+ *   Status Filter / Category Filter: 좌우 space/2xs, 제목과 목록 간격 space/xs
  *     Title: Label 2/Bold label/normal, 위아래 space/2xs, 왼쪽 space/xs, 오른쪽 space/md
+ *       Category Filter Title 오른쪽: "카테고리 추가" Icon Button(Assistive, Plus, 61%), 이때 오른쪽 여백 space/2xs
  *     List Cell: Leading Check box + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
- *     Category Filter 끝: "카테고리 추가" Text Button(Assistive, Plus), 74%, 왼쪽 space/sm
  *   숫자는 일정에서 센다 (PRD 4장): 상태·카테고리는 날짜가 있는 일정(투데이·타임블록)만
  */
 function ControlPanel({
@@ -588,7 +587,18 @@ function ControlPanel({
         ))}
       </FilterGroup>
 
-      <FilterGroup title="카테고리">
+      <FilterGroup
+        title="카테고리"
+        action={
+          <IconButton
+            variant="assistive"
+            label="카테고리 추가"
+            icon="plus"
+            className="opacity-[var(--opacity-61)]"
+            onClick={onAddCategory}
+          />
+        }
+      >
         {categories.map((category) => (
           <FilterRow
             key={category.id}
@@ -601,20 +611,19 @@ function ControlPanel({
             }
           />
         ))}
-        <div className="flex py-2xs pr-md pl-sm opacity-[var(--opacity-74)]">
-          <TextButton variant="assistive" leadingIcon="plus" onClick={onAddCategory}>
-            카테고리 추가
-          </TextButton>
-        </div>
       </FilterGroup>
     </div>
   );
 }
 
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+function FilterGroup({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2xs px-2xs" aria-label={title}>
-      <h3 className="py-2xs pr-md pl-xs typo-label-2-bold text-label-normal">{title}</h3>
+    <section className="flex flex-col gap-xs px-2xs" aria-label={title}>
+      {/* Title: 왼쪽 space/xs, 위아래 space/2xs. 오른쪽 버튼(action)이 있으면 오른쪽 space/2xs, 없으면 space/md */}
+      <div className={cn("flex items-center justify-between py-2xs pl-xs", action ? "pr-2xs" : "pr-md")}>
+        <h3 className="typo-label-2-bold text-label-normal">{title}</h3>
+        {action}
+      </div>
       <div className="flex flex-col">{children}</div>
     </section>
   );
