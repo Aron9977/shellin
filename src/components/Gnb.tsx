@@ -40,7 +40,7 @@ import { TextField } from "./ui/TextField";
  * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
  *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
  *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
- * 패널 접기 (Figma Variant=GNB 29:73960): 아이콘 메뉴 아래 Trailing Menu의 Drawer 버튼으로 접고 편다. 접히면 아이콘 메뉴(49)만 남는다.
+ * 패널 접기 (Figma Variant=GNB 29:73960): 아이콘 메뉴 아래 Trailing Menu의 Drawer 버튼으로 접고 편다. 접히면 아이콘 메뉴(48)만 남고 오른쪽 세로 선은 보이지 않는다.
  *   접히면 라운드가 radius/2xl(20) → radius/lg(12)로 바뀐다.
  *   접힌 상태에서는 캘린더 메뉴(Active)나 Tab 키로 다시 연다. 패널은 고정 너비라 접히는 동안 글자가 다시 줄바꿈되지 않는다
  *
