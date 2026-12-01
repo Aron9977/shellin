@@ -56,13 +56,21 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
   const [query, setQuery] = useState("");
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
-  // 필터를 바꿀 때마다 1씩 올려, 목록 행을 새로 그리며 떠오르는 애니메이션을 다시 건다
+  // 필터(별, 검색어)를 바꿀 때마다 1씩 올려, 목록 행을 새로 그리며 떠오르는 애니메이션을 다시 건다
   const [filterKey, setFilterKey] = useState(0);
   const toggleStarredOnly = (next: boolean) => {
     setStarredOnly(next);
     setFilterKey((key) => key + 1);
   };
-  const visibleInbox = starredOnly ? inbox.filter((task) => task.isStarred) : inbox;
+  // 검색: 제목이나 설명에 검색어가 들어 있는 일정만 남긴다 (대소문자·앞뒤 공백 무시). 별 필터와 함께 걸린다
+  const keyword = query.trim().toLowerCase();
+  const visibleInbox = inbox.filter(
+    (task) =>
+      (!starredOnly || task.isStarred) &&
+      (!keyword ||
+        task.title.toLowerCase().includes(keyword) ||
+        (task.description ?? "").toLowerCase().includes(keyword)),
+  );
   const [draft, setDraft] = useState("");
   // Task Input의 별: 켜고 적으면 새 일정에 중요 표시. 추가하면 다시 꺼진다
   const [draftStarred, setDraftStarred] = useState(false);
@@ -172,7 +180,10 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             placeholder="일정을 검색하세요"
             leadingIcon="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setFilterKey((key) => key + 1);
+            }}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
           <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={toggleStarredOnly} />
