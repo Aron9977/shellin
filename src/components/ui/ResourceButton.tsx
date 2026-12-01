@@ -13,7 +13,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * Figma 레이어
  *   Active: Background(background/elevated + 그림자) + 위 하이라이트(static/white 16%), Content(Label/Normal)
  *   Inactive: Divider(오른쪽 1px line/alternative 8%, 위아래 space/2xs 안쪽), Content 88% (label/alternative)
- *   Interaction: 버튼 전체, label/normal
+ *   Interaction: 버튼 전체, label/normal, 라운드 radius/md (Active·Inactive 같음)
  * Segmented Control 안에서는 활성 배경을 Segmented Control이 하나로 그려 탭 사이로 미끄러뜨린다.
  */
 export type ResourceButtonVariant = "solid";
@@ -74,7 +74,6 @@ export function ResourceButton({
       }}
       className={cn(
         "interaction flex h-segment-item min-w-0 flex-1 items-center justify-center rounded-md px-10",
-        !active && "[--interaction-radius:var(--radius-sm)]",
         className,
       )}
       {...rest}
