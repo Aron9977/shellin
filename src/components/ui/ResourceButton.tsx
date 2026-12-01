@@ -96,7 +96,7 @@ export function ResourceButton({
       <span
         className={cn(
           "relative flex items-center gap-3 truncate typo-label-2-medium",
-          "transition-colors duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none",
+          "transition-[color,opacity] duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none",
           active ? "text-label-normal" : "text-label-alternative opacity-[var(--opacity-88)]",
         )}
       >

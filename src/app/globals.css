@@ -166,7 +166,10 @@
     background: var(--interaction-color, var(--label-normal));
     opacity: var(--opacity-0);
     pointer-events: none;
-    transition: opacity 120ms ease-out;
+    /* 모서리도 같이 옮겨 간다 (예: Segment가 Active로 바뀌며 radius/sm → md) */
+    transition:
+      opacity 120ms ease-out,
+      border-radius var(--duration-segment) var(--ease-segment);
   }
   &:hover::after,
   &[data-interaction="hover"]::after {
