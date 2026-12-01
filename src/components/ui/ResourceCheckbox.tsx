@@ -17,6 +17,7 @@ import { InListCellContext } from "./ListCell";
  *   Tight=False  사방 space/3xs    사방 space/3
  *   Unchecked: 테두리 1.5 line/normal
  *   Checked: Color Chip(primary/normal, color로 바꿀 수 있음) + Check
+ *     체크는 공용 Icon/Normal/Check가 아니라 체크박스 안에 따로 그린 더 두꺼운 모양 → 아이콘 checkbox-check
  *   In Progress: Color Chip(primary/normal) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
  *   Disable: 전체 43%, 인터랙션 없음
  *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
@@ -92,7 +93,7 @@ export function ResourceCheckbox({
         {state === "in-progress" && (
           <span className={cn("absolute inset-0 rounded-sm bg-primary-normal", progressOpacity)} />
         )}
-        {state === "checked" && <Icon name="check" size={iconSize} className="relative text-static-white" />}
+        {state === "checked" && <Icon name="checkbox-check" size={iconSize} className="relative text-static-white" />}
         {state === "in-progress" && (
           <Icon name="dot-horizontal" size={iconSize} className="relative text-static-white" />
         )}
