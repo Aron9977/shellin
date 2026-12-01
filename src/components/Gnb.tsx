@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
+import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import type { Category } from "@/data/sample";
@@ -520,12 +521,9 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
     knownIds.current = new Set(inbox.map((task) => task.id));
 
     // 빠지는 애니메이션이 끝날 즈음 leave 행을 지운다. 그사이 다시 들어온 일정은 leave가 아니라 남는다
-    const duration = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue("--duration-inbox-filter"),
-    );
     const timer = setTimeout(
       () => setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id))),
-      Number.isFinite(duration) ? duration : 0,
+      cssDuration("--duration-inbox-filter"),
     );
     return () => clearTimeout(timer);
   }, [inbox, visible]);

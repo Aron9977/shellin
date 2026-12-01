@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
+import { cssDuration } from "@/lib/motion";
 import { sortByStatus } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
@@ -38,7 +39,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     if (!root) return;
     const rootTop = root.getBoundingClientRect().top;
     const styles = getComputedStyle(document.documentElement);
-    const duration = parseFloat(styles.getPropertyValue("--duration-today-reorder")) || 0;
+    const duration = cssDuration("--duration-today-reorder");
     const easing = styles.getPropertyValue("--ease-today-reorder").trim() || "ease-out";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const next = new Map<string, number>();
