@@ -176,6 +176,9 @@
   /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
   --duration-scrollbar: 200ms;
   /* Inbox Row Focused 배경이 사라질 때: 빠르게 흐려지기 시작해 끝에서 부드럽게 멈춘다 */
+  /* 인박스 목록을 거를 때(중요만 보기) 남은 일정이 살짝 아래에서 떠오르며 나타난다 */
+  --duration-inbox-filter: 240ms;
+  --ease-inbox-filter: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-inbox-row-fade: 450ms;
   --ease-inbox-row-fade: cubic-bezier(0.33, 1, 0.68, 1);
 

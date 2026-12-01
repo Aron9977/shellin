@@ -56,6 +56,12 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
   const [query, setQuery] = useState("");
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
+  // 필터를 바꿀 때마다 1씩 올려, 목록 행을 새로 그리며 떠오르는 애니메이션을 다시 건다
+  const [filterKey, setFilterKey] = useState(0);
+  const toggleStarredOnly = (next: boolean) => {
+    setStarredOnly(next);
+    setFilterKey((key) => key + 1);
+  };
   const visibleInbox = starredOnly ? inbox.filter((task) => task.isStarred) : inbox;
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -166,7 +172,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             onChange={(e) => setQuery(e.target.value)}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
-          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
+          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={toggleStarredOnly} />
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
@@ -196,7 +202,10 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
               className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
               {visibleInbox.map((task) => (
-                <li key={task.id}>
+                <li
+                  key={`${filterKey}-${task.id}`}
+                  className={filterKey > 0 ? "animate-inbox-filter motion-reduce:animate-none" : undefined}
+                >
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
