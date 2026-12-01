@@ -126,7 +126,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
       ].join(" ")}
     >
       {/* 아이콘 메뉴 */}
-      <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-5xl">
+      <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-3xl">
         <div className="flex flex-col items-center gap-5xl">
           <Avatar />
           {/* GNB Menu 3개, 간격 space/xl (Figma: 캘린더만 Active=True) */}
