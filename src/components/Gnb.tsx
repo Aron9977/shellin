@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
 import { GnbMenu } from "./GnbMenu";
@@ -54,6 +55,8 @@ type GnbProps = {
 export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
+  // 검색창에 포커스가 있을 때만 일정 안의 검색어를 denotives/skyblue로 칠한다
+  const [searching, setSearching] = useState(false);
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
   // 검색: 제목이나 설명에 검색어가 들어 있는 일정만 남긴다 (대소문자·앞뒤 공백 무시). 별 필터와 함께 걸린다
@@ -181,6 +184,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             leadingIcon="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setSearching(true)}
+            onBlur={() => setSearching(false)}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
           <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
@@ -229,8 +234,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
-                      title={task.title}
-                      caption={task.description}
+                      title={highlight(task.title, keyword, searching)}
+                      caption={task.description && highlight(task.description, keyword, searching)}
                       favorite={task.isStarred}
                       onFavoriteToggle={() => onToggleStar?.(task.id)}
                     />
@@ -326,4 +331,33 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
   }, [inbox, visible]);
 
   return { list };
+}
+
+/**
+ * 문구에서 검색어(대소문자 무시)를 찾아 감싼다. active면 denotives/skyblue, 아니면 원래 글자색으로
+ * --duration-inbox-filter 동안 부드럽게 바뀐다. 검색어가 없으면 문구를 그대로 돌려준다.
+ */
+function highlight(text: string, keyword: string, active: boolean): ReactNode {
+  if (!keyword) return text;
+  const lower = text.toLowerCase();
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (let at = lower.indexOf(keyword); at >= 0; at = lower.indexOf(keyword, from)) {
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push(
+      <span
+        key={at}
+        className={[
+          "transition-colors duration-[var(--duration-inbox-filter)] ease-[var(--ease-inbox-filter)] motion-reduce:transition-none",
+          active ? "text-denotives-skyblue" : "text-current",
+        ].join(" ")}
+      >
+        {text.slice(at, at + keyword.length)}
+      </span>,
+    );
+    from = at + keyword.length;
+  }
+  if (from === 0) return text;
+  if (from < text.length) parts.push(text.slice(from));
+  return parts;
 }
