@@ -126,6 +126,8 @@
   --spacing-icon-2xs: var(--size-icon-2xs);
   --spacing-day-label: var(--size-day-label);
   --spacing-gnb-menu: var(--size-gnb-menu);
+  --spacing-gnb-control: var(--layout-gnb-control-width);
+  --spacing-chevron: var(--size-chevron-width);
 
   --color-timecell-border: var(--timecell-border);
 
@@ -145,6 +147,7 @@
   --radius-segment: var(--radius-segment);
   --radius-task-input: var(--radius-task-input);
   --radius-day-badge: var(--radius-day-badge);
+  --radius-calendar-day: var(--radius-calendar-day);
 
   /* Shadow: Figma 효과 스타일 5개 (tokens/shadow.css) */
   --shadow-xsmall: var(--shadow-xsmall);

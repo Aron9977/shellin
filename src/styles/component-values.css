@@ -140,6 +140,16 @@
 
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
+  /* GNB Variant=Control (Figma 29:72343): 너비 281 (Inbox 368). 탭을 바꾸면 이 너비로 바뀐다 */
+  --layout-gnb-control-width: 281px;
+  /* GNB 너비가 바뀌는 속도 */
+  --duration-gnb-width: 320ms;
+  --ease-gnb-width: cubic-bezier(0.22, 1, 0.36, 1);
+  /* List Cell ┗ Chevron (Figma Chevron Variant=Right, Size=Small): 8×16 */
+  --size-chevron-width: 8px;
+  /* Calendar Day State=Selected (Figma 21:43371): 20×20 배경 라운드 6, 뒤에 18px 빛 번짐(primary/normal 35%, 레이어 흐림 11 → 5.5px) 2겹 */
+  --radius-calendar-day: 6px;
+  --blur-calendar-day-glow: 5.5px;
   /*
    * GNB Input Area > Background: 인박스 목록 아래 64px를 덮는 페이드.
    * background/elevated(GNB 배경과 같은 색) 위 18% 지점 투명 → 아래 불투명, 배경 흐림 4 → backdrop blur 2px

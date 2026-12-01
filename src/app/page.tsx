@@ -4,8 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { Gnb } from "@/components/Gnb";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, WEEK_START } from "@/data/sample";
-import { createInboxTask, type TaskDraft } from "@/lib/tasks";
+import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
+import { addDays, weekStartOf } from "@/lib/schedule";
+import {
+  ALL_STATUSES,
+  allCategories,
+  createInboxTask,
+  passesFilters,
+  type CategoryFilter,
+  type StatusFilter,
+  type TaskDraft,
+} from "@/lib/tasks";
 
 /** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
 const FOCUS_DURATION = 600;
@@ -27,8 +36,16 @@ export default function Home() {
     return () => timers.forEach(clearTimeout);
   }, []);
 
+  // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
+  const [selectedDate, setSelectedDate] = useState(TODAY);
+  // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
+
   const inbox = tasks.filter((t) => !t.date);
-  const todayTasks = tasks.filter((t) => t.date === TODAY);
+  const scheduled = tasks.filter((t) => t.date && passesFilters(t, statusFilter, categoryFilter));
+  const dayTasks = scheduled.filter((t) => t.date === selectedDate);
+  const visibleCategories = CATEGORIES.filter((c) => categoryFilter[c.id] !== false);
 
   // 새 일정은 인박스 맨 위에 온다 (PRD 5장)
   const addTask = (draft: TaskDraft) => {
@@ -47,14 +64,40 @@ export default function Home() {
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      <Gnb inbox={inbox} focusedIds={justAddedIds} onAddTask={addTask} onToggleStar={toggleStar} />
-      <TodayPanel date={TODAY} today={TODAY} categories={CATEGORIES} tasks={todayTasks} />
+      <Gnb
+        inbox={inbox}
+        focusedIds={justAddedIds}
+        onAddTask={addTask}
+        onToggleStar={toggleStar}
+        control={{
+          today: TODAY,
+          selectedDate,
+          onSelectDate: setSelectedDate,
+          tasks,
+          categories: CATEGORIES,
+          statusFilter,
+          onStatusFilterChange: setStatusFilter,
+          categoryFilter,
+          onCategoryFilterChange: setCategoryFilter,
+        }}
+      />
+      <TodayPanel
+        date={selectedDate}
+        today={TODAY}
+        categories={visibleCategories}
+        tasks={dayTasks}
+        onPrev={() => setSelectedDate((d) => addDays(d, -1))}
+        onNext={() => setSelectedDate((d) => addDays(d, 1))}
+        onToday={() => setSelectedDate(TODAY)}
+      />
       <TimeTable
-        weekStart={WEEK_START}
+        weekStart={weekStartOf(selectedDate)}
         today={TODAY}
         categories={CATEGORIES}
-        tasks={tasks}
+        tasks={scheduled}
         now={SAMPLE_NOW}
+        onPrevWeek={() => setSelectedDate((d) => addDays(d, -7))}
+        onNextWeek={() => setSelectedDate((d) => addDays(d, 7))}
       />
     </main>
   );

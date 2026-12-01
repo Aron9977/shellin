@@ -24,6 +24,8 @@ export type Task = {
   /** "09:30" (15분 단위) */
   startTime?: string;
   endTime?: string;
+  /** 마감기한 "2026-10-24" (PRD: due_date). D-day와 "마감기한 임박" 개수에 쓴다 */
+  dueDate?: string;
 };
 
 export const CATEGORIES: Category[] = [
@@ -84,7 +86,7 @@ const today: Task[] = [
   task({ title: "서비스 홈 화면 시안 정리", description: "홈 시안 2종 정리", categoryId: "work", date: TODAY, startTime: "09:30", endTime: "11:00", isStarred: true }),
   task({ title: "클라이언트 피드백 반영", description: "수정 요청 3건 반영", categoryId: "work", date: TODAY, startTime: "11:15", endTime: "12:30", status: "completed" }),
   task({ title: "사용자 인터뷰 질문지 작성", description: "핵심 질문 8개 작성", categoryId: "study", date: TODAY, startTime: "13:15", endTime: "14:00", status: "in_progress" }),
-  task({ title: "인터랙션 과제 발표 준비", description: "발표 자료와 시연 준비", categoryId: "study", date: TODAY, startTime: "15:15", endTime: "16:30" }),
+  task({ title: "인터랙션 과제 발표 준비", description: "발표 자료와 시연 준비", categoryId: "study", date: TODAY, startTime: "15:15", endTime: "16:30", dueDate: "2026-10-24" }),
   task({ title: "전공 수업 읽기 자료 정리", categoryId: "study", date: TODAY, status: "completed" }),
   task({ title: "이번 달 지출 내역 정리", categoryId: "personal", date: TODAY }),
   task({ title: "포트폴리오 소개글 다듬기", description: "빠르게 끝내기", categoryId: "personal", date: TODAY, isStarred: true }),
@@ -104,7 +106,7 @@ const week: Task[] = [
   task({ title: "서순라길 애들 모임", categoryId: "personal", date: d(24), startTime: "20:00", endTime: "01:00" }),
   task({ title: "😎희수랑 점심", categoryId: "personal", date: d(19), startTime: "12:00", endTime: "14:00", status: "completed" }),
   task({ title: "Shellin 정기회의", categoryId: "study", date: d(20), startTime: "21:00", endTime: "00:00", status: "completed" }),
-  task({ title: "인터뷰 최종 테스트", categoryId: "study", date: d(23), startTime: "09:30", endTime: "12:30" }),
+  task({ title: "인터뷰 최종 테스트", categoryId: "study", date: d(23), startTime: "09:30", endTime: "12:30", dueDate: d(23) }),
   task({ title: "아침 산책하며 생각 정리", categoryId: "routine", date: d(19), startTime: "07:30", endTime: "08:00", status: "completed" }),
   task({ title: "아침 산책하며 생각 정리", categoryId: "routine", date: d(20), startTime: "07:30", endTime: "08:00" }),
   task({ title: "아침 산책하며 생각 정리", categoryId: "routine", date: d(21), startTime: "07:30", endTime: "08:00", status: "completed" }),

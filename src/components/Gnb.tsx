@@ -4,25 +4,41 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { findKeyword, type MatchRange } from "@/lib/search";
-import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
+import type { Category } from "@/data/sample";
+import {
+  parseTaskInput,
+  taskSummary,
+  type CategoryFilter,
+  type StatusFilter,
+  type TaskDraft,
+} from "@/lib/tasks";
+import type { TaskStatus } from "@/types/task";
+import { Calendar } from "./Calendar";
 import { GnbMenu } from "./GnbMenu";
 import { InboxRow } from "./InboxRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
+import { Checkbox } from "./ui/Checkbox";
 import { Divider } from "./ui/Divider";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
+import { ListCell } from "./ui/ListCell";
+import { NumberBadge } from "./ui/NumberBadge";
 import { ScrollBar } from "./ui/ScrollBar";
 import { ResourceButton } from "./ui/ResourceButton";
 import { SegmentedControl } from "./ui/SegmentedControl";
+import { TextButton } from "./ui/TextButton";
 import { TextField } from "./ui/TextField";
 
 /**
- * GNB (Figma: GNB, Variant=Inbox — Home 126:82379)
- * 왼쪽 아이콘 메뉴(48) + 세로 Divider + 인박스·컨트롤 패널(318)
+ * GNB (Figma: GNB — Variant=Inbox 126:82379, Variant=Control 29:72343)
+ * 왼쪽 아이콘 메뉴(48) + 세로 Divider + 인박스·컨트롤 패널
  *   배경 background/elevated, 라운드 radius/2xl
- * 컨트롤 탭(미니 캘린더, 현황, 필터)은 PRD 7장 6단계에서 만든다. 지금은 인박스 탭만 그린다.
+ *   너비: Inbox 368(w-gnb), Control 281(w-gnb-control). 탭을 바꾸면 --duration-gnb-width 동안 너비가 바뀐다
+ * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
+ *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
+ *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
  *
  * variant 속성: Scrolled = True | False (Figma 58:97144, 251:89009)
  *   인박스 목록을 맨 아래까지 내렸으면(또는 넘치지 않으면) True, 아래에 더 있으면 False.
@@ -50,11 +66,44 @@ type GnbProps = {
   onToggleStar?: (id: string) => void;
   /** Figma "Scrolled". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
   scrolled?: boolean;
+  /** 컨트롤 탭에 필요한 값. 없으면 컨트롤 탭은 빈 패널이다 */
+  control?: GnbControl;
+  /** 처음 보여 줄 탭 (스토리용) */
+  defaultTab?: GnbTab;
   className?: string;
 };
 
-export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
-  const [tab, setTab] = useState<"control" | "inbox">("inbox");
+export type GnbTab = "control" | "inbox";
+
+/** GNB 컨트롤 탭 (미니 캘린더, 현황, 필터) */
+export type GnbControl = {
+  /** 오늘 날짜 (마감기한 임박 계산) */
+  today: string;
+  /** 투데이·타임블록이 보고 있는 날짜. 미니 캘린더에서 선택된다 */
+  selectedDate: string;
+  onSelectDate?: (date: string) => void;
+  /** 모든 일정 (현황·필터 숫자를 센다) */
+  tasks: Task[];
+  categories: Category[];
+  statusFilter: StatusFilter;
+  onStatusFilterChange?: (filter: StatusFilter) => void;
+  categoryFilter: CategoryFilter;
+  onCategoryFilterChange?: (filter: CategoryFilter) => void;
+  /** "카테고리 추가". 무엇을 띄울지는 아직 정하지 않았다 */
+  onAddCategory?: () => void;
+};
+
+export function Gnb({
+  inbox,
+  focusedIds = [],
+  onAddTask,
+  onToggleStar,
+  scrolled: scrolledProp,
+  control,
+  defaultTab = "inbox",
+  className,
+}: GnbProps) {
+  const [tab, setTab] = useState<GnbTab>(defaultTab);
   const [query, setQuery] = useState("");
   // 한글을 조합하는 중이면 마지막 글자를 "그 글자로 시작하는 음절"로 보고 찾는다 (lib/search.ts).
   // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 먼저 붙어도 결과가 빠졌다 돌아오지 않는다
@@ -119,6 +168,31 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
 
   const scrolled = scrolledProp ?? scroll.atEnd;
 
+  // Tab 키: 컨트롤 ↔ 인박스 탭 전환. 인박스로 오면 입력창에 바로 포커스한다 (PRD 5장)
+  // 수정 키(Shift·Ctrl·Alt·Cmd)와 함께 누르거나 한글을 조합하는 중이면 건드리지 않는다
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.isComposing) return;
+      event.preventDefault();
+      setTab((current) => (current === "inbox" ? "control" : "inbox"));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+  // 처음 그릴 때는 포커스하지 않는다 (입력창이 저절로 펼쳐지지 않게). 탭을 바꿨을 때만
+  const tabChanged = useRef(false);
+  useEffect(() => {
+    if (!tabChanged.current) {
+      tabChanged.current = true;
+      return;
+    }
+    if (tab === "inbox") inputRef.current?.focus({ preventScroll: true });
+    else if (document.activeElement instanceof HTMLElement && document.activeElement.closest("aside")) {
+      document.activeElement.blur();
+    }
+  }, [tab]);
+
   // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
   const submitDraft = () => {
     inputRef.current?.focus();
@@ -135,7 +209,9 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
     <aside
       data-scrolled={scrolled}
       className={[
-        "relative isolate flex h-full w-gnb shrink-0 overflow-clip rounded-2xl bg-background-elevated shadow-xlarge",
+        "relative isolate flex h-full shrink-0 overflow-clip rounded-2xl bg-background-elevated shadow-xlarge",
+        "transition-[width] duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none",
+        tab === "control" ? "w-gnb-control" : "w-gnb",
         className,
       ].join(" ")}
     >
@@ -160,7 +236,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
 
       <Divider vertical className="opacity-[var(--opacity-28)]" />
 
-      {/* 인박스 패널 */}
+      {/* 인박스·컨트롤 패널 */}
       <section className="flex min-w-0 flex-1 flex-col gap-md pt-2xl">
         <header className="flex items-center justify-between px-sm">
           <SegmentedControl
@@ -180,6 +256,10 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
           />
         </header>
 
+        {tab === "control" && control && <ControlPanel {...control} />}
+
+        {/* 인박스 내용: 컨트롤 탭에서는 숨기기만 해 검색어·스크롤을 남긴다 */}
+        <div className={tab === "inbox" ? "contents" : "hidden"}>
         <div className="flex items-center gap-sm px-sm">
           <TextField
             label="일정 검색"
@@ -279,6 +359,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             />
           </div>
         </div>
+        </div>
       </section>
     </aside>
   );
@@ -363,4 +444,128 @@ function highlight(text: string, ranges: MatchRange[], active: boolean): ReactNo
   }
   if (from < text.length) parts.push(text.slice(from));
   return parts;
+}
+
+const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
+  { status: "not_started", label: "미완료한 일정" },
+  { status: "in_progress", label: "진행중인 일정" },
+  { status: "completed", label: "완료한 일정" },
+];
+
+/**
+ * GNB > Control (Figma 14:26499) — 헤더 아래 내용
+ *   Calendar
+ *   Divider (28%)
+ *   Menu(현황): 좌우 space/2xs, List Cell 3개 (숫자 + ┗ Chevron). 누르면 할 일은 아직 정하지 않았다 (PRD 5장)
+ *   Divider (28%)
+ *   Status Filter / Category Filter: 좌우 space/2xs, 간격 space/2xs
+ *     Title: Label 2/Bold label/normal, 위아래 space/2xs, 왼쪽 space/xs, 오른쪽 space/md
+ *     List Cell: Leading Check box + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
+ *     Category Filter 끝: "카테고리 추가" Text Button(Assistive, Plus), 74%, 왼쪽 space/sm
+ *   숫자는 일정에서 센다 (PRD 4장): 상태·카테고리는 날짜가 있는 일정(투데이·타임블록)만
+ */
+function ControlPanel({
+  today,
+  selectedDate,
+  onSelectDate,
+  tasks,
+  categories,
+  statusFilter,
+  onStatusFilterChange,
+  categoryFilter,
+  onCategoryFilterChange,
+  onAddCategory,
+}: GnbControl) {
+  const summary = taskSummary(tasks, today);
+  const scheduled = tasks.filter((t) => t.date);
+  const count = (n: number) => (
+    <NumberBadge filled={false} className="pl-lg">
+      {n}
+    </NumberBadge>
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
+      <Calendar selected={selectedDate} onSelect={onSelectDate} />
+      <Divider className="opacity-[var(--opacity-28)]" />
+
+      <div className="flex flex-col px-2xs" role="list" aria-label="현황">
+        <ListCell role="listitem" verticalAlign="center" label="중요 일정" trailingContent={count(summary.starred)} chevron />
+        <ListCell role="listitem" verticalAlign="center" label="마감기한 임박 일정" trailingContent={count(summary.dueSoon)} chevron />
+        <ListCell role="listitem" verticalAlign="center" label="미시작 일정" trailingContent={count(summary.notStarted)} chevron />
+      </div>
+      <Divider className="opacity-[var(--opacity-28)]" />
+
+      <FilterGroup title="일정 상태">
+        {STATUS_ROWS.map(({ status, label }) => (
+          <FilterRow
+            key={status}
+            label={label}
+            checked={statusFilter[status]}
+            count={scheduled.filter((t) => t.status === status).length}
+            onToggle={() => onStatusFilterChange?.({ ...statusFilter, [status]: !statusFilter[status] })}
+          />
+        ))}
+      </FilterGroup>
+
+      <FilterGroup title="카테고리">
+        {categories.map((category) => (
+          <FilterRow
+            key={category.id}
+            label={category.name}
+            color={`var(--${category.color})`}
+            checked={categoryFilter[category.id] !== false}
+            count={scheduled.filter((t) => t.categoryId === category.id).length}
+            onToggle={() =>
+              onCategoryFilterChange?.({ ...categoryFilter, [category.id]: categoryFilter[category.id] === false })
+            }
+          />
+        ))}
+        <div className="flex py-2xs pr-md pl-sm opacity-[var(--opacity-74)]">
+          <TextButton variant="assistive" leadingIcon="plus" onClick={onAddCategory}>
+            카테고리 추가
+          </TextButton>
+        </div>
+      </FilterGroup>
+    </div>
+  );
+}
+
+function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2xs px-2xs" aria-label={title}>
+      <h3 className="py-2xs pr-md pl-xs typo-label-2-bold text-label-normal">{title}</h3>
+      <div className="flex flex-col">{children}</div>
+    </section>
+  );
+}
+
+function FilterRow({
+  label,
+  checked,
+  count,
+  color,
+  onToggle,
+}: {
+  label: string;
+  checked: boolean;
+  count: number;
+  color?: string;
+  onToggle: () => void;
+}) {
+  return (
+    // 줄 어디를 눌러도 바뀐다. 체크박스를 눌러도 이 줄로 올라와 한 번만 바뀐다
+    <ListCell
+      label={label}
+      verticalAlign="center"
+      className="cursor-pointer"
+      onClick={onToggle}
+      leadingContent={<Checkbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
+      trailingContent={
+        <NumberBadge filled={false} className="pl-lg">
+          {count}
+        </NumberBadge>
+      }
+    />
+  );
 }

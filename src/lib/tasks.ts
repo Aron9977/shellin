@@ -1,4 +1,6 @@
-import type { Task } from "@/data/sample";
+import type { Category, Task } from "@/data/sample";
+import type { TaskStatus } from "@/types/task";
+import { daysBetween } from "./schedule";
 
 /**
  * 일정 만들기·바꾸기 (PRD 4장, 5장)
@@ -29,4 +31,40 @@ export function createInboxTask(draft: TaskDraft): Task {
     isStarred: false,
     ...draft,
   };
+}
+
+/** "마감기한 임박": 마감까지 이 일수 이내 (오늘 0 ~ D-3). 지난 마감은 세지 않는다 (PRD 5장, 2026-12-01 결정) */
+export const DUE_SOON_DAYS = 3;
+
+/**
+ * GNB 컨트롤 탭 현황 메뉴의 숫자 (PRD 4장: 저장하지 않고 일정에서 계산)
+ *   중요 일정: 별 표시했고 완료하지 않은 일정 (인박스 포함)
+ *   마감기한 임박 일정: 완료하지 않았고 마감이 오늘~DUE_SOON_DAYS일 뒤인 일정
+ *   미시작 일정: 날짜를 정했고(투데이·타임블록) 아직 시작하지 않은 일정
+ */
+export function taskSummary(tasks: Task[], today: string) {
+  const open = tasks.filter((t) => t.status !== "completed");
+  return {
+    starred: open.filter((t) => t.isStarred).length,
+    dueSoon: open.filter((t) => {
+      if (!t.dueDate) return false;
+      const left = daysBetween(today, t.dueDate);
+      return left >= 0 && left <= DUE_SOON_DAYS;
+    }).length,
+    notStarted: tasks.filter((t) => t.date && t.status === "not_started").length,
+  };
+}
+
+/** 컨트롤 탭 필터. 켜진(true) 상태·카테고리의 일정만 투데이와 타임블록에 보인다 */
+export type StatusFilter = Record<TaskStatus, boolean>;
+export type CategoryFilter = Record<string, boolean>;
+
+export const ALL_STATUSES: StatusFilter = { not_started: true, in_progress: true, completed: true };
+export function allCategories(categories: Category[]): CategoryFilter {
+  return Object.fromEntries(categories.map((c) => [c.id, true]));
+}
+
+/** 필터를 통과하는지. 카테고리가 없는 일정은 카테고리 필터와 상관없이 보인다 */
+export function passesFilters(task: Task, status: StatusFilter, category: CategoryFilter): boolean {
+  return status[task.status] && (!task.categoryId || category[task.categoryId] !== false);
 }
