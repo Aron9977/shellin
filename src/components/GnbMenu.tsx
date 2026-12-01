@@ -8,7 +8,7 @@ import { IconButton } from "./ui/IconButton";
  * GNB 왼쪽 아이콘 메뉴의 버튼 하나.
  * variant 속성 (PRD 6장): Active = True | False
  * Figma 레이어 (아래 → 위)
- *   GNB Menu: 26×26, 가운데 정렬
+ *   GNB Menu: 26×26, 가운데 정렬, 내용 자르기(clip) → 32px 인터랙션 원이 틀 밖으로 나가지 않는다
  *   Background: 26×26, radius/md, Active=True면 fill/strong (False는 채우기 없음)
  *   Icon Button (Variant=Tertiary): 20, 아이콘 label/normal, 인터랙션 32px 원
  */
@@ -23,7 +23,7 @@ type GnbMenuProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & 
 
 export function GnbMenu({ active = false, icon, label, className, ...rest }: GnbMenuProps) {
   return (
-    <div className={cn("relative flex size-gnb-menu shrink-0 items-center justify-center", className)}>
+    <div className={cn("relative flex size-gnb-menu shrink-0 items-center justify-center overflow-clip", className)}>
       {/* Background */}
       <span
         aria-hidden
