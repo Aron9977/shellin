@@ -168,8 +168,9 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
         <div className="relative flex min-h-0 flex-1 flex-col gap-xs">
-          <Divider className="opacity-[var(--opacity-35)]" />
-          {/* Trailing Content > Background (Figma 274:25405): 맨 위(Divider부터) 48px(space/3xl) 페이드, Divider·목록 위.
+          {/* Divider는 위 페이드보다 위에 둬서 스크롤해도 가려지지 않게 한다 */}
+          <Divider className="relative z-20 opacity-[var(--opacity-35)]" />
+          {/* Trailing Content > Background (Figma 274:25405): 맨 위(Divider부터) 48px(space/3xl) 페이드, 목록 위·Divider 아래.
               background/elevated가 위에서 불투명 → 82% 지점 투명, 배경 흐림 4 → 2px (흐림도 위에서 아래로 약해지게 마스크).
               목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
           <div
