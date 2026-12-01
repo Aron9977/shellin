@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
+import { parseTaskInput } from "@/lib/tasks";
 import { TaskInput } from "./TaskInput";
 
 /**
  * Figma: Task Input (84:37764). State = Expanded | Collapsed
  * State를 "자동"으로 두면 실제처럼 포커스하거나 입력이 있으면 Expanded, 아니면 Collapsed로 바뀐다.
- * 입력하고 Enter를 누르면 아래 목록에 추가된다 (스토리에서 보기용).
+ * 입력하고 Enter를 누르면 아래 목록에 추가된다 (스토리에서 보기용). "제목/설명"은 나눠 보이고, 별을 켜고 적으면 ★가 붙는다.
  */
 type Args = Pick<React.ComponentProps<typeof TaskInput>, "state" | "placeholder">;
 
@@ -26,15 +27,23 @@ const meta = {
   render: function Render(args) {
     const [value, setValue] = useState(args.state === "expanded" ? "DS 2차 기획안 제출/ 프론트팀 민성님" : "");
     const [added, setAdded] = useState<string[]>([]);
+    const [favorite, setFavorite] = useState(false);
     return (
       <div className="flex h-[calc(var(--size-control-xl)*3)] w-gnb flex-col justify-end gap-md">
         <TaskInput
           {...args}
           value={value}
           onValueChange={setValue}
+          favorite={favorite}
+          onFavoriteChange={setFavorite}
           onSubmit={() => {
-            if (value.trim()) setAdded([value.trim(), ...added]);
+            const draft = parseTaskInput(value);
+            if (draft) {
+              const text = `${favorite ? "★ " : ""}${draft.title}${draft.description ? ` · ${draft.description}` : ""}`;
+              setAdded([text, ...added]);
+            }
             setValue("");
+            setFavorite(false);
           }}
         />
         {added.length > 0 && (
