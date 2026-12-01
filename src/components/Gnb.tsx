@@ -30,7 +30,7 @@ import { TextField } from "./ui/TextField";
  * Figma 레이어 (아래 → 위)
  *   Gradient(74%): 방사형 그라디언트(61%) + 오른쪽 위 흐린 사각형(52%) → 패널 배경 바로 위
  *   GNB 아이콘 메뉴, Divider, Inbox
- *   Inbox > Input Area > Background: 목록 아래 64px를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
+ *   Inbox > Input Area > Background: 목록 아래 48px(space/3xl)를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
  *   값은 component-values.css (--gnb-glow-*, --gnb-fade)
  * GNB 바깥 그림자: Shadow/Xlarge
  */
@@ -179,11 +179,11 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
 
           <div className="relative min-h-0 flex-1">
             {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
-                아래는 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
+                아래는 페이드(48)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
             <ul
               ref={listRef}
               onScroll={handleScroll}
-              className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
+              className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-3xl [scrollbar-width:none]"
             >
               {inbox.map((task) => (
                 <li key={task.id}>
@@ -199,13 +199,13 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                 </li>
               ))}
             </ul>
-            {/* Background (Figma 274:25405): 목록 아래 64px 페이드.
+            {/* Background (Figma 274:25405): 목록 아래 48px(space/3xl) 페이드.
                 입력창 쪽으로 가려진 일정이 있을 때만(Scrolled=False) 보이고, 맨 아래까지 내렸거나 목록이 넘치지 않으면 사라진다.
                 흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
             <div
               aria-hidden
               className={[
-                "pointer-events-none absolute inset-x-0 bottom-0 h-5xl transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                "pointer-events-none absolute inset-x-0 bottom-0 h-3xl transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
                 scrolled ? "opacity-0" : "opacity-100",
               ].join(" ")}
             >
