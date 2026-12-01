@@ -93,6 +93,17 @@ const today: Task[] = [
   task({ title: "잠들기 전 독서 삼십 분", description: "읽던 책 이어 읽기", categoryId: "routine", date: TODAY, startTime: "22:00", endTime: "22:30" }),
   task({ title: "오늘 배운 내용 짧게 기록", categoryId: "routine", date: TODAY }),
   task({ title: "아침 산책하며 생각 정리", description: "동네 한 바퀴 걷기", categoryId: "routine", date: TODAY, startTime: "07:30", endTime: "08:00", status: "completed" }),
+  // 투데이 패널이 넘쳐 스크롤되는 모습(Figma Today Panel Scroll=True)을 보기 위한 일정
+  task({ title: "디자인 시스템 토큰 점검", description: "컬러·간격 변수 정리", categoryId: "work", date: TODAY }),
+  task({ title: "기획안 피드백 메일 회신", categoryId: "work", date: TODAY, status: "in_progress" }),
+  task({ title: "주간 회고 문서 작성", description: "잘한 점·아쉬운 점 3개씩", categoryId: "work", date: TODAY }),
+  task({ title: "스터디 발제 자료 읽기", description: "2장까지", categoryId: "study", date: TODAY }),
+  task({ title: "영어 단어 30개 외우기", categoryId: "study", date: TODAY, status: "completed" }),
+  task({ title: "세탁소 옷 찾기", categoryId: "personal", date: TODAY }),
+  task({ title: "부모님께 안부 전화", description: "저녁 먹고", categoryId: "personal", date: TODAY, isStarred: true }),
+  task({ title: "택배 반품 접수", categoryId: "personal", date: TODAY }),
+  task({ title: "스트레칭 15분", categoryId: "routine", date: TODAY }),
+  task({ title: "물 2리터 마시기", categoryId: "routine", date: TODAY, status: "in_progress" }),
 ];
 
 /** 같은 주의 다른 날 타임블록: Figma Time Table 블록의 위치(열·시작·길이)를 그대로 옮겼다 */
