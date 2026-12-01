@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Task } from "@/data/sample";
 import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
+import { GnbMenu } from "./GnbMenu";
 import { InboxRow } from "./InboxRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
@@ -123,10 +124,11 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-5xl">
         <div className="flex flex-col items-center gap-5xl">
           <Avatar />
-          <div className="flex flex-col items-center gap-2xl">
-            <IconButton variant="tertiary" label="캘린더" icon="calendar" />
-            <IconButton variant="tertiary" label="보기" icon="grid" />
-            <IconButton variant="tertiary" label="설정" icon="setting" />
+          {/* GNB Menu 3개, 간격 space/xl (Figma: 캘린더만 Active=True) */}
+          <div className="flex flex-col items-center gap-xl">
+            <GnbMenu active label="캘린더" icon="calendar" />
+            <GnbMenu label="보기" icon="grid" />
+            <GnbMenu label="설정" icon="setting" />
           </div>
         </div>
         <IconButton

@@ -101,6 +101,7 @@
   --spacing-timeblock-glow: var(--size-timeblock-glow);
   --spacing-icon-2xs: var(--size-icon-2xs);
   --spacing-day-label: var(--size-day-label);
+  --spacing-gnb-menu: var(--size-gnb-menu);
 
   --color-timecell-border: var(--timecell-border);
 
