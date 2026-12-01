@@ -180,6 +180,23 @@
  * 레이어 크기는 --interaction-inset, 모서리는 --interaction-radius, 색은 --interaction-color로 바꾼다.
  * --interaction-weight: 상태 투명도에 곱하는 값. Interaction/Light는 0.75, Check box의 Interaction 프레임은 0.5 (Figma 기준)
  */
+/*
+ * 그라데이션 테두리: 요소 안쪽 가장자리에 --gradient-border-width 두께로 --gradient-border 배경을 그린다 (Figma 안쪽 Stroke)
+ * 부모의 라운드를 따른다. 누르는 것은 막지 않는다
+ */
+@utility gradient-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: var(--gradient-border-width, 1px);
+  background: var(--gradient-border);
+  mask:
+    linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
+  mask-composite: exclude;
+}
+
 @utility interaction {
   position: relative;
   &::after {

@@ -139,6 +139,34 @@
   --size-scrollbar: 9px;
   --size-scrollbar-thumb: 3px;
 
+  /*
+   * GNB 배경 (Figma GNB > Gradient, 74%) — Variant마다 다르다
+   *   Rectangle 2: 방사형 61% (public/assets/gnb-gradient.svg). Control·GNB(접힘)에만 보이고 Inbox는 숨김
+   *   Rectangle 1: 오른쪽 위 흐린 빛, fill/alternative, 레이어 흐림 57 → 28.5px
+   *     Control 179×63 52% (오른쪽 위 모서리 20), GNB(접힘) 49×41 28% (모서리 12), Inbox 숨김
+   */
+  --size-gnb-glow-control-w: 179px;
+  --size-gnb-glow-control-h: 63px;
+  --size-gnb-glow-collapsed-h: 41px;
+  --blur-gnb-glow-rect: 28.5px;
+  /*
+   * GNB 테두리 (Figma 프레임 Stroke, 안쪽) — 선형 그라데이션. 각도·위치는 Figma gradientTransform을 GNB 크기(×944)로 옮긴 값
+   *   Inbox: 1px, 20%. background/elevated(90.7%) → line/normal(98.8%) → 오른쪽 아래 모서리만 옅게 보인다
+   *   Control: 0.5px, 32%. #6b767c(변수 연결 없음) 58% → 8% → 16%
+   *   GNB(접힘): 테두리 없음
+   */
+  --gnb-border-inbox: linear-gradient(
+    145.53deg,
+    color-mix(in srgb, var(--background-elevated) 20%, transparent) 90.69%,
+    color-mix(in srgb, var(--line-normal) 20%, transparent) 98.84%
+  );
+  --gnb-border-control: linear-gradient(
+    195.64deg,
+    rgb(107 118 124 / 18.56%) 0.36%,
+    rgb(107 118 124 / 2.56%) 22.6%,
+    rgb(107 118 124 / 5.12%) 96.37%
+  );
+  --size-gnb-border-control: 0.5px;
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
   /* GNB Variant=Control (Figma 29:72343): 너비 281 (Inbox 368). 탭을 바꾸면 이 너비로 바뀐다 */

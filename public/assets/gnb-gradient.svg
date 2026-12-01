@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1" preserveAspectRatio="none">
+  <!-- Figma GNB > Gradient > Rectangle 2 (방사형, Variant=Control·GNB 공통). gradientTransform은 Figma 값의 역행렬이라
+       GNB 크기가 바뀌어도 Figma처럼 같이 늘어난다. 색은 변수 연결이 없는 Figma 원래 값. 투명도(61%·74%)는 코드에서 준다 -->
+  <defs>
+    <radialGradient id="g" gradientUnits="objectBoundingBox" cx="0.5" cy="0.5" r="0.5"
+      gradientTransform="matrix(-3.462633 2.934461 -3.548403 -0.369438 5.110500 -1.666232)">
+      <stop offset="0" stop-color="#25292b"/>
+      <stop offset="1" stop-color="#0b0c0c"/>
+    </radialGradient>
+  </defs>
+  <rect width="1" height="1" fill="url(#g)"/>
+</svg>

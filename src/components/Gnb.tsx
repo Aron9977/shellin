@@ -50,12 +50,17 @@ import { TextField } from "./ui/TextField";
  *   스크롤 바는 스크롤하는 동안에만 나타나고, 멈추고 잠시 뒤(SCROLLBAR_HIDE_DELAY) 사라진다.
  *   scrolled를 주면 그 상태로 고정한다(스토리용).
  * Figma 레이어 (아래 → 위)
- *   Gradient: Figma에서 숨김 (Rectangle 1, 2 모두 꺼짐) → 그리지 않는다
+ *   Gradient(74%): Variant마다 다르다 (값은 component-values.css의 GNB 배경·테두리)
+ *     Inbox: 둘 다 숨김 / Control: 방사형 61% + 오른쪽 위 빛 179×63 52% / GNB(접힘): 방사형 61% + 위 빛 49×41 28%
+ *   테두리(안쪽 Stroke): Inbox 1px 20%, Control 0.5px 32% 선형 그라데이션, 접힘은 없음. Variant가 바뀌면 서로 흐려지며 바뀐다
  *   GNB 아이콘 메뉴, Divider, Inbox
  *   Inbox > Input Area > Background: 목록 아래 64px를 덮는 페이드(배경 흐림) → 목록 위, 입력창 아래
  *   값은 component-values.css (--gnb-fade)
  * GNB 바깥 그림자: Shadow/Xlarge
  */
+/** Variant가 바뀔 때 배경·테두리 레이어가 흐려지며 바뀌는 속도 (너비와 같게) */
+const GNB_FADE = "transition-opacity duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none";
+
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) */
 const SCROLLBAR_HIDE_DELAY = 800;
 
@@ -177,6 +182,8 @@ export function Gnb({
   }, [measure, rows.list.length]);
 
   const scrolled = scrolledProp ?? scroll.atEnd;
+  // Figma Variant: 접혔으면 GNB, 아니면 지금 탭
+  const variant: "inbox" | "control" | "collapsed" = open ? tab : "collapsed";
 
   // Tab 키: 컨트롤 ↔ 인박스 탭 전환. 인박스로 오면 입력창에 바로 포커스한다 (PRD 5장)
   // 수정 키(Shift·Ctrl·Alt·Cmd)와 함께 누르거나 한글을 조합하는 중이면 건드리지 않는다
@@ -228,6 +235,48 @@ export function Gnb({
         className,
       ].join(" ")}
     >
+      {/* Gradient (74%): 패널 배경 위, 내용 아래 (-z). Variant에 맞는 레이어만 보인다 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[var(--opacity-74)]">
+        {/* Rectangle 2: 방사형 (Control·접힘) */}
+        <span
+          className={cn(
+            "absolute inset-0 bg-[url(/assets/gnb-gradient.svg)] bg-[length:100%_100%]",
+            GNB_FADE,
+            variant === "inbox" ? "opacity-0" : "opacity-[var(--opacity-61)]",
+          )}
+        />
+        {/* Rectangle 1: Control 오른쪽 위 빛 */}
+        <span
+          className={cn(
+            "absolute top-0 right-0 h-[var(--size-gnb-glow-control-h)] w-[var(--size-gnb-glow-control-w)] rounded-tr-2xl bg-fill-alternative blur-[var(--blur-gnb-glow-rect)]",
+            GNB_FADE,
+            variant === "control" ? "opacity-[var(--opacity-52)]" : "opacity-0",
+          )}
+        />
+        {/* Rectangle 1: 접힘 위 빛 (아이콘 메뉴 너비 전체) */}
+        <span
+          className={cn(
+            "absolute top-0 left-0 h-[var(--size-gnb-glow-collapsed-h)] w-control-xl rounded-tr-lg bg-fill-alternative blur-[var(--blur-gnb-glow-rect)]",
+            GNB_FADE,
+            variant === "collapsed" ? "opacity-[var(--opacity-28)]" : "opacity-0",
+          )}
+        />
+      </div>
+
+      {/* 테두리: Inbox 1px, Control 0.5px (접힘은 없음) */}
+      <span
+        aria-hidden
+        className={cn("gradient-border z-10 [--gradient-border:var(--gnb-border-inbox)]", GNB_FADE, variant === "inbox" ? "opacity-100" : "opacity-0")}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "gradient-border z-10 [--gradient-border-width:var(--size-gnb-border-control)] [--gradient-border:var(--gnb-border-control)]",
+          GNB_FADE,
+          variant === "control" ? "opacity-100" : "opacity-0",
+        )}
+      />
+
       {/* 아이콘 메뉴 */}
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-3xl">
         <div className="flex flex-col items-center gap-5xl">
