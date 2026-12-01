@@ -127,6 +127,10 @@
   --spacing-day-label: var(--size-day-label);
   --spacing-gnb-menu: var(--size-gnb-menu);
   --spacing-gnb-control: var(--layout-gnb-control-width);
+  --spacing-gnb-collapsed: var(--layout-gnb-collapsed-width);
+  /* GNB 패널 너비 (GNB 너비 - 접힌 너비). 접히는 동안 글자가 다시 줄바꿈되지 않게 고정한다 */
+  --spacing-gnb-panel: calc(var(--layout-gnb-width) - var(--layout-gnb-collapsed-width));
+  --spacing-gnb-control-panel: calc(var(--layout-gnb-control-width) - var(--layout-gnb-collapsed-width));
   --spacing-chevron: var(--size-chevron-width);
 
   --color-timecell-border: var(--timecell-border);

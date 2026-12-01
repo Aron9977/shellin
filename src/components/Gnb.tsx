@@ -39,6 +39,8 @@ import { TextField } from "./ui/TextField";
  * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
  *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
  *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
+ * 패널 접기 (Figma Variant=GNB 29:73960): 헤더 오른쪽 Drawer 버튼을 누르면 아이콘 메뉴(49)만 남기고 접힌다.
+ *   접힌 상태에서는 캘린더 메뉴(Active)나 Tab 키로 다시 연다. 패널은 고정 너비라 접히는 동안 글자가 다시 줄바꿈되지 않는다
  *
  * variant 속성: Scrolled = True | False (Figma 58:97144, 251:89009)
  *   인박스 목록을 맨 아래까지 내렸으면(또는 넘치지 않으면) True, 아래에 더 있으면 False.
@@ -70,6 +72,8 @@ type GnbProps = {
   control?: GnbControl;
   /** 처음 보여 줄 탭 (스토리용) */
   defaultTab?: GnbTab;
+  /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
+  defaultCollapsed?: boolean;
   className?: string;
 };
 
@@ -101,9 +105,13 @@ export function Gnb({
   scrolled: scrolledProp,
   control,
   defaultTab = "inbox",
+  defaultCollapsed = false,
   className,
 }: GnbProps) {
   const [tab, setTab] = useState<GnbTab>(defaultTab);
+  const [open, setOpen] = useState(!defaultCollapsed);
+  const openRef = useRef(open);
+  openRef.current = open;
   const [query, setQuery] = useState("");
   // 한글을 조합하는 중이면 마지막 글자를 "그 글자로 시작하는 음절"로 보고 찾는다 (lib/search.ts).
   // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 먼저 붙어도 결과가 빠졌다 돌아오지 않는다
@@ -175,7 +183,9 @@ export function Gnb({
       if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.isComposing) return;
       event.preventDefault();
-      setTab((current) => (current === "inbox" ? "control" : "inbox"));
+      // 접혀 있으면 지금 탭 그대로 연다
+      if (openRef.current) setTab((current) => (current === "inbox" ? "control" : "inbox"));
+      else setOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -211,7 +221,7 @@ export function Gnb({
       className={[
         "relative isolate flex h-full shrink-0 overflow-clip rounded-2xl bg-background-elevated shadow-xlarge",
         "transition-[width] duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none",
-        tab === "control" ? "w-gnb-control" : "w-gnb",
+        !open ? "w-gnb-collapsed" : tab === "control" ? "w-gnb-control" : "w-gnb",
         className,
       ].join(" ")}
     >
@@ -221,7 +231,8 @@ export function Gnb({
           <Avatar />
           {/* GNB Menu 3개, 간격 space/xl (Figma: 캘린더만 Active=True) */}
           <div className="flex flex-col items-center gap-xl">
-            <GnbMenu active label="캘린더" icon="calendar" />
+            {/* 캘린더(Active): 패널이 접혀 있으면 다시 연다 */}
+            <GnbMenu active label="캘린더" icon="calendar" aria-expanded={open} onClick={() => setOpen(true)} />
             <GnbMenu label="보기" icon="grid" />
             <GnbMenu label="설정" icon="setting" />
           </div>
@@ -237,7 +248,14 @@ export function Gnb({
       <Divider vertical className="opacity-[var(--opacity-28)]" />
 
       {/* 인박스·컨트롤 패널 */}
-      <section className="flex min-w-0 flex-1 flex-col gap-md pt-2xl">
+      <section
+        inert={!open}
+        aria-hidden={!open || undefined}
+        className={[
+          "flex shrink-0 flex-col gap-md pt-2xl",
+          tab === "control" ? "w-gnb-control-panel" : "w-gnb-panel",
+        ].join(" ")}
+      >
         <header className="flex items-center justify-between px-sm">
           <SegmentedControl
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
@@ -251,6 +269,8 @@ export function Gnb({
           <IconButton
             variant="assistive"
             label="패널 접기"
+            aria-expanded={open}
+            onClick={() => setOpen(false)}
             icon="drawer"
             className="opacity-[var(--opacity-61)]"
           />
