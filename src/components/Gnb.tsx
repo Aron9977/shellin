@@ -40,7 +40,7 @@ import { TextField } from "./ui/TextField";
  * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
  *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
  *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
- * 패널 접기 (Figma Variant=GNB 29:73960): 헤더 오른쪽 Drawer 버튼을 누르면 아이콘 메뉴(49)만 남기고 접힌다.
+ * 패널 접기 (Figma Variant=GNB 29:73960): 아이콘 메뉴 아래 Trailing Menu의 Drawer 버튼으로 접고 편다. 접히면 아이콘 메뉴(49)만 남는다.
  *   접히면 라운드가 radius/2xl(20) → radius/lg(12)로 바뀐다.
  *   접힌 상태에서는 캘린더 메뉴(Active)나 Tab 키로 다시 연다. 패널은 고정 너비라 접히는 동안 글자가 다시 줄바꿈되지 않는다
  *
@@ -240,12 +240,23 @@ export function Gnb({
             <GnbMenu label="설정" icon="setting" />
           </div>
         </div>
-        <IconButton
-          variant="tertiary"
-          label="도움말"
-          icon="question"
-          className="opacity-[var(--opacity-52)]"
-        />
+        {/* Trailing Menu: Drawer(패널 접기·펼치기, Assistive 61%) 위, 도움말 아래, 간격 space/xl. 모든 GNB Variant에서 같은 자리 */}
+        <div className="flex flex-col items-center gap-xl">
+          <IconButton
+            variant="assistive"
+            label={open ? "패널 접기" : "패널 펼치기"}
+            aria-expanded={open}
+            onClick={() => setOpen((current) => !current)}
+            icon="drawer"
+            className="opacity-[var(--opacity-61)]"
+          />
+          <IconButton
+            variant="tertiary"
+            label="도움말"
+            icon="question"
+            className="opacity-[var(--opacity-52)]"
+          />
+        </div>
       </nav>
 
       <Divider vertical className="opacity-[var(--opacity-28)]" />
@@ -269,14 +280,6 @@ export function Gnb({
             <ResourceButton value="control" label="컨트롤" />
             <ResourceButton value="inbox" label="인박스" />
           </SegmentedControl>
-          <IconButton
-            variant="assistive"
-            label="패널 접기"
-            aria-expanded={open}
-            onClick={() => setOpen(false)}
-            icon="drawer"
-            className="opacity-[var(--opacity-61)]"
-          />
         </header>
 
         {tab === "control" && control && <ControlPanel {...control} />}
