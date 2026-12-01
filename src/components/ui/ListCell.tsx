@@ -51,7 +51,8 @@ export function ListCell({
       <div className={cn("flex min-w-0 flex-1 gap-6", verticalAlign === "center" ? "items-center" : "items-start")}>
         {leadingContent && (
           // Leading Content/Icon > Wrapper: 오른쪽 space/3xs. 셀 간격 space/6과 합쳐 체크박스와 제목 사이 8 (Figma)
-          <div className={cn("flex shrink-0 pr-3xs", verticalAlign === "center" ? "items-center" : "items-start pt-2xs")}>
+          // Top 정렬이면 위 space/3xs → 체크박스(위아래 2 포함 20)가 제목 글자 줄(20)과 같은 높이에 온다
+          <div className={cn("flex shrink-0 pr-3xs", verticalAlign === "center" ? "items-center" : "items-start pt-3xs")}>
             <InListCellContext.Provider value={true}>{leadingContent}</InListCellContext.Provider>
           </div>
         )}

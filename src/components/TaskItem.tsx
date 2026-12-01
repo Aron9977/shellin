@@ -117,7 +117,7 @@ function ListItem({
         더보기는 호버 때만 별 왼쪽에 space/xs 간격으로 나타난다. 그래서 별을 켜고 꺼도 위치가 바뀌지 않는다.
         별은 중요 표시면 항상, 아니면 호버 때만 보인다.
       */}
-      <div className="relative flex shrink-0 items-center gap-xs pt-favorite-top pl-xs">
+      <div className="relative flex shrink-0 items-center gap-xs pt-favorite-top">
         {/* 보이기·숨기기는 감싼 요소에 건다 (버튼의 inline-flex와 hidden이 부딪히지 않게) */}
         <span className={hoverOnly}>
           <IconButton
