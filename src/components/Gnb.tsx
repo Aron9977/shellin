@@ -164,7 +164,8 @@ export function Gnb({
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
       atEnd: max <= 1 || el.scrollTop >= max - 1,
-      glow: glowLevel(el.scrollTop),
+      // 목록 위 여백(pt-xs)만큼 올라가면 첫 일정이 Divider에 닿는다
+      glow: glowLevel(el.scrollTop, parseFloat(getComputedStyle(el).paddingTop) || 0),
     });
   }, []);
 
@@ -379,8 +380,9 @@ export function Gnb({
           <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
         </div>
 
-        {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
-        <div className="relative flex min-h-0 flex-1 flex-col gap-xs">
+        {/* Trailing Content: Divider · Inbox List · Input Area (Figma 58:98625, 간격 space/xs)
+            Divider와 목록 사이 간격은 목록 안 위 여백(pt-xs)으로 옮겼다. 올린 일정이 Divider 바로 아래까지 올라가 중간에 끊겨 보이지 않게 */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
           {/* 스크롤 빛 (투데이 패널 Header > Gradient와 같은 효과, 사용자 요청): 목록을 올리면 Divider 위(검색창 쪽) 왼쪽 아래에
               은은한 흰 빛. Divider 위 영역으로 잘리고, 글자·버튼 뒤. 단계는 lib/scrollGlow.ts */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full -z-10 h-[var(--size-gnb-scroll-glow-area-h)] overflow-clip">
@@ -412,7 +414,7 @@ export function Gnb({
             <ul
               ref={listRef}
               onScroll={handleScroll}
-              className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
+              className="flex h-full flex-col overflow-y-auto pt-xs pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
               {rows.list.map(({ task, state }) => (
                 <li
@@ -460,7 +462,7 @@ export function Gnb({
             )}
           </div>
 
-          <div className="flex flex-col justify-end px-xs pb-xl">
+          <div className="flex flex-col justify-end px-xs pt-xs pb-xl">
             <TaskInput
               value={draft}
               onValueChange={setDraft}
