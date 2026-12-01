@@ -187,7 +187,7 @@ export function TimeTable({
           <div className="grid flex-1 grid-cols-7">
             {dates.map((date) => (
               // Figma All day의 Time Cell은 테두리가 없다 (줄 아래 0.5px 선만)
-              <TimeCell key={date} size="all-day" className="border-0" />
+              <TimeCell key={date} size="all-day" edges="none" />
             ))}
           </div>
         </div>
@@ -225,7 +225,7 @@ export function TimeTable({
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: GRID_ROWS }, (_, r) => (
                     // Figma Home의 Time Cell은 모두 Weekend=True로 놓여 있다
-                    <TimeCell key={r} weekend className="border-t-0 border-l-0" />
+                    <TimeCell key={r} weekend edges="end" />
                   ))}
                 </div>
               ))}

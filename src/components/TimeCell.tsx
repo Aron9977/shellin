@@ -15,8 +15,21 @@ type TimeCellProps = {
   weekend?: boolean;
   /** "all-day"면 종일 행 높이(32px)로 그린다 */
   size?: "hour" | "all-day";
+  /**
+   * 테두리를 그릴 변. Figma 테두리는 가운데 정렬 0.5px라 이웃 칸과 한 줄을 나눠 쓴다.
+   *   all: 네 변 (칸 하나만 볼 때, 기본)
+   *   end: 오른쪽·아래만 (시간표처럼 칸을 이어 붙일 때 두 줄로 겹치지 않게)
+   *   none: 없음 (Figma All day의 Time Cell)
+   */
+  edges?: "all" | "end" | "none";
   className?: string;
 };
+
+const EDGES = {
+  all: "border-[length:var(--size-timecell-border)]",
+  end: "border-r-[length:var(--size-timecell-border)] border-b-[length:var(--size-timecell-border)]",
+  none: "",
+} as const;
 
 const QUARTERS = [0, 1, 2, 3] as const;
 
@@ -24,6 +37,7 @@ export function TimeCell({
   state = "default",
   weekend = false,
   size = "hour",
+  edges = "all",
   className,
 }: TimeCellProps) {
   const guide = state === "guide";
@@ -31,7 +45,9 @@ export function TimeCell({
   return (
     <div
       className={cn(
-        "relative flex w-full flex-col border-solid border-[length:var(--size-timecell-border)]",
+        "relative flex w-full flex-col border-solid",
+        // Guide는 놓을 자리라 이어 붙인 칸에서도 네 변을 다 그린다
+        EDGES[guide ? "all" : edges],
         size === "hour" ? "h-hour" : "h-control-md",
         guide ? "border-line-strong" : "border-timecell-border",
         className,
