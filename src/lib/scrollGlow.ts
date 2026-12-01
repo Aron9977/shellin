@@ -15,8 +15,11 @@ export const GLOW_OPACITY = [
 
 export const GLOW_MAX = GLOW_OPACITY.length - 1;
 
-/** 목록 스크롤 위치와 내용 위 여백으로 단계(0 ~ GLOW_MAX)를 정한다 */
-export function glowLevel(scrollTop: number, paddingTop = 0): number {
+/** GNB 인박스는 한 단계 더 밝게 끝난다: … → 52 → 61% (사용자 요청) */
+export const GNB_GLOW_OPACITY = [...GLOW_OPACITY, "opacity-[var(--opacity-61)]"] as const;
+
+/** 목록 스크롤 위치와 내용 위 여백으로 단계(0 ~ max)를 정한다 */
+export function glowLevel(scrollTop: number, paddingTop = 0, max = GLOW_MAX): number {
   const over = scrollTop - paddingTop;
-  return over <= 0 ? 0 : Math.min(GLOW_MAX, Math.floor(over / GLOW_STEP) + 1);
+  return over <= 0 ? 0 : Math.min(max, Math.floor(over / GLOW_STEP) + 1);
 }

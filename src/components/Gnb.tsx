@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
+import { GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import type { Category } from "@/data/sample";
 import {
@@ -165,7 +165,7 @@ export function Gnb({
       atStart: el.scrollTop <= 1,
       atEnd: max <= 1 || el.scrollTop >= max - 1,
       // 목록 위 여백(pt-xs)만큼 올라가면 첫 일정이 Divider에 닿는다
-      glow: glowLevel(el.scrollTop, parseFloat(getComputedStyle(el).paddingTop) || 0),
+      glow: glowLevel(el.scrollTop, parseFloat(getComputedStyle(el).paddingTop) || 0, GNB_GLOW_OPACITY.length - 1),
     });
   }, []);
 
@@ -390,7 +390,7 @@ export function Gnb({
               className={cn(
                 "absolute h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
                 "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none",
-                GLOW_OPACITY[scroll.glow],
+                GNB_GLOW_OPACITY[scroll.glow],
               )}
               style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
             />
@@ -405,7 +405,7 @@ export function Gnb({
             <div
               aria-hidden
               className={[
-                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-gradient)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
                 scroll.atStart ? "opacity-0" : "opacity-100",
               ].join(" ")}
             />
