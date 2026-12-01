@@ -6,6 +6,8 @@ const meta = {
   title: "Time Cell",
   component: TimeCell,
   argTypes: {
+    interactive: { name: "Interaction", control: "boolean" },
+    edges: { table: { disable: true } },
     state: {
       name: "State",
       options: ["default", "highlighted", "guide"],

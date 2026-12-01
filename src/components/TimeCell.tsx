@@ -22,6 +22,8 @@ type TimeCellProps = {
    *   none: 없음 (Figma All day의 Time Cell)
    */
   edges?: "all" | "end" | "none";
+  /** Figma Interaction/Normal: 칸 전체에 hover 5%·pressed 12% (label/normal) */
+  interactive?: boolean;
   className?: string;
 };
 
@@ -38,6 +40,7 @@ export function TimeCell({
   weekend = false,
   size = "hour",
   edges = "all",
+  interactive = false,
   className,
 }: TimeCellProps) {
   const guide = state === "guide";
@@ -48,6 +51,7 @@ export function TimeCell({
         "relative flex w-full flex-col border-solid",
         // Guide는 놓을 자리라 이어 붙인 칸에서도 네 변을 다 그린다
         EDGES[guide ? "all" : edges],
+        interactive && "interaction",
         size === "hour" ? "h-hour" : "h-control-md",
         guide ? "border-line-strong" : "border-timecell-border",
         className,
