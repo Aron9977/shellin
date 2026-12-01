@@ -38,3 +38,39 @@ export function dateParts(date: string) {
   const day = d.getDay();
   return { month: d.getMonth() + 1, date: d.getDate(), weekday: WEEKDAYS[day], weekend: day === 0 || day === 6 };
 }
+
+/** "2026-10-22"에 n일을 더한 날짜 */
+export function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00`);
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString("sv-SE");
+}
+
+/** 그 날짜가 든 주의 월요일 (시간표·미니 캘린더는 월요일 시작) */
+export function weekStartOf(date: string): string {
+  const day = new Date(`${date}T00:00:00`).getDay();
+  return addDays(date, -((day + 6) % 7));
+}
+
+/** 두 날짜 사이 일수 (to - from). 같은 날이면 0 */
+export function daysBetween(from: string, to: string): number {
+  const a = new Date(`${from}T00:00:00`).getTime();
+  const b = new Date(`${to}T00:00:00`).getTime();
+  return Math.round((b - a) / 86_400_000);
+}
+
+/** "2026-10" 같은 달 문자열. 날짜에서 뽑거나 n달 옮긴다 */
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** 미니 캘린더에 그릴 6주(42일): 그 달 1일이 든 주의 월요일부터 */
+export function monthGrid(month: string): string[] {
+  const start = weekStartOf(`${month}-01`);
+  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+}

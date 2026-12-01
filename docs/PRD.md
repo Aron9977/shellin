@@ -162,8 +162,8 @@ Home
 
 - [ ] 체크박스를 눌렀을 때 상태가 바뀌는 순서 (제안: 누를 때마다 미완료 → 진행중 → 완료)
 - [ ] Task Input의 `+`, 시계 아이콘이 하는 일
-- [ ] 현황 메뉴를 눌렀을 때 목록을 어디에 보여줄지
-- [ ] "마감기한 임박"의 기준 일수
+- [ ] 현황 메뉴를 눌렀을 때 목록을 어디에 보여줄지 (지금은 숫자만 보여 준다)
+- [x] "마감기한 임박"의 기준 일수 → 마감이 오늘부터 3일 이내(D-3~D-day), 완료하지 않은 일정. 지난 마감은 세지 않음 (2026-12-01)
 - [ ] 종일(All day) 행에 표시할 일정의 조건
 
 ## 6. 컴포넌트·레이어 이름 사전
@@ -176,6 +176,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | --- | --- | --- | --- |
 | GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
 | GNB Menu | `GnbMenu` | GNB_Menu | GNB 왼쪽 아이콘 메뉴의 버튼 하나 (Icon Button Tertiary + 선택 배경) |
+| Calendar | `Calendar` | (변경 없음) | GNB 컨트롤 탭의 미니 캘린더 |
+| Calendar Day | `CalendarDay` | Component 25 | 미니 캘린더의 날짜 한 칸 |
 | Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
 | Inbox Row | `InboxRow` | CheckBox | 인박스 목록의 한 행 (Task Item + 중요 버튼) |
 | Today Row | `TodayRow` | CheckBox | 투데이 목록의 한 행 |
@@ -199,6 +201,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Time Cell | State | Default, Highlighted, Guide | 속성 1 = Frame 2147224576, 베리언트3, Frame 2147224577 |
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
 | GNB Menu | Active | True, False | (변경 없음) |
+| Calendar | Variant | Default | 속성 1 = 기본 |
+| Calendar Day | State | Default, Selected, Disable | variant = Defualt, Selected, Disable |
 
 **주요 내부 레이어**
 
