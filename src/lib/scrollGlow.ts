@@ -18,6 +18,15 @@ export const GLOW_MAX = GLOW_OPACITY.length - 1;
 /** GNB 인박스는 한 단계 더 밝게 끝난다: … → 52 → 61% (사용자 요청) */
 export const GNB_GLOW_OPACITY = [...GLOW_OPACITY, "opacity-[var(--opacity-61)]"] as const;
 
+/**
+ * 위 페이드(그림자)의 세기 0 ~ 1. 내용이 윗변에 닿는 순간 0에서 시작해 FADE_RANGE(px) 더 올라가면 1.
+ * 빛이 끝 단계에 닿는 거리와 같다 (GLOW_STEP × 4)
+ */
+export const FADE_RANGE = GLOW_STEP * 4;
+export function fadeAmount(scrollTop: number, paddingTop = 0): number {
+  return Math.min(1, Math.max(0, (scrollTop - paddingTop) / FADE_RANGE));
+}
+
 /** 목록 스크롤 위치와 내용 위 여백으로 단계(0 ~ max)를 정한다 */
 export function glowLevel(scrollTop: number, paddingTop = 0, max = GLOW_MAX): number {
   const over = scrollTop - paddingTop;

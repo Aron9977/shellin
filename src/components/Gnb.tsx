@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
+import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import type { Category } from "@/data/sample";
 import {
@@ -150,7 +150,7 @@ export function Gnb({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // 목록 스크롤: 보이는 비율, 위치, 맨 위·맨 아래 도착 여부
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0 });
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0, fade: 0 });
   // 스크롤하는 동안만 true
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -166,6 +166,8 @@ export function Gnb({
       atEnd: max <= 1 || el.scrollTop >= max - 1,
       // 목록 위 여백(pt-xs)만큼 올라가면 첫 일정이 Divider에 닿는다
       glow: glowLevel(el.scrollTop, parseFloat(getComputedStyle(el).paddingTop) || 0, GNB_GLOW_OPACITY.length - 1),
+      // 위 그림자: 첫 일정이 Divider에 닿는 순간부터 올라간 만큼 점점 진해진다
+      fade: fadeAmount(el.scrollTop, parseFloat(getComputedStyle(el).paddingTop) || 0),
     });
   }, []);
 
@@ -401,13 +403,11 @@ export function Gnb({
             {/* 위 페이드 (Figma Trailing Content > Background 274:25405를 고친 것): 목록이 잘리는 윗변에서 시작해 48px(space/3xl).
                 윗변에서 background/elevated로 완전히 덮고 82% 지점에서 투명 → 위로 넘어가는 일정이 잘린 자국 없이 사라진다.
                 (Figma처럼 Divider부터 시작하면 목록 윗변에서 덜 덮여 글자가 뚝 잘려 보였고, 배경 흐림은 흰 글자를 번지게 해서 뺐다)
-                목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
+                첫 일정이 Divider에 닿는 순간부터 올라간 만큼 점점 진해진다 (lib/scrollGlow.ts fadeAmount) */}
             <div
               aria-hidden
-              className={[
-                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-                scroll.atStart ? "opacity-0" : "opacity-100",
-              ].join(" ")}
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)]"
+              style={{ opacity: scroll.fade }}
             />
             {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
                 아래는 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
