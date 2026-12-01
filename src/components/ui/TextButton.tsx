@@ -5,11 +5,12 @@ import { Icon, type IconName, type IconSize } from "./Icon";
 /**
  * Text Button (Figma: Text Button, 7:16087)
  * variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
- * Home에서 쓰는 조합만 만든다: Variant=Tertiary, Disable=False
- *   높이 24, 위아래 space/3xs, 간격 5, 라운드 radius/md, 글자 Label 1/Bold, 아이콘 14
- *   글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
+ * Home에서 쓰는 조합만 만든다 (Disable=False)
+ *   Tertiary: 위아래 space/3xs, 간격 5, 글자 Label 1/Bold
+ *   Assistive: 위아래 space/3, 간격 space/2xs, 글자 Label 2/Medium (GNB 컨트롤 "카테고리 추가")
+ *   공통: 라운드 radius/md, 아이콘 14, 글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
  */
-export type TextButtonVariant = "tertiary";
+export type TextButtonVariant = "tertiary" | "assistive";
 
 type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: TextButtonVariant;
@@ -21,8 +22,13 @@ type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   iconClassName?: string;
 };
 
-/** Variant별 아이콘 크기 (Figma: Primary·Secondary 16, Tertiary·Assistive·Underlined 14). Home은 Tertiary만 쓴다 */
-const ICON_SIZE: Record<TextButtonVariant, IconSize> = { tertiary: 14 };
+/** Variant별 아이콘 크기 (Figma: Primary·Secondary 16, Tertiary·Assistive·Underlined 14) */
+const ICON_SIZE: Record<TextButtonVariant, IconSize> = { tertiary: 14, assistive: 14 };
+
+const VARIANT_CLASS: Record<TextButtonVariant, string> = {
+  tertiary: "gap-text-button-gap py-3xs typo-label-1-bold",
+  assistive: "gap-2xs py-3 typo-label-2-medium",
+};
 
 export function TextButton({
   leadingIcon,
@@ -39,8 +45,8 @@ export function TextButton({
     <button
       type={type}
       className={cn(
-        "interaction inline-flex shrink-0 items-center justify-center gap-text-button-gap whitespace-nowrap rounded-md py-3xs",
-        "typo-label-1-bold text-label-neutral",
+        "interaction inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md text-label-neutral",
+        VARIANT_CLASS[variant],
         "[--interaction-inset:0_calc(-1*var(--space-text-button-interaction-x))]",
         className,
       )}

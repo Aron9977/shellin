@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Icon } from "./Icon";
 
 /**
  * List Cell (Figma: List Cell, 7:20369)
@@ -16,6 +17,10 @@ type ListCellProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   labelClassName?: string;
   /** false면 자체 hover/pressed 레이어를 끈다. 부모가 상태 표시를 맡을 때 쓴다. */
   interactive?: boolean;
+  /** Figma "Vertical Align". Top: 일정 행(제목·보조 문구), Center: GNB 컨트롤의 한 줄 메뉴·필터 */
+  verticalAlign?: "top" | "center";
+  /** Figma "┗ Chevron" — Trailing Content 오른쪽 꺾쇠(8×16, label/assistive, 왼쪽 space/6) */
+  chevron?: boolean;
 };
 
 export function ListCell({
@@ -25,21 +30,26 @@ export function ListCell({
   trailingContent,
   labelClassName,
   interactive = true,
+  chevron = false,
+  verticalAlign = "top",
   className,
   ...rest
 }: ListCellProps) {
   return (
     <div
       className={cn(
-        "relative flex w-full min-w-0 items-start gap-xs rounded-md px-xs py-2xs",
+        "relative flex w-full min-w-0 gap-xs rounded-md px-xs py-2xs",
+        verticalAlign === "center" ? "items-center" : "items-start",
         interactive && "interaction [--interaction-inset:0_var(--space-sm)] [--interaction-weight:0.75]",
         className,
       )}
       {...rest}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-6">
+      <div className={cn("flex min-w-0 flex-1 gap-6", verticalAlign === "center" ? "items-center" : "items-start")}>
         {leadingContent && (
-          <div className="flex shrink-0 items-start pt-2xs">{leadingContent}</div>
+          <div className={cn("flex shrink-0", verticalAlign === "center" ? "items-center" : "items-start pt-2xs")}>
+            {leadingContent}
+          </div>
         )}
         <div className="flex min-w-0 flex-1 items-center">
           <div className="flex min-w-0 flex-1 flex-col overflow-clip">
@@ -60,8 +70,15 @@ export function ListCell({
               </p>
             )}
           </div>
-          {trailingContent && (
-            <div className="flex shrink-0 items-start justify-end">{trailingContent}</div>
+          {(trailingContent || chevron) && (
+            <div className="flex shrink-0 items-center justify-end">
+              {trailingContent}
+              {chevron && (
+                <span className="flex items-center py-2xs pl-6 text-label-assistive">
+                  <Icon name="chevron-right" className="w-chevron" />
+                </span>
+              )}
+            </div>
           )}
         </div>
       </div>

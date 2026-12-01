@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Checkbox, type CheckboxState } from "./Checkbox";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
+import { NumberBadge } from "./NumberBadge";
 
 /**
  * Figma: List Cell (7:20369)
@@ -11,7 +12,7 @@ import { ListCell } from "./ListCell";
  */
 type Args = React.ComponentProps<typeof ListCell> & {
   leading: "none" | CheckboxState;
-  trailing: "none" | "star";
+  trailing: "none" | "star" | "number";
 };
 
 const meta = {
@@ -35,8 +36,14 @@ const meta = {
     },
     trailing: {
       name: "Trailing Content",
-      options: ["none", "star"],
-      control: { type: "select", labels: { none: "없음", star: "Icon Button (Star)" } },
+      options: ["none", "star", "number"],
+      control: { type: "select", labels: { none: "없음", star: "Icon Button (Star)", number: "Number Badge" } },
+    },
+    chevron: { name: "┗ Chevron", control: "boolean" },
+    verticalAlign: {
+      name: "Vertical Align",
+      options: ["top", "center"],
+      control: { type: "radio", labels: { top: "Top", center: "Center" } },
     },
     interactive: { name: "Interaction", control: "boolean" },
     leadingContent: { table: { disable: true } },
@@ -49,6 +56,7 @@ const meta = {
     leading: "unchecked",
     trailing: "none",
     interactive: true,
+    chevron: false,
   },
   render: ({ leading, trailing, ...args }) => (
     <div className="w-today">
@@ -58,6 +66,8 @@ const meta = {
         trailingContent={
           trailing === "star" ? (
             <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
+          ) : trailing === "number" ? (
+            <NumberBadge filled={false} className="pl-lg">4</NumberBadge>
           ) : undefined
         }
       />
@@ -69,3 +79,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "Vertical Padding=4px, Vertical Align=Top" };
+/** GNB 컨트롤 현황 메뉴: 숫자 + 꺾쇠 */
+export const WithChevron: Story = {
+  name: "Vertical Align=Center, ┗ Chevron=True",
+  args: { label: "중요 일정", caption: undefined, leading: "none", trailing: "number", chevron: true, verticalAlign: "center" },
+};
