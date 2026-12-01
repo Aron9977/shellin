@@ -237,11 +237,11 @@
    * GNB Trailing Content > Background (Figma 274:25405): 목록 맨 위 48px 페이드 (세로 반전된 프레임).
    * #101213(background/normal 값, 변수 연결 없음) 12% → 투명. 방향은 Figma gradientTransform을 역변환하고 세로로 뒤집어
    * 목록 크기(319×48)에 옮긴 값: 아래에서 위로, 26.67%에서 투명 → 88.11%에서 12%.
-   * 기울기는 Figma(357.08deg, 왼쪽 약 3°)보다 더 왼쪽으로 348deg (약 12°, 사용자 요청)
+   * 기울기는 Figma(357.08deg, 왼쪽 약 3°)보다 더 왼쪽으로 338deg (약 22°, 사용자 조정)
    * Figma의 배경 흐림 4는 흰 글자를 번지게 해서 넣지 않았다
    */
   --gnb-fade-top-gradient: linear-gradient(
-    348deg,
+    338deg,
     color-mix(in srgb, var(--background-normal) 0%, transparent) 26.67%,
     color-mix(in srgb, var(--background-normal) 12%, transparent) 88.11%
   );
@@ -249,9 +249,11 @@
    * 페이드 색 레이어. Figma는 위 18% → 아래 100%로 완만하지만, 흐려진 흰 글자가 번져 보이고 색 층이 생겨서
    * 위에서 시작해 높이 80% 지점에서 완전히 덮이도록 부드러운 곡선(smoothstep, 11단계)으로 바꿨다 (사용자 요청)
    */
-  /* GNB 인박스 위 페이드 위에 겹치는 그림자: background/alternative 16%, 위 페이드와 같은 방향(348deg) (사용자 요청) */
+  /* 위 페이드를 기울이면 아래 가장자리 왼쪽이 덜 투명해져 층이 보인다 → 아래로 갈수록 가려서 아래 끝은 항상 0 */
+  --gnb-fade-top-mask: linear-gradient(to bottom, black 40%, transparent 100%);
+  /* GNB 인박스 위 페이드 위에 겹치는 그림자: background/alternative 16%, 위 페이드와 같은 방향(338deg) (사용자 요청) */
   --gnb-fade-top-shadow: linear-gradient(
-    348deg,
+    338deg,
     color-mix(in srgb, var(--background-alternative) 0%, transparent) 26.67%,
     color-mix(in srgb, var(--background-alternative) 16%, transparent) 88.11%
   );

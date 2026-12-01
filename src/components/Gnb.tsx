@@ -405,7 +405,7 @@ export function Gnb({
             <div
               aria-hidden
               className={[
-                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
                 scroll.atStart ? "opacity-0" : "opacity-100",
               ].join(" ")}
             />
