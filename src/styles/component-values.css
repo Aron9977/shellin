@@ -151,7 +151,8 @@
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
   /*
-   * GNB Input Area > Background: 인박스 목록 아래 48px(space/3xl)를 덮는 페이드.
+   * GNB Input Area > Background: 인박스 목록 아래 64px를 덮는 페이드.
+   * 같은 값을 뒤집어 목록 맨 위 48px 페이드(Trailing Content > Background)에도 쓴다.
    * #181a1b(변수 연결 없음) 위 18% 지점 투명 → 아래 불투명, 배경 흐림 4 → backdrop blur 2px
    */
   --gnb-fade: #181a1b;
