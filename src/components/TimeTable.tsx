@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { dateParts, durationMinutes, toMinutes, weekDates } from "@/lib/schedule";
+import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
@@ -95,7 +96,7 @@ export function TimeTable({
 
   // 처음 열 때 스크롤 위치: Figma Home 프레임과 같게 06:26 (05:00에서 86분)이 맨 위에 오도록
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = useState({ percent: 100, position: 0 });
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, shadow: 0, atEnd: true });
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const measure = useCallback(() => {
@@ -105,6 +106,9 @@ export function TimeTable({
     setScroll({
       percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
+      // 헤더 아래 Shadow: 맨 위면 0, 내용이 헤더 밑으로 올라간 만큼 점점 진해진다 (GNB 위 그림자와 같다)
+      shadow: fadeAmount(el.scrollTop),
+      atEnd: max <= 1 || el.scrollTop >= max - 1,
     });
   }, []);
   const handleScroll = () => {
@@ -193,11 +197,16 @@ export function TimeTable({
         </div>
       </header>
 
-      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래 */}
+      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래. 맨 위까지 올리면 사라진다 */}
       <span
         aria-hidden
-        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative opacity-[var(--opacity-88)] blur-[var(--blur-timetable-shadow)]"
-        style={{ left: "var(--space-timetable-shadow-left)", top: "var(--space-timetable-shadow-top)" }}
+        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative blur-[var(--blur-timetable-shadow)]"
+        // Figma 88%가 끝 값. 맨 위면 0
+        style={{
+          left: "var(--space-timetable-shadow-left)",
+          top: "var(--space-timetable-shadow-top)",
+          opacity: `calc(var(--opacity-88) * ${scroll.shadow})`,
+        }}
       />
 
       {/* Grid */}
@@ -281,10 +290,14 @@ export function TimeTable({
             </span>
           </div>
         </div>
-        {/* 아래 페이드: 투명 → background/normal */}
+        {/* 아래 페이드: 투명 → background/normal. 맨 아래까지 내리면 가릴 내용이 없어 사라진다 */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-timetable-bottom-fade-h)] bg-linear-to-b from-transparent to-background-normal"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-timetable-bottom-fade-h)] bg-linear-to-b from-transparent to-background-normal",
+            "transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+            scroll.atEnd ? "opacity-0" : "opacity-100",
+          )}
         />
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
         {scroll.percent < 100 && (
