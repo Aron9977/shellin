@@ -213,6 +213,36 @@
   --size-today-gradient-h: 595px;
   --color-today-gradient: #121516;
   --blur-today-gradient: 122px;
+  /*
+   * Time Table (Figma 29:64406 Variants=7Days)
+   *   패널: Shadow/Xlarge + 안쪽 흰색 10% (투데이와 같은 --shadow-today-panel-inner, 헤더 위 레이어로)
+   *   Header > Gradient: 타원 659×209, 왼쪽 66·위 -52, background/elevated 16%, 레이어 흐림 244 → 122px
+   *   Header > Gradient 1·2, Gradient(아래): 모서리 0.5px 테두리 빛 → public/assets/timetable-corner-*.svg
+   *   Shadow: 헤더 아래 타원 (패널 너비 + 12)×69, 왼쪽 -12·위 80, background/alternative 88%, 레이어 흐림 124 → 62px
+   *     (배경 흐림 45는 흐린 타원 안이라 CSS로 같게 못 그려 뺐다)
+   *   Bottom Gradient: 아래 66px, 투명 → background/normal (배경 흐림 4는 흰 글자가 번져 뺐다)
+   *   All day 아래 선 0.5px line/alternative
+   *   Now: 오늘 열 선 1.3px, 왼쪽 끝 채워진 점 지름 약 7 (primary/normal)
+   */
+  --size-timetable-glow-w: 659px;
+  --size-timetable-glow-h: 209px;
+  --space-timetable-glow-left: 66px;
+  --space-timetable-glow-top: -52px;
+  --blur-timetable-glow: 122px;
+  --size-timetable-corner-tl-w: 395px;
+  --size-timetable-corner-tl-h: 101px;
+  --size-timetable-corner-tr-w: 422px;
+  --size-timetable-corner-tr-h: 93px;
+  --size-timetable-corner-bl-w: 631px;
+  --size-timetable-corner-bl-h: 138px;
+  --space-timetable-shadow-left: -12px;
+  --space-timetable-shadow-top: 80px;
+  --size-timetable-shadow-h: 69px;
+  --blur-timetable-shadow: 62px;
+  --size-timetable-bottom-fade-h: 66px;
+  --size-half-hairline: 0.5px;
+  --size-now-today-line: 1.3px;
+  --size-now-dot: 7px;
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
   /* GNB Variant=Control (Figma 29:72343): 너비 281 (Inbox 368). 탭을 바꾸면 이 너비로 바뀐다 */

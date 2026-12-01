@@ -1,0 +1,15 @@
+<svg width="631" height="138" viewBox="0 0 631 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Figma Time Table > Gradient (29:71720): 왼쪽 아래 모서리 0.5px 테두리 빛 74% (어두운 쪽) -->
+<g opacity="0.74" filter="url(#tbl-blur)">
+<path d="M0 0.999999V118C0 128.493 8.50659 137 19 137H630" stroke-width="0.5" stroke="url(#tbl-paint)"/>
+</g>
+<defs>
+<filter id="tbl-blur" x="-1.25" y="0" width="632.25" height="138.25" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feGaussianBlur stdDeviation="0.5"/>
+</filter>
+<linearGradient id="tbl-paint" x1="113.936" y1="53.6038" x2="101.459" y2="129.153" gradientUnits="userSpaceOnUse">
+<stop stop-color="#131516" stop-opacity="0"/>
+<stop offset="1" stop-color="#07090A"/>
+</linearGradient>
+</defs>
+</svg>

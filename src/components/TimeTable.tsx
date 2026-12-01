@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
+import { cn } from "@/lib/cn";
 import { dateParts, durationMinutes, toMinutes, weekDates } from "@/lib/schedule";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
@@ -20,9 +21,14 @@ import { SolidButton } from "./ui/SolidButton";
  *   Grid: Time Axis(06:00~02:00 라벨) + Day Column 7개 × Time Cell 22개(05:00~03:00)
  *     1시간 = --layout-hour-height, 15분 단위 Quarter Slot 4개 (PRD 5장)
  *   Timeblocks: 날짜·시작·종료가 모두 있는 일정. 열 = 날짜, 위치 = 시작 시각, 높이 = 길이
- *   Now: 현재 시각 선(primary/normal). 1분마다 갱신
- * Figma의 그라데이션·그림자는 장식이라 넣지 않았다.
+ *   Now: 현재 시각 선(primary/normal 22%) + 오늘 열 선 1.3px과 왼쪽 끝 점. 1분마다 갱신
+ * 효과 (Figma 29:64406, 값은 component-values.css Time Table):
+ *   패널 그림자 Shadow/Xlarge + 안쪽 흰 테두리(헤더 위에 그려 네 변 모두), 모서리 테두리 빛 3곳,
+ *   헤더 안 은은한 빛, 헤더 아래 Shadow, 아래 66px 페이드
+ *   스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다
  */
+/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이와 같다 */
+const SCROLLBAR_HIDE_DELAY = 800;
 
 /** Grid 맨 위 칸의 시각. Figma처럼 06:00 라벨 위로 한 칸(05:00)이 더 있다 */
 const GRID_START = 5 * 60;
@@ -89,19 +95,51 @@ export function TimeTable({
 
   // 처음 열 때 스크롤 위치: Figma Home 프레임과 같게 06:26 (05:00에서 86분)이 맨 위에 오도록
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState({ percent: 100, position: 0 });
+  const [scrolling, setScrolling] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const measure = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScroll({
+      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
+      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
+    });
+  }, []);
+  const handleScroll = () => {
+    measure();
+    setScrolling(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
+  };
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const hour = parseFloat(getComputedStyle(el).getPropertyValue("--layout-hour-height"));
     el.scrollTop = (hour * INITIAL_SCROLL_MINUTES) / 60;
-  }, []);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure]);
 
   return (
     <section
-      className={["relative flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal", className].join(" ")}
+      className={cn("relative isolate flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge", className)}
     >
-      {/* Header */}
-      <header className="flex flex-col">
+      {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}
+      <header className="relative z-20 isolate flex flex-col overflow-clip bg-background-normal">
+        {/* Header > Gradient: 은은한 빛 (글자 뒤) */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] rounded-full bg-background-elevated opacity-[var(--opacity-16)] blur-[var(--blur-timetable-glow)]"
+          style={{ left: "var(--space-timetable-glow-left)", top: "var(--space-timetable-glow-top)" }}
+        />
+        {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
+        <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
+        <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
         <div className="flex items-center justify-between pt-sm pr-sm pb-2xs pl-md">
           <div className="flex items-center gap-xs">
             <h2 className="typo-headline-medium text-label-strong">{dateParts(weekStart).month}월</h2>
@@ -137,11 +175,12 @@ export function TimeTable({
           </div>
         </div>
 
-        <Divider />
+        <Divider className="opacity-[var(--opacity-28)]" />
 
-        {/* All day */}
-        <div className="flex">
-          <div className="flex w-time-axis shrink-0 items-center justify-center">
+        {/* All day: 아래 0.5px 선 */}
+        <div className="relative flex">
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-half-hairline)] bg-line-alternative" />
+          <div className="flex w-time-axis shrink-0 items-center justify-end pr-xs">
             <span className="typo-caption-2-regular text-label-alternative">종일</span>
           </div>
           <div className="grid flex-1 grid-cols-7">
@@ -152,9 +191,16 @@ export function TimeTable({
         </div>
       </header>
 
+      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative opacity-[var(--opacity-88)] blur-[var(--blur-timetable-shadow)]"
+        style={{ left: "var(--space-timetable-shadow-left)", top: "var(--space-timetable-shadow-top)" }}
+      />
+
       {/* Grid */}
       <div className="relative min-h-0 flex-1">
-        <div ref={scrollRef} className="h-full overflow-y-auto [scrollbar-width:none]">
+        <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
           <div className="relative flex" style={{ height: hours(GRID_ROWS * 60) }}>
             {/* Time Axis */}
             <div className="relative w-time-axis shrink-0">
@@ -208,14 +254,16 @@ export function TimeTable({
                 );
               })}
 
-              {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary) */}
+              {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary 1.3px, 왼쪽 끝 채워진 점) */}
               <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - GRID_START) }}>
                 <span className="absolute inset-x-0 h-hairline bg-primary-normal opacity-[var(--opacity-22)]" />
                 {todayIndex >= 0 && (
                   <span
-                    className="absolute h-hairline bg-primary-normal"
+                    className="absolute h-[var(--size-now-today-line)] bg-primary-normal"
                     style={{ left: `calc(100% / 7 * ${todayIndex})`, width: "calc(100% / 7)" }}
-                  />
+                  >
+                    <span className="absolute top-1/2 left-0 size-[var(--size-now-dot)] -translate-1/2 rounded-full bg-primary-normal" />
+                  </span>
                 )}
               </div>
             </div>
@@ -229,8 +277,28 @@ export function TimeTable({
             </span>
           </div>
         </div>
-        <ScrollBar percent="50%" className="absolute inset-y-0 right-0 opacity-[var(--opacity-61)]" />
+        {/* 아래 페이드: 투명 → background/normal */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-timetable-bottom-fade-h)] bg-linear-to-b from-transparent to-background-normal"
+        />
+        {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
+        {scroll.percent < 100 && (
+          <ScrollBar
+            percent={scroll.percent}
+            position={scroll.position}
+            className={cn(
+              "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+              scrolling ? "opacity-[var(--opacity-61)]" : "opacity-0",
+            )}
+          />
+        )}
       </div>
+
+      {/* 왼쪽 아래 모서리 테두리 빛 */}
+      <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 z-20 h-[var(--size-timetable-corner-bl-h)] w-[var(--size-timetable-corner-bl-w)] bg-[url(/assets/timetable-corner-bottom-left.svg)] bg-no-repeat" />
+      {/* 패널 안쪽 흰 그림자(10%, 흐림 2): 헤더 위에 그려 네 변 모두 이어지게 (투데이와 같다) */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[var(--shadow-today-panel-inner)]" />
     </section>
   );
 }
