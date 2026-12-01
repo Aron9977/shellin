@@ -13,7 +13,7 @@ import { TextButton } from "./ui/TextButton";
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
  *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
- * 카테고리 안 순서는 항상 미완료 → 진행중 → 완료 (같은 상태끼리는 원래 순서).
+ * 카테고리 안에서 완료한 일정만 아래로 내린다. 미완료·진행중은 자리를 그대로 둔다 (원래 순서).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
  */
 type TaskListProps = {
