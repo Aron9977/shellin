@@ -205,6 +205,8 @@
   --size-today-header-glow-w: 202px;
   --size-today-header-glow-h: 72px;
   --blur-today-header-glow: 40px;
+  /* GNB 인박스 스크롤 빛: Divider 위로 투데이 헤더와 같은 높이(57)만큼의 영역에 같은 타원을 그린다 */
+  --size-gnb-scroll-glow-area-h: 57px;
   --space-today-gradient-left: -213px;
   --space-today-gradient-top: 503px;
   --size-today-gradient-w: 467px;

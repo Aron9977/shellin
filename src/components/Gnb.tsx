@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
+import { GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import type { Category } from "@/data/sample";
 import {
@@ -149,7 +150,7 @@ export function Gnb({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // 목록 스크롤: 보이는 비율, 위치, 맨 위·맨 아래 도착 여부
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true });
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0 });
   // 스크롤하는 동안만 true
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -163,6 +164,7 @@ export function Gnb({
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
       atEnd: max <= 1 || el.scrollTop >= max - 1,
+      glow: glowLevel(el.scrollTop),
     });
   }, []);
 
@@ -379,6 +381,18 @@ export function Gnb({
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
         <div className="relative flex min-h-0 flex-1 flex-col gap-xs">
+          {/* 스크롤 빛 (투데이 패널 Header > Gradient와 같은 효과, 사용자 요청): 목록을 올리면 Divider 위(검색창 쪽) 왼쪽 아래에
+              은은한 흰 빛. Divider 위 영역으로 잘리고, 글자·버튼 뒤. 단계는 lib/scrollGlow.ts */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full -z-10 h-[var(--size-gnb-scroll-glow-area-h)] overflow-clip">
+            <span
+              className={cn(
+                "absolute h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
+                "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none",
+                GLOW_OPACITY[scroll.glow],
+              )}
+              style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
+            />
+          </div>
           {/* Divider는 위 페이드보다 위에 둬서 스크롤해도 가려지지 않게 한다 */}
           <Divider className="relative z-20 opacity-[var(--opacity-35)]" />
           <div className="relative min-h-0 flex-1">

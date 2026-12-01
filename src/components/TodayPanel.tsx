@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
+import { GLOW_MAX, GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { dateParts } from "@/lib/schedule";
 import { TaskList } from "./TaskList";
 import { IconButton } from "./ui/IconButton";
@@ -19,7 +20,7 @@ import { SolidButton } from "./ui/SolidButton";
  *   목록을 내려 일정이 헤더 밑으로 올라가 있으면 True, 맨 위면 False. scroll을 주면 그 상태로 고정한다(스토리용)
  *   True: 헤더 아래 Shadow(어두운 흐린 타원)가 나타나 위로 올라간 일정이 흐려지고, 헤더 아래 선이 그라데이션으로 바뀌며,
  *         헤더 안 왼쪽 아래에 은은한 흰 빛(Header > Gradient)이 켜진다. 빛은 내용 전체가 윗변을 넘는 순간부터
- *         더 넘을수록 16 → 28 → 43 → 52%로 진해지고 그대로 유지된다. 돌아오면 반대로 옅어진다 (GLOW_STEP)
+ *         더 넘을수록 16 → 28 → 43 → 52%로 진해지고 그대로 유지된다. 돌아오면 반대로 옅어진다 (lib/scrollGlow.ts)
  *   스크롤 바(61%)는 다른 패널처럼 스크롤하는 동안에만 나타난다. 두 상태 사이는 부드럽게 바뀐다
  *   Gradient(왼쪽 아래 흐린 타원)와 패널 그림자는 두 상태 공통
  *   값은 component-values.css (Today Panel)
@@ -46,18 +47,6 @@ type TodayPanelProps = {
 
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB와 같다 */
 const SCROLLBAR_HIDE_DELAY = 800;
-/**
- * 헤더 안 흰 빛(Header > Gradient)은 목록 내용 전체를 하나로 보고, 내용이 목록 윗변(헤더 아래 선)을 넘는 순간 켜진다.
- *   넘은 거리 GLOW_STEP(px)마다 16 → 28 → 43 → 52%, 그 뒤로는 52% 유지. 반대로 내리면 같은 순서로 옅어지고 윗변 아래로 돌아오면 꺼진다
- */
-const GLOW_STEP = 12;
-const GLOW_OPACITY = [
-  "opacity-0",
-  "opacity-[var(--opacity-16)]",
-  "opacity-[var(--opacity-28)]",
-  "opacity-[var(--opacity-43)]",
-  "opacity-[var(--opacity-52)]",
-] as const;
 
 /** Scroll 상태가 바뀔 때 Shadow·헤더 선이 바뀌는 속도 */
 const FADE = "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none";
@@ -90,8 +79,7 @@ export function TodayPanel({
     // 목록 위 여백(Task List 위쪽 space/md)만큼 올라가면 내용이 윗변을 넘기 시작한다
     const content = el.firstElementChild;
     const padTop = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
-    const over = el.scrollTop - padTop;
-    const glow = over <= 0 ? 0 : Math.min(GLOW_OPACITY.length - 1, Math.floor(over / GLOW_STEP) + 1);
+    const glow = glowLevel(el.scrollTop, padTop);
     setScroll({
       percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
@@ -145,7 +133,7 @@ export function TodayPanel({
             "pointer-events-none absolute -z-10 h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
             FADE,
             // scroll을 고정한 스토리에서는 True면 끝 단계(52%)
-            GLOW_OPACITY[scrollProp === undefined ? scroll.glow : scrollProp ? GLOW_OPACITY.length - 1 : 0],
+            GLOW_OPACITY[scrollProp === undefined ? scroll.glow : scrollProp ? GLOW_MAX : 0],
           )}
           style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
         />
