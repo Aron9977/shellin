@@ -117,6 +117,7 @@ export default function Home() {
         now={SAMPLE_NOW}
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
+        onToday={() => setTimelineStart(weekStartOf(TODAY))}
         onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
         onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
       />

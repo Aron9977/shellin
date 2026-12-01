@@ -172,7 +172,10 @@ export function TimeTable({
             <div className="flex items-center gap-2xs">
               <IconButton variant="secondary" label="이전 주" icon="arrows-left" onClick={onPrevWeek} />
               <IconButton variant="secondary" label="다음 주" icon="arrows-right" onClick={onNextWeek} />
-              <SolidButton onClick={onToday}>오늘</SolidButton>
+              {/* 보고 있는 주에 오늘이 있으면 누를 필요가 없어 Disable (투데이 패널의 "오늘"과 같다) */}
+              <SolidButton disable={todayIndex >= 0} onClick={onToday}>
+                오늘
+              </SolidButton>
             </div>
           </div>
           <div className="flex items-center gap-2xs">
