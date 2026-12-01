@@ -17,7 +17,8 @@ import { SolidButton } from "./ui/SolidButton";
  *   보고 있는 날짜가 오늘이면 "오늘" 버튼은 Disable
  * variant 속성: Scroll = True | False (Figma 24:52562, 66:24635)
  *   목록을 내려 일정이 헤더 밑으로 올라가 있으면 True, 맨 위면 False. scroll을 주면 그 상태로 고정한다(스토리용)
- *   True: 헤더 아래 Shadow(어두운 흐린 타원)가 나타나 위로 올라간 일정이 흐려지고, 헤더 아래 선이 그라데이션으로 바뀐다
+ *   True: 헤더 아래 Shadow(어두운 흐린 타원)가 나타나 위로 올라간 일정이 흐려지고, 헤더 아래 선이 그라데이션으로 바뀌며,
+ *         헤더 안 왼쪽 아래에 은은한 흰 빛(Header > Gradient)이 켜진다
  *   스크롤 바(61%)는 다른 패널처럼 스크롤하는 동안에만 나타난다. 두 상태 사이는 부드럽게 바뀐다
  *   Gradient(왼쪽 아래 흐린 타원)와 패널 그림자는 두 상태 공통
  *   값은 component-values.css (Today Panel)
@@ -104,7 +105,7 @@ export function TodayPanel({
     <section
       data-scroll={scrolled}
       className={cn(
-        "relative isolate flex h-full w-today shrink-0 flex-col overflow-clip rounded-2xl bg-background-normal shadow-[var(--shadow-today-panel)]",
+        "relative isolate flex h-full w-today shrink-0 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge",
         className,
       )}
     >
@@ -116,7 +117,20 @@ export function TodayPanel({
       />
 
       {/* Header: 목록 위. 아래 0.5px 선 — Scroll=False 단색, True 그라데이션 */}
-      <header className="relative z-20 flex items-center justify-between bg-background-normal py-sm pr-sm pl-md">
+      <header className="relative z-20 isolate flex items-center justify-between overflow-clip bg-background-normal py-sm pr-sm pl-md">
+        {/* Header > Gradient (Scroll=True): 왼쪽 아래 은은한 흰 빛. 글자·버튼 뒤 */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute -z-10 h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
+            FADE,
+            scrolled ? "opacity-[var(--opacity-88)]" : "opacity-0",
+          )}
+          style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
+        />
+        {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 (두 상태 공통) */}
+        <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 bg-[url(/assets/today-header-corner-left.svg)] bg-no-repeat h-[var(--size-today-corner-left-h)] w-[var(--size-today-corner-left-w)]" />
+        <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 bg-[url(/assets/today-header-corner-right.svg)] bg-no-repeat h-[var(--size-today-corner-right-h)] w-[var(--size-today-corner-right-w)]" />
         <div className="flex items-center gap-6">
           <h2 className="typo-headline-medium text-label-strong">
             {month}월 {day}일
@@ -153,6 +167,12 @@ export function TodayPanel({
           scrolled ? "opacity-[var(--opacity-43)]" : "opacity-0",
         )}
         style={{ left: "var(--space-today-shadow-left)", top: "var(--space-today-shadow-top)" }}
+      />
+
+      {/* 패널 안쪽 흰 그림자(10%, 흐림 2): 헤더 위에 그려 네 변 모두 이어지게 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[var(--shadow-today-panel-inner)]"
       />
 
       <div className="relative min-h-0 flex-1">
