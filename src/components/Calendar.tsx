@@ -10,8 +10,9 @@ import { IconButton } from "./ui/IconButton";
  * Calendar (Figma: Calendar, 57:95669) — GNB 컨트롤 탭의 미니 캘린더
  * variant 속성: Variant = Default (하나뿐이라 prop 없음)
  * Figma 레이어
- *   Calendar: 좌우·아래 space/xs
- *   Header: 위아래 space/xs, 좌우 space/2xs. Date("10월" label/normal + "2026" label/alternative, Label 1/Tabular - Bold, 간격 space/2xs)
+ *   Calendar: 왼쪽 space/xs, 오른쪽 space/2xs, 아래 0 (GNB Control의 인스턴스 값. 원본 컴포넌트는 좌우·아래 space/xs)
+ *   Header: 위아래 space/xs, 왼쪽 space/2xs, 오른쪽 space/xs (인스턴스 값. 원본은 좌우 space/2xs)
+ *     → 글자는 Calendar 왼쪽 끝에서 12, 화살표는 오른쪽 끝에서 12 Date("10월" label/normal + "2026" label/alternative, Label 1/Tabular - Bold, 간격 space/2xs)
  *           Controller: Icon Button Assistive 위·아래 화살표 2개, 간격 space/sm, 74%
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
  *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day. 선택한 날짜가 든 줄은 Background(fill/alternative, radius/md)
@@ -46,8 +47,8 @@ export function Calendar({ selected, onSelect, className }: CalendarProps) {
   };
 
   return (
-    <div className={cn("flex flex-col px-xs pb-xs", className)}>
-      <div className="flex items-center justify-between px-2xs py-xs">
+    <div className={cn("flex flex-col pr-2xs pl-xs", className)}>
+      <div className="flex items-center justify-between py-xs pr-xs pl-2xs">
         <p className="flex items-center gap-2xs typo-label-1-tabular-bold" aria-live="polite">
           <span className="text-label-normal">{monthNumber}월</span>
           <span className="text-label-alternative">{year}</span>
