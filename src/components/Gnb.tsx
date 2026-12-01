@@ -93,6 +93,9 @@ export type GnbControl = {
   /** 투데이·타임블록이 보고 있는 날짜. 미니 캘린더에서 선택된다 */
   selectedDate: string;
   onSelectDate?: (date: string) => void;
+  /** 타임블록이 보여 주는 기간 (시작일, 일수). 미니 캘린더의 회색 배경. 없으면 선택한 날짜가 든 주 */
+  timelineStart?: string;
+  timelineDays?: number;
   /** 모든 일정 (현황·필터 숫자를 센다) */
   tasks: Task[];
   categories: Category[];
@@ -543,6 +546,8 @@ function ControlPanel({
   today,
   selectedDate,
   onSelectDate,
+  timelineStart,
+  timelineDays,
   tasks,
   categories,
   statusFilter,
@@ -561,7 +566,7 @@ function ControlPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-      <Calendar selected={selectedDate} onSelect={onSelectDate} />
+      <Calendar selected={selectedDate} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
       <Divider className="opacity-[var(--opacity-28)]" />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">

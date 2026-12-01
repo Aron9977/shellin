@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { addMonths, monthGrid, monthOf } from "@/lib/schedule";
+import { addDays, addMonths, monthGrid, monthOf } from "@/lib/schedule";
 import { CalendarDay } from "./CalendarDay";
 import { IconButton } from "./ui/IconButton";
 
@@ -15,20 +15,27 @@ import { IconButton } from "./ui/IconButton";
  *     → 글자는 Calendar 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("10월" label/normal + "2026" label/alternative, Label 1/Tabular - Bold, 간격 space/2xs)
  *           Controller: Icon Button Assistive 위·아래 화살표 2개, 간격 space/sm, 74%
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
- *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day. 선택한 날짜가 든 줄은 Background(fill/alternative, radius/md)
+ *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day
+ *     선택(파란색, Calendar Day Selected) = 투데이가 보는 날짜
+ *     Background(fill/alternative, radius/md) = 타임블록이 보여 주는 기간. 기간이 7일이 아니면(3·5일) 그 칸만큼만 덮고,
+ *     줄을 넘으면 줄마다 나눠 그린다. 둘은 따로 움직일 수 있다 (기본은 기간이 선택한 날짜를 따라간다)
  * 동작 (PRD 5장): 날짜를 누르면 onSelect → 투데이의 날짜와 타임블록의 주가 그 날짜로 옮겨진다.
  *   위·아래 화살표는 보는 달만 앞뒤로 옮긴다. 다른 달 날짜(Disable)를 누르면 그 달로 넘어가며 선택된다.
  */
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
 type CalendarProps = {
-  /** 선택한 날짜 "2026-10-22" */
+  /** 선택한 날짜 "2026-10-22" (투데이 날짜) */
   selected: string;
+  /** 회색 배경으로 보여 줄 기간의 시작일 (타임블록). 없으면 선택한 날짜가 든 주 */
+  rangeStart?: string;
+  /** 기간 일수. 기본 7 */
+  rangeDays?: number;
   onSelect?: (date: string) => void;
   className?: string;
 };
 
-export function Calendar({ selected, onSelect, className }: CalendarProps) {
+export function Calendar({ selected, rangeStart, rangeDays = 7, onSelect, className }: CalendarProps) {
   const [month, setMonth] = useState(monthOf(selected));
   // 바깥에서 선택한 날짜가 다른 달로 바뀌면 그 달을 보여 준다
   const [shownFor, setShownFor] = useState(selected);
@@ -39,6 +46,14 @@ export function Calendar({ selected, onSelect, className }: CalendarProps) {
 
   const days = monthGrid(month);
   const weeks = Array.from({ length: 6 }, (_, i) => days.slice(i * 7, i * 7 + 7));
+  const range = new Set(
+    Array.from({ length: rangeDays }, (_, i) => addDays(rangeStart ?? days.find((d) => d === selected) ?? selected, i)),
+  );
+  if (!rangeStart) {
+    // 기간을 주지 않으면 선택한 날짜가 든 줄 전체
+    range.clear();
+    weeks.find((week) => week.includes(selected))?.forEach((d) => range.add(d));
+  }
   const [year, monthNumber] = month.split("-").map(Number);
 
   const select = (date: string) => {
@@ -69,9 +84,19 @@ export function Calendar({ selected, onSelect, className }: CalendarProps) {
 
       {weeks.map((week) => (
         <div key={week[0]} className="relative flex items-center rounded-md py-2xs">
-          {week.includes(selected) && (
-            <span aria-hidden className="pointer-events-none absolute inset-0 rounded-md bg-fill-alternative" />
-          )}
+          {(() => {
+            // 이 줄에서 기간에 드는 칸만 덮는다
+            const first = week.findIndex((d) => range.has(d));
+            if (first < 0) return null;
+            const count = week.filter((d) => range.has(d)).length;
+            return (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 rounded-md bg-fill-alternative"
+                style={{ left: `calc(100% / 7 * ${first})`, width: `calc(100% / 7 * ${count})` }}
+              />
+            );
+          })()}
           {week.map((date) => (
             <div key={date} className="flex flex-1 justify-center">
               <CalendarDay

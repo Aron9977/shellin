@@ -16,6 +16,9 @@ import {
   type TaskDraft,
 } from "@/lib/tasks";
 
+/** 타임블록이 한 번에 보여 주는 일수. 지금은 7일 뷰만 있다 (PRD 2장) */
+const TIMELINE_DAYS = 7;
+
 /** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
 const FOCUS_DURATION = 600;
 
@@ -37,7 +40,15 @@ export default function Home() {
   }, []);
 
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
-  const [selectedDate, setSelectedDate] = useState(TODAY);
+  const [selectedDate, setDate] = useState(TODAY);
+  // 타임블록이 보여 주는 기간: 시작일 + TIMELINE_DAYS일. 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음 주)
+  // 기본: 투데이 날짜를 바꾸면 타임블록도 그 날짜가 든 주로 따라간다
+  const [timelineStart, setTimelineStart] = useState(() => weekStartOf(TODAY));
+  const setSelectedDate = (next: string | ((date: string) => string)) => {
+    const date = typeof next === "function" ? next(selectedDate) : next;
+    setDate(date);
+    setTimelineStart(weekStartOf(date));
+  };
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
@@ -73,6 +84,8 @@ export default function Home() {
           today: TODAY,
           selectedDate,
           onSelectDate: setSelectedDate,
+          timelineStart,
+          timelineDays: TIMELINE_DAYS,
           tasks,
           categories: CATEGORIES,
           statusFilter,
@@ -91,13 +104,13 @@ export default function Home() {
         onToday={() => setSelectedDate(TODAY)}
       />
       <TimeTable
-        weekStart={weekStartOf(selectedDate)}
+        weekStart={timelineStart}
         today={TODAY}
         categories={CATEGORIES}
         tasks={scheduled}
         now={SAMPLE_NOW}
-        onPrevWeek={() => setSelectedDate((d) => addDays(d, -7))}
-        onNextWeek={() => setSelectedDate((d) => addDays(d, 7))}
+        onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
+        onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
       />
     </main>
   );
