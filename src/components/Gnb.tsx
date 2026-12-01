@@ -64,6 +64,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
   };
   const visibleInbox = starredOnly ? inbox.filter((task) => task.isStarred) : inbox;
   const [draft, setDraft] = useState("");
+  // Task Input의 별: 켜고 적으면 새 일정에 중요 표시. 추가하면 다시 꺼진다
+  const [draftStarred, setDraftStarred] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // 목록 스크롤: 보이는 비율, 위치, 맨 위·맨 아래 도착 여부
@@ -108,8 +110,9 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
     inputRef.current?.focus();
     const parsed = parseTaskInput(draft);
     if (!parsed) return;
-    onAddTask?.(parsed);
+    onAddTask?.(draftStarred ? { ...parsed, isStarred: true } : parsed);
     setDraft("");
+    setDraftStarred(false);
     // 새 일정은 맨 위에 오므로 목록을 맨 위로 올린다
     listRef.current?.scrollTo({ top: 0 });
   };
@@ -243,6 +246,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
               onValueChange={setDraft}
               onSubmit={submitDraft}
               inputRef={inputRef}
+              favorite={draftStarred}
+              onFavoriteChange={setDraftStarred}
             />
           </div>
         </div>

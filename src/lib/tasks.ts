@@ -5,7 +5,8 @@ import type { Task } from "@/data/sample";
  * 인박스·투데이·타임블록은 같은 tasks 목록을 값(date, start_time, end_time)으로 나눠 보여 준다.
  */
 
-export type TaskDraft = Pick<Task, "title" | "description">;
+/** 새 일정의 내용. isStarred는 Task Input의 별을 켜고 적었을 때 true */
+export type TaskDraft = Pick<Task, "title" | "description"> & { isStarred?: boolean };
 
 /**
  * Task Input 문구 → 제목과 설명 (PRD 5장)

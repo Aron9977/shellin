@@ -39,7 +39,9 @@ type TaskInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubmit" | "
   onSubmit: () => void;
   onAddClick?: () => void;
   onTimeClick?: () => void;
-  onFavoriteClick?: () => void;
+  /** 별(Favorite Button): 켜고 적으면 새 일정에 중요 표시를 한다. 주지 않으면 버튼이 스스로 상태를 기억한다 */
+  favorite?: boolean;
+  onFavoriteChange?: (favorite: boolean) => void;
   inputRef?: Ref<HTMLInputElement>;
 };
 
@@ -53,7 +55,8 @@ export function TaskInput({
   onSubmit,
   onAddClick,
   onTimeClick,
-  onFavoriteClick,
+  favorite,
+  onFavoriteChange,
   inputRef,
   placeholder = "마음껏 쏟아내세요",
   className,
@@ -195,7 +198,7 @@ export function TaskInput({
               className="opacity-[var(--opacity-61)]"
               onClick={onTimeClick}
             />
-            <FavoriteButton onClick={onFavoriteClick} />
+            <FavoriteButton active={favorite} onActiveChange={onFavoriteChange} />
           </div>
         </div>
 
