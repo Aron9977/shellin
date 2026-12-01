@@ -7,7 +7,11 @@ const meta = {
   component: TimeCell,
   argTypes: {
     interactive: { name: "Interaction", control: "boolean" },
-    edges: { table: { disable: true } },
+    edges: {
+      name: "테두리 (보기용)",
+      options: ["all", "end", "none"],
+      control: { type: "radio", labels: { all: "네 변", end: "오른쪽·아래 (시간표)", none: "없음 (종일)" } },
+    },
     state: {
       name: "State",
       options: ["default", "highlighted", "guide"],
