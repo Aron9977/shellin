@@ -115,6 +115,8 @@ export default function Home() {
         categories={CATEGORIES}
         tasks={scheduled}
         now={SAMPLE_NOW}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
         onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
         onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
       />

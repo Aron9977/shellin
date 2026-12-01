@@ -72,6 +72,10 @@ type TimeTableProps = {
   onPrevWeek?: () => void;
   onNextWeek?: () => void;
   onToday?: () => void;
+  /** 투데이 패널이 보고 있는 날짜. 요일 헤더의 Active(회색 박스) */
+  selectedDate?: string;
+  /** 요일 헤더의 날짜를 눌렀을 때 */
+  onSelectDate?: (date: string) => void;
   className?: string;
 };
 
@@ -84,6 +88,8 @@ export function TimeTable({
   onPrevWeek,
   onNextWeek,
   onToday,
+  selectedDate,
+  onSelectDate,
   className,
 }: TimeTableProps) {
   const dates = weekDates(weekStart);
@@ -183,11 +189,13 @@ export function TimeTable({
               const p = dateParts(date);
               return (
                 <div key={date} className="flex justify-center py-xs">
+                  {/* 회색 박스(Active) = 투데이가 보는 날짜, "오늘" 배지 = 오늘. 누르면 투데이를 그 날짜로 */}
                   <DayLabel
-                    state={i === todayIndex ? "active" : "default"}
+                    state={date === selectedDate ? "active" : "default"}
                     today={i === todayIndex}
                     date={String(p.date)}
                     day={p.weekday}
+                    onClick={() => onSelectDate?.(date)}
                   />
                 </div>
               );

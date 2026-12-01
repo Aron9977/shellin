@@ -4,6 +4,7 @@ import { NumberBadge } from "./ui/NumberBadge";
 /**
  * Day Label (Figma: Day Label, 16:39440)
  * 시간표 요일 헤더의 날짜·요일 표시. 오늘이면 "오늘" 배지를 붙인다.
+ * Active(회색 박스)는 투데이 패널이 보고 있는 날짜다. 누르면(onClick) 투데이가 그 날짜로 옮겨 간다
  * variant 속성 (PRD 6장): State = Default | Active
  * 컴포넌트 속성: Today, Date, Day
  */
@@ -16,14 +17,19 @@ type DayLabelProps = {
   /** 요일. 예: "화" */
   day: string;
   today?: boolean;
+  /** 누르면 투데이 패널을 이 날짜로 옮긴다 */
+  onClick?: () => void;
   className?: string;
 };
 
-export function DayLabel({ state = "default", date, day, today = false, className }: DayLabelProps) {
+export function DayLabel({ state = "default", date, day, today = false, onClick, className }: DayLabelProps) {
   const active = state === "active";
 
   return (
-    <div
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
       className={cn(
         "interaction flex h-day-label items-center gap-1 pl-1",
         "[--interaction-inset:calc(-1*var(--space-3xs))] [--interaction-radius:var(--radius-md)]",
@@ -55,6 +61,6 @@ export function DayLabel({ state = "default", date, day, today = false, classNam
           오늘
         </NumberBadge>
       )}
-    </div>
+    </button>
   );
 }
