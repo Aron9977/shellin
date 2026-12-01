@@ -173,7 +173,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
           <FavoriteButton aria-label="중요 일정만 보기" />
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-lg">
+        {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
+        <div className="flex min-h-0 flex-1 flex-col gap-xs">
           <Divider className="opacity-[var(--opacity-35)]" />
 
           <div className="relative min-h-0 flex-1">
@@ -198,9 +199,16 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                 </li>
               ))}
             </ul>
-            {/* Input Area > Background: 목록 아래 64px 페이드.
+            {/* Background (Figma 274:25405): 목록 아래 64px 페이드.
+                입력창 쪽으로 가려진 일정이 있을 때만(Scrolled=False) 보이고, 맨 아래까지 내렸거나 목록이 넘치지 않으면 사라진다.
                 흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl">
+            <div
+              aria-hidden
+              className={[
+                "pointer-events-none absolute inset-x-0 bottom-0 h-5xl transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                scrolled ? "opacity-0" : "opacity-100",
+              ].join(" ")}
+            >
               <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
               <div className="absolute inset-0 bg-[image:var(--gnb-fade-gradient)]" />
             </div>
