@@ -265,6 +265,30 @@ export function Gnb({
         />
       </div>
 
+      {/* 투데이 패널과 같은 아웃라인 (사용자 요청, Figma GNB에는 없음):
+          안쪽 흰 그림자(10%, 흐림 2)를 내용 위에 그려 네 변 모두 잇고, 위 두 모서리에 0.5px 테두리 빛.
+          모서리 빛은 접힌 상태(48)에서는 겹치므로 숨긴다 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[var(--shadow-today-panel-inner)]"
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 z-30 h-[var(--size-today-corner-left-h)] w-[var(--size-today-corner-left-w)] bg-[url(/assets/today-header-corner-left.svg)] bg-no-repeat",
+          GNB_FADE,
+          variant === "collapsed" && "opacity-0",
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-0 right-0 z-30 h-[var(--size-today-corner-right-h)] w-[var(--size-today-corner-right-w)] bg-[url(/assets/today-header-corner-right.svg)] bg-no-repeat",
+          GNB_FADE,
+          variant === "collapsed" && "opacity-0",
+        )}
+      />
+
       {/* 테두리: Inbox 1px, Control 0.5px (접힘은 없음) */}
       <span
         aria-hidden
