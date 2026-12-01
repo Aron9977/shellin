@@ -50,7 +50,8 @@ export function ListCell({
     >
       <div className={cn("flex min-w-0 flex-1 gap-6", verticalAlign === "center" ? "items-center" : "items-start")}>
         {leadingContent && (
-          <div className={cn("flex shrink-0", verticalAlign === "center" ? "items-center" : "items-start pt-2xs")}>
+          // Leading Content/Icon > Wrapper: 오른쪽 space/3xs. 셀 간격 space/6과 합쳐 체크박스와 제목 사이 8 (Figma)
+          <div className={cn("flex shrink-0 pr-3xs", verticalAlign === "center" ? "items-center" : "items-start pt-2xs")}>
             <InListCellContext.Provider value={true}>{leadingContent}</InListCellContext.Provider>
           </div>
         )}
