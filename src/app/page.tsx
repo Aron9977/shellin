@@ -8,7 +8,7 @@ import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, WEEK_START } from "@/data/
 import { createInboxTask, type TaskDraft } from "@/lib/tasks";
 
 /** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
-const FOCUS_DURATION = 1000;
+const FOCUS_DURATION = 600;
 
 /**
  * Home (Figma: Home 126:82378)

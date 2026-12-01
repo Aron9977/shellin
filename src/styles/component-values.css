@@ -176,9 +176,9 @@
   );
   /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
   --duration-scrollbar: 200ms;
-  /* Inbox Row Focused 배경이 사라질 때: 천천히, 처음과 끝이 부드럽게 */
-  --duration-inbox-row-fade: 900ms;
-  --ease-inbox-row-fade: cubic-bezier(0.45, 0, 0.55, 1);
+  /* Inbox Row Focused 배경이 사라질 때: 빠르게 흐려지기 시작해 끝에서 부드럽게 멈춘다 */
+  --duration-inbox-row-fade: 450ms;
+  --ease-inbox-row-fade: cubic-bezier(0.33, 1, 0.68, 1);
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
