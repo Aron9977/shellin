@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
+import { findKeyword, type MatchRange } from "@/lib/search";
 import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
 import { GnbMenu } from "./GnbMenu";
 import { InboxRow } from "./InboxRow";
@@ -55,25 +56,24 @@ type GnbProps = {
 export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
-  // 한글을 조합하는 중이면 마지막 글자를 덜 된 것으로 보고 찾는다 (withoutComposingTail).
-  // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 붙어 결과가 빠졌다 돌아오며 깜박이는 것을 막는다
+  // 한글을 조합하는 중이면 마지막 글자를 "그 글자로 시작하는 음절"로 보고 찾는다 (lib/search.ts).
+  // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 먼저 붙어도 결과가 빠졌다 돌아오지 않는다
   const [composing, setComposing] = useState(false);
   // 검색창에 포커스가 있을 때만 일정 안의 검색어를 denotives/skyblue로 칠한다
   const [searching, setSearching] = useState(false);
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
   // 검색: 제목이나 설명에 검색어가 들어 있는 일정만 남긴다 (대소문자·앞뒤 공백 무시). 별 필터와 함께 걸린다
-  const keyword = (composing ? withoutComposingTail(query) : query).trim().toLowerCase();
+  const keyword = query.trim();
+  const matches = useCallback((text: string) => findKeyword(text, keyword, composing), [keyword, composing]);
   const visibleInbox = useMemo(
     () =>
       inbox.filter(
         (task) =>
           (!starredOnly || task.isStarred) &&
-          (!keyword ||
-            task.title.toLowerCase().includes(keyword) ||
-            (task.description ?? "").toLowerCase().includes(keyword)),
+          (!keyword || matches(task.title).length > 0 || matches(task.description ?? "").length > 0),
       ),
-    [inbox, starredOnly, keyword],
+    [inbox, starredOnly, keyword, matches],
   );
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
   const rows = useFilterRows(inbox, visibleInbox);
@@ -239,8 +239,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
-                      title={highlight(task.title, keyword, searching)}
-                      caption={task.description && highlight(task.description, keyword, searching)}
+                      title={highlight(task.title, matches(task.title), searching)}
+                      caption={task.description && highlight(task.description, matches(task.description), searching)}
                       favorite={task.isStarred}
                       onFavoriteToggle={() => onToggleStar?.(task.id)}
                     />
@@ -339,48 +339,28 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
 }
 
 /**
- * 문구에서 검색어(대소문자 무시)를 찾아 감싼다. active면 denotives/skyblue, 아니면 원래 글자색으로
- * --duration-inbox-filter 동안 부드럽게 바뀐다. 검색어가 없으면 문구를 그대로 돌려준다.
+ * 문구에서 검색어가 나온 자리(ranges)를 감싼다. active면 denotives/skyblue, 아니면 원래 글자색으로
+ * --duration-inbox-filter 동안 부드럽게 바뀐다. 나온 자리가 없으면 문구를 그대로 돌려준다.
  */
-function highlight(text: string, keyword: string, active: boolean): ReactNode {
-  if (!keyword) return text;
-  const lower = text.toLowerCase();
+function highlight(text: string, ranges: MatchRange[], active: boolean): ReactNode {
+  if (ranges.length === 0) return text;
   const parts: ReactNode[] = [];
   let from = 0;
-  for (let at = lower.indexOf(keyword); at >= 0; at = lower.indexOf(keyword, from)) {
-    if (at > from) parts.push(text.slice(from, at));
+  for (const [start, end] of ranges) {
+    if (start > from) parts.push(text.slice(from, start));
     parts.push(
       <span
-        key={at}
+        key={start}
         className={[
           "transition-colors duration-[var(--duration-inbox-filter)] ease-[var(--ease-inbox-filter)] motion-reduce:transition-none",
           active ? "text-denotives-skyblue" : "text-current",
         ].join(" ")}
       >
-        {text.slice(at, at + keyword.length)}
+        {text.slice(start, end)}
       </span>,
     );
-    from = at + keyword.length;
+    from = end;
   }
-  if (from === 0) return text;
   if (from < text.length) parts.push(text.slice(from));
   return parts;
-}
-
-/**
- * 한글 조합 중인 검색어의 마지막 글자에서 아직 확정되지 않은 부분을 뺀다.
- *   끝의 홑자모는 지운다: "케이ㅋ" → "케이"
- *   마지막 음절의 받침은 지운다 (다음 글자의 첫소리일 수 있다): "켕" → "케", "케잌" → "케이"
- */
-function withoutComposingTail(text: string): string {
-  const trimmed = text.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, "");
-  const last = trimmed.charCodeAt(trimmed.length - 1);
-  const HANGUL_FIRST = 0xac00;
-  const HANGUL_LAST = 0xd7a3;
-  const FINALS = 28;
-  if (last >= HANGUL_FIRST && last <= HANGUL_LAST) {
-    const final = (last - HANGUL_FIRST) % FINALS;
-    if (final > 0) return trimmed.slice(0, -1) + String.fromCharCode(last - final);
-  }
-  return trimmed;
 }
