@@ -1,8 +1,9 @@
 "use client";
 
-import type { ButtonHTMLAttributes } from "react";
+import { useContext, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
+import { InListCellContext } from "./ListCell";
 
 /**
  * Resource/Check box (Figma: Resource/Check box, 7:25112)
@@ -19,6 +20,7 @@ import { Icon } from "./Icon";
  *   In Progress: Color Chip(primary/normal) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
  *   Disable: 전체 43%, 인터랙션 없음
  *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
+ *     List Cell 안(Leading Content)에 있으면 셀의 인터랙션 레이어만 쓰고 체크박스 자체 레이어는 없다
  */
 export type ResourceCheckboxState = "unchecked" | "checked" | "in-progress";
 export type ResourceCheckboxSize = "small" | "medium";
@@ -52,6 +54,7 @@ export function ResourceCheckbox({
   ...rest
 }: ResourceCheckboxProps) {
   const small = size === "small";
+  const inListCell = useContext(InListCellContext);
   const iconSize = small ? 14 : 16;
   const progressOpacity = !small && !tight ? "opacity-[var(--opacity-74)]" : "opacity-[var(--opacity-52)]";
   return (
@@ -65,9 +68,10 @@ export function ResourceCheckbox({
       className={cn(
         "inline-flex shrink-0 items-center justify-center",
         PADDING[size][tight ? "tight" : "loose"],
-        disable
-          ? "opacity-[var(--opacity-43)]"
-          : cn(
+        disable && "opacity-[var(--opacity-43)]",
+        !disable &&
+          !inListCell &&
+          cn(
               "interaction [--interaction-radius:var(--radius-full)] [--interaction-weight:0.5]",
               tight
                 ? "[--interaction-inset:calc(-1*var(--space-2xs))_calc(-1*(var(--space-2xs)+var(--space-3xs)))]"
