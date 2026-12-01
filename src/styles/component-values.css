@@ -238,6 +238,8 @@
   --space-timetable-shadow-left: -12px;
   --space-timetable-shadow-top: 80px;
   --size-timetable-shadow-h: 69px;
+  /* 헤더 그림자·빛이 스크롤할 때 나타나고 멈추면 사라지는 속도 */
+  --duration-timetable-scroll-fx: 320ms;
   --blur-timetable-shadow: 62px;
   --size-timetable-bottom-fade-h: 66px;
   --size-half-hairline: 0.5px;

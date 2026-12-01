@@ -26,7 +26,7 @@ import { SolidButton } from "./ui/SolidButton";
  * 효과 (Figma 29:64406, 값은 component-values.css Time Table):
  *   패널 그림자 Shadow/Xlarge + 안쪽 흰 테두리(헤더 위에 그려 네 변 모두), 모서리 테두리 빛 3곳,
  *   헤더 안 은은한 빛, 헤더 아래 Shadow, 아래 66px 페이드
- *   스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다
+ *   스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다. 헤더 아래 그림자·헤더 빛도 스크롤하는 동안만
  */
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이와 같다 */
 const SCROLLBAR_HIDE_DELAY = 800;
@@ -118,6 +118,8 @@ export function TimeTable({
     hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
   };
   useEffect(() => () => clearTimeout(hideTimer.current), []);
+  // 헤더 그림자·빛: 스크롤하는 동안만 위치에 맞는 세기로 보이고, 멈추면(SCROLLBAR_HIDE_DELAY 뒤) 사라진다
+  const scrollFx = scrolling ? scroll.shadow : 0;
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -136,11 +138,11 @@ export function TimeTable({
       {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}
       <header className="relative z-20 isolate flex flex-col overflow-clip bg-background-normal">
         {/* Header > Gradient: 은은한 빛 (글자 뒤). 가로 가운데, 너비는 패널을 따라 늘어난다.
-            스크롤이 없을 때(헤더 아래 그림자가 없을 때)는 없고, 그림자와 함께 16%까지 진해진다 */}
+            스크롤하는 동안만 그림자와 함께 16%까지 진해지고, 멈추면 다시 사라진다 */}
         <span
           aria-hidden
-          className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)]"
-          style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scroll.shadow})` }}
+          className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
+          style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scrollFx})` }}
         />
         {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
         <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
@@ -198,15 +200,15 @@ export function TimeTable({
         </div>
       </header>
 
-      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래. 맨 위까지 올리면 사라진다 */}
+      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래. 스크롤하는 동안만 (맨 위면 0) */}
       <span
         aria-hidden
-        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative blur-[var(--blur-timetable-shadow)]"
-        // Figma 88%가 끝 값. 맨 위면 0
+        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative blur-[var(--blur-timetable-shadow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
+        // Figma 88%가 끝 값. 맨 위거나 스크롤을 멈췄으면 0
         style={{
           left: "var(--space-timetable-shadow-left)",
           top: "var(--space-timetable-shadow-top)",
-          opacity: `calc(var(--opacity-88) * ${scroll.shadow})`,
+          opacity: `calc(var(--opacity-88) * ${scrollFx})`,
         }}
       />
 
