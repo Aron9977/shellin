@@ -124,7 +124,7 @@ export function TodayPanel({
           className={cn(
             "pointer-events-none absolute -z-10 h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
             FADE,
-            scrolled ? "opacity-[var(--opacity-88)]" : "opacity-0",
+            scrolled ? "opacity-[var(--opacity-52)]" : "opacity-0",
           )}
           style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
         />
