@@ -381,21 +381,18 @@ export function Gnb({
         <div className="relative flex min-h-0 flex-1 flex-col gap-xs">
           {/* Divider는 위 페이드보다 위에 둬서 스크롤해도 가려지지 않게 한다 */}
           <Divider className="relative z-20 opacity-[var(--opacity-35)]" />
-          {/* Trailing Content > Background (Figma 274:25405): 맨 위(Divider부터) 48px(space/3xl) 페이드, 목록 위·Divider 아래.
-              background/elevated가 위에서 불투명 → 82% 지점 투명, 배경 흐림 4 → 2px (흐림도 위에서 아래로 약해지게 마스크).
-              목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
-          <div
-            aria-hidden
-            className={[
-              "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-              scroll.atStart ? "opacity-0" : "opacity-100",
-            ].join(" ")}
-          >
-            <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_top,transparent,black)]" />
-            <div className="absolute inset-0 bg-[image:var(--gnb-fade-top-gradient)]" />
-          </div>
-
           <div className="relative min-h-0 flex-1">
+            {/* 위 페이드 (Figma Trailing Content > Background 274:25405를 고친 것): 목록이 잘리는 윗변에서 시작해 48px(space/3xl).
+                윗변에서 background/elevated로 완전히 덮고 82% 지점에서 투명 → 위로 넘어가는 일정이 잘린 자국 없이 사라진다.
+                (Figma처럼 Divider부터 시작하면 목록 윗변에서 덜 덮여 글자가 뚝 잘려 보였고, 배경 흐림은 흰 글자를 번지게 해서 뺐다)
+                목록을 내려 일정이 위로 넘어갈 때만 보인다 */}
+            <div
+              aria-hidden
+              className={[
+                "pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-gradient)] transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                scroll.atStart ? "opacity-0" : "opacity-100",
+              ].join(" ")}
+            />
             {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
                 아래는 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
             <ul
