@@ -167,6 +167,36 @@
     rgb(107 118 124 / 5.12%) 96.37%
   );
   --size-gnb-border-control: 0.5px;
+  /*
+   * Today Panel (Figma 24:52563, Scroll = True | False)
+   *   그림자: Shadow/Xlarge + 안쪽 흰색 10% 흐림 2 (효과 스타일 없이 직접 넣은 값)
+   *   Header 아래 선 0.5px(안쪽):
+   *     Scroll=False #6b767c 10%
+   *     Scroll=True 왼→오 그라데이션 22%: #101213 → #c3d7e2 40% (16.5%) → #282d30 (93.9%)
+   *   Shadow (Scroll=True만): 타원 331×89, 패널 왼쪽 -21·위 7, background/alternative 43%, 레이어 흐림 94 → 47px
+   *     (Figma에는 배경 흐림 45도 있지만 흐린 타원 안의 배경 흐림은 CSS로 같게 못 그려 뺐다)
+   *   Gradient (둘 다): 타원 467×595, 왼쪽 -213·위 503, #121516 22%, 레이어 흐림 244 → 122px
+   */
+  --shadow-today-panel: var(--shadow-xlarge), inset 0 0 2px rgb(255 255 255 / 10%);
+  --size-today-header-line: 0.5px;
+  --today-header-line: rgb(107 118 124 / 10%);
+  --today-header-line-scrolled: linear-gradient(
+    to right,
+    rgb(16 18 19 / 22%) 0%,
+    rgb(195 215 226 / 8.8%) 16.5%,
+    rgb(40 45 48 / 22%) 93.9%
+  );
+  --space-today-shadow-left: -21px;
+  --space-today-shadow-top: 7px;
+  --size-today-shadow-w: 331px;
+  --size-today-shadow-h: 89px;
+  --blur-today-shadow: 47px;
+  --space-today-gradient-left: -213px;
+  --space-today-gradient-top: 503px;
+  --size-today-gradient-w: 467px;
+  --size-today-gradient-h: 595px;
+  --color-today-gradient: #121516;
+  --blur-today-gradient: 122px;
   /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
   --size-gnb-menu: 26px;
   /* GNB Variant=Control (Figma 29:72343): 너비 281 (Inbox 368). 탭을 바꾸면 이 너비로 바뀐다 */

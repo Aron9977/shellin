@@ -1,6 +1,8 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
+import { cn } from "@/lib/cn";
 import { dateParts } from "@/lib/schedule";
 import { TaskList } from "./TaskList";
 import { IconButton } from "./ui/IconButton";
@@ -13,7 +15,12 @@ import { SolidButton } from "./ui/SolidButton";
  *   Header: 날짜(Headline/Medium label/strong) + "오늘"(Label 1/Regular label/alternative) · 이전/다음/오늘 버튼
  *     안쪽 space/sm (왼쪽 space/md), 날짜와 "오늘" 사이 space/6, 버튼 사이 space/2xs
  *   보고 있는 날짜가 오늘이면 "오늘" 버튼은 Disable
- * Figma의 그라데이션·그림자는 장식이라 넣지 않았다.
+ * variant 속성: Scroll = True | False (Figma 24:52562, 66:24635)
+ *   목록을 내려 일정이 헤더 밑으로 올라가 있으면 True, 맨 위면 False. scroll을 주면 그 상태로 고정한다(스토리용)
+ *   True: 헤더 아래 Shadow(어두운 흐린 타원)가 나타나 위로 올라간 일정이 흐려지고, 헤더 아래 선이 그라데이션으로 바뀐다
+ *   스크롤 바(61%)는 다른 패널처럼 스크롤하는 동안에만 나타난다. 두 상태 사이는 부드럽게 바뀐다
+ *   Gradient(왼쪽 아래 흐린 타원)와 패널 그림자는 두 상태 공통
+ *   값은 component-values.css (Today Panel)
  */
 type TodayPanelProps = {
   /** 보고 있는 날짜 "2026-10-22" */
@@ -26,18 +33,84 @@ type TodayPanelProps = {
   onPrev?: () => void;
   onNext?: () => void;
   onToday?: () => void;
+  /** Figma "Scroll". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
+  scroll?: boolean;
   className?: string;
 };
 
-export function TodayPanel({ date, today, categories, tasks, onPrev, onNext, onToday, className }: TodayPanelProps) {
+/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB와 같다 */
+const SCROLLBAR_HIDE_DELAY = 800;
+/** Scroll 상태가 바뀔 때 Shadow·헤더 선이 바뀌는 속도 */
+const FADE = "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none";
+
+export function TodayPanel({
+  date,
+  today,
+  categories,
+  tasks,
+  onPrev,
+  onNext,
+  onToday,
+  scroll: scrollProp,
+  className,
+}: TodayPanelProps) {
   const { month, date: day } = dateParts(date);
   const isToday = date === today;
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true });
+  const [scrolling, setScrolling] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const measure = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScroll({
+      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
+      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
+      atStart: el.scrollTop <= 1,
+    });
+  }, []);
+
+  const handleScroll = () => {
+    measure();
+    setScrolling(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
+  };
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+  useEffect(() => {
+    measure();
+    const el = listRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [measure, tasks.length, categories.length]);
+
+  // Figma Scroll: 목록이 헤더 밑으로 올라가 있으면 True
+  const scrolled = scrollProp ?? !scroll.atStart;
+  const showScrollBar = scroll.percent < 100 && (scrolling || scrollProp === true);
+
   return (
     <section
-      className={["relative flex h-full w-today shrink-0 flex-col overflow-clip rounded-2xl bg-background-normal", className].join(" ")}
+      data-scroll={scrolled}
+      className={cn(
+        "relative isolate flex h-full w-today shrink-0 flex-col overflow-clip rounded-2xl bg-background-normal shadow-[var(--shadow-today-panel)]",
+        className,
+      )}
     >
-      <header className="flex items-center justify-between py-sm pr-sm pl-md">
+      {/* Gradient: 왼쪽 아래 흐린 타원 (두 상태 공통, 목록 뒤) */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -z-10 h-[var(--size-today-gradient-h)] w-[var(--size-today-gradient-w)] rounded-full bg-[var(--color-today-gradient)] opacity-[var(--opacity-22)] blur-[var(--blur-today-gradient)]"
+        style={{ left: "var(--space-today-gradient-left)", top: "var(--space-today-gradient-top)" }}
+      />
+
+      {/* Header: 목록 위. 아래 0.5px 선 — Scroll=False 단색, True 그라데이션 */}
+      <header className="relative z-20 flex items-center justify-between bg-background-normal py-sm pr-sm pl-md">
         <div className="flex items-center gap-6">
           <h2 className="typo-headline-medium text-label-strong">
             {month}월 {day}일
@@ -51,13 +124,46 @@ export function TodayPanel({ date, today, categories, tasks, onPrev, onNext, onT
             오늘
           </SolidButton>
         </div>
+        <span
+          aria-hidden
+          className={cn("absolute inset-x-0 bottom-0 h-[var(--size-today-header-line)] bg-[var(--today-header-line)]", FADE, scrolled && "opacity-0")}
+        />
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-x-0 bottom-0 h-[var(--size-today-header-line)] bg-[image:var(--today-header-line-scrolled)]",
+            FADE,
+            scrolled ? "opacity-100" : "opacity-0",
+          )}
+        />
       </header>
 
+      {/* Shadow (Scroll=True): 헤더 밑 어두운 흐린 타원. 목록 위, 헤더 아래 */}
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute z-10 h-[var(--size-today-shadow-h)] w-[var(--size-today-shadow-w)] rounded-full bg-background-alternative blur-[var(--blur-today-shadow)]",
+          FADE,
+          scrolled ? "opacity-[var(--opacity-43)]" : "opacity-0",
+        )}
+        style={{ left: "var(--space-today-shadow-left)", top: "var(--space-today-shadow-top)" }}
+      />
+
       <div className="relative min-h-0 flex-1">
-        <div className="h-full overflow-y-auto [scrollbar-width:none]">
+        <div ref={listRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
           <TaskList categories={categories} tasks={tasks} />
         </div>
-        <ScrollBar percent="75%" className="absolute inset-y-0 right-0 opacity-[var(--opacity-61)]" />
+        {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
+        {scroll.percent < 100 && (
+          <ScrollBar
+            percent={scroll.percent}
+            position={scroll.position}
+            className={cn(
+              "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+              showScrollBar ? "opacity-[var(--opacity-61)]" : "opacity-0",
+            )}
+          />
+        )}
       </div>
     </section>
   );
