@@ -2,14 +2,12 @@
  * 일정 검색 (인박스 검색창)
  * 문구에서 검색어가 나오는 자리를 [시작, 끝) 목록으로 돌려준다. 영문은 대소문자를 무시한다.
  *
- * 한글을 조합하는 중(composing)에는 마지막 글자가 아직 확정되지 않았으므로,
- * 마지막 글자를 "그 글자로 시작하는 음절"로 보고 찾는다. 검색어의 나머지는 그대로 일치해야 한다.
- *   "ㅋ"   → 첫소리가 ㅋ인 음절 (케, 크 …)
- *   "케"   → 케, 켁, 켄 … (받침이 붙을 수 있다)
- *   "고"   → 고, 과, 괘, 괴 … (모음이 이어질 수 있다)
- *   "켕"   → 켕 그대로, 또는 "케" + 첫소리 ㅇ인 다음 음절 (케이크의 "케이")
- *   "닭"을 치는 중 "달" → 달, 닭, 닮 … 또는 "다" + 첫소리 ㄹ인 다음 음절
- * 조합이 끝나면 쓴 그대로 찾는다.
+ * 기본은 쓴 그대로 찾는다. 한글을 조합하는 중(composing)에는 다음 글자를 치는 순간
+ * 그 첫 자음이 앞 글자의 받침으로 먼저 붙기 때문에(케이크: 케 → 켕 → 케이), 그 경우만 함께 찾는다.
+ *   "켕"     → "켕", 또는 "케" + 첫소리 ㅇ인 다음 음절 ("케이크"의 "케이")
+ *   "닭"     → "닭", 또는 "달" + 첫소리 ㄱ인 다음 음절 (겹받침은 나눠 본다)
+ *   "점ㅅ"   → "점ㅅ", 또는 "점" + 첫소리 ㅅ인 음절 ("점심")
+ * 받침 없는 글자는 쓴 그대로만 찾는다 ("아"는 "안"과 맞지 않는다).
  */
 export type MatchRange = [start: number, end: number];
 
@@ -35,8 +33,6 @@ const SPLIT_FINAL: Record<string, [string, string]> = {
   ㅀ: ["ㄹ", "ㅎ"],
   ㅄ: ["ㅂ", "ㅅ"],
 };
-/** 모음 뒤에 모음이 더 붙어 바뀌는 경우 (ㅗ → ㅘ ㅙ ㅚ, ㅜ → ㅝ ㅞ ㅟ, ㅡ → ㅢ). 모음 순서 번호 */
-const MEDIAL_GROWS: Record<number, number[]> = { 8: [9, 10, 11], 13: [14, 15, 16], 18: [19] };
 
 type Syllable = { initial: string; medial: number; final: string };
 
@@ -52,10 +48,6 @@ function syllable(char: string | undefined): Syllable | null {
   };
 }
 
-/** 받침 a 뒤에 자음이 더 붙어 b가 될 수 있는지 (ㄹ → ㄺ 등) */
-function finalGrowsTo(a: string, b: string) {
-  return SPLIT_FINAL[b]?.[0] === a;
-}
 
 /**
  * 조합 중인 마지막 글자 last가 text의 at 자리에서 시작하는 글자들과 맞으면, 맞는 글자 수(1 또는 2)를 돌려준다. 안 맞으면 0
@@ -66,23 +58,14 @@ function matchComposing(last: string, text: string, at: number): number {
   if (char === last) return 1;
   const target = syllable(char);
 
-  // 홑자모: 자음이면 그 자음으로 시작하는 음절
+  // 끝에 홑자음만 쳤으면 그 자음으로 시작하는 음절 ("점ㅅ" → "점심")
   if (!syllable(last)) {
     return target && INITIAL_JAMO.includes(last) && target.initial === last ? 1 : 0;
   }
 
   const typed = syllable(last)!;
-  if (!target || target.initial !== typed.initial) return 0;
-
-  if (!typed.final) {
-    // 받침 없이 친 음절: 같은 모음(또는 이어질 모음)이면 받침은 무엇이든 된다
-    const medialOk = target.medial === typed.medial || MEDIAL_GROWS[typed.medial]?.includes(target.medial);
-    return medialOk ? 1 : 0;
-  }
-
-  if (target.medial !== typed.medial) return 0;
-  // 받침에 자음이 더 붙는 중 (달 → 닭)
-  if (finalGrowsTo(typed.final, target.final)) return 1;
+  // 받침 없는 글자는 위의 "쓴 그대로"만
+  if (!typed.final || !target || target.initial !== typed.initial || target.medial !== typed.medial) return 0;
   // 받침이 사실은 다음 음절의 첫소리 (켕 → 케 + 이, 닭 → 달 + 기)
   const [kept, nextInitial] = SPLIT_FINAL[typed.final] ?? ["", typed.final];
   if (target.final === kept && syllable(text[at + 1])?.initial === nextInitial) return 2;
