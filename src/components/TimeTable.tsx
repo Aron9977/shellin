@@ -30,6 +30,8 @@ import { SolidButton } from "./ui/SolidButton";
  */
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이와 같다 */
 const SCROLLBAR_HIDE_DELAY = 800;
+/** 스크롤을 멈춘 뒤 헤더 그림자·빛이 돌아가기 시작하기까지 (ms). 멈추자마자 돌아오게 짧게 */
+const SCROLL_FX_HIDE_DELAY = 150;
 
 /** Grid 맨 위 칸의 시각. Figma처럼 06:00 라벨 위로 한 칸(05:00)이 더 있다 */
 const GRID_START = 5 * 60;
@@ -99,6 +101,8 @@ export function TimeTable({
   const [scroll, setScroll] = useState({ percent: 100, position: 0, shadow: 0, atEnd: true });
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [fxOn, setFxOn] = useState(false);
+  const fxTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const measure = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -116,10 +120,19 @@ export function TimeTable({
     setScrolling(true);
     clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
+    setFxOn(true);
+    clearTimeout(fxTimer.current);
+    fxTimer.current = setTimeout(() => setFxOn(false), SCROLL_FX_HIDE_DELAY);
   };
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
-  // 헤더 그림자·빛: 스크롤하는 동안만 위치에 맞는 세기로 보이고, 멈추면(SCROLLBAR_HIDE_DELAY 뒤) 사라진다
-  const scrollFx = scrolling ? scroll.shadow : 0;
+  useEffect(
+    () => () => {
+      clearTimeout(hideTimer.current);
+      clearTimeout(fxTimer.current);
+    },
+    [],
+  );
+  // 헤더 그림자·빛: 스크롤하는 동안만 위치에 맞는 세기로 보이고, 멈추면 곧바로(SCROLL_FX_HIDE_DELAY 뒤) 사라진다
+  const scrollFx = fxOn ? scroll.shadow : 0;
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
