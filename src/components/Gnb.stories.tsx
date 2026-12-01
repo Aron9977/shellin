@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useArgs } from "storybook/preview-api";
 import { useState } from "react";
+import { weekStartOf } from "@/lib/schedule";
 import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { ALL_STATUSES, allCategories, createInboxTask, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import { Gnb } from "./Gnb";
@@ -72,6 +73,9 @@ const meta = {
             today: TODAY,
             selectedDate,
             onSelectDate: setSelectedDate,
+            // 회색 배경(타임블록 기간): 스토리에서는 선택한 날짜가 든 주를 따라간다
+            timelineStart: weekStartOf(selectedDate),
+            timelineDays: 7,
             tasks: SAMPLE_TASKS,
             categories: CATEGORIES,
             statusFilter,
