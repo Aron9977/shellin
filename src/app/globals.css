@@ -15,17 +15,25 @@
  * Tailwind theme 레이어보다 우선해서 값이 맞게 잡힌다. @layer로 감싸지 않는다.
  */
 @theme inline {
-  /* 인박스 필터 전환: 남은 일정이 space/2xs 아래에서 떠오르며 나타난다 */
+  /* 인박스 필터 전환: 다시 들어오는 일정이 행 높이 0에서 펼쳐지며 space/2xs 아래에서 떠오른다
+     (grid-template-rows는 fr끼리만 부드럽게 바뀌어서 시작·끝을 0fr, 1fr로 적는다) */
   --animate-inbox-filter: inbox-filter-in var(--duration-inbox-filter) var(--ease-inbox-filter) both;
   @keyframes inbox-filter-in {
     from {
       opacity: 0;
       translate: 0 var(--space-2xs);
+      grid-template-rows: 0fr;
+    }
+    to {
+      grid-template-rows: 1fr;
     }
   }
   /* 필터에 걸려 빠지는 일정: 흐려지며 행 높이가 0으로 접혀, 아래 일정이 부드럽게 올라온다 */
   --animate-inbox-filter-out: inbox-filter-out var(--duration-inbox-filter) var(--ease-inbox-filter) both;
   @keyframes inbox-filter-out {
+    from {
+      grid-template-rows: 1fr;
+    }
     to {
       opacity: 0;
       grid-template-rows: 0fr;

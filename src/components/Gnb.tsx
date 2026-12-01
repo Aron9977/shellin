@@ -55,12 +55,15 @@ type GnbProps = {
 export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled: scrolledProp, className }: GnbProps) {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
   const [query, setQuery] = useState("");
+  // 한글을 조합하는 중이면 마지막 글자를 덜 된 것으로 보고 찾는다 (withoutComposingTail).
+  // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 붙어 결과가 빠졌다 돌아오며 깜박이는 것을 막는다
+  const [composing, setComposing] = useState(false);
   // 검색창에 포커스가 있을 때만 일정 안의 검색어를 denotives/skyblue로 칠한다
   const [searching, setSearching] = useState(false);
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
   // 검색: 제목이나 설명에 검색어가 들어 있는 일정만 남긴다 (대소문자·앞뒤 공백 무시). 별 필터와 함께 걸린다
-  const keyword = query.trim().toLowerCase();
+  const keyword = (composing ? withoutComposingTail(query) : query).trim().toLowerCase();
   const visibleInbox = useMemo(
     () =>
       inbox.filter(
@@ -184,6 +187,8 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             leadingIcon="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={() => setComposing(false)}
             onFocus={() => setSearching(true)}
             onBlur={() => setSearching(false)}
           />
@@ -223,14 +228,14 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                   aria-hidden={state === "leave" || undefined}
                   className={
                     state === "enter"
-                      ? "animate-inbox-filter motion-reduce:animate-none"
+                      ? "grid animate-inbox-filter motion-reduce:animate-none"
                       : state === "leave"
-                        ? "pointer-events-none grid grid-rows-1 animate-inbox-filter-out"
+                        ? "pointer-events-none grid animate-inbox-filter-out"
                         : undefined
                   }
                 >
-                  {/* 빠질 때 행 높이가 0으로 접히도록, 접히는 동안만 안을 자른다 */}
-                  <div className={state === "leave" ? "min-h-0 overflow-clip" : undefined}>
+                  {/* 들어오고 빠질 때 행 높이가 펼쳐지고 접히도록, 그동안만 안을 자른다 */}
+                  <div className={state === "stay" ? undefined : "min-h-0 overflow-clip"}>
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
@@ -360,4 +365,22 @@ function highlight(text: string, keyword: string, active: boolean): ReactNode {
   if (from === 0) return text;
   if (from < text.length) parts.push(text.slice(from));
   return parts;
+}
+
+/**
+ * 한글 조합 중인 검색어의 마지막 글자에서 아직 확정되지 않은 부분을 뺀다.
+ *   끝의 홑자모는 지운다: "케이ㅋ" → "케이"
+ *   마지막 음절의 받침은 지운다 (다음 글자의 첫소리일 수 있다): "켕" → "케", "케잌" → "케이"
+ */
+function withoutComposingTail(text: string): string {
+  const trimmed = text.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, "");
+  const last = trimmed.charCodeAt(trimmed.length - 1);
+  const HANGUL_FIRST = 0xac00;
+  const HANGUL_LAST = 0xd7a3;
+  const FINALS = 28;
+  if (last >= HANGUL_FIRST && last <= HANGUL_LAST) {
+    const final = (last - HANGUL_FIRST) % FINALS;
+    if (final > 0) return trimmed.slice(0, -1) + String.fromCharCode(last - final);
+  }
+  return trimmed;
 }
