@@ -23,6 +23,14 @@
       translate: 0 var(--space-2xs);
     }
   }
+  /* 필터에 걸려 빠지는 일정: 흐려지며 행 높이가 0으로 접혀, 아래 일정이 부드럽게 올라온다 */
+  --animate-inbox-filter-out: inbox-filter-out var(--duration-inbox-filter) var(--ease-inbox-filter) both;
+  @keyframes inbox-filter-out {
+    to {
+      opacity: 0;
+      grid-template-rows: 0fr;
+    }
+  }
   --color-*: initial;
   --radius-*: initial;
   --shadow-*: initial;

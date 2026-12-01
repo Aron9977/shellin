@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Task } from "@/data/sample";
 import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
 import { GnbMenu } from "./GnbMenu";
@@ -56,21 +56,21 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
   const [query, setQuery] = useState("");
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
-  // 필터(별, 검색어)를 바꿀 때마다 1씩 올려, 목록 행을 새로 그리며 떠오르는 애니메이션을 다시 건다
-  const [filterKey, setFilterKey] = useState(0);
-  const toggleStarredOnly = (next: boolean) => {
-    setStarredOnly(next);
-    setFilterKey((key) => key + 1);
-  };
   // 검색: 제목이나 설명에 검색어가 들어 있는 일정만 남긴다 (대소문자·앞뒤 공백 무시). 별 필터와 함께 걸린다
   const keyword = query.trim().toLowerCase();
-  const visibleInbox = inbox.filter(
-    (task) =>
-      (!starredOnly || task.isStarred) &&
-      (!keyword ||
-        task.title.toLowerCase().includes(keyword) ||
-        (task.description ?? "").toLowerCase().includes(keyword)),
+  const visibleInbox = useMemo(
+    () =>
+      inbox.filter(
+        (task) =>
+          (!starredOnly || task.isStarred) &&
+          (!keyword ||
+            task.title.toLowerCase().includes(keyword) ||
+            (task.description ?? "").toLowerCase().includes(keyword)),
+      ),
+    [inbox, starredOnly, keyword],
   );
+  // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
+  const rows = useFilterRows(inbox, visibleInbox);
   const [draft, setDraft] = useState("");
   // Task Input의 별: 켜고 적으면 새 일정에 중요 표시. 추가하면 다시 꺼진다
   const [draftStarred, setDraftStarred] = useState(false);
@@ -109,7 +109,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [measure, visibleInbox.length]);
+  }, [measure, rows.list.length]);
 
   const scrolled = scrolledProp ?? scroll.atEnd;
 
@@ -180,13 +180,10 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
             placeholder="일정을 검색하세요"
             leadingIcon="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setFilterKey((key) => key + 1);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
-          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={toggleStarredOnly} />
+          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area, 간격 space/xs (Figma 58:98625) */}
@@ -215,11 +212,20 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
               onScroll={handleScroll}
               className="flex h-full flex-col overflow-y-auto pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
-              {visibleInbox.map((task) => (
+              {rows.list.map(({ task, state }) => (
                 <li
-                  key={`${filterKey}-${task.id}`}
-                  className={filterKey > 0 ? "animate-inbox-filter motion-reduce:animate-none" : undefined}
+                  key={task.id}
+                  aria-hidden={state === "leave" || undefined}
+                  className={
+                    state === "enter"
+                      ? "animate-inbox-filter motion-reduce:animate-none"
+                      : state === "leave"
+                        ? "pointer-events-none grid grid-rows-1 animate-inbox-filter-out"
+                        : undefined
+                  }
                 >
+                  {/* 빠질 때 행 높이가 0으로 접히도록, 접히는 동안만 안을 자른다 */}
+                  <div className={state === "leave" ? "min-h-0 overflow-clip" : undefined}>
                   <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
                     <TaskItem
                       type="inbox"
@@ -229,6 +235,7 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
                       onFavoriteToggle={() => onToggleStar?.(task.id)}
                     />
                   </InboxRow>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -265,4 +272,58 @@ export function Gnb({ inbox, focusedIds = [], onAddTask, onToggleStar, scrolled:
       </section>
     </aside>
   );
+}
+
+type FilterRow = { task: Task; state: "stay" | "enter" | "leave" };
+
+/**
+ * 필터로 걸러진 목록을 화면에 그릴 행으로 바꾼다.
+ *   stay: 계속 보이는 일정 (애니메이션 없음)
+ *   enter: 필터가 풀려 다시 들어온 일정 (떠오르며 나타남). 방금 새로 추가한 일정은 enter가 아니라 stay
+ *   leave: 필터에 걸려 빠지는 일정. 원래 자리에서 흐려지며 접히고, --duration-inbox-filter가 지나면 지운다
+ *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
+ * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
+ */
+function useFilterRows(inbox: Task[], visible: Task[]) {
+  const [list, setList] = useState<FilterRow[]>(() => visible.map((task) => ({ task, state: "stay" })));
+  const knownIds = useRef(new Set(inbox.map((task) => task.id)));
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const visibleIds = new Set(visible.map((task) => task.id));
+    const known = knownIds.current;
+    setList((prev) => {
+      const shown = new Set(prev.filter((row) => row.state !== "leave").map((row) => row.task.id));
+      // 빠지는 일정은 바로 앞에 남는 일정 뒤에 붙여 원래 자리를 지킨다 (null = 맨 앞)
+      const leavingAfter = new Map<string | null, FilterRow[]>();
+      let anchor: string | null = null;
+      for (const row of prev) {
+        if (visibleIds.has(row.task.id)) {
+          anchor = row.task.id;
+        } else if (!reduceMotion) {
+          const leaving: FilterRow = { task: row.task, state: "leave" };
+          leavingAfter.set(anchor, [...(leavingAfter.get(anchor) ?? []), leaving]);
+        }
+      }
+      const next: FilterRow[] = [...(leavingAfter.get(null) ?? [])];
+      for (const task of visible) {
+        const state = shown.has(task.id) || !known.has(task.id) ? "stay" : "enter";
+        next.push({ task, state }, ...(leavingAfter.get(task.id) ?? []));
+      }
+      return next;
+    });
+    knownIds.current = new Set(inbox.map((task) => task.id));
+
+    // 빠지는 애니메이션이 끝날 즈음 leave 행을 지운다. 그사이 다시 들어온 일정은 leave가 아니라 남는다
+    const duration = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--duration-inbox-filter"),
+    );
+    const timer = setTimeout(
+      () => setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id))),
+      Number.isFinite(duration) ? duration : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [inbox, visible]);
+
+  return { list };
 }
