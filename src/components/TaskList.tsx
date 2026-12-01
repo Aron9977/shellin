@@ -1,7 +1,9 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
+import { sortByStatus } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
 import { TextButton } from "./ui/TextButton";
@@ -11,6 +13,8 @@ import { TextButton } from "./ui/TextButton";
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
  *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
+ * 카테고리 안 순서는 항상 미완료 → 진행중 → 완료 (같은 상태끼리는 원래 순서).
+ *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
  */
 type TaskListProps = {
   categories: Category[];
@@ -24,10 +28,35 @@ type TaskListProps = {
 };
 
 export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const lastTops = useRef(new Map<string, number>());
+
+  // 그릴 때마다 각 행의 위치(목록 기준, 스크롤과 무관)를 재서, 바뀐 행은 옛 자리에서 새 자리로 움직인다 (FLIP)
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const rootTop = root.getBoundingClientRect().top;
+    const styles = getComputedStyle(document.documentElement);
+    const duration = parseFloat(styles.getPropertyValue("--duration-today-reorder")) || 0;
+    const easing = styles.getPropertyValue("--ease-today-reorder").trim() || "ease-out";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const next = new Map<string, number>();
+    rowRefs.current.forEach((el, id) => {
+      const top = el.getBoundingClientRect().top - rootTop;
+      next.set(id, top);
+      const before = lastTops.current.get(id);
+      if (!reduce && before !== undefined && Math.abs(before - top) > 0.5) {
+        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: "none" }], { duration, easing });
+      }
+    });
+    lastTops.current = next;
+  });
+
   return (
-    <div className="flex flex-col gap-xs px-xs py-md">
+    <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
       {categories.map((category) => {
-        const items = tasks.filter((t) => t.categoryId === category.id);
+        const items = sortByStatus(tasks.filter((t) => t.categoryId === category.id));
         return (
           <section key={category.id} className="flex flex-col">
             <header className="flex py-2xs pl-2xs">
@@ -40,7 +69,15 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               </TextButton>
             </header>
             {items.map((task) => (
-              <TodayRow key={task.id}>
+              <div
+                key={task.id}
+                ref={(el) => {
+                  if (el) rowRefs.current.set(task.id, el);
+                  else rowRefs.current.delete(task.id);
+                }}
+                className="relative"
+              >
+              <TodayRow>
                 <TaskItem
                   type="today"
                   status={task.status}
@@ -52,6 +89,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                   onFavoriteToggle={() => onToggleStar?.(task.id)}
                 />
               </TodayRow>
+              </div>
             ))}
           </section>
         );
