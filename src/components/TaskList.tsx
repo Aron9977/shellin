@@ -136,7 +136,13 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       setDraggingId(null);
       if (!canDrop(event.active.data.current as DragData | undefined)) return;
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
-      setSettlingId((event.active.data.current as DragData).task.id);
+      const id = (event.active.data.current as DragData).task.id;
+      // 놓은 일정은 놓을 자리(+)가 있던 곳에서 시작한 것으로 기록한다. 안 그러면 FLIP이 원래 자리(투데이에서 끈 경우)에서
+      // 새 자리로 움직여, 위에서 한 번 떨어졌다가 앉는 것처럼 보인다
+      const slotTop = lastTops.current.get("drop-slot");
+      if (slotTop !== undefined) lastTops.current.set(id, slotTop);
+      else lastTops.current.delete(id);
+      setSettlingId(id);
       clearTimeout(settleTimer.current);
       settleTimer.current = setTimeout(() => setSettlingId(null), SETTLE_DELAY);
     },
