@@ -24,7 +24,8 @@ import { IconButton } from "./ui/IconButton";
  *                 Collapsed                         Expanded
  *   바깥 여백      위아래 space/10, 좌우 space/xs     없음
  *   Field 높이     40 = xs + 입력 24 + xs            84 = sm + 입력 24 + xs(글과 버튼 사이) + 버튼 32 + xs
- *                                                   글이 길면 줄을 바꿔 입력 높이만큼 아래로 늘어난다 (입력 24 → 48 → …)
+ *                                                   글이 길면 줄을 바꿔 입력 높이만큼 위로 늘어난다 (입력 24 → 48 → …)
+ *                                                   최대 18줄(MAX_LINES)까지 늘어나고, 그보다 길면 입력 안에서 스크롤한다
  *   입력           위 xs, 왼쪽 + 버튼 다음, 오른쪽 보내기 앞   위 sm, 왼쪽 md, 오른쪽 sm (Figma는 위 xs·오른쪽 xs, 2026-12-02 요청으로 바꿈)
  *   + (·시계·별)   왼쪽 md, 세로 가운데 (시계·별 숨김)     왼쪽 md, 아래 xs+2xs (간격 space/sm)
  *   보내기         오른쪽·아래 2xs                    오른쪽·아래 xs
@@ -55,6 +56,9 @@ type TaskInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onSubmi
   inputRef?: Ref<HTMLTextAreaElement>;
 };
 
+/** 입력창이 늘어나는 최대 줄 수. 넘으면 입력 안에서 스크롤한다 */
+const MAX_LINES = 18;
+
 /** 모든 위치·크기 전환에 같은 속도와 곡선을 쓴다 */
 const MOTION = "duration-[var(--duration-task-input)] ease-[var(--ease-task-input)] motion-reduce:transition-none";
 
@@ -79,6 +83,7 @@ export function TaskInput({
 
   // 글 높이: 줄이 넘치면 줄을 바꿔(wrap) 세로로 늘어난다. 내용 높이를 재서 입력과 Field 높이에 쓴다
   const [textHeight, setTextHeight] = useState<number | null>(null);
+  const [overflowing, setOverflowing] = useState(false);
   useLayoutEffect(() => {
     const el = ownInputRef.current;
     if (!el) return;
@@ -86,9 +91,14 @@ export function TaskInput({
       // 잠깐 auto로 두고 내용 높이를 잰 뒤 원래 높이로 돌려 둔다
       const current = el.style.height;
       el.style.height = "auto";
-      const next = el.scrollHeight;
+      const content = el.scrollHeight;
       el.style.height = current;
+      // MAX_LINES줄까지만 늘어나고, 그보다 길면 그 높이에서 멈추고 안에서 스크롤한다
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || content;
+      const max = lineHeight * MAX_LINES;
+      const next = Math.min(content, max);
       setTextHeight((prev) => (prev === next ? prev : next));
+      setOverflowing(content > max + 1);
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -193,7 +203,8 @@ export function TaskInput({
           aria-label="일정 입력"
           style={{ height: textSize }}
           className={cn(
-            "absolute top-xs min-w-0 resize-none overflow-hidden break-words bg-transparent outline-none transition-[left,right,top]",
+            "absolute top-xs min-w-0 resize-none break-words bg-transparent outline-none transition-[left,right,top] [scrollbar-width:none]",
+            overflowing ? "overflow-y-auto" : "overflow-hidden",
             MOTION,
             "left-[calc(var(--space-md)+var(--size-icon-md)+var(--space-xs))] right-[calc(var(--space-2xs)+var(--size-control-md)+var(--space-xs))]",
             // Expanded: 왼쪽 space/md, 오른쪽 space/sm, 위 space/sm (요청으로 Figma xs에서 바꿈)
