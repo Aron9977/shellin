@@ -191,16 +191,16 @@ export function Gnb({
       setSlot(Math.max(0, index));
     },
     onDragMove(event) {
-      // 인박스에 놓을 수 있는 것: 인박스 일정(순서 바꾸기), 투데이 일정(인박스로 되돌리기)
+      // 인박스에 놓을 수 있는 것: 인박스 일정(순서 바꾸기), 투데이·타임블록 일정(인박스로 되돌리기)
       const data = event.active.data.current as DragData | undefined;
-      if ((data?.from !== "inbox" && data?.from !== "today") || event.over?.id !== INBOX_DROP_ID) return setSlot(null);
+      if (!data || event.over?.id !== INBOX_DROP_ID) return setSlot(null);
       const index = slotAt();
       setSlot((prev) => (prev === index ? prev : index));
     },
     onDragEnd(event) {
       const data = event.active.data.current as DragData | undefined;
       // 놓은 일정은 놓을 자리가 있던 곳에서 시작한 것으로 기록한다 (원래 자리에서 날아오지 않게)
-      if (data && data.from !== "timeblock" && event.over?.id === INBOX_DROP_ID) {
+      if (data && event.over?.id === INBOX_DROP_ID) {
         const slotTop = lastTops.current.get("drop-slot");
         if (slotTop !== undefined) lastTops.current.set(data.task.id, slotTop);
       }

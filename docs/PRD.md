@@ -161,7 +161,7 @@ Home
 | 타임블록 | 타임블록 | `date`, `start_time`, `end_time` 이동 (길이는 유지) |
 | 타임블록 | 투데이 | `start_time`, `end_time` 비움 |
 | 투데이 | 투데이 | 놓은 자리로 순서 이동, `category_id` = 놓은 그룹 |
-| 투데이 | 인박스 | `date`, `start_time`, `end_time` 비움 |
+| 투데이, 타임블록 | 인박스 | `date`, `start_time`, `end_time` 비움 |
 
 ### 구현 전에 정할 것
 
