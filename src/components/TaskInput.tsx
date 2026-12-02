@@ -1,6 +1,15 @@
 "use client";
 
-import { useRef, useState, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref,
+  type TextareaHTMLAttributes,
+} from "react";
 import { cn } from "@/lib/cn";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
@@ -15,6 +24,7 @@ import { IconButton } from "./ui/IconButton";
  *                 Collapsed                         Expanded
  *   바깥 여백      위아래 space/10, 좌우 space/xs     없음
  *   Field 높이     40 = xs + 입력 24 + xs            72 = xs + 입력 24 + 버튼 32 + xs
+ *                                                   글이 길면 줄을 바꿔 입력 높이만큼 아래로 늘어난다 (입력 24 → 48 → …)
  *   입력           위 xs, 왼쪽 + 버튼 다음, 오른쪽 보내기 앞   위 xs, 왼쪽 md, 오른쪽 xs
  *   + (·시계·별)   왼쪽 md, 세로 가운데 (시계·별 숨김)     왼쪽 md, 아래 xs+2xs (간격 space/sm)
  *   보내기         오른쪽·아래 2xs                    오른쪽·아래 xs
@@ -30,7 +40,7 @@ import { IconButton } from "./ui/IconButton";
  */
 export type TaskInputState = "expanded" | "collapsed";
 
-type TaskInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubmit" | "size"> & {
+type TaskInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onSubmit"> & {
   /** 고정할 State. 없으면 포커스·값으로 정한다 */
   state?: TaskInputState;
   value: string;
@@ -42,7 +52,7 @@ type TaskInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubmit" | "
   /** 별(Favorite Button): 켜고 적으면 새 일정에 중요 표시를 한다. 주지 않으면 버튼이 스스로 상태를 기억한다 */
   favorite?: boolean;
   onFavoriteChange?: (favorite: boolean) => void;
-  inputRef?: Ref<HTMLInputElement>;
+  inputRef?: Ref<HTMLTextAreaElement>;
 };
 
 /** 모든 위치·크기 전환에 같은 속도와 곡선을 쓴다 */
@@ -64,10 +74,31 @@ export function TaskInput({
   ...rest
 }: TaskInputProps) {
   const [focused, setFocused] = useState(false);
-  const ownInputRef = useRef<HTMLInputElement | null>(null);
+  const ownInputRef = useRef<HTMLTextAreaElement | null>(null);
   const expanded = stateProp ? stateProp === "expanded" : focused || value.length > 0;
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  // 글 높이: 줄이 넘치면 줄을 바꿔(wrap) 세로로 늘어난다. 내용 높이를 재서 입력과 Field 높이에 쓴다
+  const [textHeight, setTextHeight] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ownInputRef.current;
+    if (!el) return;
+    const fit = () => {
+      // 잠깐 auto로 두고 내용 높이를 잰 뒤 원래 높이로 돌려 둔다
+      const current = el.style.height;
+      el.style.height = "auto";
+      const next = el.scrollHeight;
+      el.style.height = current;
+      setTextHeight((prev) => (prev === next ? prev : next));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value, expanded]);
+  // 한 줄(24px)보다 작아지지 않는다
+  const textSize = textHeight ? `max(var(--size-list-label-min), ${textHeight}px)` : "var(--size-list-label-min)";
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event);
     // 한글 조합 중 Enter는 무시한다
     if (event.key === "Enter" && !event.nativeEvent.isComposing) {
@@ -88,7 +119,7 @@ export function TaskInput({
     ownInputRef.current?.focus();
   };
 
-  const setInputRef = (node: HTMLInputElement | null) => {
+  const setInputRef = (node: HTMLTextAreaElement | null) => {
     ownInputRef.current = node;
     if (typeof inputRef === "function") inputRef(node);
     else if (inputRef) inputRef.current = node;
@@ -114,8 +145,9 @@ export function TaskInput({
           "relative w-full cursor-text rounded-task-input shadow-xlarge transition-[height]",
           MOTION,
           "h-[calc(var(--space-xs)*2+var(--size-list-label-min))]",
-          "group-data-[state=expanded]:h-[calc(var(--space-xs)*2+var(--size-list-label-min)+var(--size-control-md))]",
+          "group-data-[state=expanded]:h-[calc(var(--space-xs)*2+var(--task-input-text-h)+var(--size-control-md))]",
         )}
+        style={{ ["--task-input-text-h" as string]: textSize }}
       >
         {/* Figma 레이어 순서 (아래 → 위): Shadow → Background(+Ellipse 10) → Text → Highlight → Trailing Content → Gradient */}
 
@@ -149,16 +181,18 @@ export function TaskInput({
           />
         </span>
 
-        {/* Resource/Text: 입력 */}
-        <input
+        {/* Resource/Text: 입력. 넘치면 줄을 바꿔 아래로 늘어난다 (Enter는 줄바꿈이 아니라 추가) */}
+        <textarea
           ref={setInputRef}
+          rows={1}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label="일정 입력"
+          style={{ height: textSize }}
           className={cn(
-            "absolute top-xs h-list-label min-w-0 truncate bg-transparent outline-none transition-[left,right]",
+            "absolute top-xs min-w-0 resize-none overflow-hidden break-words bg-transparent outline-none transition-[left,right]",
             MOTION,
             "left-[calc(var(--space-md)+var(--size-icon-md)+var(--space-xs))] right-[calc(var(--space-2xs)+var(--size-control-md)+var(--space-xs))]",
             "group-data-[state=expanded]:left-md group-data-[state=expanded]:right-xs",

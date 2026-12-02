@@ -151,7 +151,7 @@ export function Gnb({
   const [draft, setDraft] = useState("");
   // Task Input의 별: 켜고 적으면 새 일정에 중요 표시. 추가하면 다시 꺼진다
   const [draftStarred, setDraftStarred] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   // 인박스 안에서 순서 바꾸기 (투데이 목록과 같은 방식): 행을 들면 그 자리에 놓을 자리(Inbox Row Empty, 회색 칸)가 생기고,
