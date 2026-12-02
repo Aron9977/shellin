@@ -74,3 +74,14 @@ export function monthGrid(month: string): string[] {
   const start = weekStartOf(`${month}-01`);
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));
 }
+
+/** 570 → "09:30". 24시간을 넘으면 다음 날 시각으로 (1500 → "01:00") */
+export function fromMinutes(minutes: number): string {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+/** 시간은 15분 단위 (PRD 4장) */
+export const SLOT_MINUTES = 15;
+/** 새 타임블록의 길이 1시간 (PRD 5장 드래그 규칙) */
+export const NEW_BLOCK_MINUTES = 60;

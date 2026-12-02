@@ -1,10 +1,22 @@
 "use client";
 
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
 import { useEffect, useRef, useState } from "react";
 import { Gnb } from "@/components/Gnb";
+import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
+import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Task } from "@/data/sample";
+import { applyDrop, type DragData, type DropData } from "@/lib/drag";
 import { addDays, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
@@ -77,7 +89,36 @@ export default function Home() {
   const cycleStatus = (id: string) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
 
+  // 드래그 (PRD 5장 드래그 규칙): 인박스 행을 투데이의 카테고리 그룹이나 타임블록에 놓는다.
+  // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const [dragging, setDragging] = useState<Task | null>(null);
+  const handleDragStart = (event: DragStartEvent) =>
+    setDragging((event.active.data.current as DragData | undefined)?.task ?? null);
+  const handleDragEnd = (event: DragEndEvent) => {
+    setDragging(null);
+    const drop = event.over?.data.current as DropData | undefined;
+    if (!drop) return;
+    const id = String(event.active.id);
+    // 옮긴 일정은 목록 맨 뒤로 보낸다: 투데이 그룹에서 놓을 자리(+)가 보였던 맨 아래에 들어간다
+    setTasks((prev) => {
+      const task = prev.find((t) => t.id === id);
+      const moved = task && applyDrop(task, drop, selectedDate);
+      return moved ? [...prev.filter((t) => t.id !== id), moved] : prev;
+    });
+  };
+
   return (
+    <DndContext
+      id="home"
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      // 끌면서 가장자리에 가면 세로로만 스크롤한다 (타임블록·목록). 가로로 페이지가 밀리면 놓을 날짜가 바뀌어 버린다
+      autoScroll={{ threshold: { x: 0, y: 0.2 } }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => setDragging(null)}
+    >
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
@@ -121,6 +162,20 @@ export default function Home() {
         onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
         onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
       />
+      {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
+      <DragOverlay dropAnimation={null}>
+        {dragging && (
+          <TaskItem
+            type="inbox"
+            interaction="pressed"
+            title={dragging.title}
+            caption={dragging.description}
+            favorite={dragging.isStarred}
+            className="cursor-grabbing"
+          />
+        )}
+      </DragOverlay>
     </main>
+    </DndContext>
   );
 }

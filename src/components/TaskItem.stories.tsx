@@ -99,3 +99,8 @@ export const Timeblock: Story = {
   name: "Type=Timeblock",
   args: { type: "timeblock", title: "학회지 초안 작성하기", caption: "5:30-8:00", status: "in_progress", favorite: true },
 };
+/** 드래그 중 손에 들린 모양 (Figma 58:98246). 인박스 행을 끌면 이 모양이 포인터를 따라간다 */
+export const InboxPressed: Story = {
+  name: "Type=Inbox, Interaction=Pressed",
+  args: { type: "inbox", interaction: "pressed", title: "DS 2차 기획안 제출", caption: "프론트팀 민성님" },
+};

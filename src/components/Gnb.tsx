@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
+import { useDraggable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
+import type { DragData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -431,7 +433,7 @@ export function Gnb({
                 >
                   {/* 들어오고 빠질 때 행 높이가 펼쳐지고 접히도록, 그동안만 안을 자른다 */}
                   <div className={state === "stay" ? undefined : "min-h-0 overflow-clip"}>
-                  <InboxRow variant={focusedIds.includes(task.id) ? "focused" : "default"}>
+                  <DraggableInboxRow task={task} focused={focusedIds.includes(task.id)} disabled={state === "leave"}>
                     <TaskItem
                       type="inbox"
                       title={highlight(task.title, matches(task.title), searching)}
@@ -439,7 +441,7 @@ export function Gnb({
                       favorite={task.isStarred}
                       onFavoriteToggle={() => onToggleStar?.(task.id)}
                     />
-                  </InboxRow>
+                  </DraggableInboxRow>
                   </div>
                 </li>
               ))}
@@ -490,6 +492,33 @@ type FilterRow = { task: Task; state: "stay" | "enter" | "leave" };
  *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
  * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
  */
+/**
+ * 인박스 행 하나를 끌 수 있게 한다 (PRD 5장: 행을 끌어 투데이나 타임블록에 놓는다).
+ * 끄는 동안 손에는 Task Item Pressed가 들리고(Home의 DragOverlay), 원래 자리는 Inbox Row Empty로 비워 둔다.
+ */
+function DraggableInboxRow({
+  task,
+  focused,
+  disabled,
+  children,
+}: {
+  task: Task;
+  focused: boolean;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: task.id,
+    data: { task } satisfies DragData,
+    disabled,
+  });
+  return (
+    <div ref={setNodeRef} {...attributes} {...listeners} className="cursor-grab touch-none outline-none">
+      {isDragging ? <InboxRow variant="empty" /> : <InboxRow variant={focused ? "focused" : "default"}>{children}</InboxRow>}
+    </div>
+  );
+}
+
 function useFilterRows(inbox: Task[], visible: Task[]) {
   const [list, setList] = useState<FilterRow[]>(() => visible.map((task) => ({ task, state: "stay" })));
   const knownIds = useRef(new Set(inbox.map((task) => task.id)));

@@ -1,8 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useDndContext, useDroppable } from "@dnd-kit/core";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
+import { TODAY_DROP_PREFIX, type DropData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { sortByStatus } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -59,7 +61,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       {categories.map((category) => {
         const items = sortByStatus(tasks.filter((t) => t.categoryId === category.id));
         return (
-          <section key={category.id} className="flex flex-col">
+          <CategoryGroup key={category.id} categoryId={category.id}>
             <header className="flex py-2xs pl-2xs">
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
@@ -92,9 +94,27 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               </TodayRow>
               </div>
             ))}
-          </section>
+          </CategoryGroup>
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Category Group: 인박스 일정을 끌어 놓을 수 있다 (PRD 5장: date = 투데이 날짜, category_id = 놓은 그룹).
+ * 끌고 있는 일정이 이 그룹 위에 오면 맨 아래에 놓을 자리(Today Row Focused, + 아이콘)가 생긴다.
+ */
+function CategoryGroup({ categoryId, children }: { categoryId: string; children: ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `${TODAY_DROP_PREFIX}${categoryId}`,
+    data: { kind: "today", categoryId } satisfies DropData,
+  });
+  const { active } = useDndContext();
+  return (
+    <section ref={setNodeRef} className="flex flex-col">
+      {children}
+      {active && isOver && <TodayRow variant="focused" />}
+    </section>
   );
 }

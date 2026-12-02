@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/nextjs-vite";
+import { DndContext } from "@dnd-kit/core";
 import { useEffect } from "react";
 // 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
 import "../src/app/globals.css";
@@ -33,7 +34,10 @@ const preview: Preview = {
       }, [theme]);
       return (
         <div data-theme={theme} className="min-h-dvh bg-background-normal p-xl text-label-normal">
-          <Story />
+          {/* 드래그를 쓰는 컴포넌트(Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
+          <DndContext>
+            <Story />
+          </DndContext>
         </div>
       );
     },

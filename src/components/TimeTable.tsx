@@ -1,9 +1,11 @@
 "use client";
 
+import { useDndMonitor, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { dateParts, durationMinutes, toMinutes, weekDates } from "@/lib/schedule";
+import { TIMEBLOCK_DROP_ID, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
+import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
@@ -150,6 +152,48 @@ export function TimeTable({
     return () => observer.disconnect();
   }, [measure]);
 
+  // 드래그해 놓기 (PRD 5장): 인박스 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 1시간 블록 자리를 보여 주고,
+  // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
+  const columnsRef = useRef<HTMLDivElement | null>(null);
+  const [drop, setDrop] = useState<(TimeSlot & { task: DragData["task"] }) | null>(null);
+  const { setNodeRef: setDropRef, isOver } = useDroppable({
+    id: TIMEBLOCK_DROP_ID,
+    data: { kind: "timeblock", slot: drop && { date: drop.date, start: drop.start } } satisfies DropData,
+  });
+  // 포인터 위치는 직접 기록한다 (dnd-kit의 delta는 스크롤 보정이 섞여 실제 포인터와 어긋난다)
+  const pointer = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const track = (event: PointerEvent) => (pointer.current = { x: event.clientX, y: event.clientY });
+    document.addEventListener("pointermove", track, { passive: true });
+    return () => document.removeEventListener("pointermove", track);
+  }, []);
+  const slotAt = (event: DragMoveEvent): TimeSlot | null => {
+    const el = columnsRef.current;
+    if (!el || event.over?.id !== TIMEBLOCK_DROP_ID) return null;
+    const rect = el.getBoundingClientRect();
+    const x = pointer.current.x - rect.left;
+    const y = pointer.current.y - rect.top;
+    const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
+    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60;
+    const last = GRID_START + GRID_ROWS * 60 - NEW_BLOCK_MINUTES;
+    const start = Math.min(last, Math.max(GRID_START, Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+    return { date: dates[col], start: fromMinutes(start) };
+  };
+  useDndMonitor({
+    onDragMove(event) {
+      const slot = slotAt(event);
+      const task = (event.active.data.current as DragData | undefined)?.task;
+      setDrop((prev) =>
+        !slot || !task ? null : prev && prev.date === slot.date && prev.start === slot.start ? prev : { ...slot, task },
+      );
+    },
+    onDragEnd: () => setDrop(null),
+    onDragCancel: () => setDrop(null),
+  });
+  const preview = isOver ? drop : null;
+  const previewCol = preview ? dates.indexOf(preview.date) : -1;
+  const previewRow = preview ? Math.floor((gridMinutes(preview.start) - GRID_START) / 60) : -1;
+
   return (
     <section
       className={cn("relative isolate flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge", className)}
@@ -256,12 +300,19 @@ export function TimeTable({
             {/* Day Columns */}
             {/* Figma Time Cell 테두리는 가운데 정렬 0.5px라 이웃 칸과 한 줄을 나눠 쓴다.
                 칸마다 오른쪽·아래만 그리고 맨 왼쪽 선은 여기서 한 번 그려 두 줄로 겹치지 않게 한다 */}
-            <div className="relative grid flex-1 grid-cols-7 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border">
-              {dates.map((date) => (
+            <div
+              ref={(el) => {
+                columnsRef.current = el;
+                setDropRef(el);
+              }}
+              className="relative grid flex-1 grid-cols-7 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border"
+            >
+              {dates.map((date, c) => (
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: GRID_ROWS }, (_, r) => (
                     // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
-                    <TimeCell key={r} edges="end" interactive />
+                    // 드래그 중 놓을 칸은 Guide (진한 테두리 + 15분 구분선)
+                    <TimeCell key={r} edges="end" interactive state={c === previewCol && r === previewRow ? "guide" : "default"} />
                   ))}
                 </div>
               ))}
@@ -293,6 +344,29 @@ export function TimeTable({
                   </div>
                 );
               })}
+
+              {/* 놓을 자리: 놓으면 생길 1시간 블록 */}
+              {preview && previewCol >= 0 && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute"
+                  style={{
+                    left: `calc(100% / 7 * ${previewCol})`,
+                    width: "calc(100% / 7)",
+                    top: hours(gridMinutes(preview.start) - GRID_START),
+                    height: hours(NEW_BLOCK_MINUTES),
+                  }}
+                >
+                  <TaskItem
+                    type="timeblock"
+                    status={preview.task.status}
+                    title={preview.task.title}
+                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + NEW_BLOCK_MINUTES)}`}
+                    favorite={preview.task.isStarred}
+                    color={colorOf(preview.task.categoryId)}
+                  />
+                </div>
+              )}
 
               {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary 1.3px, 왼쪽 끝 채워진 점) */}
               <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - GRID_START) }}>

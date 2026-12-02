@@ -81,10 +81,17 @@ function ListItem({
         ? "hidden"
         : "hidden group-hover/task:flex";
 
+  // Pressed (Figma 58:98246): 드래그 중 손에 들린 모양. fill/normal 배경 + Shadow/Xlarge, 전체 74%
+  const pressed = interaction === "pressed";
+
   return (
     <div
       data-interaction={interaction}
-      className={cn("group/task relative flex w-full items-start rounded-md pr-xs", className)}
+      className={cn(
+        "group/task relative flex w-full items-start rounded-md pr-xs",
+        pressed && "bg-fill-normal shadow-xlarge opacity-[var(--opacity-74)]",
+        className,
+      )}
       {...rest}
     >
       <div
@@ -92,7 +99,8 @@ function ListItem({
         className={cn(
           "pointer-events-none absolute inset-0 rounded-md bg-fill-alternative shadow-large",
           "opacity-0 group-hover/task:opacity-[var(--opacity-52)] group-focus-within/task:opacity-[var(--opacity-52)]",
-          forced && "opacity-[var(--opacity-52)]",
+          forced && !pressed && "opacity-[var(--opacity-52)]",
+          pressed && "hidden",
         )}
       />
       <ListCell
