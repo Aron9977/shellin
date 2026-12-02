@@ -4,7 +4,7 @@ import { useDndMonitor, useDraggable, useDroppable, type DragMoveEvent } from "@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { blockLength, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
+import { blockLength, dragId, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
 import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
@@ -192,7 +192,7 @@ export function TimeTable({
     onDragStart(event) {
       // 시간표 블록은 잡은 곳(블록 윗변에서 몇 분 아래)을 기억한다
       const data = event.active.data.current as DragData | undefined;
-      const block = data?.from === "timeblock" ? blockRefs.current.get(String(event.active.id)) : undefined;
+      const block = data?.from === "timeblock" ? blockRefs.current.get(data.task.id) : undefined;
       const grid = columnsRef.current?.getBoundingClientRect();
       const from = event.activatorEvent as PointerEvent | null;
       grabMinutes.current =
@@ -488,7 +488,7 @@ function DraggableBlock({
   blockRef: (el: HTMLElement | null) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
-    id: task.id,
+    id: dragId("timeblock", task.id),
     data: { task, from: "timeblock" } satisfies DragData,
   });
   // 길이 조절 중인 길이(분). 놓을 때까지는 여기서만 바뀌고, 놓으면 onResize로 end_time을 저장한다

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { useDraggable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
-import type { DragData } from "@/lib/drag";
+import { dragId, type DragData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -508,7 +508,7 @@ function DraggableInboxRow({
   children: ReactNode;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
-    id: task.id,
+    id: dragId("inbox", task.id),
     data: { task, from: "inbox" } satisfies DragData,
     disabled,
   });

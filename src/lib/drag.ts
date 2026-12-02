@@ -14,6 +14,14 @@ import { sortTodayTasks } from "./tasks";
 /** from: 어디서 끌어 왔는지 (인박스 행, 투데이 행, 시간표 위 블록) */
 export type DragData = { task: Task; from: "inbox" | "today" | "timeblock" };
 
+/**
+ * 드래그 id: 영역마다 따로 붙인다. 시간이 있는 투데이 일정은 투데이와 시간표 두 곳에 함께 보이므로,
+ * 일정 id를 그대로 쓰면 한쪽을 잡을 때 다른 쪽도 같이 잡힌다. 일정 id는 data.task.id로 읽는다
+ */
+export function dragId(from: DragData["from"], taskId: string): string {
+  return `${from}:${taskId}`;
+}
+
 /** 타임블록에 놓았을 때의 길이(분): 이미 시간이 있으면 그 길이 그대로, 없으면 1시간 (PRD 5장) */
 export function blockLength(task: Task): number {
   return task.startTime && task.endTime ? durationMinutes(task.startTime, task.endTime) : NEW_BLOCK_MINUTES;

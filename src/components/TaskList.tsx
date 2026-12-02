@@ -4,7 +4,7 @@ import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
-import { TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
+import { dragId, TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -136,7 +136,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       setDraggingId(null);
       if (!canDrop(event.active.data.current as DragData | undefined)) return;
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
-      setSettlingId(String(event.active.id));
+      setSettlingId((event.active.data.current as DragData).task.id);
       clearTimeout(settleTimer.current);
       settleTimer.current = setTimeout(() => setSettlingId(null), SETTLE_DELAY);
     },
@@ -285,7 +285,7 @@ function CategoryGroup({
  */
 function DraggableTodayRow({ task, children }: { task: Task; children: ReactNode }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
-    id: task.id,
+    id: dragId("today", task.id),
     data: { task, from: "today" } satisfies DragData,
   });
   return (
