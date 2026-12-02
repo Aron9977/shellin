@@ -73,12 +73,19 @@ export function passesFilters(task: Task, status: StatusFilter, category: Catego
  * 체크박스를 누를 때마다 바뀌는 상태 (PRD 5장, 2026-12-01 결정)
  * 미완료 → 진행중 → 완료 → 다시 미완료
  */
-/** 투데이 카테고리 안 순서: 완료한 일정만 아래로. 미완료·진행중은 섞여도 원래 순서 그대로 */
-const STATUS_ORDER: Record<TaskStatus, number> = { not_started: 0, in_progress: 0, completed: 1 };
-export function sortByStatus(tasks: Task[]): Task[] {
+/**
+ * 투데이 카테고리 안 순서 (2026-12-02 결정)
+ *   1. 중요 일정(별)이 맨 위  2. 그 밖의 미완료·진행중  3. 완료한 일정은 맨 아래 (별이 있어도)
+ *   같은 묶음 안에서는 원래 순서 그대로
+ */
+function todayRank(task: Task): number {
+  if (task.status === "completed") return 2;
+  return task.isStarred ? 0 : 1;
+}
+export function sortTodayTasks(tasks: Task[]): Task[] {
   return tasks
     .map((task, index) => ({ task, index }))
-    .sort((a, b) => STATUS_ORDER[a.task.status] - STATUS_ORDER[b.task.status] || a.index - b.index)
+    .sort((a, b) => todayRank(a.task) - todayRank(b.task) || a.index - b.index)
     .map(({ task }) => task);
 }
 

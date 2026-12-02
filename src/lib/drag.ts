@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Task } from "@/data/sample";
 import { durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, toMinutes } from "./schedule";
-import { sortByStatus } from "./tasks";
+import { sortTodayTasks } from "./tasks";
 
 /**
  * 드래그 (PRD 5장 "드래그 규칙"). 드래그는 일정의 값을 채우거나 비우는 동작이다.
@@ -41,7 +41,7 @@ export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: 
     // 인박스 → 투데이: date = 투데이의 날짜, category_id = 놓은 그룹. 놓을 자리(beforeId 앞)에 끼워 넣는다
     // categoryId ""는 기본 그룹 (카테고리 없음)
     const moved: Task = { ...task, date: todayDate, categoryId: drop.categoryId || undefined };
-    const group = sortByStatus(
+    const group = sortTodayTasks(
       others.filter((t) => t.date === todayDate && (t.categoryId ?? "") === drop.categoryId),
     );
     const at = drop.beforeId ? group.findIndex((t) => t.id === drop.beforeId) : -1;

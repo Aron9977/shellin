@@ -6,7 +6,7 @@ import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
 import { TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
-import { sortByStatus } from "@/lib/tasks";
+import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
 import { TextButton } from "./ui/TextButton";
@@ -17,11 +17,11 @@ import { TextButton } from "./ui/TextButton";
  *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
  * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (있을 때만 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
- * 카테고리 안에서 완료한 일정만 아래로 내린다. 미완료·진행중은 자리를 그대로 둔다 (원래 순서).
+ * 카테고리 안에서 중요 일정(별)은 맨 위로, 완료한 일정은 맨 아래로. 그 밖에는 원래 순서 (lib/tasks sortTodayTasks).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
  * 드래그 (PRD 5장): 인박스 일정을 끌어 오면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
  *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
- *   완료 일정 아래에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가, 완료 일정 바로 위로 미끄러져 올라간다.
+ *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
  */
 /** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
 const SETTLE_DELAY = 400;
@@ -79,7 +79,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   // categoryId "" = 기본 (카테고리 없는 일정)
   const itemsOf = (categoryId: string) => {
     const items = tasks.filter((t) => (t.categoryId ?? UNCATEGORIZED) === categoryId);
-    return items.some((t) => t.id === settlingId) ? items : sortByStatus(items);
+    return items.some((t) => t.id === settlingId) ? items : sortTodayTasks(items);
   };
 
   // 놓을 자리: 커서가 어느 그룹의 몇 번째 행 사이에 있는지
