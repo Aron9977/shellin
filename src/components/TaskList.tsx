@@ -14,7 +14,7 @@ import { TextButton } from "./ui/TextButton";
 /**
  * Task List (Figma: Task List, Today Panel 안)
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
- *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
+ *   안쪽 space/md(위아래)·space/2xs(좌우, 4px), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
  * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (비어 있어도 늘 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
  * 카테고리 안에서 중요 일정(별)은 맨 위로, 완료한 일정은 맨 아래로. 그 밖에는 원래 순서 (lib/tasks sortTodayTasks).
@@ -156,7 +156,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const groups: { id: string; name: string; color?: string }[] = [{ id: UNCATEGORIZED, name: "기본" }, ...categories];
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
+    <div ref={rootRef} className="flex flex-col gap-xs px-2xs py-md">
       {groups.map((category) => {
         const items = itemsOf(category.id);
         const slotIndex = slot?.categoryId === category.id ? slot.index : -1;
