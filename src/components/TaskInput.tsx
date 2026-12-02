@@ -25,7 +25,7 @@ import { IconButton } from "./ui/IconButton";
  *   바깥 여백      위아래 space/10, 좌우 space/xs     없음
  *   Field 높이     40 = xs + 입력 24 + xs            76 = sm + 입력 24 + 버튼 32 + xs
  *                                                   글이 길면 줄을 바꿔 입력 높이만큼 아래로 늘어난다 (입력 24 → 48 → …)
- *   입력           위 xs, 왼쪽 + 버튼 다음, 오른쪽 보내기 앞   위 sm, 왼쪽·오른쪽 md (Figma는 위 xs·오른쪽 xs, 2026-12-02 요청으로 바꿈)
+ *   입력           위 xs, 왼쪽 + 버튼 다음, 오른쪽 보내기 앞   위 sm, 왼쪽 md, 오른쪽 sm (Figma는 위 xs·오른쪽 xs, 2026-12-02 요청으로 바꿈)
  *   + (·시계·별)   왼쪽 md, 세로 가운데 (시계·별 숨김)     왼쪽 md, 아래 xs+2xs (간격 space/sm)
  *   보내기         오른쪽·아래 2xs                    오른쪽·아래 xs
  *   공통: 배경 fill/disable, 라운드 24, 그림자 Shadow/Xlarge + 안쪽 그림자
@@ -196,8 +196,8 @@ export function TaskInput({
             "absolute top-xs min-w-0 resize-none overflow-hidden break-words bg-transparent outline-none transition-[left,right,top]",
             MOTION,
             "left-[calc(var(--space-md)+var(--size-icon-md)+var(--space-xs))] right-[calc(var(--space-2xs)+var(--size-control-md)+var(--space-xs))]",
-            // Expanded: 왼쪽·오른쪽 모두 space/md, 위 space/sm (요청으로 Figma xs에서 바꿈)
-            "group-data-[state=expanded]:top-sm group-data-[state=expanded]:left-md group-data-[state=expanded]:right-md",
+            // Expanded: 왼쪽 space/md, 오른쪽 space/sm, 위 space/sm (요청으로 Figma xs에서 바꿈)
+            "group-data-[state=expanded]:top-sm group-data-[state=expanded]:left-md group-data-[state=expanded]:right-sm",
             "typo-body-2-medium text-label-normal",
             "placeholder:typo-body-2-regular placeholder:text-label-assistive",
           )}
