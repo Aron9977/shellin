@@ -103,8 +103,8 @@ export default function Home() {
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
     // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
-    // 인박스에 놓을 수 있는 것: 인박스 일정(순서 바꾸기). 투데이·타임블록 → 인박스는 아직 없음
-    if (!drop || (from === "timeblock" && drop.kind === "today") || (from !== "inbox" && drop.kind === "inbox")) return;
+    // 인박스에 놓을 수 있는 것: 인박스 일정(순서 바꾸기), 투데이 일정(날짜·시간 비움). 타임블록 → 인박스는 아직 없음
+    if (!drop || (from === "timeblock" && drop.kind === "today") || (from === "timeblock" && drop.kind === "inbox")) return;
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
