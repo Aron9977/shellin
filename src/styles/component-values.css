@@ -76,6 +76,8 @@
   );
   /* Solid Button 배경 흐림 (Figma 효과 스타일 iOS/Materials/Chrome) */
   --blur-chrome: 64px;
+  /* Task Item Pressed(드래그 중) 배경 흐림: Figma Background blur 114 → CSS blur는 절반 */
+  --blur-task-item-pressed: 57px;
   /* Segmented Control 글자와 아이콘 사이 (Figma 고정 값) */
 
   /* ── 제품 컴포넌트 (2단계, Figma 고정 값) ───── */
