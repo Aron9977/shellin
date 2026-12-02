@@ -22,6 +22,7 @@ import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
   allCategories,
+  carryOver,
   createInboxTask,
   NEXT_STATUS,
   passesFilters,
@@ -43,7 +44,8 @@ const FOCUS_DURATION = 600;
  * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
  */
 export default function Home() {
-  const [tasks, setTasks] = useState(SAMPLE_TASKS);
+  // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장). 4단계에서 실제 날짜·저장으로 바꾼다
+  const [tasks, setTasks] = useState(() => carryOver(SAMPLE_TASKS, TODAY));
   // 방금 추가한 일정들. 일정마다 FOCUS_DURATION 동안 Focused로 강조하고 흐려지며 사라진다.
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
   const [justAddedIds, setJustAddedIds] = useState<string[]>([]);

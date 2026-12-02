@@ -89,6 +89,23 @@ export function sortTodayTasks(tasks: Task[]): Task[] {
     .map(({ task }) => task);
 }
 
+/**
+ * 진행중 일정 이월 (PRD 5장, 2026-12-02 결정)
+ * 날짜가 지났는데 아직 진행중인 일정은 오늘로 옮기고, 지정한 시간(start_time·end_time)은 비운다. 완료할 때까지 매일 이어진다.
+ * 옮긴 일정은 목록 맨 뒤로 보내서, 투데이 그룹에서
+ *   중요 일정이면 sortTodayTasks에 따라 여전히 맨 위에,
+ *   아니면 완료 일정 바로 위(다른 미완료·진행중 일정 다음)에 온다.
+ */
+export function carryOver(tasks: Task[], today: string): Task[] {
+  const carried = tasks.filter((t) => t.status === "in_progress" && t.date && t.date < today);
+  if (carried.length === 0) return tasks;
+  const ids = new Set(carried.map((t) => t.id));
+  return [
+    ...tasks.filter((t) => !ids.has(t.id)),
+    ...carried.map((t) => ({ ...t, date: today, startTime: undefined, endTime: undefined })),
+  ];
+}
+
 export const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   not_started: "in_progress",
   in_progress: "completed",
