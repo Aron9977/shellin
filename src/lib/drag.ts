@@ -5,14 +5,14 @@ import { sortByStatus } from "./tasks";
 
 /**
  * 드래그 (PRD 5장 "드래그 규칙"). 드래그는 일정의 값을 채우거나 비우는 동작이다.
- * 지금 되는 것: 인박스 → 투데이, 인박스 → 타임블록, 타임블록 → 타임블록(길이 유지)
+ * 지금 되는 것: 인박스 → 투데이, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
  *
  * 놓을 자리(droppable)의 data
  *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 기본 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
  *   타임블록 Day Columns:  { kind: "timeblock", slot } — slot은 포인터 아래 15분 칸 (없으면 놓을 수 없음)
  */
-/** from: 어디서 끌어 왔는지 (인박스 행, 시간표 위 블록) */
-export type DragData = { task: Task; from: "inbox" | "timeblock" };
+/** from: 어디서 끌어 왔는지 (인박스 행, 투데이 행, 시간표 위 블록) */
+export type DragData = { task: Task; from: "inbox" | "today" | "timeblock" };
 
 /** 타임블록에 놓았을 때의 길이(분): 이미 시간이 있으면 그 길이 그대로, 없으면 1시간 (PRD 5장) */
 export function blockLength(task: Task): number {
@@ -50,7 +50,8 @@ export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: 
   }
 
   if (!drop.slot) return tasks;
-  // 인박스 → 타임블록: date = 놓은 열의 날짜, start_time = 놓은 위치(15분 단위), end_time = 시작 + 1시간
+  // 인박스·투데이 → 타임블록: date = 놓은 열의 날짜, start_time = 놓은 위치(15분 단위), end_time = 시작 + 1시간
+  //   (투데이 일정에 이미 시간이 있으면 그 길이를 유지한다)
   // 타임블록 → 타임블록: date, start_time, end_time 이동 (길이는 유지)
   const { date, start } = drop.slot;
   const moved: Task = { ...task, date, startTime: start, endTime: fromMinutes(toMinutes(start) + blockLength(task)) };

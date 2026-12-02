@@ -1,6 +1,6 @@
 "use client";
 
-import { useDndMonitor, useDroppable } from "@dnd-kit/core";
+import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
@@ -169,7 +169,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
             }}
             className="relative"
           >
-            <TodayRow>
+            <DraggableTodayRow task={task}>
               <TaskItem
                 type="today"
                 status={task.status}
@@ -180,7 +180,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                 onStatusClick={() => onStatusClick?.(task.id)}
                 onFavoriteToggle={() => onToggleStar?.(task.id)}
               />
-            </TodayRow>
+            </DraggableTodayRow>
           </div>
         ));
         if (slotIndex >= 0) rows.splice(slotIndex, 0, dropSlot);
@@ -248,5 +248,22 @@ function CategoryGroup({
     >
       {children}
     </section>
+  );
+}
+
+/**
+ * 투데이 행 하나를 끌 수 있게 한다 (PRD 5장: 투데이 → 타임블록).
+ * 끄는 동안 손에는 Task Item Today Pressed(Home의 DragOverlay), 원래 자리는 Today Row Empty로 비워 둔다.
+ * 4px 움직여야 드래그가 시작돼 체크박스·별은 그대로 누를 수 있다.
+ */
+function DraggableTodayRow({ task, children }: { task: Task; children: ReactNode }) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: task.id,
+    data: { task, from: "today" } satisfies DragData,
+  });
+  return (
+    <div ref={setNodeRef} {...attributes} {...listeners} className="cursor-grab touch-none outline-none">
+      {isDragging ? <TodayRow variant="empty" /> : <TodayRow>{children}</TodayRow>}
+    </div>
   );
 }

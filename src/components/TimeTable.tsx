@@ -155,18 +155,22 @@ export function TimeTable({
     return () => observer.disconnect();
   }, [measure]);
 
-  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 놓일 블록 자리를 보여 주고,
+  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 손에 든 블록이 놓일 15분 칸에 딱 맞춰 붙어 움직인다(한 겹).
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
-  //   기준은 마우스 커서: 커서가 있는 15분 칸이 블록의 시작이 되고, 그 칸이 든 Time Cell이 Guide로 보인다
-  //   길이: 인박스 일정은 1시간, 시간표 블록은 원래 길이. 미리보기 블록은 그리지 않는다 (손에 든 일정과 겹쳐 보여서)
+  //   시간표 블록: 잡은 곳을 유지한 채 15분 단위로 움직인다 (가운데를 잡고 15분 내리면 15분만 내려간다)
+  //   인박스·투데이 일정: 커서가 있는 15분 칸이 블록의 시작
+  //   놓일 자리는 블록 크기 그대로(시작 시각부터 길이만큼) Time Cell Guide와 같은 진한 테두리로 보인다
+  //   길이: 인박스·투데이 일정은 1시간(시간이 있으면 그 길이), 시간표 블록은 원래 길이
   const columnsRef = useRef<HTMLDivElement | null>(null);
+  const blockRefs = useRef(new Map<string, HTMLElement>());
+  const grabMinutes = useRef(0);
   const [drop, setDrop] = useState<(TimeSlot & DragData) | null>(null);
   const { setNodeRef: setDropRef, isOver } = useDroppable({
     id: TIMEBLOCK_DROP_ID,
     data: { kind: "timeblock", slot: drop && { date: drop.date, start: drop.start } } satisfies DropData,
   });
   const pointer = usePointerPosition();
-  const slotAt = (event: DragMoveEvent): TimeSlot | null => {
+  const slotAt = (event: DragMoveEvent) => {
     const el = columnsRef.current;
     if (!el || event.over?.id !== TIMEBLOCK_DROP_ID) return null;
     const rect = el.getBoundingClientRect();
@@ -175,17 +179,32 @@ export function TimeTable({
     const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
     const task = (event.active.data.current as DragData | undefined)?.task;
     const length = task ? blockLength(task) : NEW_BLOCK_MINUTES;
-    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60;
+    const cursor = GRID_START + (y / rect.height) * GRID_ROWS * 60;
+    const top = cursor - grabMinutes.current;
+    const snapped = grabMinutes.current ? Math.round(top / SLOT_MINUTES) : Math.floor(top / SLOT_MINUTES);
     const last = GRID_START + GRID_ROWS * 60 - length;
-    const start = Math.min(last, Math.max(GRID_START, Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+    const start = Math.min(last, Math.max(GRID_START, snapped * SLOT_MINUTES));
     return { date: dates[col], start: fromMinutes(start) };
   };
   useDndMonitor({
+    onDragStart(event) {
+      // 시간표 블록은 잡은 곳(블록 윗변에서 몇 분 아래)을 기억한다
+      const data = event.active.data.current as DragData | undefined;
+      const block = data?.from === "timeblock" ? blockRefs.current.get(String(event.active.id)) : undefined;
+      const grid = columnsRef.current?.getBoundingClientRect();
+      const from = event.activatorEvent as PointerEvent | null;
+      grabMinutes.current =
+        block && grid && from ? ((from.clientY - block.getBoundingClientRect().top) / grid.height) * GRID_ROWS * 60 : 0;
+    },
     onDragMove(event) {
       const slot = slotAt(event);
       const data = event.active.data.current as DragData | undefined;
       setDrop((prev) =>
-        !slot || !data ? null : prev && prev.date === slot.date && prev.start === slot.start ? prev : { ...slot, ...data },
+        !slot || !data
+          ? null
+          : prev && prev.date === slot.date && prev.start === slot.start
+            ? prev
+            : { ...slot, ...data },
       );
     },
     onDragEnd: () => setDrop(null),
@@ -193,7 +212,6 @@ export function TimeTable({
   });
   const preview = isOver ? drop : null;
   const previewCol = preview ? dates.indexOf(preview.date) : -1;
-  const previewRow = preview ? Math.floor((gridMinutes(preview.start) - GRID_START) / 60) : -1;
 
   return (
     <section
@@ -308,12 +326,11 @@ export function TimeTable({
               }}
               className="relative grid flex-1 grid-cols-7 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border"
             >
-              {dates.map((date, c) => (
+              {dates.map((date) => (
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: GRID_ROWS }, (_, r) => (
                     // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
-                    // 드래그 중 놓을 칸은 Guide (진한 테두리 + 15분 구분선)
-                    <TimeCell key={r} edges="end" interactive state={c === previewCol && r === previewRow ? "guide" : "default"} />
+                    <TimeCell key={r} edges="end" interactive />
                   ))}
                 </div>
               ))}
@@ -332,9 +349,39 @@ export function TimeTable({
                     start={start}
                     length={length}
                     onResize={(end) => onResizeTask?.(task.id, end)}
+                    blockRef={(el) => {
+                      if (el) blockRefs.current.set(task.id, el);
+                      else blockRefs.current.delete(task.id);
+                    }}
                   />
                 );
               })}
+
+              {/* 손에 든 블록: 시간표 위에서는 놓일 15분 칸에 붙어 움직인다 (Task Item Timeblock Pressed).
+                  이때 Home의 DragOverlay는 숨는다 (두 겹으로 보이지 않게).
+                  놓일 자리 테두리: 블록 크기 그대로, Time Cell Guide와 같은 진한 선(line/strong) */}
+              {preview && previewCol >= 0 && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute z-10 border-[length:var(--size-timecell-border)] border-solid border-line-strong"
+                  style={{
+                    left: `calc(100% / 7 * ${previewCol})`,
+                    width: "calc(100% / 7)",
+                    top: hours(gridMinutes(preview.start) - GRID_START),
+                    height: hours(blockLength(preview.task)),
+                  }}
+                >
+                  <TaskItem
+                    type="timeblock"
+                    interaction="pressed"
+                    status={preview.task.status}
+                    title={preview.task.title}
+                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + blockLength(preview.task))}`}
+                    favorite={preview.task.isStarred}
+                    color={colorOf(preview.task.categoryId)}
+                  />
+                </div>
+              )}
 
               {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary 1.3px, 왼쪽 끝 채워진 점) */}
               <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - GRID_START) }}>
@@ -403,6 +450,7 @@ function DraggableBlock({
   start,
   length,
   onResize,
+  blockRef,
 }: {
   task: Task;
   color?: string;
@@ -411,6 +459,7 @@ function DraggableBlock({
   start: number;
   length: number;
   onResize: (endTime: string) => void;
+  blockRef: (el: HTMLElement | null) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: task.id,
@@ -448,7 +497,10 @@ function DraggableBlock({
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(el) => {
+        setNodeRef(el);
+        blockRef(el);
+      }}
       {...attributes}
       {...listeners}
       className={cn("absolute cursor-grab touch-none outline-none", isDragging && "invisible", resizing !== null && "z-10")}
