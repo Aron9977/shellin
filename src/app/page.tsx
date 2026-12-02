@@ -17,7 +17,7 @@ import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
-import { applyDrop, TIMEBLOCK_DROP_ID, type DragData, type DropData } from "@/lib/drag";
+import { applyDrop, type DragData, type DropData } from "@/lib/drag";
 import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
@@ -94,15 +94,12 @@ export default function Home() {
   // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
   const [dragging, setDragging] = useState<DragData | null>(null);
-  // 시간표 위에서는 Time Table이 손에 든 블록을 15분 칸에 붙여 그리므로, 커서를 따라가는 모양(DragOverlay)은 숨긴다
-  const [overTimetable, setOverTimetable] = useState(false);
   const handleDragStart = (event: DragStartEvent) =>
     setDragging((event.active.data.current as DragData | undefined) ?? null);
   const draggingCategory = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
   const draggingColor = draggingCategory && `var(--${draggingCategory.color})`;
   const handleDragEnd = (event: DragEndEvent) => {
     setDragging(null);
-    setOverTimetable(false);
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
     // 투데이에 놓을 수 있는 것은 인박스 일정뿐이다 (타임블록 → 투데이, 투데이 안에서 순서 바꾸기는 아직 없음)
@@ -126,11 +123,7 @@ export default function Home() {
       }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onDragOver={(event) => setOverTimetable(event.over?.id === TIMEBLOCK_DROP_ID)}
-      onDragCancel={() => {
-        setDragging(null);
-        setOverTimetable(false);
-      }}
+      onDragCancel={() => setDragging(null)}
     >
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
@@ -177,7 +170,7 @@ export default function Home() {
         onResizeTask={(id, endTime) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, endTime } : t)))}
       />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
-      <DragOverlay dropAnimation={null} className={overTimetable ? "invisible" : undefined}>
+      <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (
           <TaskItem
             type="inbox"

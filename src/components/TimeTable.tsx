@@ -155,12 +155,14 @@ export function TimeTable({
     return () => observer.disconnect();
   }, [measure]);
 
-  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 손에 든 블록이 놓일 15분 칸에 딱 맞춰 붙어 움직인다(한 겹).
+  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 놓일 자리(15분 단위)가 블록 크기의 테두리로 보인다.
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
-  //   시간표 블록: 잡은 곳을 유지한 채 15분 단위로 움직인다 (가운데를 잡고 15분 내리면 15분만 내려간다)
+  //   시간표 블록: 잡은 곳을 유지한 채 15분 단위로 정한다 (가운데를 잡고 15분 내리면 15분만 내려간다)
   //   인박스·투데이 일정: 커서가 있는 15분 칸이 블록의 시작
   //   놓일 자리는 블록 크기 그대로(시작 시각부터 길이만큼) Time Cell Guide와 같은 진한 테두리로 보인다
   //   길이: 인박스·투데이 일정은 1시간(시간이 있으면 그 길이), 시간표 블록은 원래 길이
+  // 길이를 조절 중인 블록의 열. 그 날짜 열만 1시간 칸을 15분씩 4칸으로 나눠 보여 준다
+  const [resizingCol, setResizingCol] = useState<number | null>(null);
   const columnsRef = useRef<HTMLDivElement | null>(null);
   const blockRefs = useRef(new Map<string, HTMLElement>());
   const grabMinutes = useRef(0);
@@ -335,6 +337,26 @@ export function TimeTable({
                 </div>
               ))}
 
+              {/* 길이 조절 중: 그 날짜 열만 15분 구분선 (Time Cell Guide의 Quarter Slot 선과 같은 모양) */}
+              {resizingCol !== null && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 flex flex-col"
+                  style={{ left: `calc(100% / 7 * ${resizingCol})`, width: "calc(100% / 7)" }}
+                >
+                  {Array.from({ length: GRID_ROWS * 4 }, (_, q) => (
+                    <div
+                      key={q}
+                      className={cn(
+                        "min-h-0 w-full flex-1",
+                        q % 4 !== 3 &&
+                          "border-b-[length:var(--size-timecell-guide)] border-solid border-line-alternative opacity-[var(--opacity-35)]",
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
+
               {/* Timeblocks */}
               {blocks.map((task) => {
                 const col = dates.indexOf(task.date!);
@@ -349,6 +371,7 @@ export function TimeTable({
                     start={start}
                     length={length}
                     onResize={(end) => onResizeTask?.(task.id, end)}
+                    onResizingChange={(on) => setResizingCol(on ? col : null)}
                     blockRef={(el) => {
                       if (el) blockRefs.current.set(task.id, el);
                       else blockRefs.current.delete(task.id);
@@ -357,13 +380,12 @@ export function TimeTable({
                 );
               })}
 
-              {/* 손에 든 블록: 시간표 위에서는 놓일 15분 칸에 붙어 움직인다 (Task Item Timeblock Pressed).
-                  이때 Home의 DragOverlay는 숨는다 (두 겹으로 보이지 않게).
-                  놓일 자리 테두리: 블록 크기 그대로, Time Cell Guide와 같은 진한 선(line/strong) */}
+              {/* 놓일 자리: 블록 크기 그대로(시작 시각부터 길이만큼) Time Cell Guide 모양.
+                  진한 테두리(line/strong) + 15분마다 구분선(line/alternative 35%). 손에 든 블록은 커서를 자유롭게 따라간다 */}
               {preview && previewCol >= 0 && (
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute z-10 border-[length:var(--size-timecell-border)] border-solid border-line-strong"
+                  className="pointer-events-none absolute flex flex-col border-[length:var(--size-timecell-border)] border-solid border-line-strong"
                   style={{
                     left: `calc(100% / 7 * ${previewCol})`,
                     width: "calc(100% / 7)",
@@ -371,15 +393,16 @@ export function TimeTable({
                     height: hours(blockLength(preview.task)),
                   }}
                 >
-                  <TaskItem
-                    type="timeblock"
-                    interaction="pressed"
-                    status={preview.task.status}
-                    title={preview.task.title}
-                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + blockLength(preview.task))}`}
-                    favorite={preview.task.isStarred}
-                    color={colorOf(preview.task.categoryId)}
-                  />
+                  {Array.from({ length: blockLength(preview.task) / SLOT_MINUTES }, (_, q) => (
+                    <div
+                      key={q}
+                      className={cn(
+                        "min-h-0 w-full flex-1",
+                        q < blockLength(preview.task) / SLOT_MINUTES - 1 &&
+                          "border-b-[length:var(--size-timecell-guide)] border-solid border-line-alternative opacity-[var(--opacity-35)]",
+                      )}
+                    />
+                  ))}
                 </div>
               )}
 
@@ -450,6 +473,7 @@ function DraggableBlock({
   start,
   length,
   onResize,
+  onResizingChange,
   blockRef,
 }: {
   task: Task;
@@ -459,6 +483,8 @@ function DraggableBlock({
   start: number;
   length: number;
   onResize: (endTime: string) => void;
+  /** 길이 조절을 시작하고 끝낼 때 (Time Table이 그 열에 15분 구분선을 보여 준다) */
+  onResizingChange: (resizing: boolean) => void;
   blockRef: (el: HTMLElement | null) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
@@ -475,24 +501,35 @@ function DraggableBlock({
     // 블록 끌기(dnd-kit)로 넘어가지 않게 한다
     event.stopPropagation();
     event.preventDefault();
-    const hourPx = parseFloat(getComputedStyle(event.currentTarget).getPropertyValue("--layout-hour-height")) || 1;
+    const handle = event.currentTarget;
+    // 포인터를 손잡이에 붙잡아 둔다: 블록이 15분씩 늘어나는 사이 커서가 블록 밖으로 나갔다 들어오며
+    // 호버 표시·커서 모양이 켜졌다 꺼졌다 하는(깜박임) 것을 막는다
+    handle.setPointerCapture(event.pointerId);
+    const hourPx = parseFloat(getComputedStyle(handle).getPropertyValue("--layout-hour-height")) || 1;
     const fromY = event.clientY;
     const max = GRID_START + GRID_ROWS * 60 - start;
     let next = length;
     const move = (e: PointerEvent) => {
       const minutes = length + ((e.clientY - fromY) / hourPx) * 60;
-      next = Math.min(max, Math.max(SLOT_MINUTES, Math.round(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+      const snapped = Math.min(max, Math.max(SLOT_MINUTES, Math.round(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+      if (snapped === next) return;
+      next = snapped;
       setResizing(next);
     };
     const up = () => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", up);
-      setResizing(null);
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      // 저장과 조절 끝을 한 번에 그려, 놓는 순간 원래 길이로 한 번 돌아갔다 바뀌지 않게
       if (next !== length) onResize(fromMinutes(start + next));
+      setResizing(null);
+      onResizingChange(false);
     };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", up);
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
     setResizing(length);
+    onResizingChange(true);
   };
 
   return (
