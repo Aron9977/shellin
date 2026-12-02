@@ -217,7 +217,8 @@ function TimeblockItem({
           ref={titleRef}
           className={cn(
             "w-full shrink-0 overflow-clip break-words text-ellipsis typo-caption-1-tabular-regular [display:-webkit-box] [-webkit-box-orient:vertical]",
-            completed ? "text-label-alternative" : "text-label-normal",
+            // 완료한 일정은 투데이처럼 제목에 취소선
+            completed ? "text-label-alternative line-through" : "text-label-normal",
           )}
           style={{ WebkitLineClamp: titleLines }}
         >
