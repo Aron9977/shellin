@@ -131,7 +131,7 @@ export const pointerInside: CollisionDetection = ({ droppableContainers }) => {
 };
 
 /**
- * 복사 드래그 (2026-12-02 결정): 투두리스트 일정을 Windows Alt / Mac Option을 누른 채 끌어 놓으면,
+ * 복사 드래그 (2026-12-02 결정): 투두리스트·타임블록 일정을 Windows Alt / Mac Option을 누른 채 끌어 놓으면,
  * 옮기지 않고 복사한다. 예) 같은 일을 시간표 여러 칸에 놓기. 놓는 순간 키를 누르고 있는지로 정한다
  */
 let copyHeld = false;

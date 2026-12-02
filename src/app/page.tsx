@@ -107,8 +107,8 @@ export default function Home() {
     if (!drop || (from === "timeblock" && drop.kind === "today")) return;
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
-    // 투두리스트 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
-    const copy = from === "today" && isCopyHeld();
+    // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
+    const copy = (from === "today" || from === "timeblock") && isCopyHeld();
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate, copy));
   };
 
