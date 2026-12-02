@@ -3,9 +3,7 @@
 import {
   DndContext,
   DragOverlay,
-  MeasuringStrategy,
   PointerSensor,
-  pointerWithin,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -17,7 +15,7 @@ import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
-import { applyDrop, type DragData, type DropData } from "@/lib/drag";
+import { applyDrop, pointerInside, type DragData, type DropData } from "@/lib/drag";
 import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
@@ -58,7 +56,7 @@ export default function Home() {
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
   // 타임블록이 보여 주는 기간: 시작일 + TIMELINE_DAYS일. 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음 주)
-  // 기본: 투데이 날짜를 바꾸면 타임블록도 그 날짜가 든 주로 따라간다
+  // 미니 캘린더로 날짜를 고르면 타임블록도 그 날짜가 든 주로 따라간다. 투데이 헤더의 이전·다음·오늘은 투데이만 옮긴다
   const [timelineStart, setTimelineStart] = useState(() => weekStartOf(TODAY));
   const setSelectedDate = (next: string | ((date: string) => string)) => {
     const date = typeof next === "function" ? next(selectedDate) : next;
@@ -105,7 +103,8 @@ export default function Home() {
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
     // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
-    if (!drop || (from === "timeblock" && drop.kind === "today")) return;
+    // 인박스에 놓을 수 있는 것: 인박스 일정(순서 바꾸기). 투데이·타임블록 → 인박스는 아직 없음
+    if (!drop || (from === "timeblock" && drop.kind === "today") || (from !== "inbox" && drop.kind === "inbox")) return;
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
@@ -115,9 +114,8 @@ export default function Home() {
     <DndContext
       id="home"
       sensors={sensors}
-      collisionDetection={pointerWithin}
-      // 놓을 자리가 펼쳐지며 그룹 크기가 바뀌므로 끄는 동안 계속 다시 잰다
-      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+      // 놓을 자리: 실제 커서가 들어 있는 자리를 지금 화면 위치로 잰다 (lib/drag pointerInside)
+      collisionDetection={pointerInside}
       // 끌면서 가장자리에 가면 패널 안(타임블록·목록)만 세로로 스크롤한다.
       // 페이지 전체가 밀리면 놓으려던 그룹·날짜가 포인터 밑에서 빠져나가 버린다
       autoScroll={{
@@ -153,9 +151,10 @@ export default function Home() {
         today={TODAY}
         categories={visibleCategories}
         tasks={dayTasks}
-        onPrev={() => setSelectedDate((d) => addDays(d, -1))}
-        onNext={() => setSelectedDate((d) => addDays(d, 1))}
-        onToday={() => setSelectedDate(TODAY)}
+        // 투데이 헤더(이전·다음·오늘)는 투데이 날짜만 옮긴다. 타임블록이 보는 주는 그대로 둔다 (2026-12-02 결정)
+        onPrev={() => setDate((d) => addDays(d, -1))}
+        onNext={() => setDate((d) => addDays(d, 1))}
+        onToday={() => setDate(TODAY)}
         onStatusClick={cycleStatus}
         onToggleStar={toggleStar}
       />

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
-import { useDraggable } from "@dnd-kit/core";
+import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
-import { dragId, type DragData } from "@/lib/drag";
+import { dragId, INBOX_DROP_ID, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
+import { useFlip } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -152,6 +153,64 @@ export function Gnb({
   const [draftStarred, setDraftStarred] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+
+  // 인박스 안에서 순서 바꾸기 (투데이 목록과 같은 방식): 행을 들면 그 자리에 놓을 자리(Inbox Row Empty, 회색 칸)가 생기고,
+  // 커서를 따라 옮겨 다니며 다른 행은 미끄러져 비켜 준다. 놓으면 그 자리에 들어간다
+  const rowRefs = useRef(new Map<string, HTMLElement>());
+  const lastTops = useFlip(listRef, rowRefs);
+  const pointer = usePointerPosition();
+  const slotRef = useRef<HTMLLIElement | null>(null);
+  const [slot, setSlot] = useState<number | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  // 놓을 자리를 셀 때 쓰는 행: 빠지는 중인 행과 들고 있는 행은 뺀다
+  const slottable = rows.list.filter((row) => row.state !== "leave" && row.task.id !== draggingId).map((row) => row.task);
+  const slotAt = (): number => {
+    const y = pointer.current.y;
+    const slotHeight = slot !== null ? (slotRef.current?.offsetHeight ?? 0) : 0;
+    for (let i = 0; i < slottable.length; i++) {
+      const row = rowRefs.current.get(slottable[i].id);
+      if (!row) continue;
+      // 움직이는 중인 transform과 놓을 자리 높이를 빼고, 자리가 없을 때의 위치로 비교한다
+      const rect = row.getBoundingClientRect();
+      const moving = new DOMMatrixReadOnly(getComputedStyle(row).transform).m42;
+      const shift = slot !== null && i >= slot ? slotHeight : 0;
+      if (y < rect.top - moving - shift + rect.height / 2) return i;
+    }
+    return slottable.length;
+  };
+  const { setNodeRef: setListDropRef } = useDroppable({
+    id: INBOX_DROP_ID,
+    data: { kind: "inbox", beforeId: slot !== null ? (slottable[slot]?.id ?? null) : null } satisfies DropData,
+  });
+  useDndMonitor({
+    onDragStart(event) {
+      const data = event.active.data.current as DragData | undefined;
+      if (data?.from !== "inbox") return;
+      setDraggingId(data.task.id);
+      const index = rows.list.filter((row) => row.state !== "leave").findIndex((row) => row.task.id === data.task.id);
+      setSlot(Math.max(0, index));
+    },
+    onDragMove(event) {
+      const data = event.active.data.current as DragData | undefined;
+      if (data?.from !== "inbox" || event.over?.id !== INBOX_DROP_ID) return setSlot(null);
+      const index = slotAt();
+      setSlot((prev) => (prev === index ? prev : index));
+    },
+    onDragEnd(event) {
+      const data = event.active.data.current as DragData | undefined;
+      // 놓은 일정은 놓을 자리가 있던 곳에서 시작한 것으로 기록한다 (원래 자리에서 날아오지 않게)
+      if (data && event.over?.id === INBOX_DROP_ID) {
+        const slotTop = lastTops.current.get("drop-slot");
+        if (slotTop !== undefined) lastTops.current.set(data.task.id, slotTop);
+      }
+      setSlot(null);
+      setDraggingId(null);
+    },
+    onDragCancel: () => {
+      setSlot(null);
+      setDraggingId(null);
+    },
+  });
   // 목록 스크롤: 보이는 비율, 위치, 맨 위·맨 아래 도착 여부
   const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0, fade: 0 });
   // 스크롤하는 동안만 true
@@ -415,21 +474,28 @@ export function Gnb({
             {/* Inbox List: 왼쪽 space/xs, 오른쪽 space/2xs (Figma Scrolled=False).
                 아래는 페이드(64)만큼 여백을 둬 맨 아래까지 내리면 마지막 일정이 가려지지 않는다 */}
             <ul
-              ref={listRef}
+              ref={(el) => {
+                listRef.current = el;
+                setListDropRef(el);
+              }}
               onScroll={handleScroll}
               className="flex h-full flex-col overflow-y-auto pt-xs pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
-              {rows.list.map(({ task, state }) => (
+              {(() => {
+                const items = rows.list.map(({ task, state }) => (
                 <li
                   key={task.id}
+                  ref={(el) => {
+                    if (el) rowRefs.current.set(task.id, el);
+                    else rowRefs.current.delete(task.id);
+                  }}
                   aria-hidden={state === "leave" || undefined}
-                  className={
-                    state === "enter"
-                      ? "grid animate-inbox-filter motion-reduce:animate-none"
-                      : state === "leave"
-                        ? "pointer-events-none grid animate-inbox-filter-out"
-                        : undefined
-                  }
+                  className={cn(
+                    state === "enter" && "grid animate-inbox-filter motion-reduce:animate-none",
+                    state === "leave" && "pointer-events-none grid animate-inbox-filter-out",
+                    // 들고 있는 행은 제자리에서 높이 0으로 숨긴다 (지우면 손에 든 모양의 위치·크기를 잴 수 없다)
+                    task.id === draggingId && "invisible h-0 overflow-hidden",
+                  )}
                 >
                   {/* 들어오고 빠질 때 행 높이가 펼쳐지고 접히도록, 그동안만 안을 자른다 */}
                   <div className={state === "stay" ? undefined : "min-h-0 overflow-clip"}>
@@ -444,7 +510,30 @@ export function Gnb({
                   </DraggableInboxRow>
                   </div>
                 </li>
-              ))}
+                ));
+                if (slot !== null) {
+                  // 놓을 자리: 펼쳐지며 나타나고, 커서를 따라 옮길 때는 다른 행처럼 미끄러진다
+                  const before = slottable[slot]?.id;
+                  const at = before ? items.findIndex((item) => item.key === before) : items.length;
+                  items.splice(at < 0 ? items.length : at, 0,
+                    <li
+                      key="drop-slot"
+                      ref={(el) => {
+                        slotRef.current = el;
+                        if (el) rowRefs.current.set("drop-slot", el);
+                        else rowRefs.current.delete("drop-slot");
+                      }}
+                      className="grid animate-inbox-filter motion-reduce:animate-none"
+                    >
+                      <div className="min-h-0 overflow-clip">
+                        {/* 놓을 자리: + 아이콘 없이 회색 칸만 (Inbox Row Empty) */}
+                        <InboxRow variant="empty" />
+                      </div>
+                    </li>,
+                  );
+                }
+                return items;
+              })()}
             </ul>
             {/* Input Area > Background (Figma 166:73343): 목록 아래 64px 페이드. 입력창 뒤에 늘 깔린다.
                 흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
@@ -494,7 +583,7 @@ type FilterRow = { task: Task; state: "stay" | "enter" | "leave" };
  */
 /**
  * 인박스 행 하나를 끌 수 있게 한다 (PRD 5장: 행을 끌어 투데이나 타임블록에 놓는다).
- * 끄는 동안 손에는 Task Item Pressed가 들리고(Home의 DragOverlay), 원래 자리는 Inbox Row Empty로 비워 둔다.
+ * 끄는 동안 손에는 Task Item Pressed가 들리고(Home의 DragOverlay), 원래 자리는 목록이 접어 두고 놓을 자리(회색 칸)를 보여 준다.
  */
 function DraggableInboxRow({
   task,
@@ -507,14 +596,14 @@ function DraggableInboxRow({
   disabled?: boolean;
   children: ReactNode;
 }) {
-  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+  const { setNodeRef, attributes, listeners } = useDraggable({
     id: dragId("inbox", task.id),
     data: { task, from: "inbox" } satisfies DragData,
     disabled,
   });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} className="cursor-grab touch-none outline-none">
-      {isDragging ? <InboxRow variant="empty" /> : <InboxRow variant={focused ? "focused" : "default"}>{children}</InboxRow>}
+      <InboxRow variant={focused ? "focused" : "default"}>{children}</InboxRow>
     </div>
   );
 }

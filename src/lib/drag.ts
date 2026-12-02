@@ -1,3 +1,4 @@
+import type { CollisionDetection } from "@dnd-kit/core";
 import { useEffect, useRef } from "react";
 import type { Task } from "@/data/sample";
 import { durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, toMinutes } from "./schedule";
@@ -5,7 +6,7 @@ import { sortTodayTasks } from "./tasks";
 
 /**
  * 드래그 (PRD 5장 "드래그 규칙"). 드래그는 일정의 값을 채우거나 비우는 동작이다.
- * 지금 되는 것: 인박스 → 투데이, 투데이 안에서 순서·카테고리 바꾸기, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
+ * 지금 되는 것: 인박스 안에서 순서 바꾸기, 인박스 → 투데이, 투데이 안에서 순서·카테고리 바꾸기, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
  *
  * 놓을 자리(droppable)의 data
  *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 기본 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
@@ -30,9 +31,11 @@ export function blockLength(task: Task): number {
 export type TimeSlot = { date: string; start: string };
 
 export type DropData =
+  | { kind: "inbox"; beforeId: string | null }
   | { kind: "today"; categoryId: string; beforeId: string | null }
   | { kind: "timeblock"; slot: TimeSlot | null };
 
+export const INBOX_DROP_ID = "inbox-list";
 export const TODAY_DROP_PREFIX = "today-group:";
 export const TIMEBLOCK_DROP_ID = "time-table";
 
@@ -44,6 +47,14 @@ export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: 
   const task = tasks.find((t) => t.id === id);
   if (!task) return tasks;
   const others = tasks.filter((t) => t.id !== id);
+
+  if (drop.kind === "inbox") {
+    // 인박스 안에서 순서 바꾸기: 놓을 자리(beforeId 앞)에 끼워 넣는다. 인박스 순서 = 목록에서 날짜 없는 일정의 순서
+    const before = drop.beforeId ? others.findIndex((t) => t.id === drop.beforeId) : -1;
+    const lastInbox = others.reduce((at, t, i) => (t.date ? at : i), -1);
+    const at = before >= 0 ? before : lastInbox + 1;
+    return [...others.slice(0, at), task, ...others.slice(at)];
+  }
 
   if (drop.kind === "today") {
     // 인박스 → 투데이, 투데이 안: date = 투데이의 날짜, category_id = 놓은 그룹. 놓을 자리(beforeId 앞)에 끼워 넣는다.
@@ -80,3 +91,33 @@ export function usePointerPosition() {
   }, []);
   return pointer;
 }
+
+/** 마지막 포인터 위치 (화면 좌표). 드래그 중 어느 자리 위에 있는지 판단할 때 쓴다 */
+const lastPointer = { x: 0, y: 0 };
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      lastPointer.x = event.clientX;
+      lastPointer.y = event.clientY;
+    },
+    { capture: true, passive: true },
+  );
+}
+
+/**
+ * 놓을 자리 판단 (DndContext collisionDetection).
+ * 실제 커서 위치가 들어 있는 놓을 자리를 지금 화면 위치로 잰다. 여러 개면 가장 작은(안쪽) 자리.
+ * dnd-kit 기본(pointerWithin)은 스스로 계산한 포인터와 미리 잰 위치를 써서, 스크롤되는 인박스 목록 안에서
+ * 커서가 목록 위에 있는데도 "아무 데도 아님"으로 판단하는 일이 있었다.
+ */
+export const pointerInside: CollisionDetection = ({ droppableContainers }) => {
+  const { x, y } = lastPointer;
+  return droppableContainers
+    .flatMap((container) => {
+      const rect = container.node.current?.getBoundingClientRect();
+      if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return [];
+      return [{ id: container.id, data: { droppableContainer: container, value: rect.width * rect.height } }];
+    })
+    .sort((a, b) => a.data.value - b.data.value);
+};

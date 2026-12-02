@@ -186,7 +186,8 @@ export function TodayPanel({
 
       <div className="relative min-h-0 flex-1">
         <div ref={listRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
-          <TaskList categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
+          {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
+          <TaskList key={date} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
         </div>
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
         {scroll.percent < 100 && (

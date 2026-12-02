@@ -1,11 +1,11 @@
 "use client";
 
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
 import { dragId, TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
-import { cssDuration } from "@/lib/motion";
+import { useFlip } from "@/lib/flip";
 import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
@@ -16,10 +16,10 @@ import { TextButton } from "./ui/TextButton";
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
  *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
- * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (있을 때만 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
+ * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (비어 있어도 늘 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
  * 카테고리 안에서 중요 일정(별)은 맨 위로, 완료한 일정은 맨 아래로. 그 밖에는 원래 순서 (lib/tasks sortTodayTasks).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
- * 드래그 (PRD 5장): 인박스 일정이나 투데이 일정을 끌면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
+ * 드래그 (PRD 5장): 인박스 일정이나 투데이 일정을 끌면 커서가 있는 행 사이에 놓을 자리(Today Row Empty, 회색 칸)가 펼쳐지며 생기고,
  *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
  *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
  */
@@ -45,32 +45,8 @@ type TaskListProps = {
 export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const rowRefs = useRef(new Map<string, HTMLElement>());
-  const lastTops = useRef(new Map<string, number>());
-
-  // 그릴 때마다 각 행의 위치(목록 기준, 스크롤과 무관)를 재서, 바뀐 행은 옛 자리에서 새 자리로 움직인다 (FLIP)
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const rootTop = root.getBoundingClientRect().top;
-    const styles = getComputedStyle(document.documentElement);
-    const duration = cssDuration("--duration-today-reorder");
-    const easing = styles.getPropertyValue("--ease-today-reorder").trim() || "ease-out";
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const next = new Map<string, number>();
-    rowRefs.current.forEach((el, id) => {
-      // 움직이는 중인 행은 지금 transform을 빼고 레이아웃 위치로 기록한다 (안 그러면 멈춰 있던 행까지 조금씩 다시 움직인다)
-      const moving = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
-      const top = el.getBoundingClientRect().top - rootTop - moving;
-      next.set(id, top);
-      const before = lastTops.current.get(id);
-      if (!reduce && before !== undefined && Math.abs(before - top) > 0.5) {
-        // 움직이던 중이면 지금 보이는 자리에서 이어서 움직인다
-        el.getAnimations().forEach((a) => !(a instanceof CSSAnimation) && a.cancel());
-        el.animate([{ transform: `translateY(${before - top + moving}px)` }, { transform: "none" }], { duration, easing });
-      }
-    });
-    lastTops.current = next;
-  });
+  // 순서가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (FLIP)
+  const lastTops = useFlip(rootRef, rowRefs);
 
   // 방금 놓은 일정: SETTLE_DELAY 동안은 정렬하지 않고 놓은 자리에 둔다
   const [settlingId, setSettlingId] = useState<string | null>(null);
@@ -164,18 +140,15 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       className="grid animate-inbox-filter motion-reduce:animate-none"
     >
       <div className="min-h-0 overflow-clip">
-        <TodayRow variant="focused" />
+        {/* 놓을 자리: + 아이콘 없이 회색 칸만 (Today Row Empty) */}
+        <TodayRow variant="empty" />
       </div>
     </div>
   );
 
-  // 기본: 카테고리 없는 일정(인박스에서 타임블록으로 바로 옮긴 일정 등)이 있을 때만 맨 위에 보인다
-  const groups: { id: string; name: string; color?: string }[] = [
-    ...(allItemsOf(UNCATEGORIZED).length > 0 || slot?.categoryId === UNCATEGORIZED
-      ? [{ id: UNCATEGORIZED, name: "기본" }]
-      : []),
-    ...categories,
-  ];
+  // 기본: 카테고리 없는 일정(인박스에서 타임블록으로 바로 옮긴 일정 등)이 모인다. 비어 있어도 늘 맨 위에 있어
+  // 인박스 일정을 끌어 놓을 수 있다
+  const groups: { id: string; name: string; color?: string }[] = [{ id: UNCATEGORIZED, name: "기본" }, ...categories];
 
   return (
     <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
