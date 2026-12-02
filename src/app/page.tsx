@@ -15,7 +15,7 @@ import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
-import { applyDrop, isCopyHeld, pointerInside, type DragData, type DropData } from "@/lib/drag";
+import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
 import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
@@ -94,12 +94,16 @@ export default function Home() {
   // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
   const [dragging, setDragging] = useState<DragData | null>(null);
-  const handleDragStart = (event: DragStartEvent) =>
+  const handleDragStart = (event: DragStartEvent) => {
+    startCopyDrag();
     setDragging((event.active.data.current as DragData | undefined) ?? null);
+  };
   const draggingCategory = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
   const draggingColor = draggingCategory && `var(--${draggingCategory.color})`;
   const handleDragEnd = (event: DragEndEvent) => {
     setDragging(null);
+    const copyHeld = isCopyHeld();
+    endCopyDrag();
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
     // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
@@ -108,7 +112,7 @@ export default function Home() {
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
     // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
-    const copy = (from === "today" || from === "timeblock") && isCopyHeld();
+    const copy = (from === "today" || from === "timeblock") && copyHeld;
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate, copy));
   };
 
@@ -126,7 +130,10 @@ export default function Home() {
       }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => setDragging(null)}
+      onDragCancel={() => {
+        endCopyDrag();
+        setDragging(null);
+      }}
     >
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb

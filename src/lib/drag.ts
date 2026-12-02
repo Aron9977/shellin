@@ -132,14 +132,27 @@ export const pointerInside: CollisionDetection = ({ droppableContainers }) => {
 
 /**
  * 복사 드래그 (2026-12-02 결정): 투두리스트·타임블록 일정을 Windows Alt / Mac Option을 누른 채 끌어 놓으면,
- * 옮기지 않고 복사한다. 예) 같은 일을 시간표 여러 칸에 놓기. 놓는 순간 키를 누르고 있는지로 정한다
+ * 옮기지 않고 복사한다. 예) 같은 일을 시간표 여러 칸에 놓기.
+ * 끌기 시작할 때나 놓는 순간 키를 누르고 있으면 복사다 (드래그 시작 때 누른 것은 드래그가 끝날 때까지 기억한다)
  */
 let copyHeld = false;
+let copyAtStart = false;
 const copyListeners = new Set<() => void>();
+const notifyCopy = () => copyListeners.forEach((listener) => listener());
 function setCopyHeld(next: boolean) {
   if (next === copyHeld) return;
   copyHeld = next;
-  copyListeners.forEach((listener) => listener());
+  notifyCopy();
+}
+/** 드래그를 시작할 때 부른다: 그때 키를 누르고 있었는지 기억한다 */
+export function startCopyDrag() {
+  copyAtStart = copyHeld;
+  notifyCopy();
+}
+/** 드래그가 끝나면 부른다 */
+export function endCopyDrag() {
+  copyAtStart = false;
+  notifyCopy();
 }
 if (typeof window !== "undefined") {
   const track = (event: KeyboardEvent | PointerEvent) => setCopyHeld(event.altKey);
@@ -150,7 +163,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("blur", () => setCopyHeld(false));
 }
 export function isCopyHeld(): boolean {
-  return copyHeld;
+  return copyHeld || copyAtStart;
 }
 /** Alt/Option을 누르고 있는지 (바뀌면 다시 그린다) */
 export function useCopyHeld(): boolean {
@@ -159,7 +172,7 @@ export function useCopyHeld(): boolean {
       copyListeners.add(listener);
       return () => copyListeners.delete(listener);
     },
-    () => copyHeld,
+    () => copyHeld || copyAtStart,
     () => false,
   );
 }
