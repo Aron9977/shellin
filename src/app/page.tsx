@@ -113,8 +113,12 @@ export default function Home() {
       id="home"
       sensors={sensors}
       collisionDetection={pointerWithin}
-      // 끌면서 가장자리에 가면 세로로만 스크롤한다 (타임블록·목록). 가로로 페이지가 밀리면 놓을 날짜가 바뀌어 버린다
-      autoScroll={{ threshold: { x: 0, y: 0.2 } }}
+      // 끌면서 가장자리에 가면 패널 안(타임블록·목록)만 세로로 스크롤한다.
+      // 페이지 전체가 밀리면 놓으려던 그룹·날짜가 포인터 밑에서 빠져나가 버린다
+      autoScroll={{
+        threshold: { x: 0, y: 0.2 },
+        canScroll: (el) => el !== document.scrollingElement && el !== document.body,
+      }}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setDragging(null)}
