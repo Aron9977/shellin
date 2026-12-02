@@ -8,7 +8,7 @@ import { sortByStatus } from "./tasks";
  * 지금 되는 것: 인박스 → 투데이, 인박스 → 타임블록
  *
  * 놓을 자리(droppable)의 data
- *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 미분류 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
+ *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 기본 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
  *   타임블록 Day Columns:  { kind: "timeblock", slot } — slot은 포인터 아래 15분 칸 (없으면 놓을 수 없음)
  */
 export type DragData = { task: Task };
@@ -33,7 +33,7 @@ export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: 
 
   if (drop.kind === "today") {
     // 인박스 → 투데이: date = 투데이의 날짜, category_id = 놓은 그룹. 놓을 자리(beforeId 앞)에 끼워 넣는다
-    // categoryId ""는 미분류 그룹 (카테고리 없음)
+    // categoryId ""는 기본 그룹 (카테고리 없음)
     const moved: Task = { ...task, date: todayDate, categoryId: drop.categoryId || undefined };
     const group = sortByStatus(
       others.filter((t) => t.date === todayDate && (t.categoryId ?? "") === drop.categoryId),
