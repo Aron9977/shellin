@@ -68,7 +68,7 @@ export function TodayPanel({
   const isToday = date === today;
 
   const listRef = useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, glow: 0 });
+  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0 });
   const [scrolling, setScrolling] = useState(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -84,6 +84,7 @@ export function TodayPanel({
       percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
       position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
+      atEnd: max <= 1 || el.scrollTop >= max - 1,
       glow,
     });
   }, []);
@@ -189,6 +190,15 @@ export function TodayPanel({
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
           <TaskList key={date} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
         </div>
+        {/* 아래 페이드: 투명 → background/normal (타임블록과 같은 모양·높이). 맨 아래까지 내리면 가릴 내용이 없어 사라진다 */}
+        <div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-timetable-bottom-fade-h)] bg-linear-to-b from-transparent to-background-normal",
+            "transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+            scroll.atEnd ? "opacity-0" : "opacity-100",
+          )}
+        />
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
         {scroll.percent < 100 && (
           <ScrollBar
