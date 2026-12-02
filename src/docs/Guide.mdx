@@ -1,0 +1,159 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/디자인 시스템 점검" />
+
+# Shellin 디자인 시스템 점검
+
+이 페이지는 지금까지 만든 것을 한곳에 모은 지도입니다. 토큰이 어떻게 이어져 있는지, 컴포넌트가 Figma의 어떤 이름에 대응하는지,
+화면이 어떤 규칙으로 움직이는지, 각 설정이 어느 파일에 있는지를 정리했습니다.
+기준 문서는 `docs/PRD.md`이고, 디자인 원본은 Figma `Shellin-Redesign`입니다. 둘과 이 페이지가 다르면 PRD가 맞습니다.
+
+## 사이드바 보는 법
+
+<table>
+  <thead><tr><th>묶음</th><th>내용</th></tr></thead>
+  <tbody>
+    <tr><td>Guides</td><td>이 페이지</td></tr>
+    <tr><td>Code</td><td>규칙과 계산(<code>src/lib</code>)과 가짜 데이터의 실제 코드</td></tr>
+    <tr><td>Foundations</td><td>토큰 견본. 토큰 파일을 그대로 읽어 그리므로 파일을 고치면 바로 바뀝니다</td></tr>
+    <tr><td>Home</td><td>실제 홈 화면(<code>src/app/page.tsx</code>)을 그대로 그린 화면. 모든 동작이 들어 있습니다</td></tr>
+    <tr><td>그 밖</td><td>컴포넌트마다 하나. 맨 위 <strong>Docs</strong>에 설명·스토리·컨트롤과 그 컴포넌트의 실제 코드가 있습니다. 스토리 하나가 Figma variant 하나이고, 컨트롤 이름·값도 Figma 속성 이름과 같습니다</td></tr>
+  </tbody>
+</table>
+
+툴바의 **Theme**로 Dark(기본)와 Light를 바꿉니다. GNB, Today Panel, Time Table 스토리는 앱과 같은 규칙으로 끌어 옮길 수 있습니다.
+
+## 1. 토큰
+
+토큰은 Figma 변수에서 다시 읽어 생성하고, 손으로 고치지 않습니다. 컴포넌트는 **시맨틱 컬러와 scale 토큰만** 씁니다.
+색상 값, px 값, Tailwind 임의값(`bg-[#...]`, `w-[368px]`)은 쓰지 않습니다.
+
+<table>
+  <thead><tr><th>층</th><th>파일</th><th>Figma</th><th>예</th></tr></thead>
+  <tbody>
+    <tr><td>Atomic</td><td><code>src/styles/tokens/atomic.css</code></td><td>Atomic Color (125)</td><td><code>--coolneutral-20: #2b2f32</code></td></tr>
+    <tr><td>Scale</td><td><code>src/styles/tokens/scale.css</code></td><td>Scale (37): space, radius, opacity</td><td><code>--space-md: 16px</code>, <code>--opacity-88: 88%</code></td></tr>
+    <tr><td>Semantic</td><td><code>src/styles/tokens/semantic.css</code></td><td>Semantic Color (32 × Light/Dark)</td><td><code>--label-neutral</code>: 아토믹 + opacity를 <code>color-mix</code>로</td></tr>
+    <tr><td>글자</td><td><code>src/styles/tokens/typography.css</code></td><td>텍스트 스타일 (40)</td><td><code>.typo-label-1-medium</code></td></tr>
+    <tr><td>그림자</td><td><code>src/styles/tokens/shadow.css</code></td><td>효과 스타일 (5)</td><td><code>shadow-xlarge</code></td></tr>
+    <tr><td>컴포넌트 고정 값</td><td><code>src/styles/component-values.css</code></td><td>변수·스타일이 아닌 Figma 값</td><td>레이아웃 치수, 흐림, 애니메이션 시간</td></tr>
+  </tbody>
+</table>
+
+- Tailwind 연결은 `src/app/globals.css`의 `@theme inline`입니다. 시맨틱 32개가 `text-label-normal`, `bg-background-elevated`처럼 쓰입니다.
+- 클릭할 수 있는 요소에는 `interaction` 클래스를 붙입니다. hover 5%, focus 8%, pressed 12% 층이 덮입니다.
+- 아이콘은 `src/icons`에 등록된 것만 씁니다(`<Icon name="star-fill" size={16} />`). 등록 후 `npm run icons`.
+- 애니메이션 시간도 `component-values.css`에 있습니다. 코드에서 읽을 때는 `lib/motion.ts`의 `cssDuration`을 씁니다(배포 빌드가 `360ms`를 `.36s`로 줄여 쓰기 때문).
+
+## 2. 컴포넌트 지도
+
+코드 이름 = Figma 컴포넌트 이름에서 공백을 뺀 것, Figma variant 속성 = 코드 props입니다 (PRD 6장).
+
+**디자인 시스템 공용** (`src/components/ui/`): Icon Button, Solid Button, Text Button, Checkbox, Resource/Check box, List Cell,
+Segmented Control, Divider, Avatar, TextField, Scroll Bar, Number Badge, Favorite Button, Resource/Button. Figma Home에서 쓰는 variant만 만들었습니다.
+
+**제품** (`src/components/`)
+
+<table>
+  <thead><tr><th>Figma</th><th>코드</th><th>주요 variant (props)</th></tr></thead>
+  <tbody>
+    <tr><td>GNB</td><td><code>Gnb</code></td><td>Variant = Inbox, Control, GNB(접힘) · Scrolled</td></tr>
+    <tr><td>GNB Menu</td><td><code>GnbMenu</code></td><td>Active</td></tr>
+    <tr><td>Calendar · Calendar Day</td><td><code>Calendar</code>, <code>CalendarDay</code></td><td>Calendar Day State = Default, Selected, Disable, Focus(오늘)</td></tr>
+    <tr><td>Task Item</td><td><code>TaskItem</code></td><td>Type = Inbox, Today, Timeblock · Status = Not Started, In Progress, Completed · Interaction = Default, Hover, Pressed, Focused</td></tr>
+    <tr><td>Inbox Row</td><td><code>InboxRow</code></td><td>Variant = Default, Focused, Empty, Drop Target</td></tr>
+    <tr><td>Today Row</td><td><code>TodayRow</code></td><td>Variant = Default, Focused, Empty</td></tr>
+    <tr><td>Task Input</td><td><code>TaskInput</code></td><td>State = Expanded, Collapsed</td></tr>
+    <tr><td>Today Panel · Task List</td><td><code>TodayPanel</code>, <code>TaskList</code></td><td>Scroll</td></tr>
+    <tr><td>Time Table</td><td><code>TimeTable</code></td><td>Variants = 7Days</td></tr>
+    <tr><td>Time Cell</td><td><code>TimeCell</code></td><td>State = Default, Highlighted, Guide · Weekend</td></tr>
+    <tr><td>Day Label</td><td><code>DayLabel</code></td><td>State = Default, Active · Today</td></tr>
+  </tbody>
+</table>
+
+드래그 중 모양은 새로 만들지 않고 Figma에 있는 variant를 씁니다.
+
+<table>
+  <thead><tr><th>쓰임</th><th>variant</th></tr></thead>
+  <tbody>
+    <tr><td>손에 든 일정</td><td>Task Item <code>Interaction=Pressed</code> (Inbox · Today · Timeblock)</td></tr>
+    <tr><td>목록에서 놓을 자리</td><td>Inbox Row <code>Empty</code>, Today Row <code>Empty</code> (회색 칸)</td></tr>
+    <tr><td>시간표에서 놓을 자리</td><td>블록 크기의 진한 테두리 + 15분 구분선 (Time Cell <code>Guide</code>와 같은 선)</td></tr>
+  </tbody>
+</table>
+
+## 3. 데이터와 영역
+
+저장하는 것은 일정(`tasks`)과 카테고리(`categories`) 두 가지뿐입니다. 어느 영역에 보일지는 일정의 값이 정합니다.
+
+<table>
+  <thead><tr><th>영역</th><th>조건</th></tr></thead>
+  <tbody>
+    <tr><td>인박스</td><td><code>date</code> 없음</td></tr>
+    <tr><td>투두리스트</td><td><code>date</code> 있음 (보고 있는 날짜만)</td></tr>
+    <tr><td>타임블록</td><td><code>date</code>, <code>start_time</code>, <code>end_time</code> 모두 있음</td></tr>
+  </tbody>
+</table>
+
+한 일정을 바꾸면 세 영역에 바로 반영됩니다. 시간 있는 투두 일정은 투두리스트와 타임블록 두 곳에 함께 보입니다.
+체크박스 색, 타임블록 색, 필터는 모두 `category_id` 하나로 정해집니다.
+
+## 4. 동작 규칙
+
+**상태**: 체크박스를 누를 때마다 미완료 → 진행중 → 완료 → 미완료. 완료한 일정은 투두리스트에서 취소선, 타임블록에서 흐림 + 취소선입니다.
+
+**투두리스트 순서**: 순서는 자유(끌어서 바꿈)이고 완료한 일정만 카테고리 맨 아래로 내려갑니다. 맨 위 `기본` 그룹(카테고리 없는 일정)은 비어 있어도 늘 보입니다.
+
+**진행중 일정 이월**: 날짜가 지났는데 진행중이면 오늘로 옮기고 시간을 비웁니다. 완료 일정 바로 위에 둡니다.
+
+**드래그** (`lib/drag.ts`)
+
+<table>
+  <thead><tr><th>어디서</th><th>어디로</th><th>바뀌는 값</th></tr></thead>
+  <tbody>
+    <tr><td>인박스</td><td>인박스</td><td>순서</td></tr>
+    <tr><td>인박스, 투두리스트</td><td>투두리스트</td><td><code>date</code> = 투두리스트 날짜, <code>category_id</code> = 놓은 그룹, 놓은 자리 순서</td></tr>
+    <tr><td>인박스, 투두리스트</td><td>타임블록</td><td><code>date</code> = 놓은 열, <code>start_time</code> = 15분 단위, <code>end_time</code> = 시작 + 1시간 (시간이 있던 일정은 길이 유지)</td></tr>
+    <tr><td>타임블록</td><td>타임블록</td><td>날짜·시각 이동, 길이 유지. 잡은 곳을 유지한 채 15분 단위</td></tr>
+    <tr><td>투두리스트, 타임블록</td><td>인박스</td><td><code>date</code>, <code>start_time</code>, <code>end_time</code> 비움 (카테고리는 그대로)</td></tr>
+    <tr><td>타임블록</td><td>투두리스트</td><td>아직 없음</td></tr>
+  </tbody>
+</table>
+
+- 4px 움직여야 드래그가 시작돼 체크박스·별은 그대로 눌립니다.
+- 투두리스트·타임블록 일정은 **Option(Mac)·Alt(Windows)** 를 끌기 시작할 때 눌렀거나 놓을 때 누르고 있으면 복사합니다.
+- 타임블록 아래 끝을 끌면 15분 단위로 길이가 바뀝니다(최소 15분). 그동안 그 날짜 열만 15분 구분선이 보입니다.
+- 놓을 자리는 실제 커서와 지금 화면 위치로 판단합니다(`pointerInside`). 자동 스크롤은 패널 안에서 세로로만 합니다.
+- 목록 순서가 바뀌면 행이 옛 자리에서 새 자리로 360ms 미끄러집니다(`lib/flip.ts`). 순서가 그대로면 움직이지 않습니다.
+
+**날짜 이동**: 투두리스트 헤더의 이전·다음·오늘은 투두리스트 날짜만 바꿉니다. 미니 캘린더로 고르면 투두리스트와 타임블록이 함께 옮겨 갑니다.
+올해가 아닌 날짜는 헤더 앞에 연도를 붙입니다("2025년 12월 26일").
+
+**컨트롤 탭 현황 숫자** (저장하지 않고 계산, `lib/tasks.ts`): 중요 = 별 있고 미완료, 마감기한 임박 = 미완료이고 마감이 오늘~3일 뒤, 미시작 = 날짜가 있고 미시작.
+
+**스크롤 효과**: 스크롤하는 동안만 스크롤 바(61%)와 헤더 그림자·빛이 보입니다. 아래에 내용이 더 있으면 아래 페이드(66px)가 보입니다.
+
+## 5. 설정 위치
+
+<table>
+  <thead><tr><th>무엇</th><th>파일</th></tr></thead>
+  <tbody>
+    <tr><td>홈 화면 상태와 드래그 연결</td><td><code>src/app/page.tsx</code></td></tr>
+    <tr><td>가짜 데이터 (4단계에서 Supabase로)</td><td><code>src/data/sample.ts</code></td></tr>
+    <tr><td>일정 규칙 (상태 순서, 정렬, 이월, 필터, 현황)</td><td><code>src/lib/tasks.ts</code></td></tr>
+    <tr><td>드래그 규칙, 복사, 놓을 자리 판단</td><td><code>src/lib/drag.ts</code></td></tr>
+    <tr><td>순서 애니메이션</td><td><code>src/lib/flip.ts</code></td></tr>
+    <tr><td>시간·날짜 계산, 연도 표시</td><td><code>src/lib/schedule.ts</code></td></tr>
+    <tr><td>스크롤 빛·페이드 단계</td><td><code>src/lib/scrollGlow.ts</code></td></tr>
+    <tr><td>한글 검색</td><td><code>src/lib/search.ts</code></td></tr>
+    <tr><td>스토리북 드래그 틀</td><td><code>.storybook/DragHarness.tsx</code></td></tr>
+  </tbody>
+</table>
+
+## 6. 아직 정하지 않은 것
+
+- Task Input의 `+`, 시계 아이콘이 하는 일
+- 카테고리 이름 옆 `+`로 추가하는 방식 (지금은 눌러도 아무 일 없음)
+- 현황 메뉴를 눌렀을 때 목록을 보여 줄 위치
+- 종일(All day) 행에 보일 일정의 조건
+- 저장(Supabase)과 로그인: 지금은 새로고침하면 처음 상태로 돌아갑니다

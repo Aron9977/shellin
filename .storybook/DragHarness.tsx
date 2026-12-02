@@ -1,0 +1,82 @@
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import { useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { TaskItem } from "@/components/TaskItem";
+import { CATEGORIES, type Task } from "@/data/sample";
+import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
+import { todayCaption } from "@/lib/schedule";
+
+/**
+ * 스토리용 드래그 틀. 앱(src/app/page.tsx)과 같은 규칙으로 놓는다 (lib/drag applyDrop, pointerInside).
+ * 패널 하나만 보는 스토리(GNB, Today Panel, Time Table)에서도 끌어 옮기기·순서 바꾸기·복사(Option/Alt)가 된다.
+ */
+export function DragHarness({
+  setTasks,
+  todayDate,
+  children,
+}: {
+  setTasks: Dispatch<SetStateAction<Task[]>>;
+  /** 투데이에 놓을 때 들어갈 날짜 */
+  todayDate: string;
+  children: ReactNode;
+}) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const [dragging, setDragging] = useState<DragData | null>(null);
+  const category = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
+  const color = category && `var(--${category.color})`;
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    setDragging(null);
+    const copyHeld = isCopyHeld();
+    endCopyDrag();
+    const drop = event.over?.data.current as DropData | undefined;
+    const data = event.active.data.current as DragData | undefined;
+    if (!drop || !data || (data.from === "timeblock" && drop.kind === "today")) return;
+    const copy = (data.from === "today" || data.from === "timeblock") && copyHeld;
+    setTasks((prev) => applyDrop(prev, data.task.id, drop, todayDate, copy));
+  };
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerInside}
+      autoScroll={{ threshold: { x: 0, y: 0.2 }, canScroll: (el) => el !== document.scrollingElement && el !== document.body }}
+      onDragStart={(event) => {
+        startCopyDrag();
+        setDragging((event.active.data.current as DragData | undefined) ?? null);
+      }}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => {
+        endCopyDrag();
+        setDragging(null);
+      }}
+    >
+      {children}
+      <DragOverlay dropAnimation={null}>
+        {dragging && (
+          <TaskItem
+            type={dragging.from}
+            interaction="pressed"
+            status={dragging.task.status}
+            title={dragging.task.title}
+            caption={
+              dragging.from === "timeblock"
+                ? `${dragging.task.startTime}–${dragging.task.endTime}`
+                : dragging.from === "today"
+                  ? todayCaption(dragging.task)
+                  : dragging.task.description
+            }
+            favorite={dragging.task.isStarred}
+            color={color}
+          />
+        )}
+      </DragOverlay>
+    </DndContext>
+  );
+}

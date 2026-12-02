@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useArgs } from "storybook/preview-api";
-import { useState } from "react";
+// useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
+import { useArgs, useState } from "storybook/preview-api";
 import { weekStartOf } from "@/lib/schedule";
 import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { ALL_STATUSES, allCategories, createInboxTask, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
+import { DragHarness } from "../../.storybook/DragHarness";
+import type { Task } from "@/data/sample";
 import { Gnb } from "./Gnb";
 
 /**
@@ -15,6 +17,8 @@ import { Gnb } from "./Gnb";
  *   - 목록을 내리면 위 페이드, 스크롤하는 동안 스크롤 바
  *   - 컨트롤 탭: 미니 캘린더 선택, 현황 숫자, 상태·카테고리 필터 체크 (Tab 키로 탭 전환)
  *   - 헤더 오른쪽 Drawer 버튼으로 패널 접기, 캘린더 메뉴나 Tab 키로 다시 열기
+ *   - 인박스 행을 끌어 순서 바꾸기: 놓을 자리는 회색 칸(Inbox Row Empty), 다른 행은 미끄러져 비켜 준다
+ *     (끄는 동안 손에는 Task Item Inbox Pressed. 4px 움직여야 시작해 별은 그대로 눌린다)
  */
 const inbox = SAMPLE_TASKS.filter((t) => !t.date);
 const FOCUS_DURATION = 600;
@@ -58,7 +62,11 @@ const meta = {
     const [selectedDate, setSelectedDate] = useState(TODAY);
     const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
     const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
+    // 드래그로 순서를 바꾸면 인박스 목록(args)을 고친다
+    const setInbox = (next: Task[] | ((prev: Task[]) => Task[])) =>
+      updateArgs({ inbox: typeof next === "function" ? next(current) : next });
     return (
+      <DragHarness setTasks={setInbox} todayDate={selectedDate}>
       <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
         <Gnb
           {...args}
@@ -88,6 +96,7 @@ const meta = {
           }
         />
       </div>
+      </DragHarness>
     );
   },
 } satisfies Meta<typeof Gnb>;

@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { CodeList } from "./CodeList";
+
+export const files = import.meta.glob(["../../lib/*.ts", "../../data/sample.ts"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+export const notes = {
+  "tasks.ts": "상태 순서, 투두리스트 정렬, 진행중 이월, 필터, 현황 숫자",
+  "drag.ts": "드래그 규칙(applyDrop), 복사(Option/Alt), 놓을 자리 판단",
+  "flip.ts": "순서가 바뀔 때 미끄러지는 애니메이션",
+  "schedule.ts": "시간·날짜 계산, 연도 표시",
+  "scrollGlow.ts": "스크롤 빛·페이드 단계",
+  "search.ts": "한글 조합 중에도 끊기지 않는 검색",
+  "motion.ts": "CSS 시간 변수 읽기",
+  "sample.ts": "가짜 데이터 (4단계에서 Supabase로 바꿈)",
+};
+
+<Meta title="Code/규칙과 계산" />
+
+# 규칙과 계산 코드
+
+화면에 그리지 않는 규칙과 계산(`src/lib/`)과 가짜 데이터입니다. 컴포넌트는 이 함수들을 불러 씁니다.
+규칙을 바꾸고 싶으면 보통 여기만 고치면 됩니다.
+
+<CodeList files={files} notes={notes} />

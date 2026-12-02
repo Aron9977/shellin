@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/nextjs-vite";
 import { DndContext } from "@dnd-kit/core";
+import { ComponentDocs } from "./ComponentDocs";
 import { useEffect } from "react";
 // 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
 import "../src/app/globals.css";
@@ -9,6 +10,8 @@ import "../src/app/globals.css";
  * semantic.css가 <html data-theme>에 따라 값을 바꾸므로 같은 방식으로 전환한다.
  */
 const preview: Preview = {
+  // 컴포넌트마다 Docs 페이지를 만든다 (설명, 스토리, 컨트롤 + 그 컴포넌트의 코드)
+  tags: ["autodocs"],
   globalTypes: {
     theme: {
       description: "Semantic Color 모드",
@@ -43,9 +46,10 @@ const preview: Preview = {
     },
   ],
   parameters: {
+    docs: { page: ComponentDocs },
     // 사이드바: 파운데이션(토큰)을 먼저, 그다음 컴포넌트
     options: {
-      storySort: { order: ["Foundations", ["Color", "Scale", "Typography", "Shadow", "Icons"], "Home", "*"] },
+      storySort: { order: ["Guides", "Code", "Foundations", ["Color", "Scale", "Typography", "Shadow", "Icons"], "Home", "*"] },
     },
     // 배경은 테마(background/normal)가 정한다
     backgrounds: { disable: true },

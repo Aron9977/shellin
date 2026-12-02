@@ -109,3 +109,13 @@ export const TimeblockPressed: Story = {
   name: "Type=Timeblock, Interaction=Pressed",
   args: { type: "timeblock", interaction: "pressed", title: "학회지 초안 작성하기", caption: "5:30-8:00" },
 };
+/** 투데이 행을 끌 때 손에 들린 모양 (Figma 16:28899) */
+export const TodayPressed: Story = {
+  name: "Type=Today, Interaction=Pressed",
+  args: { interaction: "pressed" },
+};
+/** 완료한 타임블록: 흐리게 + 제목 취소선 */
+export const TimeblockCompleted: Story = {
+  name: "Type=Timeblock, Status=Completed",
+  args: { type: "timeblock", title: "클라이언트 피드백 반영", caption: "11:15–12:30", status: "completed" },
+};
