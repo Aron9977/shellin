@@ -40,7 +40,7 @@ type TaskListProps = {
 
 export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const rowRefs = useRef(new Map<string, HTMLElement>());
   const lastTops = useRef(new Map<string, number>());
 
   // 그릴 때마다 각 행의 위치(목록 기준, 스크롤과 무관)를 재서, 바뀐 행은 옛 자리에서 새 자리로 움직인다 (FLIP)
@@ -100,7 +100,14 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   useDndMonitor({
     onDragMove(event) {
       const overId = String(event.over?.id ?? "");
-      if (!overId.startsWith(TODAY_DROP_PREFIX)) return setSlot(null);
+      if (!overId.startsWith(TODAY_DROP_PREFIX)) {
+        // 그룹 사이 빈틈(space/xs)에서는 놓을 자리를 그대로 둔다. 없앴다 다시 만들면 아래 그룹이 위아래로 흔들린다
+        const root = rootRef.current?.getBoundingClientRect();
+        const { x, y } = pointer.current;
+        const inList = root && x >= root.left && x <= root.right && y >= root.top && y <= root.bottom;
+        if (!inList) setSlot(null);
+        return;
+      }
       const categoryId = overId.slice(TODAY_DROP_PREFIX.length);
       const index = slotAt(categoryId);
       setSlot((prev) => (prev?.categoryId === categoryId && prev.index === index ? prev : { categoryId, index }));
@@ -171,7 +178,14 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               else groupRefs.current.delete(category.id);
             }}
           >
-            <header className="flex py-2xs pl-2xs">
+            {/* 제목도 행처럼 위치가 바뀌면 미끄러진다 (놓을 자리가 다른 그룹으로 옮겨 갈 때 툭 튀지 않게) */}
+            <header
+              ref={(el) => {
+                if (el) rowRefs.current.set(`header:${category.id}`, el);
+                else rowRefs.current.delete(`header:${category.id}`);
+              }}
+              className="flex py-2xs pl-2xs"
+            >
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
                 onClick={() => onAddClick?.(category.id)}
