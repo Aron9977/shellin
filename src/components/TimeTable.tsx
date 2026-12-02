@@ -157,12 +157,10 @@ export function TimeTable({
 
   // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 놓일 블록 자리를 보여 주고,
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
-  //   인박스 일정: 포인터가 블록 윗변, 길이 1시간
-  //   시간표 블록: 잡은 곳이 그대로 포인터 아래에 오도록(윗변에서 잡은 거리만큼 위로), 길이 유지
-  const grabMinutes = useRef(0);
-  const blockRefs = useRef(new Map<string, HTMLElement>());
+  //   기준은 마우스 커서: 커서가 있는 15분 칸이 블록의 시작이 되고, 그 칸이 든 Time Cell이 Guide로 보인다
+  //   길이: 인박스 일정은 1시간, 시간표 블록은 원래 길이
   const columnsRef = useRef<HTMLDivElement | null>(null);
-  const [drop, setDrop] = useState<(TimeSlot & { task: DragData["task"] }) | null>(null);
+  const [drop, setDrop] = useState<(TimeSlot & DragData) | null>(null);
   const { setNodeRef: setDropRef, isOver } = useDroppable({
     id: TIMEBLOCK_DROP_ID,
     data: { kind: "timeblock", slot: drop && { date: drop.date, start: drop.start } } satisfies DropData,
@@ -177,28 +175,17 @@ export function TimeTable({
     const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
     const task = (event.active.data.current as DragData | undefined)?.task;
     const length = task ? blockLength(task) : NEW_BLOCK_MINUTES;
-    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60 - grabMinutes.current;
+    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60;
     const last = GRID_START + GRID_ROWS * 60 - length;
-    const start = Math.min(last, Math.max(GRID_START, Math.round(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+    const start = Math.min(last, Math.max(GRID_START, Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES));
     return { date: dates[col], start: fromMinutes(start) };
   };
   useDndMonitor({
-    onDragStart(event) {
-      // 시간표 블록은 잡은 자리(블록 윗변에서 몇 분 아래)를 기억한다
-      const data = event.active.data.current as DragData | undefined;
-      const block = data?.from === "timeblock" ? blockRefs.current.get(String(event.active.id)) : undefined;
-      const grid = columnsRef.current?.getBoundingClientRect();
-      const from = event.activatorEvent as PointerEvent | null;
-      grabMinutes.current =
-        block && grid && from
-          ? ((from.clientY - block.getBoundingClientRect().top) / grid.height) * GRID_ROWS * 60
-          : 0;
-    },
     onDragMove(event) {
       const slot = slotAt(event);
-      const task = (event.active.data.current as DragData | undefined)?.task;
+      const data = event.active.data.current as DragData | undefined;
       setDrop((prev) =>
-        !slot || !task ? null : prev && prev.date === slot.date && prev.start === slot.start ? prev : { ...slot, task },
+        !slot || !data ? null : prev && prev.date === slot.date && prev.start === slot.start ? prev : { ...slot, ...data },
       );
     },
     onDragEnd: () => setDrop(null),
@@ -345,16 +332,13 @@ export function TimeTable({
                     start={start}
                     length={length}
                     onResize={(end) => onResizeTask?.(task.id, end)}
-                    blockRef={(el) => {
-                      if (el) blockRefs.current.set(task.id, el);
-                      else blockRefs.current.delete(task.id);
-                    }}
                   />
                 );
               })}
 
-              {/* 놓을 자리: 놓으면 생길 블록 (인박스 일정은 1시간, 시간표 블록은 원래 길이) */}
-              {preview && previewCol >= 0 && (
+              {/* 놓을 자리: 인박스 일정을 끌 때만, 놓으면 생길 1시간 블록.
+                  시간표 블록을 옮길 때는 손에 든 블록과 두 겹으로 보이지 않게 그리지 않는다 (놓을 칸은 Time Cell Guide로 보인다) */}
+              {preview && preview.from === "inbox" && previewCol >= 0 && (
                 <div
                   aria-hidden
                   className="pointer-events-none absolute"
@@ -443,7 +427,6 @@ function DraggableBlock({
   start,
   length,
   onResize,
-  blockRef,
 }: {
   task: Task;
   color?: string;
@@ -452,7 +435,6 @@ function DraggableBlock({
   start: number;
   length: number;
   onResize: (endTime: string) => void;
-  blockRef: (el: HTMLElement | null) => void;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: task.id,
@@ -490,10 +472,7 @@ function DraggableBlock({
 
   return (
     <div
-      ref={(el) => {
-        setNodeRef(el);
-        blockRef(el);
-      }}
+      ref={setNodeRef}
       {...attributes}
       {...listeners}
       className={cn("absolute cursor-grab touch-none outline-none", isDragging && "invisible", resizing !== null && "z-10")}
