@@ -16,6 +16,7 @@ import { TextButton } from "./ui/TextButton";
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
  *   안쪽 space/md(위아래)·space/xs(좌우), 그룹 사이 space/xs
  *   Header 안쪽 space/2xs (오른쪽 0)
+ * 카테고리가 없는 일정은 맨 위 "미분류" 그룹에 모인다 (있을 때만 보인다).
  * 카테고리 안에서 완료한 일정만 아래로 내린다. 미완료·진행중은 자리를 그대로 둔다 (원래 순서).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
  * 드래그 (PRD 5장): 인박스 일정을 끌어 오면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
@@ -26,6 +27,9 @@ import { TextButton } from "./ui/TextButton";
 const SETTLE_DELAY = 400;
 
 type Slot = { categoryId: string; index: number };
+
+/** 미분류 그룹의 id. 카테고리 없는 일정이 여기 모인다 (2026-12-02 결정, PRD 5장) */
+const UNCATEGORIZED = "";
 
 type TaskListProps = {
   categories: Category[];
@@ -72,8 +76,9 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settleTimer.current), []);
+  // categoryId "" = 미분류 (카테고리 없는 일정)
   const itemsOf = (categoryId: string) => {
-    const items = tasks.filter((t) => t.categoryId === categoryId);
+    const items = tasks.filter((t) => (t.categoryId ?? UNCATEGORIZED) === categoryId);
     return items.some((t) => t.id === settlingId) ? items : sortByStatus(items);
   };
 
@@ -139,9 +144,17 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     </div>
   );
 
+  // 미분류: 카테고리 없는 일정(인박스에서 타임블록으로 바로 옮긴 일정 등)이 있을 때만 맨 위에 보인다
+  const groups: { id: string; name: string; color?: string }[] = [
+    ...(itemsOf(UNCATEGORIZED).length > 0 || slot?.categoryId === UNCATEGORIZED
+      ? [{ id: UNCATEGORIZED, name: "미분류" }]
+      : []),
+    ...categories,
+  ];
+
   return (
     <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
-      {categories.map((category) => {
+      {groups.map((category) => {
         const items = itemsOf(category.id);
         const slotIndex = slot?.categoryId === category.id ? slot.index : -1;
         const rows: ReactNode[] = items.map((task) => (
@@ -160,7 +173,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                 title={task.title}
                 caption={todayCaption(task)}
                 favorite={task.isStarred}
-                color={`var(--${category.color})`}
+                color={category.color && `var(--${category.color})`}
                 onStatusClick={() => onStatusClick?.(task.id)}
                 onFavoriteToggle={() => onToggleStar?.(task.id)}
               />
@@ -186,13 +199,18 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               }}
               className="flex py-2xs pl-2xs"
             >
-              <TextButton
-                trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
-                onClick={() => onAddClick?.(category.id)}
-                aria-label={`${category.name}에 일정 추가`}
-              >
-                {category.name}
-              </TextButton>
+              {category.id === UNCATEGORIZED ? (
+                // 미분류에는 + 가 없다 (카테고리를 정해 추가하는 버튼이라)
+                <TextButton>{category.name}</TextButton>
+              ) : (
+                <TextButton
+                  trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
+                  onClick={() => onAddClick?.(category.id)}
+                  aria-label={`${category.name}에 일정 추가`}
+                >
+                  {category.name}
+                </TextButton>
+              )}
             </header>
             {rows}
           </CategoryGroup>
