@@ -32,11 +32,23 @@ export function weekDates(weekStart: string): string[] {
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
-/** "2026-10-22" → { month: 10, date: 22, weekday: "목", weekend: false } */
+/** "2026-10-22" → { year: 2026, month: 10, date: 22, weekday: "목", weekend: false } */
 export function dateParts(date: string) {
   const d = new Date(`${date}T00:00:00`);
   const day = d.getDay();
-  return { month: d.getMonth() + 1, date: d.getDate(), weekday: WEEKDAYS[day], weekend: day === 0 || day === 6 };
+  return {
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    date: d.getDate(),
+    weekday: WEEKDAYS[day],
+    weekend: day === 0 || day === 6,
+  };
+}
+
+/** 헤더 앞 연도: 오늘과 다른 해면 "2025년 ", 같은 해면 "" (투데이·타임블록 헤더) */
+export function yearPrefix(date: string, today: string): string {
+  const year = dateParts(date).year;
+  return year === dateParts(today).year ? "" : `${year}년 `;
 }
 
 /** "2026-10-22"에 n일을 더한 날짜 */

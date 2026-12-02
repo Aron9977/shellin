@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { GLOW_MAX, GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
-import { dateParts } from "@/lib/schedule";
+import { dateParts, yearPrefix } from "@/lib/schedule";
 import { TaskList } from "./TaskList";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
@@ -143,6 +143,7 @@ export function TodayPanel({
         <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 bg-[url(/assets/today-header-corner-right.svg)] bg-no-repeat h-[var(--size-today-corner-right-h)] w-[var(--size-today-corner-right-w)]" />
         <div className="flex items-center gap-6">
           <h2 className="typo-headline-medium text-label-strong">
+            {yearPrefix(date, today)}
             {month}월 {day}일
           </h2>
           {isToday && <span className="typo-label-1-regular text-label-alternative">오늘</span>}

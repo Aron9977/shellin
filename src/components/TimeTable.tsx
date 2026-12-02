@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { blockLength, dragId, TIMEBLOCK_DROP_ID, useCopyHeld, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
-import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates } from "@/lib/schedule";
+import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates, yearPrefix } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
@@ -233,7 +233,10 @@ export function TimeTable({
         <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
         <div className="flex items-center justify-between pt-sm pr-sm pb-2xs pl-md">
           <div className="flex items-center gap-xs">
-            <h2 className="typo-headline-medium text-label-strong">{dateParts(weekStart).month}월</h2>
+            <h2 className="typo-headline-medium text-label-strong">
+              {yearPrefix(weekStart, today)}
+              {dateParts(weekStart).month}월
+            </h2>
             <div className="flex items-center gap-2xs">
               <IconButton variant="secondary" label="이전 주" icon="arrows-left" onClick={onPrevWeek} />
               <IconButton variant="secondary" label="다음 주" icon="arrows-right" onClick={onNextWeek} />
