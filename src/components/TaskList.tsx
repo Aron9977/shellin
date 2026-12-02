@@ -1,10 +1,10 @@
 "use client";
 
-import { useDndContext, useDroppable } from "@dnd-kit/core";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useDndMonitor, useDroppable } from "@dnd-kit/core";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
-import { TODAY_DROP_PREFIX, type DropData } from "@/lib/drag";
+import { TODAY_DROP_PREFIX, usePointerPosition, type DropData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { sortByStatus } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -18,7 +18,15 @@ import { TextButton } from "./ui/TextButton";
  *   Header 안쪽 space/2xs (오른쪽 0)
  * 카테고리 안에서 완료한 일정만 아래로 내린다. 미완료·진행중은 자리를 그대로 둔다 (원래 순서).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
+ * 드래그 (PRD 5장): 인박스 일정을 끌어 오면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
+ *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
+ *   완료 일정 아래에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가, 완료 일정 바로 위로 미끄러져 올라간다.
  */
+/** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
+const SETTLE_DELAY = 400;
+
+type Slot = { categoryId: string; index: number };
+
 type TaskListProps = {
   categories: Category[];
   tasks: Task[];
@@ -46,22 +54,123 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const next = new Map<string, number>();
     rowRefs.current.forEach((el, id) => {
-      const top = el.getBoundingClientRect().top - rootTop;
+      // 움직이는 중인 행은 지금 transform을 빼고 레이아웃 위치로 기록한다 (안 그러면 멈춰 있던 행까지 조금씩 다시 움직인다)
+      const moving = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
+      const top = el.getBoundingClientRect().top - rootTop - moving;
       next.set(id, top);
       const before = lastTops.current.get(id);
       if (!reduce && before !== undefined && Math.abs(before - top) > 0.5) {
-        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: "none" }], { duration, easing });
+        // 움직이던 중이면 지금 보이는 자리에서 이어서 움직인다
+        el.getAnimations().forEach((a) => !(a instanceof CSSAnimation) && a.cancel());
+        el.animate([{ transform: `translateY(${before - top + moving}px)` }, { transform: "none" }], { duration, easing });
       }
     });
     lastTops.current = next;
   });
 
+  // 방금 놓은 일정: SETTLE_DELAY 동안은 정렬하지 않고 놓은 자리에 둔다
+  const [settlingId, setSettlingId] = useState<string | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  const itemsOf = (categoryId: string) => {
+    const items = tasks.filter((t) => t.categoryId === categoryId);
+    return items.some((t) => t.id === settlingId) ? items : sortByStatus(items);
+  };
+
+  // 놓을 자리: 커서가 어느 그룹의 몇 번째 행 사이에 있는지
+  const pointer = usePointerPosition();
+  const groupRefs = useRef(new Map<string, HTMLElement>());
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const [slot, setSlot] = useState<Slot | null>(null);
+  const slotAt = (categoryId: string): number => {
+    const group = groupRefs.current.get(categoryId);
+    const ids = itemsOf(categoryId).map((t) => t.id);
+    if (!group) return ids.length;
+    // 행의 레이아웃 위치(움직이는 중인 transform 제외)로 잰다. 놓을 자리 아래 행은 자리 높이만큼 빼서, 자리가 없을 때 위치로 비교한다
+    const y = pointer.current.y - group.getBoundingClientRect().top;
+    const slotHeight = slot?.categoryId === categoryId ? (slotRef.current?.offsetHeight ?? 0) : 0;
+    for (let i = 0; i < ids.length; i++) {
+      const row = rowRefs.current.get(ids[i]);
+      if (!row) continue;
+      const shift = slot?.categoryId === categoryId && i >= slot.index ? slotHeight : 0;
+      if (y < row.offsetTop - shift + row.offsetHeight / 2) return i;
+    }
+    return ids.length;
+  };
+  useDndMonitor({
+    onDragMove(event) {
+      const overId = String(event.over?.id ?? "");
+      if (!overId.startsWith(TODAY_DROP_PREFIX)) return setSlot(null);
+      const categoryId = overId.slice(TODAY_DROP_PREFIX.length);
+      const index = slotAt(categoryId);
+      setSlot((prev) => (prev?.categoryId === categoryId && prev.index === index ? prev : { categoryId, index }));
+    },
+    onDragEnd(event) {
+      setSlot(null);
+      if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
+      setSettlingId(String(event.active.id));
+      clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(() => setSettlingId(null), SETTLE_DELAY);
+    },
+    onDragCancel: () => setSlot(null),
+  });
+
+  const dropSlot = (
+    // 펼쳐지며 나타난다 (인박스 필터와 같은 움직임). 커서를 따라 자리를 옮길 때는 다른 행처럼 미끄러진다
+    <div
+      key="drop-slot"
+      ref={(el) => {
+        slotRef.current = el;
+        if (el) rowRefs.current.set("drop-slot", el);
+        else rowRefs.current.delete("drop-slot");
+      }}
+      className="grid animate-inbox-filter motion-reduce:animate-none"
+    >
+      <div className="min-h-0 overflow-clip">
+        <TodayRow variant="focused" />
+      </div>
+    </div>
+  );
+
   return (
     <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
       {categories.map((category) => {
-        const items = sortByStatus(tasks.filter((t) => t.categoryId === category.id));
+        const items = itemsOf(category.id);
+        const slotIndex = slot?.categoryId === category.id ? slot.index : -1;
+        const rows: ReactNode[] = items.map((task) => (
+          <div
+            key={task.id}
+            ref={(el) => {
+              if (el) rowRefs.current.set(task.id, el);
+              else rowRefs.current.delete(task.id);
+            }}
+            className="relative"
+          >
+            <TodayRow>
+              <TaskItem
+                type="today"
+                status={task.status}
+                title={task.title}
+                caption={todayCaption(task)}
+                favorite={task.isStarred}
+                color={`var(--${category.color})`}
+                onStatusClick={() => onStatusClick?.(task.id)}
+                onFavoriteToggle={() => onToggleStar?.(task.id)}
+              />
+            </TodayRow>
+          </div>
+        ));
+        if (slotIndex >= 0) rows.splice(slotIndex, 0, dropSlot);
         return (
-          <CategoryGroup key={category.id} categoryId={category.id}>
+          <CategoryGroup
+            key={category.id}
+            categoryId={category.id}
+            beforeId={slotIndex >= 0 ? (items[slotIndex]?.id ?? null) : null}
+            groupRef={(el) => {
+              if (el) groupRefs.current.set(category.id, el);
+              else groupRefs.current.delete(category.id);
+            }}
+          >
             <header className="flex py-2xs pl-2xs">
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
@@ -71,29 +180,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                 {category.name}
               </TextButton>
             </header>
-            {items.map((task) => (
-              <div
-                key={task.id}
-                ref={(el) => {
-                  if (el) rowRefs.current.set(task.id, el);
-                  else rowRefs.current.delete(task.id);
-                }}
-                className="relative"
-              >
-              <TodayRow>
-                <TaskItem
-                  type="today"
-                  status={task.status}
-                  title={task.title}
-                  caption={todayCaption(task)}
-                  favorite={task.isStarred}
-                  color={`var(--${category.color})`}
-                  onStatusClick={() => onStatusClick?.(task.id)}
-                  onFavoriteToggle={() => onToggleStar?.(task.id)}
-                />
-              </TodayRow>
-              </div>
-            ))}
+            {rows}
           </CategoryGroup>
         );
       })}
@@ -103,18 +190,33 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
 
 /**
  * Category Group: 인박스 일정을 끌어 놓을 수 있다 (PRD 5장: date = 투데이 날짜, category_id = 놓은 그룹).
- * 끌고 있는 일정이 이 그룹 위에 오면 맨 아래에 놓을 자리(Today Row Focused, + 아이콘)가 생긴다.
+ * 놓을 자리는 beforeId(놓을 자리 바로 아래 일정, 없으면 그룹 맨 끝)로 Home에 전한다.
  */
-function CategoryGroup({ categoryId, children }: { categoryId: string; children: ReactNode }) {
-  const { setNodeRef, isOver } = useDroppable({
+function CategoryGroup({
+  categoryId,
+  beforeId,
+  groupRef,
+  children,
+}: {
+  categoryId: string;
+  beforeId: string | null;
+  groupRef: (el: HTMLElement | null) => void;
+  children: ReactNode;
+}) {
+  const { setNodeRef } = useDroppable({
     id: `${TODAY_DROP_PREFIX}${categoryId}`,
-    data: { kind: "today", categoryId } satisfies DropData,
+    data: { kind: "today", categoryId, beforeId } satisfies DropData,
   });
-  const { active } = useDndContext();
   return (
-    <section ref={setNodeRef} className="flex flex-col">
+    // relative: 행의 offsetTop을 그룹 기준으로 잰다 (놓을 자리 계산)
+    <section
+      ref={(el) => {
+        setNodeRef(el);
+        groupRef(el);
+      }}
+      className="relative flex flex-col"
+    >
       {children}
-      {active && isOver && <TodayRow variant="focused" />}
     </section>
   );
 }

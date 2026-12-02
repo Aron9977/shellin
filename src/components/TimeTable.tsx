@@ -4,7 +4,7 @@ import { useDndMonitor, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { TIMEBLOCK_DROP_ID, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
+import { TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
 import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
@@ -160,13 +160,7 @@ export function TimeTable({
     id: TIMEBLOCK_DROP_ID,
     data: { kind: "timeblock", slot: drop && { date: drop.date, start: drop.start } } satisfies DropData,
   });
-  // 포인터 위치는 직접 기록한다 (dnd-kit의 delta는 스크롤 보정이 섞여 실제 포인터와 어긋난다)
-  const pointer = useRef({ x: 0, y: 0 });
-  useEffect(() => {
-    const track = (event: PointerEvent) => (pointer.current = { x: event.clientX, y: event.clientY });
-    document.addEventListener("pointermove", track, { passive: true });
-    return () => document.removeEventListener("pointermove", track);
-  }, []);
+  const pointer = usePointerPosition();
   const slotAt = (event: DragMoveEvent): TimeSlot | null => {
     const el = columnsRef.current;
     if (!el || event.over?.id !== TIMEBLOCK_DROP_ID) return null;

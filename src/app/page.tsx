@@ -3,6 +3,7 @@
 import {
   DndContext,
   DragOverlay,
+  MeasuringStrategy,
   PointerSensor,
   pointerWithin,
   useSensor,
@@ -100,12 +101,7 @@ export default function Home() {
     const drop = event.over?.data.current as DropData | undefined;
     if (!drop) return;
     const id = String(event.active.id);
-    // 옮긴 일정은 목록 맨 뒤로 보낸다: 투데이 그룹에서 놓을 자리(+)가 보였던 맨 아래에 들어간다
-    setTasks((prev) => {
-      const task = prev.find((t) => t.id === id);
-      const moved = task && applyDrop(task, drop, selectedDate);
-      return moved ? [...prev.filter((t) => t.id !== id), moved] : prev;
-    });
+    setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
   };
 
   return (
@@ -113,6 +109,8 @@ export default function Home() {
       id="home"
       sensors={sensors}
       collisionDetection={pointerWithin}
+      // 놓을 자리가 펼쳐지며 그룹 크기가 바뀌므로 끄는 동안 계속 다시 잰다
+      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       // 끌면서 가장자리에 가면 패널 안(타임블록·목록)만 세로로 스크롤한다.
       // 페이지 전체가 밀리면 놓으려던 그룹·날짜가 포인터 밑에서 빠져나가 버린다
       autoScroll={{
