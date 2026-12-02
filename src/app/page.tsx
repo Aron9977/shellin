@@ -15,7 +15,7 @@ import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
-import { applyDrop, pointerInside, type DragData, type DropData } from "@/lib/drag";
+import { applyDrop, isCopyHeld, pointerInside, type DragData, type DropData } from "@/lib/drag";
 import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
 import {
   ALL_STATUSES,
@@ -107,7 +107,9 @@ export default function Home() {
     if (!drop || (from === "timeblock" && drop.kind === "today")) return;
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
-    setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
+    // 투두리스트 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
+    const copy = from === "today" && isCopyHeld();
+    setTasks((prev) => applyDrop(prev, id, drop, selectedDate, copy));
   };
 
   return (

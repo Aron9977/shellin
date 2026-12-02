@@ -1,5 +1,5 @@
 import type { CollisionDetection } from "@dnd-kit/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Task } from "@/data/sample";
 import { durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, toMinutes } from "./schedule";
 import { sortTodayTasks } from "./tasks";
@@ -43,9 +43,15 @@ export const TIMEBLOCK_DROP_ID = "time-table";
  * 놓은 자리에 맞게 바꾼 일정 목록. 놓을 수 없는 자리면 그대로 돌려준다.
  * 목록 순서가 곧 화면 순서라(sort_order는 4단계에서 저장), 투데이 그룹은 보이는 순서대로 다시 줄 세운다.
  */
-export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: string): Task[] {
-  const task = tasks.find((t) => t.id === id);
-  if (!task) return tasks;
+export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: string, copy = false): Task[] {
+  const original = tasks.find((t) => t.id === id);
+  if (!original) return tasks;
+  // 복사(Alt/Option 드래그): 원래 일정은 그대로 두고, 같은 내용의 새 일정을 놓은 자리에 만든다
+  if (copy) {
+    const duplicate: Task = { ...original, id: crypto.randomUUID() };
+    return applyDrop([...tasks, duplicate], duplicate.id, drop, todayDate);
+  }
+  const task = original;
   const others = tasks.filter((t) => t.id !== id);
 
   if (drop.kind === "inbox") {
@@ -123,3 +129,37 @@ export const pointerInside: CollisionDetection = ({ droppableContainers }) => {
     })
     .sort((a, b) => a.data.value - b.data.value);
 };
+
+/**
+ * 복사 드래그 (2026-12-02 결정): 투두리스트 일정을 Windows Alt / Mac Option을 누른 채 끌어 놓으면,
+ * 옮기지 않고 복사한다. 예) 같은 일을 시간표 여러 칸에 놓기. 놓는 순간 키를 누르고 있는지로 정한다
+ */
+let copyHeld = false;
+const copyListeners = new Set<() => void>();
+function setCopyHeld(next: boolean) {
+  if (next === copyHeld) return;
+  copyHeld = next;
+  copyListeners.forEach((listener) => listener());
+}
+if (typeof window !== "undefined") {
+  const track = (event: KeyboardEvent | PointerEvent) => setCopyHeld(event.altKey);
+  window.addEventListener("keydown", track, { capture: true });
+  window.addEventListener("keyup", track, { capture: true });
+  window.addEventListener("pointermove", track, { capture: true, passive: true });
+  window.addEventListener("pointerdown", track, { capture: true, passive: true });
+  window.addEventListener("blur", () => setCopyHeld(false));
+}
+export function isCopyHeld(): boolean {
+  return copyHeld;
+}
+/** Alt/Option을 누르고 있는지 (바뀌면 다시 그린다) */
+export function useCopyHeld(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      copyListeners.add(listener);
+      return () => copyListeners.delete(listener);
+    },
+    () => copyHeld,
+    () => false,
+  );
+}

@@ -4,7 +4,7 @@ import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
-import { dragId, TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
+import { dragId, TODAY_DROP_PREFIX, useCopyHeld, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { useFlip } from "@/lib/flip";
 import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -52,8 +52,11 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settleTimer.current), []);
-  // 투데이 안에서 끌고 있는 일정: 끄는 동안 원래 행은 접어 두고(놓을 자리가 대신 보인다) 자리 계산에서 뺀다
-  const [draggingId, setDraggingId] = useState<string | null>(null);
+  // 투데이 안에서 끌고 있는 일정: 끄는 동안 원래 행은 접어 두고(놓을 자리가 대신 보인다) 자리 계산에서 뺀다.
+  // Alt/Option을 누르고 있으면 복사라서 원래 행을 그대로 보여 준다
+  const [movingId, setDraggingId] = useState<string | null>(null);
+  const copying = useCopyHeld();
+  const draggingId = copying ? null : movingId;
   // categoryId "" = 기본 (카테고리 없는 일정)
   const allItemsOf = (categoryId: string) => {
     const items = tasks.filter((t) => (t.categoryId ?? UNCATEGORIZED) === categoryId);
@@ -113,6 +116,8 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       if (!canDrop(event.active.data.current as DragData | undefined)) return;
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
       const id = (event.active.data.current as DragData).task.id;
+      // 복사로 놓았으면 원래 일정은 제자리에 그대로 있다 (새 일정은 처음 나타나는 행이라 움직이지 않는다)
+      if (copying && (event.active.data.current as DragData).from === "today") return;
       // 놓은 일정은 놓을 자리(+)가 있던 곳에서 시작한 것으로 기록한다. 안 그러면 FLIP이 원래 자리(투데이에서 끈 경우)에서
       // 새 자리로 움직여, 위에서 한 번 떨어졌다가 앉는 것처럼 보인다
       const slotTop = lastTops.current.get("drop-slot");
@@ -259,17 +264,17 @@ function CategoryGroup({
 
 /**
  * 투데이 행 하나를 끌 수 있게 한다 (PRD 5장: 투데이 → 타임블록).
- * 끄는 동안 손에는 Task Item Today Pressed(Home의 DragOverlay), 원래 자리는 Today Row Empty로 비워 둔다.
+ * 끄는 동안 손에는 Task Item Today Pressed(Home의 DragOverlay). 원래 행은 Task List가 접어 둔다 (Alt/Option 복사면 그대로 보인다).
  * 4px 움직여야 드래그가 시작돼 체크박스·별은 그대로 누를 수 있다.
  */
 function DraggableTodayRow({ task, children }: { task: Task; children: ReactNode }) {
-  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+  const { setNodeRef, attributes, listeners } = useDraggable({
     id: dragId("today", task.id),
     data: { task, from: "today" } satisfies DragData,
   });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} className="cursor-grab touch-none outline-none">
-      {isDragging ? <TodayRow variant="empty" /> : <TodayRow>{children}</TodayRow>}
+      <TodayRow>{children}</TodayRow>
     </div>
   );
 }
