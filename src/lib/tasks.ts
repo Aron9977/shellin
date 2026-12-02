@@ -75,12 +75,10 @@ export function passesFilters(task: Task, status: StatusFilter, category: Catego
  */
 /**
  * 투데이 카테고리 안 순서 (2026-12-02 결정)
- *   1. 중요 일정(별)이 맨 위  2. 그 밖의 미완료·진행중  3. 완료한 일정은 맨 아래 (별이 있어도)
- *   같은 묶음 안에서는 원래 순서 그대로
+ *   완료한 일정만 맨 아래. 그 밖에는 사용자가 정한 순서 그대로 (끌어서 바꾼다)
  */
 function todayRank(task: Task): number {
-  if (task.status === "completed") return 2;
-  return task.isStarred ? 0 : 1;
+  return task.status === "completed" ? 1 : 0;
 }
 export function sortTodayTasks(tasks: Task[]): Task[] {
   return tasks
@@ -92,9 +90,7 @@ export function sortTodayTasks(tasks: Task[]): Task[] {
 /**
  * 진행중 일정 이월 (PRD 5장, 2026-12-02 결정)
  * 날짜가 지났는데 아직 진행중인 일정은 오늘로 옮기고, 지정한 시간(start_time·end_time)은 비운다. 완료할 때까지 매일 이어진다.
- * 옮긴 일정은 목록 맨 뒤로 보내서, 투데이 그룹에서
- *   중요 일정이면 sortTodayTasks에 따라 여전히 맨 위에,
- *   아니면 완료 일정 바로 위(다른 미완료·진행중 일정 다음)에 온다.
+ * 옮긴 일정은 목록 맨 뒤로 보내서, 투데이 그룹에서 완료 일정 바로 위(다른 미완료·진행중 일정 다음)에 온다.
  */
 export function carryOver(tasks: Task[], today: string): Task[] {
   const carried = tasks.filter((t) => t.status === "in_progress" && t.date && t.date < today);

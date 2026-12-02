@@ -104,8 +104,8 @@ export default function Home() {
     setDragging(null);
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
-    // 투데이에 놓을 수 있는 것은 인박스 일정뿐이다 (타임블록 → 투데이, 투데이 안에서 순서 바꾸기는 아직 없음)
-    if (!drop || (from !== "inbox" && drop.kind === "today")) return;
+    // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
+    if (!drop || (from === "timeblock" && drop.kind === "today")) return;
     const id = String(event.active.id);
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
   };

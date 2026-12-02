@@ -5,7 +5,7 @@ import { sortTodayTasks } from "./tasks";
 
 /**
  * 드래그 (PRD 5장 "드래그 규칙"). 드래그는 일정의 값을 채우거나 비우는 동작이다.
- * 지금 되는 것: 인박스 → 투데이, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
+ * 지금 되는 것: 인박스 → 투데이, 투데이 안에서 순서·카테고리 바꾸기, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
  *
  * 놓을 자리(droppable)의 data
  *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 기본 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
@@ -38,7 +38,8 @@ export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: 
   const others = tasks.filter((t) => t.id !== id);
 
   if (drop.kind === "today") {
-    // 인박스 → 투데이: date = 투데이의 날짜, category_id = 놓은 그룹. 놓을 자리(beforeId 앞)에 끼워 넣는다
+    // 인박스 → 투데이, 투데이 안: date = 투데이의 날짜, category_id = 놓은 그룹. 놓을 자리(beforeId 앞)에 끼워 넣는다.
+    // 시간이 있던 투데이 일정은 시간을 그대로 둔다
     // categoryId ""는 기본 그룹 (카테고리 없음)
     const moved: Task = { ...task, date: todayDate, categoryId: drop.categoryId || undefined };
     const group = sortTodayTasks(

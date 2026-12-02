@@ -19,7 +19,7 @@ import { TextButton } from "./ui/TextButton";
  * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (있을 때만 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
  * 카테고리 안에서 중요 일정(별)은 맨 위로, 완료한 일정은 맨 아래로. 그 밖에는 원래 순서 (lib/tasks sortTodayTasks).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
- * 드래그 (PRD 5장): 인박스 일정을 끌어 오면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
+ * 드래그 (PRD 5장): 인박스 일정이나 투데이 일정을 끌면 커서가 있는 행 사이에 놓을 자리(Today Row Focused, +)가 펼쳐지며 생기고,
  *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
  *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
  */
@@ -76,11 +76,14 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settleTimer.current), []);
+  // 투데이 안에서 끌고 있는 일정: 끄는 동안 원래 행은 접어 두고(놓을 자리가 대신 보인다) 자리 계산에서 뺀다
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   // categoryId "" = 기본 (카테고리 없는 일정)
-  const itemsOf = (categoryId: string) => {
+  const allItemsOf = (categoryId: string) => {
     const items = tasks.filter((t) => (t.categoryId ?? UNCATEGORIZED) === categoryId);
     return items.some((t) => t.id === settlingId) ? items : sortTodayTasks(items);
   };
+  const itemsOf = (categoryId: string) => allItemsOf(categoryId).filter((t) => t.id !== draggingId);
 
   // 놓을 자리: 커서가 어느 그룹의 몇 번째 행 사이에 있는지
   const pointer = usePointerPosition();
@@ -102,10 +105,19 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     }
     return ids.length;
   };
+  // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
+  const canDrop = (data?: DragData) => data?.from === "inbox" || data?.from === "today";
   useDndMonitor({
+    onDragStart(event) {
+      const data = event.active.data.current as DragData | undefined;
+      if (data?.from !== "today") return;
+      // 투데이 행을 들면 그 자리에 놓을 자리가 바로 생긴다 (원래 행 대신)
+      const categoryId = data.task.categoryId ?? UNCATEGORIZED;
+      setDraggingId(data.task.id);
+      setSlot({ categoryId, index: Math.max(0, allItemsOf(categoryId).findIndex((t) => t.id === data.task.id)) });
+    },
     onDragMove(event) {
-      // 지금 투데이에 놓을 수 있는 것은 인박스 일정뿐이다 (타임블록 → 투데이는 아직 없음)
-      if ((event.active.data.current as DragData | undefined)?.from !== "inbox") return setSlot(null);
+      if (!canDrop(event.active.data.current as DragData | undefined)) return setSlot(null);
       const overId = String(event.over?.id ?? "");
       if (!overId.startsWith(TODAY_DROP_PREFIX)) {
         // 그룹 사이 빈틈(space/xs)에서는 놓을 자리를 그대로 둔다. 없앴다 다시 만들면 아래 그룹이 위아래로 흔들린다
@@ -121,13 +133,17 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     },
     onDragEnd(event) {
       setSlot(null);
-      if ((event.active.data.current as DragData | undefined)?.from !== "inbox") return;
+      setDraggingId(null);
+      if (!canDrop(event.active.data.current as DragData | undefined)) return;
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
       setSettlingId(String(event.active.id));
       clearTimeout(settleTimer.current);
       settleTimer.current = setTimeout(() => setSettlingId(null), SETTLE_DELAY);
     },
-    onDragCancel: () => setSlot(null),
+    onDragCancel: () => {
+      setSlot(null);
+      setDraggingId(null);
+    },
   });
 
   const dropSlot = (
@@ -149,7 +165,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
 
   // 기본: 카테고리 없는 일정(인박스에서 타임블록으로 바로 옮긴 일정 등)이 있을 때만 맨 위에 보인다
   const groups: { id: string; name: string; color?: string }[] = [
-    ...(itemsOf(UNCATEGORIZED).length > 0 || slot?.categoryId === UNCATEGORIZED
+    ...(allItemsOf(UNCATEGORIZED).length > 0 || slot?.categoryId === UNCATEGORIZED
       ? [{ id: UNCATEGORIZED, name: "기본" }]
       : []),
     ...categories,
@@ -160,14 +176,16 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       {groups.map((category) => {
         const items = itemsOf(category.id);
         const slotIndex = slot?.categoryId === category.id ? slot.index : -1;
-        const rows: ReactNode[] = items.map((task) => (
+        const row = (task: Task) => (
           <div
             key={task.id}
             ref={(el) => {
               if (el) rowRefs.current.set(task.id, el);
               else rowRefs.current.delete(task.id);
             }}
-            className="relative"
+            // 끌고 있는 행은 제자리에서 높이 0으로 접고 숨긴다. 지우거나 display:none으로 하면
+            // 손에 든 모양(DragOverlay)의 위치·크기를 잴 수 없어 화면 구석에 그려진다
+            className={task.id === draggingId ? "invisible h-0 overflow-hidden" : "relative"}
           >
             <DraggableTodayRow task={task}>
               <TaskItem
@@ -182,8 +200,17 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               />
             </DraggableTodayRow>
           </div>
-        ));
+        );
+        const rows: ReactNode[] = items.map(row);
         if (slotIndex >= 0) rows.splice(slotIndex, 0, dropSlot);
+        // 끌고 있는 행은 원래 자리(바로 앞 일정 다음)에 둔다
+        const all = allItemsOf(category.id);
+        const draggedIndex = all.findIndex((t) => t.id === draggingId);
+        if (draggedIndex >= 0) {
+          const prevKey = draggedIndex > 0 ? all[draggedIndex - 1].id : null;
+          const at = prevKey ? rows.findIndex((r) => (r as { key?: string }).key === prevKey) + 1 : 0;
+          rows.splice(at, 0, row(all[draggedIndex]));
+        }
         return (
           <CategoryGroup
             key={category.id}
