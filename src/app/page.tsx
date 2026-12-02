@@ -167,6 +167,7 @@ export default function Home() {
         onToday={() => setTimelineStart(weekStartOf(TODAY))}
         onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
         onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
+        onResizeTask={(id, endTime) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, endTime } : t)))}
       />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>

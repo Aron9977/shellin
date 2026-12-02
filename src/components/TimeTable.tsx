@@ -1,7 +1,7 @@
 "use client";
 
 import { useDndMonitor, useDraggable, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { blockLength, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
@@ -74,6 +74,8 @@ type TimeTableProps = {
   onPrevWeek?: () => void;
   onNextWeek?: () => void;
   onToday?: () => void;
+  /** 블록 아래 끝을 끌어 길이를 바꿨을 때 (새 종료 시각 "HH:MM", 15분 단위) */
+  onResizeTask?: (id: string, endTime: string) => void;
   /** 투데이 패널이 보고 있는 날짜. 요일 헤더의 Active(회색 박스) */
   selectedDate?: string;
   /** 요일 헤더의 날짜를 눌렀을 때 */
@@ -89,6 +91,7 @@ export function TimeTable({
   now: fixedNow,
   onPrevWeek,
   onNextWeek,
+  onResizeTask,
   onToday,
   selectedDate,
   onSelectDate,
@@ -337,26 +340,16 @@ export function TimeTable({
                   <DraggableBlock
                     key={task.id}
                     task={task}
+                    color={colorOf(task.categoryId)}
+                    col={col}
+                    start={start}
+                    length={length}
+                    onResize={(end) => onResizeTask?.(task.id, end)}
                     blockRef={(el) => {
                       if (el) blockRefs.current.set(task.id, el);
                       else blockRefs.current.delete(task.id);
                     }}
-                    style={{
-                      left: `calc(100% / 7 * ${col})`,
-                      width: "calc(100% / 7)",
-                      top: hours(start - GRID_START),
-                      height: hours(length),
-                    }}
-                  >
-                    <TaskItem
-                      type="timeblock"
-                      status={task.status}
-                      title={task.title}
-                      caption={`${task.startTime}–${task.endTime}`}
-                      favorite={task.isStarred}
-                      color={colorOf(task.categoryId)}
-                    />
-                  </DraggableBlock>
+                  />
                 );
               })}
 
@@ -437,24 +430,64 @@ export function TimeTable({
 }
 
 /**
- * 시간표 위 블록 하나를 끌 수 있게 한다 (PRD 5장: 타임블록 → 타임블록, 길이 유지).
- * 끄는 동안 원래 자리는 비워 두고(손에는 Task Item Timeblock Pressed, 놓을 자리에는 미리보기 블록), 놓으면 새 자리로 옮겨진다.
+ * 시간표 위 블록 하나 (PRD 5장).
+ *   끌기: 다른 날짜·시각으로 옮긴다 (길이 유지). 끄는 동안 원래 자리는 비워 두고,
+ *         손에는 Task Item Timeblock Pressed, 놓을 자리에는 미리보기 블록이 보인다.
+ *   길이 조절: 아래 끝(space/xs 높이)을 끌면 15분 단위로 늘고 줄어든다. 최소 15분, 시간표 끝까지.
+ *         조절하는 동안과 아래 끝에 마우스를 올렸을 때는 Figma Edge(아래 1px 선)가 보인다.
  */
 function DraggableBlock({
   task,
-  style,
+  color,
+  col,
+  start,
+  length,
+  onResize,
   blockRef,
-  children,
 }: {
   task: Task;
-  style: CSSProperties;
+  color?: string;
+  /** 열(0~6), 시작(Grid 기준 분), 길이(분) */
+  col: number;
+  start: number;
+  length: number;
+  onResize: (endTime: string) => void;
   blockRef: (el: HTMLElement | null) => void;
-  children: ReactNode;
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: task.id,
     data: { task, from: "timeblock" } satisfies DragData,
   });
+  // 길이 조절 중인 길이(분). 놓을 때까지는 여기서만 바뀌고, 놓으면 onResize로 end_time을 저장한다
+  const [resizing, setResizing] = useState<number | null>(null);
+  const [edgeHover, setEdgeHover] = useState(false);
+  const shown = resizing ?? length;
+  const end = fromMinutes(start + shown);
+
+  const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // 블록 끌기(dnd-kit)로 넘어가지 않게 한다
+    event.stopPropagation();
+    event.preventDefault();
+    const hourPx = parseFloat(getComputedStyle(event.currentTarget).getPropertyValue("--layout-hour-height")) || 1;
+    const fromY = event.clientY;
+    const max = GRID_START + GRID_ROWS * 60 - start;
+    let next = length;
+    const move = (e: PointerEvent) => {
+      const minutes = length + ((e.clientY - fromY) / hourPx) * 60;
+      next = Math.min(max, Math.max(SLOT_MINUTES, Math.round(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+      setResizing(next);
+    };
+    const up = () => {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      setResizing(null);
+      if (next !== length) onResize(fromMinutes(start + next));
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    setResizing(length);
+  };
+
   return (
     <div
       ref={(el) => {
@@ -463,10 +496,31 @@ function DraggableBlock({
       }}
       {...attributes}
       {...listeners}
-      className={cn("absolute cursor-grab touch-none outline-none", isDragging && "invisible")}
-      style={style}
+      className={cn("absolute cursor-grab touch-none outline-none", isDragging && "invisible", resizing !== null && "z-10")}
+      style={{
+        left: `calc(100% / 7 * ${col})`,
+        width: "calc(100% / 7)",
+        top: hours(start - GRID_START),
+        height: hours(shown),
+      }}
     >
-      {children}
+      <TaskItem
+        type="timeblock"
+        status={task.status}
+        title={task.title}
+        caption={`${task.startTime}–${end}`}
+        favorite={task.isStarred}
+        color={color}
+        edge={resizing !== null || edgeHover}
+      />
+      {/* 아래 끝: 길이 조절 손잡이 */}
+      <div
+        aria-hidden
+        onPointerDown={startResize}
+        onPointerEnter={() => setEdgeHover(true)}
+        onPointerLeave={() => setEdgeHover(false)}
+        className="absolute inset-x-0 bottom-0 h-xs cursor-ns-resize"
+      />
     </div>
   );
 }
