@@ -158,7 +158,7 @@ export function TimeTable({
   // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 놓일 블록 자리를 보여 주고,
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
   //   기준은 마우스 커서: 커서가 있는 15분 칸이 블록의 시작이 되고, 그 칸이 든 Time Cell이 Guide로 보인다
-  //   길이: 인박스 일정은 1시간, 시간표 블록은 원래 길이
+  //   길이: 인박스 일정은 1시간, 시간표 블록은 원래 길이. 미리보기 블록은 그리지 않는다 (손에 든 일정과 겹쳐 보여서)
   const columnsRef = useRef<HTMLDivElement | null>(null);
   const [drop, setDrop] = useState<(TimeSlot & DragData) | null>(null);
   const { setNodeRef: setDropRef, isOver } = useDroppable({
@@ -335,30 +335,6 @@ export function TimeTable({
                   />
                 );
               })}
-
-              {/* 놓을 자리: 인박스 일정을 끌 때만, 놓으면 생길 1시간 블록.
-                  시간표 블록을 옮길 때는 손에 든 블록과 두 겹으로 보이지 않게 그리지 않는다 (놓을 칸은 Time Cell Guide로 보인다) */}
-              {preview && preview.from === "inbox" && previewCol >= 0 && (
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute"
-                  style={{
-                    left: `calc(100% / 7 * ${previewCol})`,
-                    width: "calc(100% / 7)",
-                    top: hours(gridMinutes(preview.start) - GRID_START),
-                    height: hours(blockLength(preview.task)),
-                  }}
-                >
-                  <TaskItem
-                    type="timeblock"
-                    status={preview.task.status}
-                    title={preview.task.title}
-                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + blockLength(preview.task))}`}
-                    favorite={preview.task.isStarred}
-                    color={colorOf(preview.task.categoryId)}
-                  />
-                </div>
-              )}
 
               {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary 1.3px, 왼쪽 끝 채워진 점) */}
               <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - GRID_START) }}>
