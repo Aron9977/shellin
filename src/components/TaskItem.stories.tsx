@@ -104,3 +104,8 @@ export const InboxPressed: Story = {
   name: "Type=Inbox, Interaction=Pressed",
   args: { type: "inbox", interaction: "pressed", title: "DS 2차 기획안 제출", caption: "프론트팀 민성님" },
 };
+/** 드래그 중 손에 들린 블록 (Figma 16:39799). 시간표 블록을 끌면 이 모양이 포인터를 따라간다 */
+export const TimeblockPressed: Story = {
+  name: "Type=Timeblock, Interaction=Pressed",
+  args: { type: "timeblock", interaction: "pressed", title: "학회지 초안 작성하기", caption: "5:30-8:00" },
+};

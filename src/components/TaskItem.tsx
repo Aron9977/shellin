@@ -197,7 +197,10 @@ function TimeblockItem({
       className={cn(
         "interaction relative flex h-full items-start overflow-clip rounded-sm bg-background-normal px-10 py-6",
         "[--interaction-radius:var(--radius-sm)]",
-        completed && "opacity-[var(--opacity-52)]",
+        // Pressed (Figma 16:39799): 드래그 중 손에 들린 블록. Shadow/Xlarge + 배경 흐림, 전체 61%
+        interaction === "pressed"
+          ? "shadow-xlarge opacity-[var(--opacity-61)] backdrop-blur-[var(--blur-task-item-pressed)]"
+          : completed && "opacity-[var(--opacity-52)]",
         className,
       )}
       {...rest}

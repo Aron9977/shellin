@@ -4,7 +4,7 @@ import { useDndMonitor, useDroppable } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
-import { TODAY_DROP_PREFIX, usePointerPosition, type DropData } from "@/lib/drag";
+import { TODAY_DROP_PREFIX, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { cssDuration } from "@/lib/motion";
 import { sortByStatus } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -104,6 +104,8 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   };
   useDndMonitor({
     onDragMove(event) {
+      // 지금 투데이에 놓을 수 있는 것은 인박스 일정뿐이다 (타임블록 → 투데이는 아직 없음)
+      if ((event.active.data.current as DragData | undefined)?.from !== "inbox") return setSlot(null);
       const overId = String(event.over?.id ?? "");
       if (!overId.startsWith(TODAY_DROP_PREFIX)) {
         // 그룹 사이 빈틈(space/xs)에서는 놓을 자리를 그대로 둔다. 없앴다 다시 만들면 아래 그룹이 위아래로 흔들린다
@@ -119,6 +121,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     },
     onDragEnd(event) {
       setSlot(null);
+      if ((event.active.data.current as DragData | undefined)?.from !== "inbox") return;
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
       setSettlingId(String(event.active.id));
       clearTimeout(settleTimer.current);

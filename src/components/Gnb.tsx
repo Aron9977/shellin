@@ -509,7 +509,7 @@ function DraggableInboxRow({
 }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: task.id,
-    data: { task } satisfies DragData,
+    data: { task, from: "inbox" } satisfies DragData,
     disabled,
   });
   return (

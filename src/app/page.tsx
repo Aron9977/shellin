@@ -16,7 +16,7 @@ import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Task } from "@/data/sample";
+import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { applyDrop, type DragData, type DropData } from "@/lib/drag";
 import { addDays, weekStartOf } from "@/lib/schedule";
 import {
@@ -93,13 +93,17 @@ export default function Home() {
   // 드래그 (PRD 5장 드래그 규칙): 인박스 행을 투데이의 카테고리 그룹이나 타임블록에 놓는다.
   // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
-  const [dragging, setDragging] = useState<Task | null>(null);
+  const [dragging, setDragging] = useState<DragData | null>(null);
   const handleDragStart = (event: DragStartEvent) =>
-    setDragging((event.active.data.current as DragData | undefined)?.task ?? null);
+    setDragging((event.active.data.current as DragData | undefined) ?? null);
+  const draggingCategory = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
+  const draggingColor = draggingCategory && `var(--${draggingCategory.color})`;
   const handleDragEnd = (event: DragEndEvent) => {
     setDragging(null);
     const drop = event.over?.data.current as DropData | undefined;
-    if (!drop) return;
+    const from = (event.active.data.current as DragData | undefined)?.from;
+    // 타임블록 → 투데이(시간 비우기)는 아직 만들지 않았다
+    if (!drop || (from === "timeblock" && drop.kind === "today")) return;
     const id = String(event.active.id);
     setTasks((prev) => applyDrop(prev, id, drop, selectedDate));
   };
@@ -166,13 +170,26 @@ export default function Home() {
       />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
-        {dragging && (
+        {dragging?.from === "inbox" && (
           <TaskItem
             type="inbox"
             interaction="pressed"
-            title={dragging.title}
-            caption={dragging.description}
-            favorite={dragging.isStarred}
+            title={dragging.task.title}
+            caption={dragging.task.description}
+            favorite={dragging.task.isStarred}
+            className="cursor-grabbing"
+          />
+        )}
+        {/* 시간표 블록: Task Item Timeblock Pressed (Figma 16:39799). 크기는 원래 블록 그대로 */}
+        {dragging?.from === "timeblock" && (
+          <TaskItem
+            type="timeblock"
+            interaction="pressed"
+            status={dragging.task.status}
+            title={dragging.task.title}
+            caption={`${dragging.task.startTime}–${dragging.task.endTime}`}
+            favorite={dragging.task.isStarred}
+            color={draggingColor}
             className="cursor-grabbing"
           />
         )}

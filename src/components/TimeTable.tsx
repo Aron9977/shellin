@@ -1,10 +1,10 @@
 "use client";
 
-import { useDndMonitor, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useDndMonitor, useDraggable, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
+import { blockLength, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
 import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
@@ -152,8 +152,12 @@ export function TimeTable({
     return () => observer.disconnect();
   }, [measure]);
 
-  // 드래그해 놓기 (PRD 5장): 인박스 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 1시간 블록 자리를 보여 주고,
+  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면 포인터 아래 15분 칸에 놓일 블록 자리를 보여 주고,
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
+  //   인박스 일정: 포인터가 블록 윗변, 길이 1시간
+  //   시간표 블록: 잡은 곳이 그대로 포인터 아래에 오도록(윗변에서 잡은 거리만큼 위로), 길이 유지
+  const grabMinutes = useRef(0);
+  const blockRefs = useRef(new Map<string, HTMLElement>());
   const columnsRef = useRef<HTMLDivElement | null>(null);
   const [drop, setDrop] = useState<(TimeSlot & { task: DragData["task"] }) | null>(null);
   const { setNodeRef: setDropRef, isOver } = useDroppable({
@@ -168,12 +172,25 @@ export function TimeTable({
     const x = pointer.current.x - rect.left;
     const y = pointer.current.y - rect.top;
     const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
-    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60;
-    const last = GRID_START + GRID_ROWS * 60 - NEW_BLOCK_MINUTES;
-    const start = Math.min(last, Math.max(GRID_START, Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES));
+    const task = (event.active.data.current as DragData | undefined)?.task;
+    const length = task ? blockLength(task) : NEW_BLOCK_MINUTES;
+    const minutes = GRID_START + (y / rect.height) * GRID_ROWS * 60 - grabMinutes.current;
+    const last = GRID_START + GRID_ROWS * 60 - length;
+    const start = Math.min(last, Math.max(GRID_START, Math.round(minutes / SLOT_MINUTES) * SLOT_MINUTES));
     return { date: dates[col], start: fromMinutes(start) };
   };
   useDndMonitor({
+    onDragStart(event) {
+      // 시간표 블록은 잡은 자리(블록 윗변에서 몇 분 아래)를 기억한다
+      const data = event.active.data.current as DragData | undefined;
+      const block = data?.from === "timeblock" ? blockRefs.current.get(String(event.active.id)) : undefined;
+      const grid = columnsRef.current?.getBoundingClientRect();
+      const from = event.activatorEvent as PointerEvent | null;
+      grabMinutes.current =
+        block && grid && from
+          ? ((from.clientY - block.getBoundingClientRect().top) / grid.height) * GRID_ROWS * 60
+          : 0;
+    },
     onDragMove(event) {
       const slot = slotAt(event);
       const task = (event.active.data.current as DragData | undefined)?.task;
@@ -317,9 +334,13 @@ export function TimeTable({
                 const start = gridMinutes(task.startTime!);
                 const length = durationMinutes(task.startTime!, task.endTime!);
                 return (
-                  <div
+                  <DraggableBlock
                     key={task.id}
-                    className="absolute"
+                    task={task}
+                    blockRef={(el) => {
+                      if (el) blockRefs.current.set(task.id, el);
+                      else blockRefs.current.delete(task.id);
+                    }}
                     style={{
                       left: `calc(100% / 7 * ${col})`,
                       width: "calc(100% / 7)",
@@ -335,11 +356,11 @@ export function TimeTable({
                       favorite={task.isStarred}
                       color={colorOf(task.categoryId)}
                     />
-                  </div>
+                  </DraggableBlock>
                 );
               })}
 
-              {/* 놓을 자리: 놓으면 생길 1시간 블록 */}
+              {/* 놓을 자리: 놓으면 생길 블록 (인박스 일정은 1시간, 시간표 블록은 원래 길이) */}
               {preview && previewCol >= 0 && (
                 <div
                   aria-hidden
@@ -348,14 +369,14 @@ export function TimeTable({
                     left: `calc(100% / 7 * ${previewCol})`,
                     width: "calc(100% / 7)",
                     top: hours(gridMinutes(preview.start) - GRID_START),
-                    height: hours(NEW_BLOCK_MINUTES),
+                    height: hours(blockLength(preview.task)),
                   }}
                 >
                   <TaskItem
                     type="timeblock"
                     status={preview.task.status}
                     title={preview.task.title}
-                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + NEW_BLOCK_MINUTES)}`}
+                    caption={`${preview.start}–${fromMinutes(toMinutes(preview.start) + blockLength(preview.task))}`}
                     favorite={preview.task.isStarred}
                     color={colorOf(preview.task.categoryId)}
                   />
@@ -412,5 +433,40 @@ export function TimeTable({
       {/* 패널 안쪽 흰 그림자(10%, 흐림 2): 헤더 위에 그려 네 변 모두 이어지게 (투데이와 같다) */}
       <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[var(--shadow-today-panel-inner)]" />
     </section>
+  );
+}
+
+/**
+ * 시간표 위 블록 하나를 끌 수 있게 한다 (PRD 5장: 타임블록 → 타임블록, 길이 유지).
+ * 끄는 동안 원래 자리는 비워 두고(손에는 Task Item Timeblock Pressed, 놓을 자리에는 미리보기 블록), 놓으면 새 자리로 옮겨진다.
+ */
+function DraggableBlock({
+  task,
+  style,
+  blockRef,
+  children,
+}: {
+  task: Task;
+  style: CSSProperties;
+  blockRef: (el: HTMLElement | null) => void;
+  children: ReactNode;
+}) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: task.id,
+    data: { task, from: "timeblock" } satisfies DragData,
+  });
+  return (
+    <div
+      ref={(el) => {
+        setNodeRef(el);
+        blockRef(el);
+      }}
+      {...attributes}
+      {...listeners}
+      className={cn("absolute cursor-grab touch-none outline-none", isDragging && "invisible")}
+      style={style}
+    >
+      {children}
+    </div>
   );
 }
