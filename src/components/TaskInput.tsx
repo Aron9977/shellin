@@ -144,9 +144,10 @@ export function TaskInput({
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
   };
 
-  // 버튼이 아닌 빈 곳을 눌러도 입력으로 포커스한다
+  // 버튼이 아닌 빈 곳을 눌러도 입력으로 포커스한다.
+  // 글(textarea) 위를 누른 것은 그대로 둔다: 막으면 드래그로 글을 고르거나 복사할 수 없다
   const focusInput = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest("button, input")) return;
+    if ((event.target as HTMLElement).closest("button, input, textarea")) return;
     event.preventDefault();
     ownInputRef.current?.focus();
   };
