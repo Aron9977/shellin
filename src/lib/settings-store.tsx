@@ -1,9 +1,10 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { normalizeDisplayName, validateDisplayName } from "./display-name";
-import { getSupabase } from "./supabase";
+import { getSupabase, supabaseConfigured } from "./supabase";
 
 /**
  * 사용자 설정과 계정 (설정 화면, PRD 5장).
@@ -50,6 +51,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const FALLBACK_NAME = "사용자";
 
+/** 로그인 페이지 (임시). 로그인하지 않으면 모든 화면이 여기로 온다 */
+export const LOGIN_PATH = "/login";
+
 /**
  * 지금 설정값. 화면 밖 규칙(lib/tasks 정렬·현황, lib/drag 길이·복사, lib/schedule 시각 표기, 시간표 범위)이 읽는다.
  * SettingsProvider가 그릴 때마다 맞춰 두고, 설정을 쓰는 화면(홈·설정)은 useSettings로 다시 그려진다.
@@ -92,8 +96,15 @@ function readDisplayName(user: User | null): string {
   return google && validateDisplayName(google) === null ? google : FALLBACK_NAME;
 }
 
-export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [configured, setConfigured] = useState(false);
+export function SettingsProvider({
+  children,
+  requireLogin = true,
+}: {
+  children: ReactNode;
+  /** 로그인하지 않으면 로그인 페이지로 보낼지. Storybook은 false (화면만 본다) */
+  requireLogin?: boolean;
+}) {
+  const [configured, setConfigured] = useState(supabaseConfigured);
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -151,7 +162,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.href },
+      // 로그인 페이지에서 누르면 홈으로, 다른 화면(설정 등)에서 누르면 그 화면으로 돌아온다
+      options: { redirectTo: window.location.pathname === LOGIN_PATH ? window.location.origin : window.location.href },
     });
   }, []);
 
@@ -178,7 +190,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [settings, updateSettings, configured, ready, user, localName, saveDisplayName, signIn, signOut],
   );
 
-  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+  // 로그인이 필요하다 (2026-12-03): Supabase 키가 있는데 로그인하지 않았으면 로그인 페이지로, 로그인 페이지에서 로그인하면 홈으로.
+  // 확인이 끝나기 전과 옮겨 가는 동안은 화면을 그리지 않아 남의 화면(더미 데이터)이 잠깐 보이지 않게 한다.
+  // 키가 없으면(로컬에서 키 없이 개발) 예전처럼 로그인 없이 더미 데이터로 동작한다
+  const pathname = usePathname();
+  const router = useRouter();
+  const onLogin = pathname === LOGIN_PATH;
+  const redirectTo = !requireLogin || !configured || !ready ? null : !user && !onLogin ? LOGIN_PATH : user && onLogin ? "/" : null;
+  useEffect(() => {
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
+  const hidden = (requireLogin && configured && !ready) || redirectTo !== null;
+
+  return <SettingsContext.Provider value={value}>{hidden ? null : children}</SettingsContext.Provider>;
 }
 
 export function useSettings(): SettingsStore {

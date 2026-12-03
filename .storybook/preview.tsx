@@ -40,7 +40,7 @@ const preview: Preview = {
       return (
         <div data-theme={theme} className="min-h-dvh bg-background-normal p-xl text-label-normal">
           {/* 드래그를 쓰는 컴포넌트(Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
-          <SettingsProvider>
+          <SettingsProvider requireLogin={false}>
             <TasksProvider>
               <DndContext>
                 <Story />

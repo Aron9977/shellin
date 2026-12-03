@@ -11,6 +11,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  */
 let client: SupabaseClient | null | undefined;
 
+/** 키가 있는지. 빌드 때 값이 들어가 서버·브라우저가 같은 답을 한다 (첫 화면이 어긋나지 않게) */
+export function supabaseConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+  );
+}
+
 export function getSupabase(): SupabaseClient | null {
   if (client !== undefined) return client;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
