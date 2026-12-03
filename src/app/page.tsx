@@ -45,6 +45,7 @@ const FOCUS_DURATION = 600;
 export default function Home() {
   // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장). 4단계에서 실제 날짜·저장으로 바꾼다
   const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
   const [tasks, setTasks] = useState(() => carryOver(SAMPLE_TASKS, TODAY));
   // 방금 추가한 일정들. 일정마다 FOCUS_DURATION 동안 Focused로 강조하고 흐려지며 사라진다.
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
@@ -140,8 +141,13 @@ export default function Home() {
       <Gnb
         inbox={inbox}
         // 아이콘 메뉴: 홈은 캘린더가 Active. 설정을 누르면 설정 화면으로 간다
-        activeMenu="calendar"
-        onMenuSelect={(menu) => menu === "setting" && router.push("/settings/account")}
+        activeMenu={leaving ? "setting" : "calendar"}
+        onMenuSelect={(menu) => {
+          if (menu !== "setting") return;
+          // 설정 화면이 뜨기 전에 아이콘 선택부터 옮긴다 (누른 즉시 반응)
+          setLeaving(true);
+          router.push("/settings/account");
+        }}
         focusedIds={justAddedIds}
         onAddTask={addTask}
         onToggleStar={toggleStar}
@@ -160,6 +166,8 @@ export default function Home() {
         }}
       />
       <TodayPanel
+        // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
+        className="animate-panel-enter"
         date={selectedDate}
         today={TODAY}
         categories={visibleCategories}
@@ -172,6 +180,7 @@ export default function Home() {
         onToggleStar={toggleStar}
       />
       <TimeTable
+        className="animate-panel-enter"
         weekStart={timelineStart}
         today={TODAY}
         categories={CATEGORIES}

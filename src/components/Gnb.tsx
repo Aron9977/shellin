@@ -469,7 +469,12 @@ export function Gnb({
         </header>
 
         {/* 컨트롤 탭: 화면마다 내용이 다르다. 홈은 미니 캘린더·현황·필터, 설정 화면은 설정 항목 메뉴(controlPanel) */}
-        {tab === "control" && (controlPanel ?? (control && <ControlPanel {...control} />))}
+        {tab === "control" && (
+          // 컨트롤 탭 내용이 나타날 때 살짝 떠오른다 (탭 전환, 홈 ↔ 설정 이동)
+          <div className="flex min-h-0 flex-1 animate-panel-enter flex-col">
+            {controlPanel ?? (control && <ControlPanel {...control} />)}
+          </div>
+        )}
 
         {/* 인박스 내용: 컨트롤 탭에서는 숨기기만 해 검색어·스크롤을 남긴다 */}
         <div className={tab === "inbox" ? "contents" : "hidden"}>

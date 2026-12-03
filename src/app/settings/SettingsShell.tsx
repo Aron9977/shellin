@@ -33,6 +33,8 @@ export function SettingsShell({
   children: ReactNode;
 }) {
   const current = findSection(currentId);
+  // 캘린더를 누르면 홈 화면이 뜨기 전에 아이콘 선택부터 옮긴다 (누른 즉시 반응)
+  const [leaving, setLeaving] = useState(false);
   // GNB 인박스 탭: 홈과 같은 가짜 데이터로 보여 준다. 입력·드래그는 연결하지 않았다 (필터만 이 화면 안에서 바뀐다)
   const inbox = SAMPLE_TASKS.filter((t) => !t.date);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
@@ -45,8 +47,12 @@ export function SettingsShell({
         <Gnb
           inbox={inbox}
           enterTab="control"
-          activeMenu="setting"
-          onMenuSelect={(menu) => menu === "calendar" && onGoHome?.()}
+          activeMenu={leaving ? "calendar" : "setting"}
+          onMenuSelect={(menu) => {
+            if (menu !== "calendar" || !onGoHome) return;
+            setLeaving(true);
+            onGoHome();
+          }}
           controlPanel={<SettingsMenu current={current?.id} onSelect={onSelectSection} />}
           control={{
             today: TODAY,
@@ -74,7 +80,7 @@ export function SettingsShell({
         <div className="relative min-h-0 flex-1">
           <div className="h-full overflow-y-auto px-md pt-md pb-[var(--size-timetable-bottom-fade-h)] [scrollbar-width:none]">
             {/* 항목을 바꾸면 내용이 space/2xs 아래에서 살짝 떠오르며 나타난다 (인박스 필터와 같은 시간·곡선) */}
-            <div key={current?.id} className="animate-settings-enter">
+            <div key={current?.id} className="animate-panel-enter">
               {children}
             </div>
           </div>
