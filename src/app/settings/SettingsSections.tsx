@@ -17,6 +17,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { ListSection } from "@/components/ui/ListSection";
 import { Toast } from "@/components/ui/Toast";
+import { Divider } from "@/components/ui/Divider";
 import { CATEGORIES } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import {
@@ -48,34 +49,52 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
 }
 
 /**
- * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일, 로그아웃·계정 삭제
- * 왼쪽에 너비 320 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
+ * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일 | Divider | 비밀번호 변경, 로그아웃·계정 삭제
+ * 왼쪽에 너비 320 열. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
  */
 function AccountSettings() {
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   return (
-    <div className="flex flex-col items-start gap-2xl pt-xs pl-xs">
-      <div className="flex w-[var(--layout-setting-account-width)] flex-col items-start gap-2xl">
-        <Avatar size="xxl" iconBadge />
-        <div className="flex w-full flex-col gap-md">
-          <DisplayNameField />
-          {/* 이메일: 읽기 전용. 로그인(4단계 Supabase) 전이라 예시 주소 */}
-          <ListSection title="이메일">
+    <div className="flex flex-col">
+      {/* Content 1: 아바타·닉네임·이메일. 위·왼쪽·아래 space/xl (패널 Content의 space/md + space/xs) */}
+      <div className="pt-xs pb-xl pl-xs">
+        <div className="flex w-[var(--layout-setting-account-width)] flex-col items-start gap-2xl">
+          <Avatar size="xxl" iconBadge />
+          <div className="flex w-full flex-col gap-md">
+            <DisplayNameField />
+            {/* 이메일: 읽기 전용. 로그인(4단계 Supabase) 전이라 예시 주소 */}
+            <ListSection title="이메일">
+              <div className="px-2xs py-2xs">
+                <ListCell label="name@example.com" verticalAlign="center" interactive={false} />
+              </div>
+            </ListSection>
+          </div>
+        </div>
+      </div>
+      {/* Divider (Figma 390:100702): 패널 너비 그대로(양옆 여백 없이), 28% */}
+      <div className="-mx-md">
+        <Divider className="opacity-[var(--opacity-28)]" />
+      </div>
+      {/* Content 2 (Figma 390:100704): 비밀번호 변경, 로그아웃·계정 삭제. 위·왼쪽 space/xl, 간격 space/2xl */}
+      <div className="flex flex-col items-start gap-2xl pt-xl pl-xs">
+        {/* 비밀번호 변경: 제목 없는 List Section 안 List Cell + Chevron. 1차는 화면만(누르면 아무 일도 없음) */}
+        <div className="w-[var(--layout-setting-account-width)]">
+          <ListSection>
             <div className="px-2xs py-2xs">
-              <ListCell label="name@example.com" verticalAlign="center" interactive={false} />
+              <ListCell label="비밀번호 변경" verticalAlign="center" chevron />
             </div>
           </ListSection>
         </div>
-      </div>
-      {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
-          로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
-      <div className="flex items-start gap-xs">
-        <SolidButton onClick={() => setConfirm("logout")}>
-          <span className="typo-label-2-bold">로그아웃</span>
-        </SolidButton>
-        <SolidButton onClick={() => setConfirm("delete")}>
-          <span className="text-status-negative">계정 삭제</span>
-        </SolidButton>
+        {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
+            로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
+        <div className="flex items-start gap-xs">
+          <SolidButton onClick={() => setConfirm("logout")}>
+            <span className="typo-label-2-bold">로그아웃</span>
+          </SolidButton>
+          <SolidButton onClick={() => setConfirm("delete")}>
+            <span className="text-status-negative">계정 삭제</span>
+          </SolidButton>
+        </div>
       </div>
       {confirm === "logout" && (
         <Alert
