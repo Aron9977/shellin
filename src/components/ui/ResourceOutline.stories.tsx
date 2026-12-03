@@ -9,7 +9,7 @@ const meta = {
   args: { focus: false },
   decorators: [
     (Story) => (
-      <div className="relative size-5xl rounded-sm bg-background-elevated">
+      <div className="relative size-5xl rounded-lg bg-background-elevated">
         <Story />
       </div>
     ),

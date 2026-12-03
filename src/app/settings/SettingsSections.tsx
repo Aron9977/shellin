@@ -280,7 +280,7 @@ function DisplayNameField() {
 }
 
 /**
- * 화면 (Figma Setting/Display 377:80955): 너비 400 열에 줄 6개, 줄 사이 space/2xs
+ * 화면 (Figma Setting/Display 377:80955): 너비 440 줄 6개, 줄 사이 space/2xs
  *   한 줄 = List Cell(Vertical Padding 12px, 제목만) + 오른쪽 Segmented Control(Solid, Small, 너비 2칸 121·3칸 169)
  *   기본 일정 길이·타임블록 표시 시간 범위는 오른쪽 Select(Small, 너비 208)
  *   바깥 여백은 계정과 같이 위·왼쪽 space/xl. 고른 값은 Figma 시안 그대로이고 아직 저장·동작과 연결하지 않았다
@@ -293,7 +293,9 @@ function DisplaySettings() {
   const [length, setLength] = useState("60");
   const [timeRange, setTimeRange] = useState("06-02");
   return (
-    <div className="flex w-[var(--layout-setting-column-width)] flex-col gap-2xs pt-xs pl-xs">
+    // 줄 너비 440, 제목은 줄 왼쪽 끝(패널에서 space/xl)에서 시작한다 (Figma List Cell Fill Width=False: 안쪽 좌우 여백 없음).
+    // ListCell이 좌우 space/xs를 갖고 있어 그만큼 열을 넓히고 왼쪽 여백(pl)은 두지 않는다
+    <div className="flex w-[calc(var(--layout-setting-display-width)+var(--space-xs)*2)] flex-col gap-2xs pt-xs">
       <SegmentRow label="처음 표시할 탭" value={firstTab} onChange={setFirstTab} options={[["inbox", "인박스"], ["control", "컨트롤"]]} />
       <SegmentRow label="시간 표기 방식" value={clock} onChange={setClock} options={[["12", "12시간"], ["24", "24시간"]]} />
       <SegmentRow label="한 주의 시작 요일" value={weekStart} onChange={setWeekStart} options={[["sun", "일요일"], ["mon", "월요일"]]} />

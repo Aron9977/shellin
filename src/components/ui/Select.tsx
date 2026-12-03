@@ -25,7 +25,8 @@ import { ResourceOutline } from "./ResourceOutline";
  *   Text: 좌우 space/2xs(Tiny 0). Large·Medium Body 1/Regular, Small Label 1/Regular, Tiny Label 1/Medium
  *   Icon(Icon/Normal/Arrows Down·Up, label/normal): Large·Medium 16 + 안쪽 space/2xs,
  *     Small 13 + 안쪽 3.33 (아이콘 크기 토큰이 없어 14 + space/3), Tiny 14 + 안쪽 space/3xs
- *   Disable: 배경 fill/alternative, 테두리 line/alternative, 글자 label/disable
+ *   Disable: 배경 fill/alternative, 테두리 line/alternative, 글자 label/disable (Small에 값이 있으면 label/alternative, 라운드 radius/md)
+ *   Small (2026-12-03 Figma 수정): 높이 32 고정, 라운드 radius/lg
  *   Supporting Text: Caption 1/Regular label/alternative
  *   Interaction: 전체, label/normal
  * 동작: 누르거나 ↓·Enter·Space로 열고, 바깥 클릭·Esc로 닫는다. 열린 목록은 ↑↓·Enter로 고른다.
@@ -60,7 +61,7 @@ type SelectProps = {
 const SIZE_CLASS: Record<SelectSize, { box: string; content: string; text: string; icon: string; iconSize: IconSize }> = {
   large: { box: "gap-sm p-sm", content: "gap-xs", text: "px-2xs typo-body-1-regular", icon: "p-2xs", iconSize: 16 },
   medium: { box: "gap-xs px-sm py-xs", content: "gap-xs", text: "px-2xs typo-body-1-regular", icon: "p-2xs", iconSize: 16 },
-  small: { box: "gap-xs px-xs py-2xs", content: "gap-2xs", text: "px-2xs typo-label-1-regular", icon: "p-3", iconSize: 14 },
+  small: { box: "h-control-md gap-xs px-xs py-2xs", content: "gap-2xs", text: "px-2xs typo-label-1-regular", icon: "p-3", iconSize: 14 },
   tiny: { box: "gap-xs", content: "gap-2xs", text: "typo-label-1-medium", icon: "p-3xs", iconSize: 14 },
 };
 
@@ -133,7 +134,9 @@ export function Select({
           onClick={() => setOpenState((v) => !v)}
           onKeyDown={handleTriggerKey}
           className={cn(
-            "relative flex w-full items-center rounded-sm text-left",
+            "relative flex w-full items-center text-left",
+            // 라운드: Large·Medium radius/sm, Small radius/lg (Disable이면 radius/md), Tiny radius/xs
+            tiny ? "rounded-xs" : size === "small" ? (disable ? "rounded-md" : "rounded-lg") : "rounded-sm",
             !tiny && (disable ? "bg-fill-alternative" : "bg-background-elevated"),
             disable ? "cursor-not-allowed" : "interaction cursor-pointer",
             s.box,
@@ -141,7 +144,7 @@ export function Select({
         >
           {!tiny && (
             disable ? (
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-line-alternative" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-line-alternative" />
             ) : (
               <ResourceOutline focus={open} />
             )
@@ -154,7 +157,9 @@ export function Select({
                   "min-w-0 flex-1",
                   overflow ? "break-words" : "truncate",
                   disable
-                    ? "text-label-disable"
+                    ? active && size === "small"
+                      ? "text-label-alternative"
+                      : "text-label-disable"
                     : active
                       ? tiny
                         ? "text-label-neutral"
