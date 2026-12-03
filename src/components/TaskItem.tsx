@@ -107,8 +107,9 @@ function ListItem({
       <ListCell
         interactive={false}
         className="min-w-0 flex-1"
-        label={title}
-        caption={caption}
+        // 제목과 설명은 각각 세 줄까지만 보이고, 넘치면 끝을 …으로 줄인다 (인박스·투데이)
+        label={<span className="line-clamp-3">{title}</span>}
+        caption={caption && <span className="line-clamp-3">{caption}</span>}
         labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
         leadingContent={
           type === "today" ? (
