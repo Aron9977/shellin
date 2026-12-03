@@ -52,8 +52,8 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const [settlingId, setSettlingId] = useState<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settleTimer.current), []);
-  // 투데이 안에서 끌고 있는 일정: 끄는 동안 원래 행은 접어 두고(놓을 자리가 대신 보인다) 자리 계산에서 뺀다.
-  // Alt/Option을 누르고 있으면 복사라서 원래 행을 그대로 보여 준다
+  // 투데이 안에서 끌고 있는 일정: 원래 행은 제자리에 Focused로 남기고, 놓을 자리 계산에서만 뺀다.
+  // Alt/Option을 누르고 있으면 복사라서 자리 계산에도 그대로 둔다
   const [movingId, setDraggingId] = useState<string | null>(null);
   const copying = useCopyHeld();
   const draggingId = copying ? null : movingId;
@@ -167,13 +167,14 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
               if (el) rowRefs.current.set(task.id, el);
               else rowRefs.current.delete(task.id);
             }}
-            // 끌고 있는 행은 제자리에서 높이 0으로 접고 숨긴다. 지우거나 display:none으로 하면
-            // 손에 든 모양(DragOverlay)의 위치·크기를 잴 수 없어 화면 구석에 그려진다
-            className={task.id === draggingId ? "invisible h-0 overflow-hidden" : "relative"}
+            // 끌고 있는 행은 숨기지 않고 제자리에 Focused로 남긴다 (같은 날 타임블록에 놓으면 투두리스트에 그대로 있으니까).
+            // 놓을 자리는 회색 칸이 따로 보여 준다. GNB나 다른 날짜로 옮기면 놓는 순간 데이터가 바뀌어 사라진다
+            className="relative"
           >
             <DraggableTodayRow task={task}>
               <TaskItem
                 type="today"
+                interaction={task.id === movingId ? "focused" : "default"}
                 status={task.status}
                 title={task.title}
                 caption={todayCaption(task)}

@@ -4,7 +4,7 @@ import { useDndMonitor, useDraggable, useDroppable, type DragMoveEvent } from "@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { blockLength, dragId, TIMEBLOCK_DROP_ID, useCopyHeld, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
+import { blockLength, dragId, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
 import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates, yearPrefix } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
@@ -490,7 +490,6 @@ function DraggableBlock({
   onResizingChange: (resizing: boolean) => void;
   blockRef: (el: HTMLElement | null) => void;
 }) {
-  const copying = useCopyHeld();
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: dragId("timeblock", task.id),
     data: { task, from: "timeblock" } satisfies DragData,
@@ -544,8 +543,8 @@ function DraggableBlock({
       }}
       {...attributes}
       {...listeners}
-      // 옮기는 동안 원래 블록은 숨긴다. Alt/Option을 누르고 있으면 복사라서 그대로 보인다
-      className={cn("absolute cursor-grab touch-none outline-none", isDragging && !copying && "invisible", resizing !== null && "z-10")}
+      // 옮기는 동안 원래 블록은 숨기지 않고 제자리에 Focused로 남긴다. 다른 곳에 놓으면 그때 데이터가 바뀌어 옮겨진다
+      className={cn("absolute cursor-grab touch-none outline-none", resizing !== null && "z-10")}
       style={{
         left: `calc(100% / 7 * ${col})`,
         width: "calc(100% / 7)",
@@ -555,6 +554,7 @@ function DraggableBlock({
     >
       <TaskItem
         type="timeblock"
+        interaction={isDragging ? "focused" : "default"}
         status={task.status}
         title={task.title}
         caption={`${task.startTime}–${end}`}
