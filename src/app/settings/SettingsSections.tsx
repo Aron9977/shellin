@@ -115,7 +115,8 @@ function AccountSettings() {
 /**
  * Display name (Figma Setting/Name 382:93150 + Display name 정책, PRD 5장)
  *   보기: List Section 안 List Cell(이름) + 오른쪽 Text Button "Edit"(74%)
- *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "Cancel"·"Save changes", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
+ *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "Save changes", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
+ *   취소: Cancel 버튼 없이 입력란 바깥을 누르거나 Esc (저장하지 않고 마지막 저장값으로, 오류도 지운다)
  *   검사: lib/display-name (화면과 분리). 포커스가 빠질 때 검사하고, 20자 초과는 입력 즉시(한글 조합이 끝난 뒤) 보인다.
  *   오류가 풀리면 바로 기본 상태로. 저장 버튼은 유효하고 저장된 값과 다르고 저장 중이 아닐 때만 켜진다.
  *   저장 성공·실패는 Toast로 알린다. 아직 서버가 없어 이 화면 안에만 저장한다(4단계에서 display_name으로)
@@ -151,6 +152,17 @@ function DisplayNameField() {
     setDraft(null);
     setShownError(null);
   };
+  // 고치는 중에 입력란(닉네임 묶음) 바깥을 누르면 취소한다. 저장 중에는 그대로 둔다
+  const fieldRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!editing || saving) return;
+    const onDown = (e: PointerEvent) => {
+      if (!fieldRef.current?.contains(e.target as Node)) cancel();
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [editing, saving]);
+
   const save = async () => {
     if (!editing || !saveEnabled) return;
     const next = normalizeDisplayName(draft);
@@ -173,7 +185,7 @@ function DisplayNameField() {
   const message = shownError ? DISPLAY_NAME_MESSAGES[shownError] : DISPLAY_NAME_MESSAGES.supporting;
 
   return (
-    <div className="flex w-full flex-col gap-xs">
+    <div ref={fieldRef} className="flex w-full flex-col gap-xs">
       <ListSection title="닉네임">
         {editing ? (
           <TextField
@@ -193,7 +205,7 @@ function DisplayNameField() {
               recheck(e.currentTarget.value);
             }}
             onBlur={(e) => {
-              // Cancel·Save changes를 누르느라 포커스가 빠질 때는 검사 문구를 띄우지 않는다
+              // Save changes를 누르느라 포커스가 빠질 때는 검사 문구를 띄우지 않는다 (Tab으로 빠질 때만 검사)
               if (e.relatedTarget instanceof HTMLElement && e.currentTarget.closest("label")?.contains(e.relatedTarget)) return;
               setShownError(validateDisplayName(e.currentTarget.value));
             }}
@@ -202,20 +214,15 @@ function DisplayNameField() {
               if (e.key === "Escape") cancel();
             }}
             trailingContent={
-              <>
-                <TextButton variant="assistive" onClick={cancel} disabled={saving}>
-                  Cancel
-                </TextButton>
-                <TextButton
-                  variant="assistive"
-                  onClick={() => void save()}
-                  disabled={!saveEnabled}
-                  aria-busy={saving || undefined}
-                  className="disabled:cursor-not-allowed disabled:text-label-disable"
-                >
-                  {saving ? "Saving…" : "Save changes"}
-                </TextButton>
-              </>
+              <TextButton
+                variant="assistive"
+                onClick={() => void save()}
+                disabled={!saveEnabled}
+                aria-busy={saving || undefined}
+                className="disabled:cursor-not-allowed disabled:text-label-disable"
+              >
+                {saving ? "Saving…" : "Save changes"}
+              </TextButton>
             }
           />
         ) : (

@@ -179,11 +179,11 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 - 표시 이름일 뿐 고유 ID가 아니다. Google 계정 이름과 따로 관리하고, 바꿔도 Google 계정에는 영향이 없다. 최초 기본값은 Google 프로필 이름(같은 검사 적용).
 - 길이: 앞뒤 공백을 지운 뒤 1~20자. 글자 수는 화면에 한 글자로 보이는 단위(Grapheme Cluster)로 센다.
 - 허용: 모든 언어의 문자, 숫자, 이모지, 중간 공백, `-` `_` `.`. 줄바꿈·제어 문자와 그 밖의 특수문자는 안 됨. 중복 허용, 변경 횟수 제한 없음.
-- 문구: 제목(Label) `닉네임` (2026-12-03 변경, 처음엔 `Display name`), 나머지는 영어 — Placeholder `Enter your display name`, Supporting `Use up to 20 characters.`, 글자 수 `0/20`, 버튼 `Save changes` / `Cancel`, 보기 상태 버튼 `Edit`.
+- 문구: 제목(Label) `닉네임` (2026-12-03 변경, 처음엔 `Display name`), 나머지는 영어 — Placeholder `Enter your display name`, Supporting `Use up to 20 characters.`, 글자 수 `0/20`, 버튼 `Save changes`, 보기 상태 버튼 `Edit`. Cancel 버튼은 두지 않는다 (2026-12-03 변경).
 - 오류(하나만, 우선순위 순): `Enter a display name.` → `Use 20 characters or fewer.` → `Contains unsupported characters.` 입력란 아래 왼쪽에 안내/오류, 오른쪽에 글자 수. 오류면 테두리·문구(20자 초과면 글자 수도) status/negative.
 - 검사 시점: 포커스가 빠질 때. 20자 초과는 입력 즉시(한글 등 조합이 끝난 뒤). 오류가 풀리면 바로 기본 상태. 입력을 임의로 자르지 않는다.
 - Save changes: 유효하고, 저장된 값과 다르고, 저장 중이 아닐 때만 켜진다. 저장 중에는 `Saving…`으로 막는다. Enter 저장, Esc 취소.
-- Cancel: 저장하지 않고 마지막 저장값으로 되돌리며 오류를 지운다.
+- 취소: 입력란 바깥을 누르거나 Esc. 저장하지 않고 마지막 저장값으로 되돌리며 오류를 지운다 (저장 중에는 취소되지 않는다).
 - 결과: 성공 `Display name updated.`, 실패 `Couldn't save changes. Try again.` (Toast). 실패하면 저장값은 그대로, 입력값도 그대로.
 - 4단계(Supabase): 사용자 프로필 `display_name`에 저장, 본인만 수정. 지금은 화면 안에서만 저장된다.
 
