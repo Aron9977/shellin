@@ -69,7 +69,7 @@ export default function SettingsPage() {
   const deleting = confirm?.kind === "delete" ? CATEGORIES.find((c) => c.id === confirm.categoryId) : undefined;
 
   return (
-    // 홈과 같은 틀: 왼쪽 GNB, 오른쪽 남는 공간은 컨테이너(패널)이고 설정 내용은 그 가운데에 둔다
+    // 홈과 같은 틀: 왼쪽 GNB, 오른쪽 남는 공간은 컨테이너(패널)이고 설정 내용은 그 너비를 꽉 채운다
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       {/* GNB는 dnd-kit 훅을 쓰므로 DndContext가 필요하다. 이 화면에는 놓을 곳이 없어 끌어도 제자리로 돌아온다 */}
       <DndContext id="settings">
@@ -87,8 +87,9 @@ export default function SettingsPage() {
         }}
       />
       </DndContext>
-      <div className="flex min-w-0 flex-1 justify-center overflow-y-auto rounded-2xl bg-background-normal shadow-xlarge [scrollbar-width:none]">
-      <section className="flex h-fit w-timetable flex-col">
+      <div className="flex min-w-0 flex-1 overflow-y-auto rounded-2xl bg-background-normal shadow-xlarge [scrollbar-width:none]">
+      {/* 설정 내용은 패널 너비를 꽉 채운다(Fill). 창 크기에 따라 함께 줄고 는다 */}
+      <section className="flex h-fit w-full min-w-0 flex-col">
         {/* Header: 제목만 (투데이·타임테이블 헤더와 같은 글자). 홈으로는 GNB 메뉴로 돌아간다.
             뒤로가기는 설정 안에서 두 단계로 들어가는 화면이 생기면 그때 넣는다. 제목 왼쪽은 섹션 제목과 맞춘다 */}
         <header className="flex items-center px-md py-sm">
