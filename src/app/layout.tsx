@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans } from "next/font/google";
 import "./globals.css";
+import { TasksProvider } from "@/lib/task-store";
 
 // Caption 텍스트 스타일(Figma: Noto Sans)용. Pretendard는 globals.css에서 불러온다.
 const notoSans = Noto_Sans({
@@ -21,7 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" className={notoSans.variable}>
-      <body>{children}</body>
+      <body>
+        {/* 일정 데이터: 홈·설정 화면이 함께 쓴다 (페이지를 옮겨도 남는다) */}
+        <TasksProvider>{children}</TasksProvider>
+      </body>
     </html>
   );
 }

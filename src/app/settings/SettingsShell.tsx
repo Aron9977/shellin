@@ -1,19 +1,23 @@
 "use client";
 
-import { DndContext } from "@dnd-kit/core";
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Gnb } from "@/components/Gnb";
+import { TaskItem } from "@/components/TaskItem";
 import { Divider } from "@/components/ui/Divider";
 import { ListCell } from "@/components/ui/ListCell";
-import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
+import { CATEGORIES, TODAY } from "@/data/sample";
 import { cn } from "@/lib/cn";
+import { applyDrop, pointerInside, type DragData, type DropData } from "@/lib/drag";
+import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import { findSection, SETTINGS_SECTIONS, type SettingsSectionId } from "./sections";
 
 /**
  * 설정 화면 틀. 앱에서는 settings/layout.tsx가 주소(/settings/[section])와 연결해 쓰고,
- * Storybook에서는 주소 이동 없이 current·onSelectSection으로 항목을 바꾼다. 1차: 화면 구성만, 저장·실제 동작은 연결하지 않는다.
+ * Storybook에서는 주소 이동 없이 current·onSelectSection으로 항목을 바꾼다. 설정값은 1차라 화면 구성만(저장·실제 동작 없음).
+ *   GNB 인박스는 홈과 같은 일정 데이터를 쓴다(입력·별·순서 바꾸기가 홈에도 반영).
  *   왼쪽 GNB: 아이콘 메뉴는 설정이 Active(캘린더를 누르면 홈). 컨트롤 탭에는 설정 항목 메뉴(계정·화면·카테고리…)
  *   오른쪽 패널: 고른 항목의 제목 + 그 항목의 설정. 패널 너비를 꽉 채운다
  * 항목마다 주소가 따로 있다(/settings/account 등). 설정이 늘면 sections.ts에 항목을 더한다.
@@ -35,17 +39,38 @@ export function SettingsShell({
   const current = findSection(currentId);
   // 캘린더를 누르면 홈 화면이 뜨기 전에 아이콘 선택부터 옮긴다 (누른 즉시 반응)
   const [leaving, setLeaving] = useState(false);
-  // GNB 인박스 탭: 홈과 같은 가짜 데이터로 보여 준다. 입력·드래그는 연결하지 않았다 (필터만 이 화면 안에서 바뀐다)
-  const inbox = SAMPLE_TASKS.filter((t) => !t.date);
+  // GNB 인박스: 홈과 같은 일정 데이터(lib/task-store)를 쓴다. 여기서 적거나 별을 켜거나 순서를 바꾸면 홈에도 그대로 보인다
+  const { tasks, setTasks, justAddedIds, addTask, toggleStar } = useTaskStore();
+  const inbox = tasks.filter((t) => !t.date);
+  // 드래그: 이 화면에는 투데이·타임블록이 없어서 인박스 안 순서 바꾸기만 된다 (규칙은 홈과 같은 lib/drag applyDrop)
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const [dragging, setDragging] = useState<DragData | null>(null);
+  const handleDragEnd = (event: DragEndEvent) => {
+    setDragging(null);
+    const drop = event.over?.data.current as DropData | undefined;
+    const data = event.active.data.current as DragData | undefined;
+    if (!drop || !data) return;
+    setTasks((prev) => applyDrop(prev, data.task.id, drop, TODAY, { copy: false, from: data.from }));
+  };
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
-      {/* GNB는 dnd-kit 훅을 쓰므로 DndContext가 필요하다. 이 화면에는 놓을 곳이 없어 끌어도 제자리로 돌아온다 */}
-      <DndContext id="settings">
+      <DndContext
+        id="settings"
+        sensors={sensors}
+        collisionDetection={pointerInside}
+        autoScroll={{ threshold: { x: 0, y: 0.2 }, canScroll: (el) => el !== document.scrollingElement && el !== document.body }}
+        onDragStart={(event) => setDragging((event.active.data.current as DragData | undefined) ?? null)}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setDragging(null)}
+      >
         <Gnb
           inbox={inbox}
+          focusedIds={justAddedIds}
+          onAddTask={addTask}
+          onToggleStar={toggleStar}
           enterTab="control"
           activeMenu={leaving ? "calendar" : "setting"}
           onMenuSelect={(menu) => {
@@ -57,7 +82,7 @@ export function SettingsShell({
           control={{
             today: TODAY,
             selectedDate: TODAY,
-            tasks: SAMPLE_TASKS,
+            tasks,
             categories: CATEGORIES,
             statusFilter,
             onStatusFilterChange: setStatusFilter,
@@ -65,6 +90,19 @@ export function SettingsShell({
             onCategoryFilterChange: setCategoryFilter,
           }}
         />
+        {/* 손에 들린 인박스 일정: Task Item Pressed (홈과 같다) */}
+        <DragOverlay dropAnimation={null}>
+          {dragging?.from === "inbox" && (
+            <TaskItem
+              type="inbox"
+              interaction="pressed"
+              title={dragging.task.title}
+              caption={dragging.task.description}
+              favorite={dragging.task.isStarred}
+              className="cursor-grabbing"
+            />
+          )}
+        </DragOverlay>
       </DndContext>
       {/* 오른쪽 패널: 타임 테이블(캘린더) 패널과 같은 틀 — 라운드 radius/2xl, Shadow/Xlarge, 모서리 테두리 빛,
           아래 페이드, 안쪽 흰 그림자. 헤더는 고정이고 내용만 스크롤된다. 내용은 패널 너비를 꽉 채운다(Fill) */}

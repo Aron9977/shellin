@@ -9,52 +9,32 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY } from "@/data/sample";
+import { CATEGORIES, SAMPLE_NOW, TODAY } from "@/data/sample";
 import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
 import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
-import {
-  ALL_STATUSES,
-  allCategories,
-  carryOver,
-  createInboxTask,
-  NEXT_STATUS,
-  passesFilters,
-  type CategoryFilter,
-  type StatusFilter,
-  type TaskDraft,
-} from "@/lib/tasks";
+import { useTaskStore } from "@/lib/task-store";
+import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 
 /** 타임블록이 한 번에 보여 주는 일수. 지금은 7일 뷰만 있다 (PRD 2장) */
 const TIMELINE_DAYS = 7;
 
-/** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
-const FOCUS_DURATION = 600;
-
 /**
  * Home (Figma: Home 126:82378)
  * GNB · Today Panel · Time Table을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
- * 일정은 여기 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
+ * 일정은 공용 저장소(lib/task-store) 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
  * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
  */
 export default function Home() {
-  // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장). 4단계에서 실제 날짜·저장으로 바꾼다
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
-  const [tasks, setTasks] = useState(() => carryOver(SAMPLE_TASKS, TODAY));
-  // 방금 추가한 일정들. 일정마다 FOCUS_DURATION 동안 Focused로 강조하고 흐려지며 사라진다.
-  // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
-  const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
-  const focusTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  useEffect(() => {
-    const timers = focusTimers.current;
-    return () => timers.forEach(clearTimeout);
-  }, []);
+  // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
+  const { tasks, setTasks, justAddedIds, addTask, toggleStar, cycleStatus } = useTaskStore();
 
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
@@ -74,24 +54,6 @@ export default function Home() {
   const scheduled = tasks.filter((t) => t.date && passesFilters(t, statusFilter, categoryFilter));
   const dayTasks = scheduled.filter((t) => t.date === selectedDate);
   const visibleCategories = CATEGORIES.filter((c) => categoryFilter[c.id] !== false);
-
-  // 새 일정은 인박스 맨 위에 온다 (PRD 5장)
-  const addTask = (draft: TaskDraft) => {
-    const task = createInboxTask(draft);
-    setTasks((prev) => [task, ...prev]);
-    setJustAddedIds((prev) => [...prev, task.id]);
-    const timer = setTimeout(() => {
-      focusTimers.current.delete(timer);
-      setJustAddedIds((prev) => prev.filter((id) => id !== task.id));
-    }, FOCUS_DURATION);
-    focusTimers.current.add(timer);
-  };
-  // 별: 중요 표시(is_starred) 켜고 끄기. 같은 일정이 보이는 세 영역에 바로 반영된다
-  const toggleStar = (id: string) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
-  // 체크박스: 미완료 → 진행중 → 완료 → 미완료 (PRD 5장)
-  const cycleStatus = (id: string) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
 
   // 드래그 (PRD 5장 드래그 규칙): 인박스 행을 투데이의 카테고리 그룹이나 타임블록에 놓는다.
   // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
