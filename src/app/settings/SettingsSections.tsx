@@ -55,7 +55,7 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
  */
 function AccountSettings() {
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
-  const { user, ready, email, avatarUrl, signIn, signOut } = useSettings();
+  const { user, ready, configured, email, avatarUrl, signIn, signOut } = useSettings();
   return (
     <div className="flex flex-col">
       {/* Content 1: 아바타·닉네임·이메일. 위·왼쪽·아래 space/xl (패널 Content의 space/md + space/xs) */}
@@ -89,8 +89,8 @@ function AccountSettings() {
         </div>
         {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
             로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
-        {/* 로그인하지 않았으면 두 버튼 자리에 구글 로그인 버튼 하나 */}
-        {ready && !user ? (
+        {/* 로그인하지 않았으면 두 버튼 자리에 구글 로그인 버튼 하나. Supabase 키가 아직 없으면(배포 환경 변수 전) 예전처럼 두 버튼만 */}
+        {configured && ready && !user ? (
           <SolidButton onClick={() => void signIn()}>
             <span className="typo-label-2-bold">구글 계정으로 로그인</span>
           </SolidButton>
