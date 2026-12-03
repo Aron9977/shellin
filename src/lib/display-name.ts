@@ -1,6 +1,6 @@
 /**
- * Display name 유효성 검사 (설정 > 계정). 화면과 분리해 두어 Supabase(백엔드)에서도 같은 규칙을 쓸 수 있게 한다.
- * 정책: docs/PRD.md 5장 "설정 화면 > Display name"
+ * 닉네임(display_name) 유효성 검사 (설정 > 계정). 화면과 분리해 두어 Supabase(백엔드)에서도 같은 규칙을 쓸 수 있게 한다.
+ * 정책: docs/PRD.md 5장 "설정 화면 > 닉네임"
  *   - 앞뒤 공백은 지우고 센다. 길이는 사용자에게 한 글자로 보이는 단위(Grapheme Cluster)로 1~20자
  *   - 허용: 모든 언어의 문자, 숫자, 이모지, 중간 공백, 특수문자 - _ .
  *   - 허용하지 않음: 줄바꿈·제어 문자, 그 밖의 특수문자
@@ -11,14 +11,14 @@ export const DISPLAY_NAME_MAX = 20;
 
 export type DisplayNameError = "empty" | "tooLong" | "invalidChars";
 
-/** 상태별 문구 (정책 4장). 화면 문구는 영어로 통일한다 */
+/** 상태별 문구 (닉네임 정책 4장). 정해진 문구를 그대로 쓴다 */
 export const DISPLAY_NAME_MESSAGES = {
-  supporting: "Use up to 20 characters.",
-  empty: "Enter a display name.",
-  tooLong: "Use 20 characters or fewer.",
-  invalidChars: "Contains unsupported characters.",
-  saveFailed: "Couldn't save changes. Try again.",
-  saved: "Display name updated.",
+  supporting: "20자 이내로 입력해 주세요.",
+  empty: "닉네임을 입력해 주세요.",
+  tooLong: "닉네임은 최대 20자까지 입력할 수 있어요.",
+  invalidChars: "사용할 수 없는 문자가 포함되어 있어요.",
+  saveFailed: "닉네임을 저장하지 못했어요. 다시 시도해 주세요.",
+  saved: "닉네임이 변경되었어요.",
 } as const;
 
 /** 앞뒤 공백 제거 (저장 전, 길이 셀 때) */

@@ -113,9 +113,9 @@ function AccountSettings() {
 }
 
 /**
- * Display name (Figma Setting/Name 382:93150 + Display name 정책, PRD 5장)
- *   보기: List Section 안 List Cell(이름) + 오른쪽 Text Button "Edit"(74%)
- *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "Save changes", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
+ * 닉네임 (Figma Setting/Name 382:93150 + 닉네임 정책, PRD 5장)
+ *   보기: List Section 안 List Cell(이름) + 오른쪽 Text Button "변경"(74%, Figma 문구)
+ *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "저장", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
  *   취소: Cancel 버튼 없이 입력란 바깥을 누르거나 Esc (저장하지 않고 마지막 저장값으로, 오류도 지운다)
  *   검사: lib/display-name (화면과 분리). 포커스가 빠질 때 검사하고, 20자 초과는 입력 즉시(한글 조합이 끝난 뒤) 보인다.
  *   오류가 풀리면 바로 기본 상태로. 저장 버튼은 유효하고 저장된 값과 다르고 저장 중이 아닐 때만 켜진다.
@@ -191,7 +191,7 @@ function DisplayNameField() {
           <TextField
             size="40px"
             label="닉네임"
-            placeholder="Enter your display name"
+            placeholder="닉네임을 입력해 주세요"
             autoFocus
             value={draft}
             error={shownError !== null}
@@ -205,7 +205,7 @@ function DisplayNameField() {
               recheck(e.currentTarget.value);
             }}
             onBlur={(e) => {
-              // Save changes를 누르느라 포커스가 빠질 때는 검사 문구를 띄우지 않는다 (Tab으로 빠질 때만 검사)
+              // 저장 버튼을 누르느라 포커스가 빠질 때는 검사 문구를 띄우지 않는다 (Tab으로 빠질 때만 검사)
               if (e.relatedTarget instanceof HTMLElement && e.currentTarget.closest("label")?.contains(e.relatedTarget)) return;
               setShownError(validateDisplayName(e.currentTarget.value));
             }}
@@ -221,7 +221,7 @@ function DisplayNameField() {
                 aria-busy={saving || undefined}
                 className="disabled:cursor-not-allowed disabled:text-label-disable"
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? "저장 중…" : "저장"}
               </TextButton>
             }
           />
@@ -234,7 +234,7 @@ function DisplayNameField() {
               trailingContent={
                 <span className="pl-xs opacity-[var(--opacity-74)]">
                   <TextButton variant="assistive" onClick={() => setDraft(saved)}>
-                    Edit
+                    변경
                   </TextButton>
                 </span>
               }
@@ -253,7 +253,7 @@ function DisplayNameField() {
             {message}
           </p>
           <p
-            aria-label={`${count} of ${DISPLAY_NAME_MAX} characters`}
+            aria-label={`${DISPLAY_NAME_MAX}자 중 ${count}자`}
             className={cn(
               "shrink-0 typo-caption-1-regular",
               count > DISPLAY_NAME_MAX ? "text-status-negative" : "text-label-alternative",
