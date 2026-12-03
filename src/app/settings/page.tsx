@@ -42,6 +42,12 @@ type Confirm = { kind: "delete"; categoryId: string } | { kind: "logout" } | nul
 export default function SettingsPage() {
   const router = useRouter();
   const [name, setName] = useState("사용자");
+  /** 닉네임을 고치는 중이면 입력 중인 글자, 아니면 null */
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const saveName = () => {
+    if (nameDraft?.trim()) setName(nameDraft.trim());
+    setNameDraft(null);
+  };
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [weekStart, setWeekStart] = useState<"mon" | "sun">("mon");
   const [timeRange, setTimeRange] = useState("06-02");
@@ -78,10 +84,32 @@ export default function SettingsPage() {
             <Row label="프로필">
               <Avatar />
             </Row>
-            <Row label="이름">
-              <div className="w-today">
-                <TextField label="이름" value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
+            {/* 닉네임: 평소에는 글자 + "변경" 버튼. 변경을 누르면 TextField로 바뀐다.
+                Enter·"완료"로 바꾸고(비어 있으면 그대로 둔다), Esc로 취소한다 */}
+            <Row label="닉네임">
+              {nameDraft === null ? (
+                <>
+                  <span className="typo-label-1-regular text-label-normal">{name}</span>
+                  <SolidButton onClick={() => setNameDraft(name)}>변경</SolidButton>
+                </>
+              ) : (
+                <>
+                  <div className="w-today">
+                    <TextField
+                      label="닉네임"
+                      autoFocus
+                      value={nameDraft}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        // 한글 입력 중(조합 중)의 Enter는 글자 확정이라 건너뛴다
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) saveName();
+                        if (e.key === "Escape") setNameDraft(null);
+                      }}
+                    />
+                  </div>
+                  <SolidButton onClick={saveName}>완료</SolidButton>
+                </>
+              )}
             </Row>
             <Row label="로그아웃" caption="로그인은 4단계(Supabase)에서 연결합니다">
               <SolidButton onClick={() => setConfirm({ kind: "logout" })}>로그아웃</SolidButton>
