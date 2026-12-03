@@ -115,7 +115,8 @@ function AccountSettings() {
 /**
  * 닉네임 (Figma Setting/Name 382:93150 + 닉네임 정책, PRD 5장)
  *   보기: List Section 안 List Cell(이름) + 오른쪽 Text Button "변경"(74%, Figma 문구)
- *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "저장", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
+ *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "저장", 아래 줄(간격 space/2xs) 왼쪽 안내/오류·오른쪽 글자 수
+ *   전환: 입력란·이름 줄은 살짝 떠오르며 나타나고, 아래 줄은 높이 0에서 펼쳐진다
  *   취소: Cancel 버튼 없이 입력란 바깥을 누르거나 Esc (저장하지 않고 마지막 저장값으로, 오류도 지운다)
  *   검사: lib/display-name (화면과 분리). 포커스가 빠질 때 검사하고, 20자 초과는 입력 즉시(한글 조합이 끝난 뒤) 보인다.
  *   오류가 풀리면 바로 기본 상태로. 저장 버튼은 유효하고 저장된 값과 다르고 저장 중이 아닐 때만 켜진다.
@@ -185,10 +186,12 @@ function DisplayNameField() {
   const message = shownError ? DISPLAY_NAME_MESSAGES[shownError] : DISPLAY_NAME_MESSAGES.supporting;
 
   return (
-    <div ref={fieldRef} className="flex w-full flex-col gap-xs">
+    <div ref={fieldRef} className="flex w-full flex-col gap-2xs">
       <ListSection title="닉네임">
         {editing ? (
           <TextField
+            // 변경을 누르면 입력란이 살짝 떠오르며 나타난다 (설정 항목 전환과 같은 시간·곡선)
+            className="animate-panel-enter"
             size="40px"
             label="닉네임"
             placeholder="닉네임을 입력해 주세요"
@@ -226,7 +229,7 @@ function DisplayNameField() {
             }
           />
         ) : (
-          <div className="px-2xs py-2xs">
+          <div className="animate-panel-enter px-2xs py-2xs">
             <ListCell
               label={saved}
               verticalAlign="center"
@@ -245,22 +248,25 @@ function DisplayNameField() {
       {/* 아래 줄: 왼쪽 안내 또는 오류, 오른쪽 글자 수 (Figma Plain Text: Caption 1/Regular, 88%).
           고치는 동안 늘 같은 높이로 있어 오류가 생겨도 아래 내용이 움직이지 않는다 */}
       {editing && (
-        <div className="flex w-full items-start gap-xs px-2xs opacity-[var(--opacity-88)]">
-          <p
-            role={shownError ? "alert" : undefined}
-            className={cn("min-w-0 flex-1 typo-caption-1-regular", shownError ? "text-status-negative" : "text-label-alternative")}
-          >
-            {message}
-          </p>
-          <p
-            aria-label={`${DISPLAY_NAME_MAX}자 중 ${count}자`}
-            className={cn(
-              "shrink-0 typo-caption-1-regular",
-              count > DISPLAY_NAME_MAX ? "text-status-negative" : "text-label-alternative",
-            )}
-          >
-            {count}/{DISPLAY_NAME_MAX}
-          </p>
+        // 아래 줄은 높이 0에서 펼쳐지며 나타나, 아래 내용(이메일 등)이 툭 밀리지 않고 부드럽게 내려간다
+        <div className="grid animate-inbox-filter">
+          <div className="flex min-h-0 w-full items-start gap-xs overflow-hidden px-2xs opacity-[var(--opacity-88)]">
+            <p
+              role={shownError ? "alert" : undefined}
+              className={cn("min-w-0 flex-1 typo-caption-1-regular", shownError ? "text-status-negative" : "text-label-alternative")}
+            >
+              {message}
+            </p>
+            <p
+              aria-label={`${DISPLAY_NAME_MAX}자 중 ${count}자`}
+              className={cn(
+                "shrink-0 typo-caption-1-regular",
+                count > DISPLAY_NAME_MAX ? "text-status-negative" : "text-label-alternative",
+              )}
+            >
+              {count}/{DISPLAY_NAME_MAX}
+            </p>
+          </div>
         </div>
       )}
       {/* 저장 결과 Toast: 화면 아래 가운데. 내용이 떠오르는 애니메이션(transform) 안이면 fixed가 그 안에 갇혀서 body에 그린다 */}
