@@ -18,7 +18,7 @@ import { TextField } from "@/components/ui/TextField";
 import { ListSection } from "@/components/ui/ListSection";
 import { Toast } from "@/components/ui/Toast";
 import { Divider } from "@/components/ui/Divider";
-import { CATEGORIES } from "@/data/sample";
+import { useTaskStore } from "@/lib/task-store";
 import { cn } from "@/lib/cn";
 import {
   canSaveDisplayName,
@@ -440,6 +440,7 @@ function SelectRow({
 
 /** 카테고리: 목록과 색, 추가, 더보기(이름 바꾸기·삭제) */
 function CategorySettings() {
+  const { categories: CATEGORIES } = useTaskStore();
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);

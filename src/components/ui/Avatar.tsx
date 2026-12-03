@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
 
@@ -33,6 +36,9 @@ const SIZE_CLASS: Record<AvatarSize, string> = {
 
 export function Avatar({ size = "medium", src, alt = "", iconBadge = false, className }: AvatarProps) {
   const s = SIZE_CLASS[size];
+  // 사진을 못 불러오면(주소 만료 등) 기본 모양으로 돌아간다
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = src && failedSrc !== src;
   return (
     <span className={cn("relative inline-flex shrink-0", s, className)}>
       <span
@@ -41,9 +47,16 @@ export function Avatar({ size = "medium", src, alt = "", iconBadge = false, clas
           s,
         )}
       >
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- 사용자 사진 주소가 정해지지 않아 일반 img로 둔다
-          <img src={src} alt={alt} className="size-full object-cover" />
+        {showImage ? (
+          // 구글 프로필 사진 등 바깥 주소라 일반 img로 둔다. 구글 사진은 referrer를 보내면 막히는 경우가 있어 보내지 않는다
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={alt}
+            referrerPolicy="no-referrer"
+            onError={() => setFailedSrc(src)}
+            className="size-full object-cover"
+          />
         ) : (
           // Resource/Figure (Picture=Default): 아이콘이 아니라 이미지라 public/assets에 둔다. 모양만 마스크로 쓰고 색은 label/assistive
           <span

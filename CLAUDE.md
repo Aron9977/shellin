@@ -102,7 +102,9 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection). Figma Home에서 쓰는 variant만 만든다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`
 - `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
-- `src/data/sample.ts`: 2단계 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 4단계에서 Supabase로 바꾼다.
+- `src/data/sample.ts`: 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 로그인하지 않았을 때(데모)만 쓴다.
+- `supabase/schema.sql`: tasks·categories 테이블과 보안 규칙(RLS). Supabase SQL Editor에서 실행한다.
+- `src/lib/supabase.ts`(클라이언트), `src/lib/settings-store.tsx`(로그인·설정·닉네임, user_metadata), `src/lib/task-store.tsx`(일정·카테고리, 데모/사용자 모드), `src/lib/db.ts`(DB 읽기·저장)
 - `src/lib/display-name.ts`: 설정 > 계정 Display name 검사 규칙 (화면과 분리, 백엔드와 같은 규칙)
 - `src/lib/schedule.ts`: 시간·날짜 계산 (타임블록 위치, "시간 · 설명" 문구)
 - `src/icons/`: 아이콘 SVG (Figma icon 페이지 `Icon/Normal/…`, 16×16, 색은 `currentColor`). `index.ts`는 `npm run icons`로 생성하는 레지스트리다. 손으로 고치지 않는다.

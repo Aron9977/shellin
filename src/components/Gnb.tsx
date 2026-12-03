@@ -10,6 +10,7 @@ import { useFlip } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
+import { useSettings } from "@/lib/settings-store";
 import type { Category } from "@/data/sample";
 import {
   parseTaskInput,
@@ -145,6 +146,7 @@ export function Gnb({
   controlPanel,
   className,
 }: GnbProps) {
+  const { avatarUrl } = useSettings();
   const [tab, setTab] = useState<GnbTab>(() => lastTab ?? defaultTab);
   useEffect(() => {
     lastTab = tab;
@@ -417,7 +419,8 @@ export function Gnb({
       {/* 아이콘 메뉴 */}
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-3xl">
         <div className="flex flex-col items-center gap-5xl">
-          <Avatar />
+          {/* 로그인하면 구글 프로필 사진, 없으면 기본 모양 */}
+          <Avatar src={avatarUrl ?? undefined} />
           {/* GNB Menu 3개, 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
           <div className="flex flex-col items-center gap-xl">
             {/* 캘린더: 패널이 접혀 있으면 다시 연다. Active는 activeMenu로 정한다 (홈 캘린더, 설정 화면 설정) */}

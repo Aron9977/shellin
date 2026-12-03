@@ -9,13 +9,12 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { CATEGORIES, SAMPLE_NOW, TODAY } from "@/data/sample";
 import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
 import { addDays, timeRangeLabel, todayCaption, weekStartOf } from "@/lib/schedule";
 import { useSettings } from "@/lib/settings-store";
@@ -35,7 +34,7 @@ export default function Home() {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
-  const { tasks, setTasks, justAddedIds, addTask, toggleStar, cycleStatus } = useTaskStore();
+  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus } = useTaskStore();
   // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
   const { settings } = useSettings();
 
@@ -44,6 +43,11 @@ export default function Home() {
   // 타임블록이 보여 주는 기간: 시작일 + TIMELINE_DAYS일. 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음 주)
   // 미니 캘린더로 날짜를 고르면 타임블록도 그 날짜가 든 주로 따라간다. 투데이 헤더의 이전·다음·오늘은 투데이만 옮긴다
   const [timelineStart, setTimelineStart] = useState(() => weekStartOf(TODAY));
+  // 로그인해 오늘이 실제 날짜로 바뀌면(데모 → 사용자 데이터) 투데이·타임블록도 오늘로 옮긴다
+  useEffect(() => {
+    setDate(TODAY);
+    setTimelineStart(weekStartOf(TODAY));
+  }, [TODAY]);
   const setSelectedDate = (next: string | ((date: string) => string)) => {
     const date = typeof next === "function" ? next(selectedDate) : next;
     setDate(date);
@@ -51,7 +55,9 @@ export default function Home() {
   };
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
+  // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
+  const [filterOverrides, setCategoryFilter] = useState<CategoryFilter>({});
+  const categoryFilter: CategoryFilter = { ...allCategories(CATEGORIES), ...filterOverrides };
 
   const inbox = tasks.filter((t) => !t.date);
   const scheduled = tasks.filter((t) => t.date && passesFilters(t, statusFilter, categoryFilter));
@@ -152,7 +158,7 @@ export default function Home() {
         today={TODAY}
         categories={CATEGORIES}
         tasks={scheduled}
-        now={SAMPLE_NOW}
+        now={now}
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
         onToday={() => setTimelineStart(weekStartOf(TODAY))}

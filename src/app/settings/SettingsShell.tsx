@@ -7,7 +7,6 @@ import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { Divider } from "@/components/ui/Divider";
 import { ListCell } from "@/components/ui/ListCell";
-import { CATEGORIES, TODAY } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { applyDrop, pointerInside, type DragData, type DropData } from "@/lib/drag";
 import { useTaskStore } from "@/lib/task-store";
@@ -40,7 +39,7 @@ export function SettingsShell({
   // 캘린더를 누르면 홈 화면이 뜨기 전에 아이콘 선택부터 옮긴다 (누른 즉시 반응)
   const [leaving, setLeaving] = useState(false);
   // GNB 인박스: 홈과 같은 일정 데이터(lib/task-store)를 쓴다. 여기서 적거나 별을 켜거나 순서를 바꾸면 홈에도 그대로 보인다
-  const { tasks, setTasks, justAddedIds, addTask, toggleStar } = useTaskStore();
+  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, justAddedIds, addTask, toggleStar } = useTaskStore();
   const inbox = tasks.filter((t) => !t.date);
   // 드래그: 이 화면에는 투데이·타임블록이 없어서 인박스 안 순서 바꾸기만 된다 (규칙은 홈과 같은 lib/drag applyDrop)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
@@ -53,7 +52,8 @@ export function SettingsShell({
     setTasks((prev) => applyDrop(prev, data.task.id, drop, TODAY, { copy: false, from: data.from }));
   };
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
+  const [filterOverrides, setCategoryFilter] = useState<CategoryFilter>({});
+  const categoryFilter: CategoryFilter = { ...allCategories(CATEGORIES), ...filterOverrides };
 
   return (
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
