@@ -155,7 +155,11 @@ Home
 
 ### 설정 화면 (2026-12-03 추가)
 
-주소 `/settings`로 들어간다. 홈처럼 왼쪽에 GNB를 두고, 오른쪽 남는 공간(패널)을 설정 내용이 가로로 꽉 채운다(창 크기에 따라 줄고 늚). 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다. GNB 아이콘 메뉴로 오간다: 홈에서 설정 아이콘을 누르면 `/settings`, 설정에서 캘린더 아이콘을 누르면 홈. 설정 화면에서는 GNB의 설정 아이콘이 Active다. 뒤로가기 버튼은 두지 않고, 설정 안에 두 단계 화면이 생기면 그때 넣는다.
+홈과 같은 틀이다. 왼쪽 GNB의 아이콘 메뉴는 설정이 Active이고, **컨트롤 탭에는 설정 항목(대제목) 메뉴**가 나온다(홈의 컨트롤 탭은 미니 캘린더·현황·필터). 항목을 누르면 오른쪽 패널에 그 항목의 설정 페이지가 열린다. 항목마다 주소가 따로 있다: `/settings/account`(계정), `display`(화면), `category`(카테고리), `timetable`(시간표), `rules`(일정 규칙). `/settings`는 계정으로 보낸다. 설정이 늘면 항목을 더한다.
+
+- 오른쪽 패널은 타임 테이블 패널과 같은 틀(모서리 테두리 빛, 아래 페이드, 안쪽 흰 그림자)이고, 내용은 패널 너비를 꽉 채운다. 제목은 고른 항목 이름.
+- GNB 아이콘 메뉴로 오간다: 홈에서 설정 아이콘 → `/settings`, 설정에서 캘린더 아이콘 → 홈. 뒤로가기 버튼은 두지 않고, 항목 안에 두 단계 화면이 생기면 그때 넣는다.
+- 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다.
 
 | 섹션 | 항목 | 컴포넌트 |
 | --- | --- | --- |
@@ -240,6 +244,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
 | GNB Menu | Active | True, False | (변경 없음) |
 | GNB (코드 전용) | activeMenu, onMenuSelect | `calendar`, `view`, `setting` | 어느 아이콘 메뉴가 Active인지와 눌렀을 때 동작. Figma variant가 아니라 화면 상태라 코드에만 둔다 (2026-12-03) |
+| GNB (코드 전용) | controlPanel | 내용 | 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴 (2026-12-03) |
 | Calendar | Variant | Default | 속성 1 = 기본 |
 | Calendar Day | State | Default, Selected, Disable, Focus(오늘) | variant = Defualt, Selected, Disable |
 

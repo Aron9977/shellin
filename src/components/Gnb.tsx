@@ -85,6 +85,8 @@ type GnbProps = {
   defaultTab?: GnbTab;
   /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
   defaultCollapsed?: boolean;
+  /** 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴(계정·화면·카테고리…)를 넣는다 */
+  controlPanel?: ReactNode;
   /** 아이콘 메뉴 중 Active(GNB Menu Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
@@ -128,6 +130,7 @@ export function Gnb({
   defaultCollapsed = false,
   activeMenu = "calendar",
   onMenuSelect,
+  controlPanel,
   className,
 }: GnbProps) {
   const [tab, setTab] = useState<GnbTab>(defaultTab);
@@ -447,7 +450,8 @@ export function Gnb({
           </SegmentedControl>
         </header>
 
-        {tab === "control" && control && <ControlPanel {...control} />}
+        {/* 컨트롤 탭: 화면마다 내용이 다르다. 홈은 미니 캘린더·현황·필터, 설정 화면은 설정 항목 메뉴(controlPanel) */}
+        {tab === "control" && (controlPanel ?? (control && <ControlPanel {...control} />))}
 
         {/* 인박스 내용: 컨트롤 탭에서는 숨기기만 해 검색어·스크롤을 남긴다 */}
         <div className={tab === "inbox" ? "contents" : "hidden"}>
