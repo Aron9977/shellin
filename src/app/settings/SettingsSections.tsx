@@ -11,6 +11,7 @@ import { ResourceButton } from "@/components/ui/ResourceButton";
 import { ResourceCheckbox } from "@/components/ui/ResourceCheckbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
+import { SolidButton } from "@/components/ui/SolidButton";
 import { Switch } from "@/components/ui/Switch";
 import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
@@ -49,11 +50,11 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
 }
 
 /**
- * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), Display name, 이메일, 로그아웃
+ * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일, 로그아웃·계정 삭제
  * 왼쪽에 너비 400 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/2xl (패널 Content의 space/md에 space/md를 더한다)
  */
 function AccountSettings() {
-  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   return (
     <div className="flex flex-col items-start gap-2xl pt-md pl-md">
       <div className="flex w-[var(--layout-setting-column-width)] flex-col items-start gap-2xl">
@@ -68,17 +69,17 @@ function AccountSettings() {
           </ListSection>
         </div>
       </div>
-      {/* Solid Button Variant=Negative, Size=Small (Figma 7:14419). 코드 SolidButton에는 Assistive만 있어
-          Figma 레이어를 여기서 그린다: 높이 32, 좌우 space/sm, 라운드 radius/lg,
-          fill/normal + 배경 흐림(iOS/Materials/Chrome), 글자 Label 2/Bold status/negative */}
-      <button
-        type="button"
-        onClick={() => setConfirmLogout(true)}
-        className="interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg bg-fill-normal px-sm typo-label-2-bold whitespace-nowrap text-status-negative backdrop-blur-[var(--blur-chrome)]"
-      >
-        로그아웃
-      </button>
-      {confirmLogout && (
+      {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
+          로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
+      <div className="flex items-start gap-xs">
+        <SolidButton onClick={() => setConfirm("logout")}>
+          <span className="typo-label-2-bold">로그아웃</span>
+        </SolidButton>
+        <SolidButton onClick={() => setConfirm("delete")}>
+          <span className="text-status-negative">계정 삭제</span>
+        </SolidButton>
+      </div>
+      {confirm === "logout" && (
         <Alert
           modal
           variant="double action"
@@ -87,9 +88,24 @@ function AccountSettings() {
           description="다시 로그인하면 일정을 이어서 볼 수 있습니다."
           subAction="취소"
           mainAction="로그아웃"
-          onSubAction={() => setConfirmLogout(false)}
-          onMainAction={() => setConfirmLogout(false)}
-          onClose={() => setConfirmLogout(false)}
+          onSubAction={() => setConfirm(null)}
+          onMainAction={() => setConfirm(null)}
+          onClose={() => setConfirm(null)}
+        />
+      )}
+      {/* 계정 삭제 확인: 되돌릴 수 없는 동작이라 확인 창을 거친다. 실제 삭제는 4단계(Supabase)에서 연결 */}
+      {confirm === "delete" && (
+        <Alert
+          modal
+          variant="double action"
+          negative
+          title="계정을 삭제할까요?"
+          description="일정과 카테고리가 모두 지워지고 되돌릴 수 없습니다."
+          subAction="취소"
+          mainAction="계정 삭제"
+          onSubAction={() => setConfirm(null)}
+          onMainAction={() => setConfirm(null)}
+          onClose={() => setConfirm(null)}
         />
       )}
     </div>
@@ -158,11 +174,11 @@ function DisplayNameField() {
 
   return (
     <div className="flex w-full flex-col gap-xs">
-      <ListSection title="Display name">
+      <ListSection title="닉네임">
         {editing ? (
           <TextField
             size="40px"
-            label="Display name"
+            label="닉네임"
             placeholder="Enter your display name"
             autoFocus
             value={draft}

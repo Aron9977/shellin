@@ -166,7 +166,7 @@ Home
 
 | 메뉴 | 항목 | 컴포넌트 |
 | --- | --- | --- |
-| 계정 | 프로필(Avatar XXL + 연필 배지), Display name, 이메일(읽기 전용), 로그아웃(확인 창). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (로그아웃은 Variant=Negative), Alert (Negative=True) |
+| 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임(Display name), 이메일(읽기 전용), 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
 | 화면 | 앱을 열 때 GNB 첫 탭 (인박스/컨트롤) | Segmented Control |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 홈 컨트롤 탭의 카테고리 추가도 그대로 둔다 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
 | 시간표 | 주 시작 요일, 표시 시간대, 새 타임블록 기본 길이 (30분·1시간·1시간 30분·2시간, 기본 1시간) | Segmented Control, Select (펼친 목록은 Menu) |
@@ -179,7 +179,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 - 표시 이름일 뿐 고유 ID가 아니다. Google 계정 이름과 따로 관리하고, 바꿔도 Google 계정에는 영향이 없다. 최초 기본값은 Google 프로필 이름(같은 검사 적용).
 - 길이: 앞뒤 공백을 지운 뒤 1~20자. 글자 수는 화면에 한 글자로 보이는 단위(Grapheme Cluster)로 센다.
 - 허용: 모든 언어의 문자, 숫자, 이모지, 중간 공백, `-` `_` `.`. 줄바꿈·제어 문자와 그 밖의 특수문자는 안 됨. 중복 허용, 변경 횟수 제한 없음.
-- 문구(영어): Label `Display name`, Placeholder `Enter your display name`, Supporting `Use up to 20 characters.`, 글자 수 `0/20`, 버튼 `Save changes` / `Cancel`, 보기 상태 버튼 `Edit`.
+- 문구: 제목(Label) `닉네임` (2026-12-03 변경, 처음엔 `Display name`), 나머지는 영어 — Placeholder `Enter your display name`, Supporting `Use up to 20 characters.`, 글자 수 `0/20`, 버튼 `Save changes` / `Cancel`, 보기 상태 버튼 `Edit`.
 - 오류(하나만, 우선순위 순): `Enter a display name.` → `Use 20 characters or fewer.` → `Contains unsupported characters.` 입력란 아래 왼쪽에 안내/오류, 오른쪽에 글자 수. 오류면 테두리·문구(20자 초과면 글자 수도) status/negative.
 - 검사 시점: 포커스가 빠질 때. 20자 초과는 입력 즉시(한글 등 조합이 끝난 뒤). 오류가 풀리면 바로 기본 상태. 입력을 임의로 자르지 않는다.
 - Save changes: 유효하고, 저장된 값과 다르고, 저장 중이 아닐 때만 켜진다. 저장 중에는 `Saving…`으로 막는다. Enter 저장, Esc 취소.
