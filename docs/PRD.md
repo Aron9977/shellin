@@ -159,12 +159,11 @@ Home
 
 | 섹션 | 항목 | 컴포넌트 |
 | --- | --- | --- |
-| 계정 | 프로필, 이름, 로그아웃(확인 창) | Avatar, TextField, Solid Button, Alert (Negative=True) |
+| 계정 | 프로필, 닉네임(변경 버튼을 누르면 입력창), 로그아웃(확인 창) | Avatar, TextField, Solid Button, Alert (Negative=True) |
 | 화면 | 테마 다크/라이트 | Segmented Control |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
 | 시간표 | 주 시작 요일, 표시 시간대 | Segmented Control, Select (펼친 목록은 Menu) |
 | 일정 규칙 | 진행중 일정 이월, 완료 일정 맨 아래로, 마감기한 임박 기준 | Switch, 마감 임박 일수는 자리 표시 |
-| 도움말 | 단축키 | List Cell |
 
 - Figma에 아직 없는 Stepper(마감 임박 일수)와 Color Picker(카테고리 색)는 회색 자리 표시로 둔다.
 - "저장됨" 알림(Toast)은 Storybook에서만 보여 준다.

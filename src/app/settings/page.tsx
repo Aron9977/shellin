@@ -31,12 +31,6 @@ const TIME_RANGES = [
   { value: "00-24", label: "00:00 – 24:00" },
 ];
 
-const SHORTCUTS = [
-  { key: "Tab", description: "인박스와 컨트롤 탭 전환" },
-  { key: "Enter", description: "인박스에 일정 추가" },
-  { key: "Option(Alt) + 드래그", description: "투두리스트·타임블록 일정 복사" },
-];
-
 type Confirm = { kind: "delete"; categoryId: string } | { kind: "logout" } | null;
 
 export default function SettingsPage() {
@@ -211,11 +205,6 @@ export default function SettingsPage() {
             </Row>
           </Section>
 
-          <Section title="도움말">
-            {SHORTCUTS.map((s) => (
-              <Row key={s.key} label={s.key} caption={s.description} />
-            ))}
-          </Section>
         </div>
       </section>
 
