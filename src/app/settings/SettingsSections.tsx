@@ -281,23 +281,60 @@ function DisplayNameField() {
   );
 }
 
-/** 화면: 앱을 열 때 GNB 첫 탭. 테마는 다크 MVP라 이번에는 넣지 않는다 (2026-12-03 결정) */
+/**
+ * 화면 (Figma Setting/Display 377:80955): 너비 400 열에 Setting/GNB 줄 5개, 줄 사이 space/xs
+ *   한 줄 = List Cell(Vertical Padding 12px, 제목만) + 오른쪽 Segmented Control(Solid, Small, 너비 2칸 121·3칸 169)
+ *   바깥 여백은 계정과 같이 위·왼쪽 space/xl. 고른 값은 Figma 시안 그대로이고 아직 저장·동작과 연결하지 않았다
+ */
 function DisplaySettings() {
-  const [firstTab, setFirstTab] = useState<"inbox" | "control">("inbox");
+  const [firstTab, setFirstTab] = useState<"inbox" | "control">("control");
+  const [clock, setClock] = useState<"12" | "24">("24");
+  const [weekStart, setWeekStart] = useState<"sun" | "mon">("mon");
+  const [view, setView] = useState<"5day" | "week" | "month">("week");
+  const [length, setLength] = useState<"15" | "30" | "60">("15");
   return (
-    <Rows>
-      <Row label="앱을 열 때 첫 탭" caption="GNB 패널에서 처음 보여 줄 탭">
-        <SegmentedControl
-          className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-          ariaLabel="앱을 열 때 첫 탭"
-          value={firstTab}
-          onChange={setFirstTab}
-        >
-          <ResourceButton value="inbox" label="인박스" />
-          <ResourceButton value="control" label="컨트롤" />
-        </SegmentedControl>
-      </Row>
-    </Rows>
+    <div className="flex w-[var(--layout-setting-column-width)] flex-col gap-xs pt-xs pl-xs">
+      <SegmentRow label="처음 표시할 탭" value={firstTab} onChange={setFirstTab} options={[["inbox", "인박스"], ["control", "컨트롤"]]} />
+      <SegmentRow label="시간 표기 방식" value={clock} onChange={setClock} options={[["12", "12시간"], ["24", "24시간"]]} />
+      <SegmentRow label="한 주의 시작 요일" value={weekStart} onChange={setWeekStart} options={[["sun", "일요일"], ["mon", "월요일"]]} />
+      <SegmentRow label="기본 캘린더 뷰" value={view} onChange={setView} options={[["5day", "5일"], ["week", "주"], ["month", "월"]]} />
+      <SegmentRow label="기본 일정 길이" value={length} onChange={setLength} options={[["15", "15분"], ["30", "30분"], ["60", "1시간"]]} />
+    </div>
+  );
+}
+
+/** Setting/GNB 한 줄: List Cell(위아래 12 = ListCell space/2xs + 바깥 space/xs) + 오른쪽 Segmented Control */
+function SegmentRow<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: [T, string][];
+}) {
+  return (
+    <div className="py-xs">
+      <ListCell
+        label={label}
+        verticalAlign="center"
+        interactive={false}
+        trailingContent={
+          <SegmentedControl
+            className={options.length === 3 ? "w-[var(--size-setting-segmented-3)]" : "w-[var(--size-setting-segmented-2)]"}
+            ariaLabel={label}
+            value={value}
+            onChange={onChange}
+          >
+            {options.map(([v, l]) => (
+              <ResourceButton key={v} value={v} label={l} />
+            ))}
+          </SegmentedControl>
+        }
+      />
+    </div>
   );
 }
 
@@ -387,39 +424,14 @@ const TIME_RANGES = [
   { value: "00-24", label: "00:00 – 24:00" },
 ];
 
-const BLOCK_LENGTHS = [
-  { value: "30", label: "30분" },
-  { value: "60", label: "1시간", caption: "기본" },
-  { value: "90", label: "1시간 30분" },
-  { value: "120", label: "2시간" },
-];
-
-/** 시간표: 주 시작 요일, 표시 시간대, 새 타임블록 기본 길이 */
+/** 시간표: 표시 시간대. 한 주의 시작 요일·기본 일정 길이는 화면(Figma Setting/Display)으로 옮겼다 */
 function TimetableSettings() {
-  const [weekStart, setWeekStart] = useState<"mon" | "sun">("mon");
   const [timeRange, setTimeRange] = useState("06-02");
-  const [blockLength, setBlockLength] = useState("60");
   return (
     <Rows>
-      <Row label="주 시작 요일">
-        <SegmentedControl
-          className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-          ariaLabel="주 시작 요일"
-          value={weekStart}
-          onChange={setWeekStart}
-        >
-          <ResourceButton value="mon" label="월요일" />
-          <ResourceButton value="sun" label="일요일" />
-        </SegmentedControl>
-      </Row>
       <Row label="표시 시간대" caption="타임블록에 보이는 시간 범위">
         <div className="w-today">
           <Select size="small" ariaLabel="표시 시간대" options={TIME_RANGES} value={timeRange} onChange={setTimeRange} />
-        </div>
-      </Row>
-      <Row label="새 타임블록 기본 길이" caption="인박스·투두리스트 일정을 시간표에 놓을 때의 길이">
-        <div className="w-today">
-          <Select size="small" ariaLabel="새 타임블록 기본 길이" options={BLOCK_LENGTHS} value={blockLength} onChange={setBlockLength} />
         </div>
       </Row>
     </Rows>
