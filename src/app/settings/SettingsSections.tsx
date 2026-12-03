@@ -49,13 +49,13 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
 
 /**
  * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일, 로그아웃·계정 삭제
- * 왼쪽에 너비 400 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
+ * 왼쪽에 너비 320 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
  */
 function AccountSettings() {
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   return (
     <div className="flex flex-col items-start gap-2xl pt-xs pl-xs">
-      <div className="flex w-[var(--layout-setting-column-width)] flex-col items-start gap-2xl">
+      <div className="flex w-[var(--layout-setting-account-width)] flex-col items-start gap-2xl">
         <Avatar size="xxl" iconBadge />
         <div className="flex w-full flex-col gap-md">
           <DisplayNameField />
@@ -463,27 +463,66 @@ const TIME_RANGES = [
   { value: "00-24", label: "00:00 – 24:00" },
 ];
 
-/** 일정: 진행중 이월, 완료 일정 맨 아래로, 마감기한 임박 기준, Option/Alt 드래그 복사 */
+/**
+ * 일정 (Figma Setting/Rules 377:81950): 너비 400 줄 4개, 줄 사이 space/2xs, 위·왼쪽 space/xl. 설명 줄 없음
+ *   스위치 줄: List Cell Interaction=True → 줄 전체에 Interaction/Light(× 0.75), 좌우로 바깥까지(Figma 약 15).
+ *     줄 어디를 눌러도 스위치를 켜고 끈다
+ *   마감 임박 기준: Select(Small, 너비 160). List Cell Interaction=False
+ */
 function RuleSettings() {
   const [carryOver, setCarryOver] = useState(true);
   const [completedLast, setCompletedLast] = useState(true);
+  const [dueSoon, setDueSoon] = useState("3");
   const [copyDrag, setCopyDrag] = useState(true);
   return (
-    <Rows>
-      <Row label="진행중 일정 다음 날 이월" caption="날짜가 지난 진행중 일정을 오늘로 옮기고 시간을 비웁니다">
-        <Switch size="small" label="진행중 일정 다음 날 이월" active={carryOver} onActiveChange={setCarryOver} />
-      </Row>
-      <Row label="완료 일정 맨 아래로" caption="투두리스트에서 완료한 일정을 카테고리 맨 아래에 둡니다">
-        <Switch size="small" label="완료 일정 맨 아래로" active={completedLast} onActiveChange={setCompletedLast} />
-      </Row>
-      <Row label="마감기한 임박 기준" caption="마감이 오늘부터 며칠 안이면 임박으로 셉니다 (지금 3일)">
-        {/* Stepper: Figma에 아직 없음 */}
-        <Placeholder>숫자 조절 (3일)</Placeholder>
-      </Row>
-      <Row label="Option(Alt) 드래그로 복사" caption="끄면 Option(Alt)을 누른 채 끌어도 복사하지 않고 옮깁니다">
-        <Switch size="small" label="Option(Alt) 드래그로 복사" active={copyDrag} onActiveChange={setCopyDrag} />
-      </Row>
-    </Rows>
+    <div className="flex w-[calc(var(--layout-setting-column-width)+var(--space-xs)*2)] flex-col gap-2xs pt-xs">
+      <ToggleRow label="진행중 일정 다음 날 이월" active={carryOver} onChange={setCarryOver} />
+      <ToggleRow label="완료 일정 맨 아래로" active={completedLast} onChange={setCompletedLast} />
+      {/* Select(32)가 들어가도 줄 높이는 다른 줄과 같은 48 (Figma): 바깥 위아래 space/2xs */}
+      <div className="py-2xs">
+        <ListCell
+          label="마감 임박 기준"
+          verticalAlign="center"
+          interactive={false}
+          trailingContent={
+            <div className="w-[var(--size-setting-select-sm)]">
+              <Select size="small" ariaLabel="마감 임박 기준" options={DUE_SOON_DAYS} value={dueSoon} onChange={setDueSoon} />
+            </div>
+          }
+        />
+      </div>
+      <ToggleRow label="Option(Alt) 드래그로 복사" active={copyDrag} onChange={setCopyDrag} />
+    </div>
+  );
+}
+
+/** 마감 임박 기준: 마감이 오늘부터 며칠 안이면 임박으로 셀지 (지금 규칙 3일, PRD 5장) */
+const DUE_SOON_DAYS = [1, 2, 3, 5, 7].map((d) => ({ value: String(d), label: `${d}일`, caption: d === 3 ? "기본" : undefined }));
+
+/**
+ * 스위치 한 줄 (List Cell Interaction=True): 줄을 누르면 켜고 끈다.
+ * 인터랙션 레이어는 줄 위아래 전체(바깥 space/xs까지)와 좌우 space/6 바깥까지 (ListCell 안쪽 space/xs와 합쳐 Figma 약 15)
+ */
+function ToggleRow({ label, active, onChange }: { label: string; active: boolean; onChange: (active: boolean) => void }) {
+  return (
+    <div className="py-xs [--interaction-inset:calc(-1*var(--space-xs))_calc(-1*var(--space-6))]">
+      <ListCell
+        label={label}
+        verticalAlign="center"
+        className="cursor-pointer"
+        onClick={() => onChange(!active)}
+        trailingContent={
+          <Switch
+            size="small"
+            label={label}
+            active={active}
+            onActiveChange={onChange}
+            // 줄 클릭과 겹쳐 두 번 바뀌지 않게
+            onClick={(e) => e.stopPropagation()}
+          />
+        }
+      />
+    </div>
   );
 }
 

@@ -334,8 +334,12 @@
 
   /* List Section (Figma 381:80754): 슬롯 최소 높이 40 */
   --size-list-section-min-h: 40px;
-  /* 설정 > 계정 (Figma 379:89661): 내용 열 너비 400 */
+  /* 설정 > 일정 (Figma 377:81950): 줄 너비 400 */
   --layout-setting-column-width: 400px;
+  /* 설정 > 계정 (Figma 379:89661): 내용 열 너비 320 */
+  --layout-setting-account-width: 320px;
+  /* 설정 > 일정: 마감 임박 기준 Select 너비 160 */
+  --size-setting-select-sm: 160px;
   /* 설정 > 화면 (Figma Setting/GNB 386:95980): 오른쪽 Segmented Control 너비. 2칸 121, 3칸 169 */
   --size-setting-segmented-2: 121px;
   --size-setting-segmented-3: 169px;
