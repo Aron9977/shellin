@@ -1,7 +1,9 @@
 "use client";
 
+import { DndContext } from "@dnd-kit/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Gnb } from "@/components/Gnb";
 import { Alert } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
@@ -16,7 +18,8 @@ import { SolidButton } from "@/components/ui/SolidButton";
 import { Switch } from "@/components/ui/Switch";
 import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
-import { CATEGORIES } from "@/data/sample";
+import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
+import { ALL_STATUSES, allCategories, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 
 /**
  * 설정 화면 (/settings) — 1차: 화면 구성만. 저장·실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다.
@@ -50,6 +53,10 @@ export default function SettingsPage() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  // GNB: 홈과 같은 가짜 데이터로 보여 준다. 인박스 입력·드래그는 이 화면에서 연결하지 않았다 (필터만 이 화면 안에서 바뀐다)
+  const inbox = SAMPLE_TASKS.filter((t) => !t.date);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
 
   // 카테고리 더보기 메뉴: 바깥을 누르면 닫는다
   useEffect(() => {
@@ -64,8 +71,26 @@ export default function SettingsPage() {
   const deleting = confirm?.kind === "delete" ? CATEGORIES.find((c) => c.id === confirm.categoryId) : undefined;
 
   return (
-    <main className="flex min-h-dvh justify-center bg-background-alternative p-panel-gap">
-      <section className="flex w-timetable flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge">
+    // 홈과 같은 틀: 왼쪽 GNB, 오른쪽 남는 공간은 컨테이너(패널)이고 설정 내용은 그 가운데에 둔다
+    <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
+      {/* GNB는 dnd-kit 훅을 쓰므로 DndContext가 필요하다. 이 화면에는 놓을 곳이 없어 끌어도 제자리로 돌아온다 */}
+      <DndContext id="settings">
+      <Gnb
+        inbox={inbox}
+        control={{
+          today: TODAY,
+          selectedDate: TODAY,
+          tasks: SAMPLE_TASKS,
+          categories: CATEGORIES,
+          statusFilter,
+          onStatusFilterChange: setStatusFilter,
+          categoryFilter,
+          onCategoryFilterChange: setCategoryFilter,
+        }}
+      />
+      </DndContext>
+      <div className="flex min-w-0 flex-1 justify-center overflow-y-auto rounded-2xl bg-background-normal shadow-xlarge [scrollbar-width:none]">
+      <section className="flex h-fit w-timetable flex-col">
         {/* Header: 뒤로 + 제목 (투데이·타임테이블 헤더와 같은 글자) */}
         <header className="flex items-center gap-xs py-sm pr-sm pl-xs">
           <IconButton variant="tertiary" icon="arrows-left" label="홈으로" onClick={() => router.push("/")} />
@@ -105,8 +130,17 @@ export default function SettingsPage() {
                 </>
               )}
             </Row>
-            <Row label="로그아웃" caption="로그인은 4단계(Supabase)에서 연결합니다">
-              <SolidButton onClick={() => setConfirm({ kind: "logout" })}>로그아웃</SolidButton>
+            <Row label="로그아웃">
+              {/* Solid Button Variant=Negative, Size=Small (Figma 7:14419). 코드 SolidButton에는 Assistive만 있고
+                  기존 파일은 고치지 않기로 해서 Figma 레이어를 여기서 그린다:
+                  높이 32, 좌우 space/sm, 라운드 radius/lg, fill/normal + 배경 흐림(iOS/Materials/Chrome), 글자 Label 2/Bold status/negative */}
+              <button
+                type="button"
+                onClick={() => setConfirm({ kind: "logout" })}
+                className="interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg bg-fill-normal px-sm typo-label-2-bold whitespace-nowrap text-status-negative backdrop-blur-[var(--blur-chrome)]"
+              >
+                로그아웃
+              </button>
             </Row>
           </Section>
           <Divider />
@@ -211,6 +245,7 @@ export default function SettingsPage() {
 
         </div>
       </section>
+      </div>
 
       {confirm?.kind === "delete" && deleting && (
         <Alert

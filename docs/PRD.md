@@ -155,11 +155,11 @@ Home
 
 ### 설정 화면 (2026-12-03 추가)
 
-주소 `/settings`로 들어간다. 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다. GNB의 설정 아이콘은 아직 연결하지 않는다.
+주소 `/settings`로 들어간다. 홈처럼 왼쪽에 GNB를 두고, 오른쪽 남는 공간(패널) 가운데에 설정 내용을 놓는다. 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다. GNB의 설정 아이콘은 아직 연결하지 않는다.
 
 | 섹션 | 항목 | 컴포넌트 |
 | --- | --- | --- |
-| 계정 | 프로필, 닉네임(변경 버튼을 누르면 입력창), 로그아웃(확인 창) | Avatar, TextField, Solid Button, Alert (Negative=True) |
+| 계정 | 프로필, 닉네임(변경 버튼을 누르면 입력창), 로그아웃(확인 창) | Avatar, TextField, Solid Button (로그아웃은 Variant=Negative), Alert (Negative=True) |
 | 화면 | 테마 다크/라이트 | Segmented Control |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
 | 시간표 | 주 시작 요일, 표시 시간대 | Segmented Control, Select (펼친 목록은 Menu) |
