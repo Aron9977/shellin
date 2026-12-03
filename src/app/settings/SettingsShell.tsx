@@ -136,8 +136,8 @@ export function SettingsShell({
 }
 
 /**
- * GNB 컨트롤 탭의 설정 내용: Divider → "설정" 제목 → 설정 항목 메뉴.
- * 홈 컨트롤 탭과 같은 틀(간격 space/md, Divider 28%, 그룹 좌우 space/2xs, 제목 Label 2/Bold label/normal).
+ * GNB 컨트롤 탭의 설정 내용: Divider → 설정 항목 메뉴.
+ * 홈 컨트롤 탭과 같은 틀(간격 space/md, Divider 28%). 메뉴 좌우 space/xs.
  * 항목은 List Cell 줄. 보고 있는 항목의 선택 배경(fill/strong, GNB Menu Active와 같다)은 하나만 두고
  * 항목을 바꾸면 Segmented Control처럼 그 자리로 미끄러진다
  */
@@ -146,10 +146,7 @@ function SettingsMenu({ current, onSelect }: { current?: string; onSelect?: (id:
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
       <Divider className="opacity-[var(--opacity-28)]" />
-      <nav aria-label="설정 항목" className="flex flex-col gap-xs px-2xs">
-        <div className="flex items-center py-2xs pr-md pl-xs">
-          <h3 className="typo-label-2-bold text-label-normal">설정</h3>
-        </div>
+      <nav aria-label="설정 항목" className="flex flex-col gap-xs px-xs">
         <div className="relative flex flex-col gap-2xs">
           {/* 선택 배경: List Cell 한 줄 높이(32)와 줄 간격(space/2xs)만큼 옮겨 간다 */}
           {index >= 0 && (
