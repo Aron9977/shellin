@@ -2,7 +2,6 @@
 
 import { DndContext } from "@dnd-kit/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { Gnb } from "@/components/Gnb";
 import { Alert } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
@@ -37,7 +36,6 @@ const TIME_RANGES = [
 type Confirm = { kind: "delete"; categoryId: string } | { kind: "logout" } | null;
 
 export default function SettingsPage() {
-  const router = useRouter();
   const [name, setName] = useState("사용자");
   /** 닉네임을 고치는 중이면 입력 중인 글자, 아니면 null */
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -91,10 +89,10 @@ export default function SettingsPage() {
       </DndContext>
       <div className="flex min-w-0 flex-1 justify-center overflow-y-auto rounded-2xl bg-background-normal shadow-xlarge [scrollbar-width:none]">
       <section className="flex h-fit w-timetable flex-col">
-        {/* Header: 뒤로 + 제목 (투데이·타임테이블 헤더와 같은 글자) */}
-        <header className="flex items-center gap-xs py-sm pr-sm pl-xs">
-          <IconButton variant="tertiary" icon="arrows-left" label="홈으로" onClick={() => router.push("/")} />
-          <h1 className="typo-headline-medium text-label-strong">설정</h1>
+        {/* Header: 제목만 (투데이·타임테이블 헤더와 같은 글자). 홈으로는 GNB 메뉴로 돌아간다.
+            뒤로가기는 설정 안에서 두 단계로 들어가는 화면이 생기면 그때 넣는다. 제목 왼쪽은 섹션 제목과 맞춘다 */}
+        <header className="flex items-center px-md py-sm">
+          <h1 className="px-xs typo-headline-medium text-label-strong">설정</h1>
         </header>
         <Divider className="opacity-[var(--opacity-28)]" />
 
