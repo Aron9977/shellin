@@ -109,6 +109,7 @@ export default function SettingsPage() {
               <SolidButton onClick={() => setConfirm({ kind: "logout" })}>로그아웃</SolidButton>
             </Row>
           </Section>
+          <Divider />
 
           <Section title="화면">
             <Row label="테마" caption="앱 기본은 다크입니다">
@@ -123,6 +124,7 @@ export default function SettingsPage() {
               </SegmentedControl>
             </Row>
           </Section>
+          <Divider />
 
           <Section
             title="카테고리"
@@ -172,6 +174,7 @@ export default function SettingsPage() {
               </Row>
             ))}
           </Section>
+          <Divider />
 
           <Section title="시간표">
             <Row label="주 시작 요일">
@@ -191,6 +194,7 @@ export default function SettingsPage() {
               </div>
             </Row>
           </Section>
+          <Divider />
 
           <Section title="일정 규칙">
             <Row label="진행중 일정 다음 날 이월" caption="날짜가 지난 진행중 일정을 오늘로 옮기고 시간을 비웁니다">
