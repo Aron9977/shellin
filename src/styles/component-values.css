@@ -339,6 +339,8 @@
   /* 설정 > 화면 (Figma Setting/GNB 386:95980): 오른쪽 Segmented Control 너비. 2칸 121, 3칸 169 */
   --size-setting-segmented-2: 121px;
   --size-setting-segmented-3: 169px;
+  /* 설정 > 화면: 오른쪽 Select 너비 208 */
+  --size-setting-select: 208px;
 
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;

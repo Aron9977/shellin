@@ -282,8 +282,9 @@ function DisplayNameField() {
 }
 
 /**
- * 화면 (Figma Setting/Display 377:80955): 너비 400 열에 Setting/GNB 줄 5개, 줄 사이 space/xs
+ * 화면 (Figma Setting/Display 377:80955): 너비 400 열에 줄 6개, 줄 사이 space/2xs
  *   한 줄 = List Cell(Vertical Padding 12px, 제목만) + 오른쪽 Segmented Control(Solid, Small, 너비 2칸 121·3칸 169)
+ *   기본 일정 길이·타임블록 표시 시간 범위는 오른쪽 Select(Small, 너비 208)
  *   바깥 여백은 계정과 같이 위·왼쪽 space/xl. 고른 값은 Figma 시안 그대로이고 아직 저장·동작과 연결하지 않았다
  */
 function DisplaySettings() {
@@ -291,14 +292,16 @@ function DisplaySettings() {
   const [clock, setClock] = useState<"12" | "24">("24");
   const [weekStart, setWeekStart] = useState<"sun" | "mon">("mon");
   const [view, setView] = useState<"5day" | "week" | "month">("week");
-  const [length, setLength] = useState<"15" | "30" | "60">("15");
+  const [length, setLength] = useState("60");
+  const [timeRange, setTimeRange] = useState("06-02");
   return (
-    <div className="flex w-[var(--layout-setting-column-width)] flex-col gap-xs pt-xs pl-xs">
+    <div className="flex w-[var(--layout-setting-column-width)] flex-col gap-2xs pt-xs pl-xs">
       <SegmentRow label="처음 표시할 탭" value={firstTab} onChange={setFirstTab} options={[["inbox", "인박스"], ["control", "컨트롤"]]} />
       <SegmentRow label="시간 표기 방식" value={clock} onChange={setClock} options={[["12", "12시간"], ["24", "24시간"]]} />
       <SegmentRow label="한 주의 시작 요일" value={weekStart} onChange={setWeekStart} options={[["sun", "일요일"], ["mon", "월요일"]]} />
       <SegmentRow label="기본 캘린더 뷰" value={view} onChange={setView} options={[["5day", "5일"], ["week", "주"], ["month", "월"]]} />
-      <SegmentRow label="기본 일정 길이" value={length} onChange={setLength} options={[["15", "15분"], ["30", "30분"], ["60", "1시간"]]} />
+      <SelectRow label="기본 일정 길이" value={length} onChange={setLength} options={BLOCK_LENGTHS} />
+      <SelectRow label="타임블록 표시 시간 범위" value={timeRange} onChange={setTimeRange} options={TIME_RANGES} />
     </div>
   );
 }
@@ -332,6 +335,42 @@ function SegmentRow<T extends string>({
               <ResourceButton key={v} value={v} label={l} />
             ))}
           </SegmentedControl>
+        }
+      />
+    </div>
+  );
+}
+
+const BLOCK_LENGTHS = [
+  { value: "15", label: "15분" },
+  { value: "30", label: "30분" },
+  { value: "60", label: "1시간", caption: "기본" },
+  { value: "90", label: "1시간 30분" },
+  { value: "120", label: "2시간" },
+];
+
+/** 설정 한 줄: List Cell(위아래 12) + 오른쪽 Select(Small, 너비 208). 펼친 목록은 Menu */
+function SelectRow({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; caption?: string }[];
+}) {
+  return (
+    <div className="py-xs">
+      <ListCell
+        label={label}
+        verticalAlign="center"
+        interactive={false}
+        trailingContent={
+          <div className="w-[var(--size-setting-select)]">
+            <Select size="small" ariaLabel={label} options={options} value={value} onChange={onChange} />
+          </div>
         }
       />
     </div>
@@ -424,18 +463,9 @@ const TIME_RANGES = [
   { value: "00-24", label: "00:00 – 24:00" },
 ];
 
-/** 시간표: 표시 시간대. 한 주의 시작 요일·기본 일정 길이는 화면(Figma Setting/Display)으로 옮겼다 */
+/** 시간표: 남은 설정이 없다. 타임블록 표시 시간 범위는 화면(Figma Setting/Display)으로 옮겼다 */
 function TimetableSettings() {
-  const [timeRange, setTimeRange] = useState("06-02");
-  return (
-    <Rows>
-      <Row label="표시 시간대" caption="타임블록에 보이는 시간 범위">
-        <div className="w-today">
-          <Select size="small" ariaLabel="표시 시간대" options={TIME_RANGES} value={timeRange} onChange={setTimeRange} />
-        </div>
-      </Row>
-    </Rows>
-  );
+  return null;
 }
 
 /** 일정: 진행중 이월, 완료 일정 맨 아래로, 마감기한 임박 기준, Option/Alt 드래그 복사 */

@@ -167,9 +167,9 @@ Home
 | 메뉴 | 항목 | 컴포넌트 |
 | --- | --- | --- |
 | 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용), 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
-| 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(5일/주/월), 기본 일정 길이(15분/30분/1시간). Figma Setting/Display 377:80955 | List Cell, Segmented Control |
+| 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(5일/주/월), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 홈 컨트롤 탭의 카테고리 추가도 그대로 둔다 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
-| 시간표 | 표시 시간대 (주 시작 요일·기본 일정 길이는 화면으로 옮김) | Select (펼친 목록은 Menu) |
+| 시간표 | 지금은 항목 없음 (모두 화면으로 옮김) | — |
 | 일정 | 진행중 일정 이월, 완료 일정 맨 아래로, 마감기한 임박 기준, Option(Alt) 드래그 복사 켜기 | Switch, 마감 임박 일수는 자리 표시 |
 
 #### 닉네임 (계정, 2026-12-03)
