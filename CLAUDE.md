@@ -59,7 +59,8 @@
 
 ## 범위 (PRD 2장)
 
-- PRD 2장의 **"제외" 항목은 만들지 않는다.** 반복 일정 자동 생성, 5일·3일·매트릭스 뷰, 구글캘린더 연동, 모바일 대응, 설정 화면.
+- PRD 2장의 **"제외" 항목은 만들지 않는다.** 반복 일정 자동 생성, 5일·3일·매트릭스 뷰, 구글캘린더 연동, 모바일 대응.
+- 설정 화면(`/settings`)은 2026-12-03에 범위에 넣었다. 1차는 화면 구성만 하고 저장·동작은 연결하지 않는다 (PRD 5장 "설정 화면").
 - "여유 있으면" 항목(일정 검색)은 요청받았을 때만 만든다.
 - 범위를 넓히자는 판단이 들면 구현하지 말고 먼저 묻는다.
 
@@ -98,7 +99,8 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/styles/tokens/`: 디자인 토큰 3개 파일과 typography, shadow (아래 "토큰" 장)
 - `src/styles/component-values.css`: Figma 변수·스타일이 아닌 값 (컴포넌트에 직접 넣은 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
-- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon). Figma Home에서 쓰는 variant만 만든다.
+- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast). Figma Home에서 쓰는 variant만 만든다.
+- `src/app/settings/page.tsx`: 설정 화면. 스토리는 `src/stories/Settings.stories.tsx`
 - `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
 - `src/data/sample.ts`: 2단계 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 4단계에서 Supabase로 바꾼다.
 - `src/lib/schedule.ts`: 시간·날짜 계산 (타임블록 위치, "시간 · 설명" 문구)

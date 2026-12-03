@@ -36,10 +36,11 @@ Shellin은 떠오른 일정을 한곳에 쏟아내고, 오늘 할 일로 옮기�
 | 포함 | 로그인과 데이터 저장 | Supabase |
 | 포함 | 진행중 일정의 다음 날 자동 이월 | 완료 전까지 유지, 시간은 비움 (2026-12-02 범위에 추가) |
 | 포함 | 타임블록 길이 조절 | 블록 아래 끝을 끌어 15분 단위로 늘이고 줄임. 최소 15분 (2026-12-02 범위에 추가) |
+| 포함 | 설정 화면 | `/settings`. 1차는 화면 구성만(저장·동작 연결 없음), GNB 설정 아이콘 연결 없음 (2026-12-03 범위에 추가) |
 | 여유 있으면 | 일정 검색 | 사이드바 검색창 |
 | 제외 | 반복 일정 자동 생성 | 루틴은 카테고리로만 구분 |
 | 제외 | 5일, 3일, 매트릭스 뷰 | 7일 뷰만 구현 |
-| 제외 | 구글캘린더 연동, 모바일 대응, 설정 화면 | 2주 이후 |
+| 제외 | 구글캘린더 연동, 모바일 대응 | 2주 이후 |
 
 범위를 늘리고 싶어지면 이 표의 "제외"를 먼저 확인합니다. 일정이 밀리면 드래그와 컨트롤 탭 순서로 줄입니다.
 
@@ -152,6 +153,22 @@ Home
 - **Now**: 현재 시각 위치에 선을 그리고 1분마다 갱신합니다.
 - **Navigation**: 이전·다음 버튼으로 한 주씩 이동하고 "오늘"로 돌아옵니다.
 
+### 설정 화면 (2026-12-03 추가)
+
+주소 `/settings`로 들어간다. 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다. GNB의 설정 아이콘은 아직 연결하지 않는다.
+
+| 섹션 | 항목 | 컴포넌트 |
+| --- | --- | --- |
+| 계정 | 프로필, 이름, 로그아웃(확인 창) | Avatar, TextField, Solid Button, Alert (Negative=True) |
+| 화면 | 테마 다크/라이트 | Segmented Control |
+| 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
+| 시간표 | 주 시작 요일, 표시 시간대 | Segmented Control, Select (펼친 목록은 Menu) |
+| 일정 규칙 | 진행중 일정 이월, 완료 일정 맨 아래로, 마감기한 임박 기준 | Switch, 마감 임박 일수는 자리 표시 |
+| 도움말 | 단축키 | List Cell |
+
+- Figma에 아직 없는 Stepper(마감 임박 일수)와 Color Picker(카테고리 색)는 회색 자리 표시로 둔다.
+- "저장됨" 알림(Toast)은 Storybook에서만 보여 준다.
+
 ### 드래그 규칙
 
 | 어디서 | 어디로 | 바뀌는 값 |
@@ -195,6 +212,21 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Time Cell | `TimeCell` | Component 1 | 시간표의 1시간 칸 |
 | Day Label | `DayLabel` | Component 24 | 요일 헤더의 날짜·요일 표시 |
 | Timeblocks | `Timeblocks` | Checkboxes | 시간표 위에 놓이는 일정 블록 묶음 |
+
+**디자인 시스템 공용 컴포넌트 (설정 화면, 2026-12-03 추가)**
+
+| Figma 이름 | 코드 이름 | variant 속성 → props |
+| --- | --- | --- |
+| Switch | `Switch` | Size(Medium, Small) → `size`, Active → `active`, Disable → `disable` |
+| Select | `Select` | Size(Large, Medium, Small, Tiny) → `size`, Active(값 있음) → `value`, Focus → `focus`, Disable → `disable`, Overflow → `overflow` |
+| Menu | `Menu` | Variant(Normal) → `variant`, Cell Padding(8px) → `cellPadding`, Search Tab·Scroll Bar·Action Area → `searchTab`·`scrollBar`·`actionArea` |
+| Resource/Content | `ResourceContent` | Variant(Normal) → `variant`, Vertical Padding(12px, 8px) → `verticalPadding`, Active → `active`, Caption → `caption`, Disable → `disable` |
+| Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
+| Resource/Outline | `ResourceOutline` | Focus → `focus` |
+| Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
+| Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line` |
+
+- Menu·Resource/Content의 Variant=Radio, Checkbox는 Figma에서 아직 빈 시안이라 코드에 만들지 않았다.
 
 **variant 속성 (코드의 props)**
 
