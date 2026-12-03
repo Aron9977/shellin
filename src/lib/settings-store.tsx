@@ -53,6 +53,8 @@ const FALLBACK_NAME = "사용자";
 
 /** 로그인 페이지 (임시). 로그인하지 않으면 모든 화면이 여기로 온다 */
 export const LOGIN_PATH = "/login";
+/** 로그인하지 않아도 볼 수 있는 페이지 (구글 앱 게시에 필요한 개인정보처리방침) */
+const PUBLIC_PATHS = ["/privacy"];
 
 /**
  * 지금 설정값. 화면 밖 규칙(lib/tasks 정렬·현황, lib/drag 길이·복사, lib/schedule 시각 표기, 시간표 범위)이 읽는다.
@@ -196,11 +198,12 @@ export function SettingsProvider({
   const pathname = usePathname();
   const router = useRouter();
   const onLogin = pathname === LOGIN_PATH;
-  const redirectTo = !requireLogin || !configured || !ready ? null : !user && !onLogin ? LOGIN_PATH : user && onLogin ? "/" : null;
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const redirectTo = !requireLogin || isPublic || !configured || !ready ? null : !user && !onLogin ? LOGIN_PATH : user && onLogin ? "/" : null;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
-  const hidden = (requireLogin && configured && !ready) || redirectTo !== null;
+  const hidden = (requireLogin && !isPublic && configured && !ready) || redirectTo !== null;
 
   return <SettingsContext.Provider value={value}>{hidden ? null : children}</SettingsContext.Provider>;
 }
