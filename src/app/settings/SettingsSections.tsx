@@ -109,20 +109,20 @@ function AccountSettings() {
   );
 }
 
-/** 화면: 테마 */
+/** 화면: 앱을 열 때 GNB 첫 탭. 테마는 다크 MVP라 이번에는 넣지 않는다 (2026-12-03 결정) */
 function DisplaySettings() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [firstTab, setFirstTab] = useState<"inbox" | "control">("inbox");
   return (
     <Rows>
-      <Row label="테마" caption="앱 기본은 다크입니다">
+      <Row label="앱을 열 때 첫 탭" caption="GNB 패널에서 처음 보여 줄 탭">
         <SegmentedControl
           className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-          ariaLabel="테마"
-          value={theme}
-          onChange={setTheme}
+          ariaLabel="앱을 열 때 첫 탭"
+          value={firstTab}
+          onChange={setFirstTab}
         >
-          <ResourceButton value="dark" label="다크" />
-          <ResourceButton value="light" label="라이트" />
+          <ResourceButton value="inbox" label="인박스" />
+          <ResourceButton value="control" label="컨트롤" />
         </SegmentedControl>
       </Row>
     </Rows>
@@ -215,10 +215,18 @@ const TIME_RANGES = [
   { value: "00-24", label: "00:00 – 24:00" },
 ];
 
-/** 시간표: 주 시작 요일, 표시 시간대 */
+const BLOCK_LENGTHS = [
+  { value: "30", label: "30분" },
+  { value: "60", label: "1시간", caption: "기본" },
+  { value: "90", label: "1시간 30분" },
+  { value: "120", label: "2시간" },
+];
+
+/** 시간표: 주 시작 요일, 표시 시간대, 새 타임블록 기본 길이 */
 function TimetableSettings() {
   const [weekStart, setWeekStart] = useState<"mon" | "sun">("mon");
   const [timeRange, setTimeRange] = useState("06-02");
+  const [blockLength, setBlockLength] = useState("60");
   return (
     <Rows>
       <Row label="주 시작 요일">
@@ -237,14 +245,20 @@ function TimetableSettings() {
           <Select size="small" ariaLabel="표시 시간대" options={TIME_RANGES} value={timeRange} onChange={setTimeRange} />
         </div>
       </Row>
+      <Row label="새 타임블록 기본 길이" caption="인박스·투두리스트 일정을 시간표에 놓을 때의 길이">
+        <div className="w-today">
+          <Select size="small" ariaLabel="새 타임블록 기본 길이" options={BLOCK_LENGTHS} value={blockLength} onChange={setBlockLength} />
+        </div>
+      </Row>
     </Rows>
   );
 }
 
-/** 일정 규칙: 진행중 이월, 완료 일정 맨 아래로, 마감기한 임박 기준 */
+/** 일정: 진행중 이월, 완료 일정 맨 아래로, 마감기한 임박 기준, Option/Alt 드래그 복사 */
 function RuleSettings() {
   const [carryOver, setCarryOver] = useState(true);
   const [completedLast, setCompletedLast] = useState(true);
+  const [copyDrag, setCopyDrag] = useState(true);
   return (
     <Rows>
       <Row label="진행중 일정 다음 날 이월" caption="날짜가 지난 진행중 일정을 오늘로 옮기고 시간을 비웁니다">
@@ -256,6 +270,9 @@ function RuleSettings() {
       <Row label="마감기한 임박 기준" caption="마감이 오늘부터 며칠 안이면 임박으로 셉니다 (지금 3일)">
         {/* Stepper: Figma에 아직 없음 */}
         <Placeholder>숫자 조절 (3일)</Placeholder>
+      </Row>
+      <Row label="Option(Alt) 드래그로 복사" caption="끄면 Option(Alt)을 누른 채 끌어도 복사하지 않고 옮깁니다">
+        <Switch size="small" label="Option(Alt) 드래그로 복사" active={copyDrag} onActiveChange={setCopyDrag} />
       </Row>
     </Rows>
   );

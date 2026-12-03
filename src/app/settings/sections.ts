@@ -7,7 +7,7 @@ export const SETTINGS_SECTIONS = [
   { id: "display", label: "화면" },
   { id: "category", label: "카테고리" },
   { id: "timetable", label: "시간표" },
-  { id: "rules", label: "일정 규칙" },
+  { id: "rules", label: "일정" },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
