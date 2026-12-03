@@ -138,7 +138,7 @@ export function SettingsShell({
 /**
  * GNB 컨트롤 탭의 설정 내용: Divider → 설정 항목 메뉴.
  * 홈 컨트롤 탭과 같은 틀(간격 space/md, Divider 28%). 메뉴 좌우 space/xs.
- * 항목은 List Cell 줄. 보고 있는 항목의 선택 배경(fill/strong, GNB Menu Active와 같다)은 하나만 두고
+ * 항목은 List Cell 줄. 보고 있는 항목의 선택 배경(fill/normal)은 하나만 두고
  * 항목을 바꾸면 Segmented Control처럼 그 자리로 미끄러진다
  */
 function SettingsMenu({ current, onSelect }: { current?: string; onSelect?: (id: SettingsSectionId) => void }) {
@@ -152,7 +152,7 @@ function SettingsMenu({ current, onSelect }: { current?: string; onSelect?: (id:
           {index >= 0 && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-control-md rounded-md bg-fill-strong transition-transform duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none"
+              className="pointer-events-none absolute inset-x-0 top-0 h-control-md rounded-md bg-fill-normal transition-transform duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none"
               style={{ transform: `translateY(calc(${index} * (var(--size-control-md) + var(--space-2xs))))` }}
             />
           )}
