@@ -51,12 +51,12 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
 
 /**
  * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일, 로그아웃·계정 삭제
- * 왼쪽에 너비 400 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/2xl (패널 Content의 space/md에 space/md를 더한다)
+ * 왼쪽에 너비 400 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
  */
 function AccountSettings() {
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   return (
-    <div className="flex flex-col items-start gap-2xl pt-md pl-md">
+    <div className="flex flex-col items-start gap-2xl pt-xs pl-xs">
       <div className="flex w-[var(--layout-setting-column-width)] flex-col items-start gap-2xl">
         <Avatar size="xxl" iconBadge />
         <div className="flex w-full flex-col gap-md">
