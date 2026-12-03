@@ -160,6 +160,7 @@ Home
 - 오른쪽 패널은 타임 테이블 패널과 같은 틀(모서리 테두리 빛, 아래 페이드, 안쪽 흰 그림자)이고, 내용은 패널 너비를 꽉 채운다. 제목은 고른 항목 이름.
 - GNB 아이콘 메뉴로 오간다: 홈에서 설정 아이콘 → `/settings`, 설정에서 캘린더 아이콘 → 홈. 뒤로가기 버튼은 두지 않고, 항목 안에 두 단계 화면이 생기면 그때 넣는다.
 - 전환: 홈 → 설정은 GNB가 직전 탭 너비에서 컨트롤 탭 너비로 부드럽게 바뀌고, 설정 → 홈은 직전 탭을 그대로 이어받는다. 설정 안에서 항목을 바꾸면 선택 배경이 미끄러지고 내용이 살짝 떠오르며 나타난다. 홈 ↔ 설정은 GNB 아이콘 선택이 누른 즉시 옮겨 가고, 새 화면의 패널과 컨트롤 탭 내용이 살짝 떠오르며 나타난다.
+- GNB 인박스는 홈과 같은 일정 데이터를 쓴다(설정 화면에서 적은 일정이 홈에도 보인다). 설정 화면에서는 패널 접기 버튼이 Disable이다.
 - 1차는 화면 구성만 하고 값 저장과 실제 동작(테마 전환, 이월 끄기 등)은 연결하지 않는다.
 
 | 섹션 | 항목 | 컴포넌트 |
@@ -246,6 +247,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | GNB Menu | Active | True, False | (변경 없음) |
 | GNB (코드 전용) | activeMenu, onMenuSelect | `calendar`, `view`, `setting` | 어느 아이콘 메뉴가 Active인지와 눌렀을 때 동작. Figma variant가 아니라 화면 상태라 코드에만 둔다 (2026-12-03) |
 | GNB (코드 전용) | controlPanel | 내용 | 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴 (2026-12-03) |
+| GNB (코드 전용) | drawerDisable | true, false | 패널 접기 버튼을 Icon Button Disable=True로. 설정 화면은 true (2026-12-03) |
 | GNB (코드 전용) | enterTab | `control`, `inbox` | 화면에 들어오면 바꿀 탭. 직전 페이지의 탭에서 시작해 너비가 부드럽게 바뀐다. 설정 화면은 `control` (2026-12-03) |
 | Calendar | Variant | Default | 속성 1 = 기본 |
 | Calendar Day | State | Default, Selected, Disable, Focus(오늘) | variant = Defualt, Selected, Disable |

@@ -87,6 +87,8 @@ type GnbProps = {
   defaultTab?: GnbTab;
   /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
   defaultCollapsed?: boolean;
+  /** 패널 접기·펼치기(Drawer) 버튼을 Disable로. 설정 화면은 패널을 늘 펼쳐 둔다 */
+  drawerDisable?: boolean;
   /** 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴(계정·화면·카테고리…)를 넣는다 */
   controlPanel?: ReactNode;
   /** 아이콘 메뉴 중 Active(GNB Menu Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
@@ -136,6 +138,7 @@ export function Gnb({
   control,
   defaultTab = "inbox",
   enterTab,
+  drawerDisable = false,
   defaultCollapsed = false,
   activeMenu = "calendar",
   onMenuSelect,
@@ -428,13 +431,16 @@ export function Gnb({
         </div>
         {/* Trailing Menu: Drawer(패널 접기·펼치기, Assistive 61%) 위, 도움말 아래, 간격 space/xl. 모든 GNB Variant에서 같은 자리 */}
         <div className="flex flex-col items-center gap-xl">
+          {/* Drawer: drawerDisable이면 Icon Button Disable=True (아이콘 label/disable, 누를 수 없음). 설정 화면은 패널을 접지 않는다 */}
           <IconButton
             variant="assistive"
             label={open ? "패널 접기" : "패널 펼치기"}
             aria-expanded={open}
+            disabled={drawerDisable}
             onClick={() => setOpen((current) => !current)}
             icon="drawer"
-            className="opacity-[var(--opacity-61)]"
+            className={drawerDisable ? "cursor-not-allowed" : "opacity-[var(--opacity-61)]"}
+            iconClassName={drawerDisable ? "text-label-disable" : undefined}
           />
           <IconButton
             variant="tertiary"

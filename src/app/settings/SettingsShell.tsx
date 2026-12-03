@@ -72,6 +72,7 @@ export function SettingsShell({
           onAddTask={addTask}
           onToggleStar={toggleStar}
           enterTab="control"
+          drawerDisable
           activeMenu={leaving ? "calendar" : "setting"}
           onMenuSelect={(menu) => {
             if (menu !== "calendar" || !onGoHome) return;
