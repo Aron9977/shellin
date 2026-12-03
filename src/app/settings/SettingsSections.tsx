@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
@@ -10,11 +11,22 @@ import { ResourceButton } from "@/components/ui/ResourceButton";
 import { ResourceCheckbox } from "@/components/ui/ResourceCheckbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
-import { SolidButton } from "@/components/ui/SolidButton";
 import { Switch } from "@/components/ui/Switch";
 import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
+import { ListSection } from "@/components/ui/ListSection";
+import { Toast } from "@/components/ui/Toast";
 import { CATEGORIES } from "@/data/sample";
+import { cn } from "@/lib/cn";
+import {
+  canSaveDisplayName,
+  countGraphemes,
+  DISPLAY_NAME_MAX,
+  DISPLAY_NAME_MESSAGES,
+  normalizeDisplayName,
+  validateDisplayName,
+  type DisplayNameError,
+} from "@/lib/display-name";
 import type { SettingsSectionId } from "./sections";
 
 /**
@@ -36,61 +48,36 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
   }
 }
 
-/** 계정: 프로필, 닉네임, 로그아웃 */
+/**
+ * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), Display name, 이메일, 로그아웃
+ * 왼쪽에 너비 400 열 하나. 바깥 여백은 Figma처럼 왼쪽·위 space/2xl (패널 Content의 space/md에 space/md를 더한다)
+ */
 function AccountSettings() {
-  const [name, setName] = useState("사용자");
-  /** 닉네임을 고치는 중이면 입력 중인 글자, 아니면 null */
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const saveName = () => {
-    if (nameDraft?.trim()) setName(nameDraft.trim());
-    setNameDraft(null);
-  };
-
   return (
-    <Rows>
-      <Row label="프로필">
-        <Avatar />
-      </Row>
-      {/* 닉네임: 평소에는 글자 + "변경" 버튼. 변경을 누르면 TextField로 바뀐다.
-          Enter·"완료"로 바꾸고(비어 있으면 그대로 둔다), Esc로 취소한다 */}
-      <Row label="닉네임">
-        {nameDraft === null ? (
-          <>
-            <span className="typo-label-1-regular text-label-normal">{name}</span>
-            <SolidButton onClick={() => setNameDraft(name)}>변경</SolidButton>
-          </>
-        ) : (
-          <>
-            <div className="w-today">
-              <TextField
-                label="닉네임"
-                autoFocus
-                value={nameDraft}
-                onChange={(e) => setNameDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  // 한글 입력 중(조합 중)의 Enter는 글자 확정이라 건너뛴다
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) saveName();
-                  if (e.key === "Escape") setNameDraft(null);
-                }}
-              />
+    <div className="flex flex-col items-start gap-2xl pt-md pl-md">
+      <div className="flex w-[var(--layout-setting-column-width)] flex-col items-start gap-2xl">
+        <Avatar size="xxl" iconBadge />
+        <div className="flex w-full flex-col gap-md">
+          <DisplayNameField />
+          {/* 이메일: 읽기 전용. 로그인(4단계 Supabase) 전이라 예시 주소 */}
+          <ListSection title="이메일">
+            <div className="px-2xs py-2xs">
+              <ListCell label="name@example.com" verticalAlign="center" interactive={false} />
             </div>
-            <SolidButton onClick={saveName}>완료</SolidButton>
-          </>
-        )}
-      </Row>
-      <Row label="로그아웃">
-        {/* Solid Button Variant=Negative, Size=Small (Figma 7:14419). 코드 SolidButton에는 Assistive만 있어
-            Figma 레이어를 여기서 그린다: 높이 32, 좌우 space/sm, 라운드 radius/lg,
-            fill/normal + 배경 흐림(iOS/Materials/Chrome), 글자 Label 2/Bold status/negative */}
-        <button
-          type="button"
-          onClick={() => setConfirmLogout(true)}
-          className="interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg bg-fill-normal px-sm typo-label-2-bold whitespace-nowrap text-status-negative backdrop-blur-[var(--blur-chrome)]"
-        >
-          로그아웃
-        </button>
-      </Row>
+          </ListSection>
+        </div>
+      </div>
+      {/* Solid Button Variant=Negative, Size=Small (Figma 7:14419). 코드 SolidButton에는 Assistive만 있어
+          Figma 레이어를 여기서 그린다: 높이 32, 좌우 space/sm, 라운드 radius/lg,
+          fill/normal + 배경 흐림(iOS/Materials/Chrome), 글자 Label 2/Bold status/negative */}
+      <button
+        type="button"
+        onClick={() => setConfirmLogout(true)}
+        className="interaction inline-flex h-control-md shrink-0 items-center justify-center gap-2xs overflow-clip rounded-lg bg-fill-normal px-sm typo-label-2-bold whitespace-nowrap text-status-negative backdrop-blur-[var(--blur-chrome)]"
+      >
+        로그아웃
+      </button>
       {confirmLogout && (
         <Alert
           modal
@@ -105,7 +92,163 @@ function AccountSettings() {
           onClose={() => setConfirmLogout(false)}
         />
       )}
-    </Rows>
+    </div>
+  );
+}
+
+/**
+ * Display name (Figma Setting/Name 382:93150 + Display name 정책, PRD 5장)
+ *   보기: List Section 안 List Cell(이름) + 오른쪽 Text Button "Edit"(74%)
+ *   고치기: List Section 안 TextField(40px) + 오른쪽 Text Button "Cancel"·"Save changes", 아래 줄 왼쪽 안내/오류·오른쪽 글자 수
+ *   검사: lib/display-name (화면과 분리). 포커스가 빠질 때 검사하고, 20자 초과는 입력 즉시(한글 조합이 끝난 뒤) 보인다.
+ *   오류가 풀리면 바로 기본 상태로. 저장 버튼은 유효하고 저장된 값과 다르고 저장 중이 아닐 때만 켜진다.
+ *   저장 성공·실패는 Toast로 알린다. 아직 서버가 없어 이 화면 안에만 저장한다(4단계에서 display_name으로)
+ */
+function DisplayNameField() {
+  const [saved, setSaved] = useState("사용자");
+  /** 고치는 중이면 입력 중인 글자, 아니면 null */
+  const [draft, setDraft] = useState<string | null>(null);
+  const [shownError, setShownError] = useState<DisplayNameError | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2000);
+  };
+
+  // 입력이 바뀔 때: 이미 오류가 보이면 다시 검사해 풀리면 바로 지우고, 20자 초과는 바로 보인다 (조합 중에는 하지 않는다)
+  const recheck = (value: string) => {
+    const error = validateDisplayName(value);
+    if (shownError !== null || error === "tooLong") setShownError(error);
+  };
+
+  const editing = draft !== null;
+  const count = editing ? countGraphemes(normalizeDisplayName(draft)) : 0;
+  const saveEnabled = editing && !saving && canSaveDisplayName(draft, saved);
+
+  const cancel = () => {
+    setDraft(null);
+    setShownError(null);
+  };
+  const save = async () => {
+    if (!editing || !saveEnabled) return;
+    const next = normalizeDisplayName(draft);
+    setSaving(true);
+    try {
+      // 4단계에서 Supabase 프로필(display_name) 저장으로 바꾼다. 지금은 잠깐 기다려 저장 중 상태만 보여 준다
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      setSaved(next);
+      setDraft(null);
+      setShownError(null);
+      showToast(DISPLAY_NAME_MESSAGES.saved);
+    } catch {
+      // 실패하면 저장된 값은 그대로, 입력한 값도 그대로 둔다
+      showToast(DISPLAY_NAME_MESSAGES.saveFailed);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const message = shownError ? DISPLAY_NAME_MESSAGES[shownError] : DISPLAY_NAME_MESSAGES.supporting;
+
+  return (
+    <div className="flex w-full flex-col gap-xs">
+      <ListSection title="Display name">
+        {editing ? (
+          <TextField
+            size="40px"
+            label="Display name"
+            placeholder="Enter your display name"
+            autoFocus
+            value={draft}
+            error={shownError !== null}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (!composing) recheck(e.target.value);
+            }}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={(e) => {
+              setComposing(false);
+              recheck(e.currentTarget.value);
+            }}
+            onBlur={(e) => {
+              // Cancel·Save changes를 누르느라 포커스가 빠질 때는 검사 문구를 띄우지 않는다
+              if (e.relatedTarget instanceof HTMLElement && e.currentTarget.closest("label")?.contains(e.relatedTarget)) return;
+              setShownError(validateDisplayName(e.currentTarget.value));
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) void save();
+              if (e.key === "Escape") cancel();
+            }}
+            trailingContent={
+              <>
+                <TextButton variant="assistive" onClick={cancel} disabled={saving}>
+                  Cancel
+                </TextButton>
+                <TextButton
+                  variant="assistive"
+                  onClick={() => void save()}
+                  disabled={!saveEnabled}
+                  aria-busy={saving || undefined}
+                  className="disabled:cursor-not-allowed disabled:text-label-disable"
+                >
+                  {saving ? "Saving…" : "Save changes"}
+                </TextButton>
+              </>
+            }
+          />
+        ) : (
+          <div className="px-2xs py-2xs">
+            <ListCell
+              label={saved}
+              verticalAlign="center"
+              interactive={false}
+              trailingContent={
+                <span className="pl-xs opacity-[var(--opacity-74)]">
+                  <TextButton variant="assistive" onClick={() => setDraft(saved)}>
+                    Edit
+                  </TextButton>
+                </span>
+              }
+            />
+          </div>
+        )}
+      </ListSection>
+      {/* 아래 줄: 왼쪽 안내 또는 오류, 오른쪽 글자 수 (Figma Plain Text: Caption 1/Regular, 88%).
+          고치는 동안 늘 같은 높이로 있어 오류가 생겨도 아래 내용이 움직이지 않는다 */}
+      {editing && (
+        <div className="flex w-full items-start gap-xs px-2xs opacity-[var(--opacity-88)]">
+          <p
+            role={shownError ? "alert" : undefined}
+            className={cn("min-w-0 flex-1 typo-caption-1-regular", shownError ? "text-status-negative" : "text-label-alternative")}
+          >
+            {message}
+          </p>
+          <p
+            aria-label={`${count} of ${DISPLAY_NAME_MAX} characters`}
+            className={cn(
+              "shrink-0 typo-caption-1-regular",
+              count > DISPLAY_NAME_MAX ? "text-status-negative" : "text-label-alternative",
+            )}
+          >
+            {count}/{DISPLAY_NAME_MAX}
+          </p>
+        </div>
+      )}
+      {/* 저장 결과 Toast: 화면 아래 가운데. 내용이 떠오르는 애니메이션(transform) 안이면 fixed가 그 안에 갇혀서 body에 그린다 */}
+      {toast &&
+        createPortal(
+          <div className="fixed bottom-xl left-1/2 z-50 -translate-x-1/2">
+            <Toast>{toast}</Toast>
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }
 

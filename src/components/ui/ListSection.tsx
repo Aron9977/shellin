@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+/**
+ * List Section (Figma: List Section, 381:80754)
+ * 관련된 List Cell을 제목 아래 하나의 그룹으로 묶는 목록 상자. 설정 메뉴나 정보 목록을 주제별로 나눌 때 쓴다.
+ * variant 속성 → props: Property 1 = Default (하나), Title → title (주면 보임, Figma 기본 True)
+ * Figma 레이어
+ *   간격 space/xs
+ *   Title: 왼쪽 space/2xs, Label 2/Medium, label/normal
+ *   List Section(슬롯): fill/alternative, 라운드 radius/md, 최소 높이 40. List Cell과 Divider를 번갈아 넣는다(맨 위·아래 Divider 없음)
+ */
+type ListSectionProps = {
+  title?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+export function ListSection({ title, children, className }: ListSectionProps) {
+  return (
+    <section className={cn("flex w-full flex-col items-start gap-xs", className)}>
+      {title && (
+        <div className="flex items-center pl-2xs">
+          <h3 className="typo-label-2-medium text-label-normal">{title}</h3>
+        </div>
+      )}
+      <div className="flex min-h-[var(--size-list-section-min-h)] w-full flex-col overflow-clip rounded-md bg-fill-alternative">
+        {children}
+      </div>
+    </section>
+  );
+}

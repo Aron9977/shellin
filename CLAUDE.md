@@ -99,10 +99,11 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/styles/tokens/`: 디자인 토큰 3개 파일과 typography, shadow (아래 "토큰" 장)
 - `src/styles/component-values.css`: Figma 변수·스타일이 아닌 값 (컴포넌트에 직접 넣은 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
-- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast). Figma Home에서 쓰는 variant만 만든다.
+- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection). Figma Home에서 쓰는 variant만 만든다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`
 - `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
 - `src/data/sample.ts`: 2단계 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 4단계에서 Supabase로 바꾼다.
+- `src/lib/display-name.ts`: 설정 > 계정 Display name 검사 규칙 (화면과 분리, 백엔드와 같은 규칙)
 - `src/lib/schedule.ts`: 시간·날짜 계산 (타임블록 위치, "시간 · 설명" 문구)
 - `src/icons/`: 아이콘 SVG (Figma icon 페이지 `Icon/Normal/…`, 16×16, 색은 `currentColor`). `index.ts`는 `npm run icons`로 생성하는 레지스트리다. 손으로 고치지 않는다.
 - `public/assets/`: 아이콘이 아닌 이미지 (아바타 기본 모양, 타임블록 빛 번짐)

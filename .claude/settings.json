@@ -61,8 +61,6 @@
       "Write(src/components/foundations/Typography.stories.tsx)",
       "Edit(src/components/ui/Avatar.stories.tsx)",
       "Write(src/components/ui/Avatar.stories.tsx)",
-      "Edit(src/components/ui/Avatar.tsx)",
-      "Write(src/components/ui/Avatar.tsx)",
       "Edit(src/components/ui/Checkbox.stories.tsx)",
       "Write(src/components/ui/Checkbox.stories.tsx)",
       "Edit(src/components/ui/Checkbox.tsx)",
@@ -114,9 +112,7 @@
       "Edit(src/components/ui/TextButton.tsx)",
       "Write(src/components/ui/TextButton.tsx)",
       "Edit(src/components/ui/TextField.stories.tsx)",
-      "Write(src/components/ui/TextField.stories.tsx)",
-      "Edit(src/components/ui/TextField.tsx)",
-      "Write(src/components/ui/TextField.tsx)"
+      "Write(src/components/ui/TextField.stories.tsx)"
     ]
   }
 }

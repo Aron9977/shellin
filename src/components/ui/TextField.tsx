@@ -1,12 +1,17 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
  * TextField (Figma: TextField, 21:43878)
  * variant 속성: Variant = Truncate | Wrap | Underline, Error, Disable, Input, Active, Size = 40px | 32px
- * Home에서 쓰는 Variant=Truncate, Size=32px, Error/Disable=False만 만든다.
- *   Input(값 있음), Active(포커스)는 실제 입력 상태가 정한다. Home에는 둘 다 False인 모습만 있다.
+ * 쓰는 조합만 만든다: Variant=Truncate, Size=32px(Home 검색) · 40px(설정 > 계정 Display name), Error, Disable=False
+ *   Input(값 있음), Active(포커스)는 실제 입력 상태가 정한다.
+ * Size=40px (Figma Setting/Name 382:93150 안의 TextField):
+ *   안쪽 위아래 space/xs·좌우 space/sm, 간격 space/xs, 글자 Body 2/Regular, 배경 fill/alternative
+ *   테두리(안쪽 1px): 기본 line/neutral, Active(포커스) label/alternative
+ *   Error=True: 배경 status/negative 5%(opacity/5), 테두리·커서 status/negative
+ *   Trailing Content 1: 오른쪽 Text Button(Assistive) 등 → trailingContent
  *   라운드 radius/md, 안쪽 space/2xs(위아래)·space/xs(왼쪽)·space/sm(오른쪽), 간격 space/xs
  *   앞 아이콘 16 label/alternative, 글자 Label 1/Regular, 안내 문구 label/assistive
  * Figma 레이어 → 코드 (아래에서 위 순서)
@@ -20,7 +25,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Active = 입력에 포커스(focus-within), Input = 값이 있음(placeholder가 안 보임)
  */
 export type TextFieldVariant = "truncate";
-export type TextFieldSize = "32px";
+export type TextFieldSize = "32px" | "40px";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   variant?: TextFieldVariant;
@@ -29,20 +34,65 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   leadingIcon?: IconName;
   /** 스크린리더용 이름. placeholder만으로는 부족할 때 */
   label?: string;
+  /** Figma "Error" — 테두리·배경·커서를 status/negative로 (Size=40px) */
+  error?: boolean;
+  /** Figma "Trailing Content 1" — 입력 오른쪽 내용 (예: Text Button) */
+  trailingContent?: ReactNode;
 };
 
 /** Size별 아이콘 크기 (Figma: 40px·32px 모두 16) */
-const ICON_SIZE: Record<TextFieldSize, IconSize> = { "32px": 16 };
+const ICON_SIZE: Record<TextFieldSize, IconSize> = { "32px": 16, "40px": 16 };
 
 export function TextField({
   leadingIcon,
   label,
+  error = false,
+  trailingContent,
   className,
   variant: _variant,
   size = "32px",
   ...rest
 }: TextFieldProps) {
   void _variant;
+  if (size === "40px") {
+    return (
+      <label
+        className={cn(
+          "group relative flex w-full items-center gap-xs rounded-md px-sm py-xs text-label-alternative",
+          className,
+        )}
+      >
+        {/* Background: fill/alternative, Error면 status/negative 5% */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-md",
+            error ? "bg-status-negative opacity-[var(--opacity-5)]" : "bg-fill-alternative",
+          )}
+        />
+        {/* Outlined: 안쪽 1px. 기본 line/neutral, 포커스 label/alternative, Error면 status/negative */}
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset",
+            error ? "ring-status-negative" : "ring-line-neutral group-focus-within:ring-label-alternative",
+          )}
+        />
+        {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} className="relative" />}
+        <input
+          aria-label={label}
+          aria-invalid={error || undefined}
+          className={cn(
+            "relative min-w-0 flex-1 truncate bg-transparent py-1 outline-none",
+            "typo-body-2-regular text-label-normal placeholder:text-label-assistive",
+            error ? "caret-status-negative" : "caret-label-alternative",
+          )}
+          {...rest}
+        />
+        {trailingContent && <span className="relative flex shrink-0 items-center gap-6">{trailingContent}</span>}
+      </label>
+    );
+  }
   return (
     <label
       className={cn(
@@ -74,6 +124,7 @@ export function TextField({
         )}
         {...rest}
       />
+      {trailingContent && <span className="relative flex shrink-0 items-center gap-6">{trailingContent}</span>}
     </label>
   );
 }

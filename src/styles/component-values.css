@@ -332,6 +332,11 @@
   --size-toast-min-w: 320px;
   --size-toast-max-w: 480px;
 
+  /* List Section (Figma 381:80754): 슬롯 최소 높이 40 */
+  --size-list-section-min-h: 40px;
+  /* 설정 > 계정 (Figma 379:89661): 내용 열 너비 400 */
+  --layout-setting-column-width: 400px;
+
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
   --layout-home-height: 960px;
