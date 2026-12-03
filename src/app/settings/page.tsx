@@ -73,7 +73,7 @@ export default function SettingsPage() {
         </header>
         <Divider className="opacity-[var(--opacity-28)]" />
 
-        <div className="flex flex-col gap-xl px-md py-xl">
+        <div className="flex flex-col gap-xl py-xl">
           <Section title="계정">
             <Row label="프로필">
               <Avatar />
@@ -247,7 +247,7 @@ export default function SettingsPage() {
 /** 섹션: 제목 줄 + List Cell 행들 */
 function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2xs">
+    <section className="flex flex-col gap-2xs px-md">
       <div className="flex items-center justify-between px-xs pb-2xs">
         <h2 className="typo-body-2-bold text-label-strong">{title}</h2>
         {action}
