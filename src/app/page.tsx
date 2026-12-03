@@ -141,7 +141,7 @@ export default function Home() {
         inbox={inbox}
         // 아이콘 메뉴: 홈은 캘린더가 Active. 설정을 누르면 설정 화면으로 간다
         activeMenu="calendar"
-        onMenuSelect={(menu) => menu === "setting" && router.push("/settings")}
+        onMenuSelect={(menu) => menu === "setting" && router.push("/settings/account")}
         focusedIds={justAddedIds}
         onAddTask={addTask}
         onToggleStar={toggleStar}

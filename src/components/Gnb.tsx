@@ -81,6 +81,8 @@ type GnbProps = {
   scrolled?: boolean;
   /** 컨트롤 탭에 필요한 값. 없으면 컨트롤 탭은 빈 패널이다 */
   control?: GnbControl;
+  /** 이 화면에 들어오면 바꿀 탭. 직전 탭에서 너비가 애니메이션되며 바뀐다 (설정 화면은 control) */
+  enterTab?: GnbTab;
   /** 처음 보여 줄 탭 (스토리용) */
   defaultTab?: GnbTab;
   /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
@@ -95,6 +97,12 @@ type GnbProps = {
 };
 
 export type GnbTab = "control" | "inbox";
+
+/**
+ * 마지막으로 보던 탭. 홈 ↔ 설정처럼 페이지를 옮기면 GNB가 새로 그려지는데,
+ * 이 값으로 직전 탭(=직전 너비)에서 시작해 너비가 툭 바뀌지 않게 한다. 새로고침하면 처음(defaultTab)으로 돌아간다.
+ */
+let lastTab: GnbTab | undefined;
 /** GNB 왼쪽 아이콘 메뉴 3개 (캘린더, 보기, 설정) */
 export type GnbMenuName = "calendar" | "view" | "setting";
 
@@ -127,13 +135,23 @@ export function Gnb({
   scrolled: scrolledProp,
   control,
   defaultTab = "inbox",
+  enterTab,
   defaultCollapsed = false,
   activeMenu = "calendar",
   onMenuSelect,
   controlPanel,
   className,
 }: GnbProps) {
-  const [tab, setTab] = useState<GnbTab>(defaultTab);
+  const [tab, setTab] = useState<GnbTab>(() => lastTab ?? defaultTab);
+  useEffect(() => {
+    lastTab = tab;
+  }, [tab]);
+  // enterTab: 이 화면에 들어오면 이 탭으로 바꾼다. 직전 탭에서 한 프레임 뒤에 바꿔 너비가 부드럽게 바뀐다 (탭을 눌러 바꿀 때와 같다)
+  useEffect(() => {
+    if (!enterTab) return;
+    const id = requestAnimationFrame(() => setTab(enterTab));
+    return () => cancelAnimationFrame(id);
+  }, [enterTab]);
   const [open, setOpen] = useState(!defaultCollapsed);
   const openRef = useRef(open);
   openRef.current = open;

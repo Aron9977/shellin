@@ -44,7 +44,7 @@ export function SettingsShell({
       <DndContext id="settings">
         <Gnb
           inbox={inbox}
-          defaultTab="control"
+          enterTab="control"
           activeMenu="setting"
           onMenuSelect={(menu) => menu === "calendar" && onGoHome?.()}
           controlPanel={<SettingsMenu current={current?.id} onSelect={onSelectSection} />}
@@ -72,7 +72,12 @@ export function SettingsShell({
         </header>
         <Divider className="opacity-[var(--opacity-28)]" />
         <div className="relative min-h-0 flex-1">
-          <div className="h-full overflow-y-auto px-md pt-md pb-[var(--size-timetable-bottom-fade-h)] [scrollbar-width:none]">{children}</div>
+          <div className="h-full overflow-y-auto px-md pt-md pb-[var(--size-timetable-bottom-fade-h)] [scrollbar-width:none]">
+            {/* 항목을 바꾸면 내용이 space/2xs 아래에서 살짝 떠오르며 나타난다 (인박스 필터와 같은 시간·곡선) */}
+            <div key={current?.id} className="animate-settings-enter">
+              {children}
+            </div>
+          </div>
           {/* 아래 페이드: 투명 → background/normal (타임 테이블과 같다) */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-timetable-bottom-fade-h)] bg-linear-to-b from-transparent to-background-normal" />
         </div>
@@ -86,35 +91,56 @@ export function SettingsShell({
 }
 
 /**
- * GNB 컨트롤 탭의 설정 항목 메뉴. 홈 컨트롤 탭의 현황 메뉴와 같은 List Cell 줄(좌우 space/2xs).
- * 지금 보고 있는 항목은 GNB Menu Active와 같은 선택 배경(fill/strong)
+ * GNB 컨트롤 탭의 설정 내용: Divider → "설정" 제목 → 설정 항목 메뉴.
+ * 홈 컨트롤 탭과 같은 틀(간격 space/md, Divider 28%, 그룹 좌우 space/2xs, 제목 Label 2/Bold label/normal).
+ * 항목은 List Cell 줄. 보고 있는 항목의 선택 배경(fill/strong, GNB Menu Active와 같다)은 하나만 두고
+ * 항목을 바꾸면 Segmented Control처럼 그 자리로 미끄러진다
  */
 function SettingsMenu({ current, onSelect }: { current?: string; onSelect?: (id: SettingsSectionId) => void }) {
+  const index = SETTINGS_SECTIONS.findIndex((s) => s.id === current);
   return (
-    <nav aria-label="설정 항목" className="flex min-h-0 flex-1 flex-col gap-2xs overflow-y-auto px-2xs pb-xl [scrollbar-width:none]">
-      {SETTINGS_SECTIONS.map((s) => {
-        const active = s.id === current;
-        return (
-          <Link
-            key={s.id}
-            href={`/settings/${s.id}`}
-            aria-current={active ? "page" : undefined}
-            className="rounded-md outline-none"
-            onClick={(e) => {
-              if (!onSelect) return;
-              e.preventDefault();
-              onSelect(s.id);
-            }}
-          >
-            <ListCell
-              label={s.label}
-              verticalAlign="center"
-              className={cn(active && "bg-fill-strong")}
-              labelClassName={cn("typo-label-1-medium", active ? "text-label-strong" : "text-label-normal")}
+    <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
+      <Divider className="opacity-[var(--opacity-28)]" />
+      <nav aria-label="설정 항목" className="flex flex-col gap-xs px-2xs">
+        <div className="flex items-center py-2xs pr-md pl-xs">
+          <h3 className="typo-label-2-bold text-label-normal">설정</h3>
+        </div>
+        <div className="relative flex flex-col gap-2xs">
+          {/* 선택 배경: List Cell 한 줄 높이(32)와 줄 간격(space/2xs)만큼 옮겨 간다 */}
+          {index >= 0 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-control-md rounded-md bg-fill-strong transition-transform duration-[var(--duration-segment)] ease-[var(--ease-segment)] motion-reduce:transition-none"
+              style={{ transform: `translateY(calc(${index} * (var(--size-control-md) + var(--space-2xs))))` }}
             />
-          </Link>
-        );
-      })}
-    </nav>
+          )}
+          {SETTINGS_SECTIONS.map((s) => {
+            const active = s.id === current;
+            return (
+              <Link
+                key={s.id}
+                href={`/settings/${s.id}`}
+                aria-current={active ? "page" : undefined}
+                className="relative rounded-md outline-none"
+                onClick={(e) => {
+                  if (!onSelect) return;
+                  e.preventDefault();
+                  onSelect(s.id);
+                }}
+              >
+                <ListCell
+                  label={s.label}
+                  verticalAlign="center"
+                  labelClassName={cn(
+                    "typo-label-1-medium transition-colors duration-[var(--duration-segment)]",
+                    active ? "text-label-strong" : "text-label-normal",
+                  )}
+                />
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }

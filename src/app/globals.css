@@ -29,6 +29,14 @@
     }
   }
   /* 필터에 걸려 빠지는 일정: 흐려지며 행 높이가 0으로 접혀, 아래 일정이 부드럽게 올라온다 */
+  /* 설정 항목을 바꿀 때 오른쪽 내용이 나타나는 모습: 투명 → 불투명, space/2xs 아래에서 제자리로 */
+  --animate-settings-enter: settings-enter var(--duration-inbox-filter) var(--ease-inbox-filter) both;
+  @keyframes settings-enter {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-2xs);
+    }
+  }
   --animate-inbox-filter-out: inbox-filter-out var(--duration-inbox-filter) var(--ease-inbox-filter) both;
   @keyframes inbox-filter-out {
     from {
