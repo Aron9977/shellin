@@ -106,14 +106,13 @@ export default function Home() {
     endCopyDrag();
     const drop = event.over?.data.current as DropData | undefined;
     const from = (event.active.data.current as DragData | undefined)?.from;
-    // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
-    // 인박스에는 어디서 끈 일정이든 놓을 수 있다 (투데이·타임블록 일정은 날짜·시간 비움)
-    if (!drop || (from === "timeblock" && drop.kind === "today")) return;
+    // 어디서 끈 일정이든 어느 영역에나 놓을 수 있다 (규칙은 lib/drag applyDrop)
+    if (!drop) return;
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
     // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
     const copy = (from === "today" || from === "timeblock") && copyHeld;
-    setTasks((prev) => applyDrop(prev, id, drop, selectedDate, copy));
+    setTasks((prev) => applyDrop(prev, id, drop, selectedDate, { copy, from }));
   };
 
   return (

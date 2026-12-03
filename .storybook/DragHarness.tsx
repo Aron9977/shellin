@@ -37,9 +37,9 @@ export function DragHarness({
     endCopyDrag();
     const drop = event.over?.data.current as DropData | undefined;
     const data = event.active.data.current as DragData | undefined;
-    if (!drop || !data || (data.from === "timeblock" && drop.kind === "today")) return;
+    if (!drop || !data) return;
     const copy = (data.from === "today" || data.from === "timeblock") && copyHeld;
-    setTasks((prev) => applyDrop(prev, data.task.id, drop, todayDate, copy));
+    setTasks((prev) => applyDrop(prev, data.task.id, drop, todayDate, { copy, from: data.from }));
   };
 
   return (

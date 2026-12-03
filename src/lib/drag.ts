@@ -6,7 +6,7 @@ import { sortTodayTasks } from "./tasks";
 
 /**
  * 드래그 (PRD 5장 "드래그 규칙"). 드래그는 일정의 값을 채우거나 비우는 동작이다.
- * 지금 되는 것: 인박스 안에서 순서 바꾸기, 투데이·타임블록 → 인박스, 인박스 → 투데이, 투데이 안에서 순서·카테고리 바꾸기, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
+ * 지금 되는 것: 인박스 안에서 순서 바꾸기, 투데이·타임블록 → 인박스, 타임블록 → 투데이(시간 비움), 인박스 → 투데이, 투데이 안에서 순서·카테고리 바꾸기, 인박스·투데이 → 타임블록, 타임블록 → 타임블록(길이 유지)
  *
  * 놓을 자리(droppable)의 data
  *   투데이 Category Group: { kind: "today", categoryId, beforeId } — categoryId ""는 기본 그룹 — beforeId는 놓을 자리 바로 아래 일정 (없으면 그룹 맨 끝)
@@ -43,15 +43,23 @@ export const TIMEBLOCK_DROP_ID = "time-table";
  * 놓은 자리에 맞게 바꾼 일정 목록. 놓을 수 없는 자리면 그대로 돌려준다.
  * 목록 순서가 곧 화면 순서라(sort_order는 4단계에서 저장), 투데이 그룹은 보이는 순서대로 다시 줄 세운다.
  */
-export function applyDrop(tasks: Task[], id: string, drop: DropData, todayDate: string, copy = false): Task[] {
+export function applyDrop(
+  tasks: Task[],
+  id: string,
+  drop: DropData,
+  todayDate: string,
+  { copy = false, from }: { copy?: boolean; from?: DragData["from"] } = {},
+): Task[] {
   const original = tasks.find((t) => t.id === id);
   if (!original) return tasks;
   // 복사(Alt/Option 드래그): 원래 일정은 그대로 두고, 같은 내용의 새 일정을 놓은 자리에 만든다
   if (copy) {
     const duplicate: Task = { ...original, id: crypto.randomUUID() };
-    return applyDrop([...tasks, duplicate], duplicate.id, drop, todayDate);
+    return applyDrop([...tasks, duplicate], duplicate.id, drop, todayDate, { from });
   }
-  const task = original;
+  // 타임블록 → 투데이: start_time, end_time 비움 (PRD 5장). 날짜·카테고리·자리는 아래 투데이 규칙대로
+  const task: Task =
+    from === "timeblock" && drop.kind === "today" ? { ...original, startTime: undefined, endTime: undefined } : original;
   const others = tasks.filter((t) => t.id !== id);
 
   if (drop.kind === "inbox") {

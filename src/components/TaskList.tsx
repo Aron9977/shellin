@@ -15,7 +15,7 @@ import { TextButton } from "./ui/TextButton";
  * Task List (Figma: Task List, Today Panel 안)
  * 카테고리별 Category Group: Header(Text Button Tertiary "업무 ⊕") + Today Row들
  *   안쪽 space/md(위아래)·space/2xs(좌우, 4px), 그룹 사이 space/xs
- *   Header 안쪽 space/2xs (오른쪽 0)
+ *   Header 위아래 space/2xs, 왼쪽 space/xs(8px), 오른쪽 0
  * 카테고리가 없는 일정은 맨 위 "기본" 그룹에 모인다 (비어 있어도 늘 보인다). + 는 다른 그룹과 같다 (onAddClick("")).
  * 카테고리 안에서 중요 일정(별)은 맨 위로, 완료한 일정은 맨 아래로. 그 밖에는 원래 순서 (lib/tasks sortTodayTasks).
  *   상태를 바꿔 자리가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (--duration-today-reorder, 움직임 줄이기 설정이면 바로 이동)
@@ -84,8 +84,8 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
     }
     return ids.length;
   };
-  // 투데이에 놓을 수 있는 것: 인박스 일정, 투데이 일정(순서·카테고리 바꾸기). 타임블록 → 투데이는 아직 없음
-  const canDrop = (data?: DragData) => data?.from === "inbox" || data?.from === "today";
+  // 투데이에 놓을 수 있는 것: 인박스·투데이·타임블록 일정 모두 (타임블록에서 오면 시간을 비운다)
+  const canDrop = (data?: DragData) => Boolean(data);
   useDndMonitor({
     onDragStart(event) {
       const data = event.active.data.current as DragData | undefined;
@@ -117,7 +117,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
       if (!String(event.over?.id ?? "").startsWith(TODAY_DROP_PREFIX)) return;
       const id = (event.active.data.current as DragData).task.id;
       // 복사로 놓았으면 원래 일정은 제자리에 그대로 있다 (새 일정은 처음 나타나는 행이라 움직이지 않는다)
-      if (copying && (event.active.data.current as DragData).from === "today") return;
+      if (copying && (event.active.data.current as DragData).from !== "inbox") return;
       // 놓은 일정은 놓을 자리(+)가 있던 곳에서 시작한 것으로 기록한다. 안 그러면 FLIP이 원래 자리(투데이에서 끈 경우)에서
       // 새 자리로 움직여, 위에서 한 번 떨어졌다가 앉는 것처럼 보인다
       const slotTop = lastTops.current.get("drop-slot");
@@ -211,7 +211,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                 if (el) rowRefs.current.set(`header:${category.id}`, el);
                 else rowRefs.current.delete(`header:${category.id}`);
               }}
-              className="flex py-2xs pl-2xs"
+              className="flex py-2xs pl-xs"
             >
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
