@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./Icon";
 
@@ -21,7 +22,7 @@ import { Icon, type IconName } from "./Icon";
  *     Sub Action 글자 label/neutral (Single Action + Negative면 status/negative)
  *     Main Action 글자 primary/normal (Negative면 status/negative). Color 레이어는 있지만 칠이 꺼져 있어(Figma) 그리지 않는다
  *   Divider: 가로 배치면 버튼 사이 세로 1px, Vertical이면 버튼 사이 가로 1px (line/neutral)
- * 동작: modal이면 화면을 어둡게(overlay/dimmer) 덮고, ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
+ * 동작: modal이면 화면 정중앙에 띄우고 뒤 전체를 overlay/dimmer로 덮는다(body에 그린다). ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
  */
 export type AlertVariant = "single action" | "double action";
 
@@ -144,7 +145,8 @@ export function Alert({
   );
 
   if (!modal) return card;
-  return (
+  // 화면 정중앙 + 뒤 전체에 overlay/dimmer. 부모에 transform(예: 나타나는 애니메이션)이 있으면 fixed가 그 안에 갇히므로 body에 그린다
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-dimmer"
       onPointerDown={(e) => {
@@ -152,6 +154,7 @@ export function Alert({
       }}
     >
       {card}
-    </div>
+    </div>,
+    document.body,
   );
 }
