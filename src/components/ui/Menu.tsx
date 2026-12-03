@@ -1,0 +1,193 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { ResourceActionArea } from "./ResourceActionArea";
+import { ResourceContent } from "./ResourceContent";
+import { ScrollBar } from "./ScrollBar";
+import { TextField } from "./TextField";
+
+/**
+ * Menu (Figma: Menu, 363:82266)
+ * 선택할 수 있는 항목을 늘어놓는 목록. Select를 열었을 때 아래에 나오는 목록이기도 하다.
+ * variant 속성 → props
+ *   Variant = Normal → variant (Radio·Checkbox는 Figma에서 아직 빈 시안이라 만들지 않았다)
+ *   Cell Padding = 8px → cellPadding (Resource/Content의 Vertical Padding)
+ *   Search Tab · Scroll Bar · Action Area → searchTab · scrollBar · actionArea
+ * Figma 레이어
+ *   바깥: 너비 320(최소 140), 위아래 space/xs
+ *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/sm, 그림자 Shadow/Large, 최대 높이 400
+ *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다
+ *     Container: 좌우 space/lg, 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
+ *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar
+ *   Menu Action Area: Resource/Action Area (Text Button + Solid Button)
+ * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
+ */
+export type MenuVariant = "normal";
+export type MenuCellPadding = "8px";
+
+export type MenuItem = {
+  value: string;
+  label: ReactNode;
+  caption?: ReactNode;
+  disable?: boolean;
+  /** 검색 탭에서 거를 때 쓰는 글자. label이 글자면 생략 */
+  text?: string;
+};
+
+type MenuProps = {
+  variant?: MenuVariant;
+  cellPadding?: MenuCellPadding;
+  /** Figma "Search Tab" — 위 검색창. 입력하면 항목을 거른다 (Figma 기본값 True) */
+  searchTab?: boolean;
+  /** Figma "Scroll Bar" — 목록이 넘칠 때 오른쪽 스크롤 바 */
+  scrollBar?: boolean;
+  /** Figma "Action Area" — 아래 버튼 줄. 주면 보인다 (Leading·Trailing Content) */
+  actionArea?: { leadingContent?: ReactNode; trailingContent?: ReactNode };
+  items: MenuItem[];
+  /** 고른 값 (Active=True로 보인다) */
+  value?: string;
+  onSelect?: (value: string) => void;
+  onClose?: () => void;
+  /** 열리자마자 키보드로 움직일 수 있게 포커스한다 */
+  autoFocus?: boolean;
+  ariaLabel?: string;
+  className?: string;
+};
+
+export function Menu({
+  variant: _variant,
+  cellPadding = "8px",
+  searchTab = true,
+  scrollBar = false,
+  actionArea,
+  items,
+  value,
+  onSelect,
+  onClose,
+  autoFocus = false,
+  ariaLabel,
+  className,
+}: MenuProps) {
+  void _variant;
+  const id = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => (item.text ?? String(item.label)).toLowerCase().includes(q));
+  }, [items, query]);
+  const [focusIndex, setFocusIndex] = useState(() => Math.max(0, items.findIndex((i) => i.value === value)));
+  const [scroll, setScroll] = useState({ percent: 100, position: 0 });
+
+  useEffect(() => {
+    if (autoFocus) listRef.current?.focus();
+  }, [autoFocus]);
+
+  // 키보드로 고른 항목이 보이게 스크롤
+  useEffect(() => {
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-index="${focusIndex}"]`);
+    el?.scrollIntoView({ block: "nearest" });
+  }, [focusIndex]);
+
+  const measure = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const percent = Math.min(100, (el.clientHeight / el.scrollHeight) * 100);
+    const max = el.scrollHeight - el.clientHeight;
+    setScroll({ percent, position: max > 0 ? (el.scrollTop / max) * 100 : 0 });
+  };
+  useEffect(measure, [shown.length]);
+
+  const move = (delta: number) => {
+    if (shown.length === 0) return;
+    let i = focusIndex;
+    for (let n = 0; n < shown.length; n++) {
+      i = (i + delta + shown.length) % shown.length;
+      if (!shown[i].disable) break;
+    }
+    setFocusIndex(i);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown") move(1);
+    else if (e.key === "ArrowUp") move(-1);
+    else if (e.key === "Home") setFocusIndex(0);
+    else if (e.key === "End") setFocusIndex(shown.length - 1);
+    else if ((e.key === "Enter" || (e.key === " " && e.target === listRef.current)) && shown[focusIndex] && !shown[focusIndex].disable)
+      onSelect?.(shown[focusIndex].value);
+    else if (e.key === "Escape") onClose?.();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  return (
+    <div
+      onKeyDown={handleKeyDown}
+      className={cn(
+        "flex w-[var(--size-menu-w)] min-w-[var(--size-menu-min-w)] flex-col items-start py-xs",
+        className,
+      )}
+    >
+      <div className="flex max-h-[var(--size-menu-max-h)] w-full min-h-0 flex-1 flex-col overflow-clip rounded-sm border border-line-normal bg-background-elevated shadow-large">
+        {searchTab && (
+          <div className="flex w-full flex-col border-b border-line-normal p-xs">
+            <TextField
+              leadingIcon="search"
+              label="검색"
+              placeholder="검색"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setFocusIndex(0);
+              }}
+            />
+          </div>
+        )}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            ref={listRef}
+            id={id}
+            role="listbox"
+            aria-label={ariaLabel}
+            aria-activedescendant={shown[focusIndex] ? `${id}-${focusIndex}` : undefined}
+            tabIndex={-1}
+            onScroll={measure}
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-lg py-xs outline-none [scrollbar-width:none]"
+          >
+            <div className="flex w-full flex-col gap-2xs">
+              {shown.map((item, index) => (
+                <ResourceContent
+                  key={item.value}
+                  id={`${id}-${index}`}
+                  role="option"
+                  data-index={index}
+                  verticalPadding={cellPadding}
+                  label={item.label}
+                  caption={item.caption}
+                  active={item.value === value}
+                  disable={item.disable}
+                  focused={index === focusIndex}
+                  onPointerMove={() => !item.disable && setFocusIndex(index)}
+                  onClick={() => !item.disable && onSelect?.(item.value)}
+                />
+              ))}
+            </div>
+          </div>
+          {scrollBar && scroll.percent < 100 && (
+            <ScrollBar
+              percent={scroll.percent}
+              position={scroll.position}
+              className="pointer-events-none absolute inset-y-0 right-0 py-xs"
+            />
+          )}
+        </div>
+      </div>
+      {actionArea && (
+        <ResourceActionArea leadingContent={actionArea.leadingContent} trailingContent={actionArea.trailingContent} />
+      )}
+    </div>
+  );
+}

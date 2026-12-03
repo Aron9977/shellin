@@ -317,6 +317,21 @@
   --duration-inbox-row-fade: 450ms;
   --ease-inbox-row-fade: cubic-bezier(0.33, 1, 0.68, 1);
 
+  /* ── 설정 화면용 공용 컴포넌트 (Figma 고정 크기, 변수 연결 없음) ── */
+  /* Switch (Figma 358:80778): 트랙 너비 Medium 52 · Small 39. 높이·손잡이는 기존 크기(control-md 32, icon-xl 24, icon-md 18)와 같다 */
+  --size-switch-medium-w: 52px;
+  --size-switch-small-w: 39px;
+  /* Menu (Figma 363:82266): 기본 너비 320, 최소 140, 목록 상자 최대 높이 400 */
+  --size-menu-w: 320px;
+  --size-menu-min-w: 140px;
+  --size-menu-max-h: 400px;
+  /* Alert (Figma 360:80945): Content 너비 270, 전체 최대 320 */
+  --size-alert-w: 270px;
+  --size-alert-max-w: 320px;
+  /* Toast (Figma 359:80756): 최소 320, 최대 480 */
+  --size-toast-min-w: 320px;
+  --size-toast-max-w: 480px;
+
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
   --layout-home-height: 960px;

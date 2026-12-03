@@ -1,0 +1,193 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { cn } from "@/lib/cn";
+import { Icon, type IconName, type IconSize } from "./Icon";
+import { Menu, type MenuItem } from "./Menu";
+import { ResourceOutline } from "./ResourceOutline";
+
+/**
+ * Select (Figma: Select, 364:84142)
+ * 드롭다운처럼 여러 옵션 중 하나를 확인하고 고른다. 펼친 목록은 Menu.
+ * variant 속성 → props
+ *   Size = Large | Medium | Small | Tiny → size
+ *   Active → 값이 있음(value). False면 Placeholder(label/assistive), True면 Value(label/normal, Tiny는 label/neutral)
+ *   Focus → focus. 목록이 열린 상태: 화살표가 위로, 테두리 Resource/Outline Focus=True, 아래에 Menu
+ *     (focus를 주지 않으면 눌러서 열고 닫는다)
+ *   Disable → disable, Overflow → overflow (True면 값이 줄바꿈, False면 한 줄 말줄임)
+ *   Heading·Required·Supporting Text·Leading Icon → heading·required·supportingText·leadingIcon (주면 보임)
+ * Figma 레이어
+ *   Heading: Label 1/Medium label/neutral, Required "*" status/negative, 아래 간격 space/xs
+ *   Container: 라운드 radius/sm, 배경 background/elevated, 테두리 Resource/Outline
+ *     Large 안쪽 space/sm, 간격 space/sm / Medium 위아래 space/xs·좌우 space/sm, 간격 space/xs
+ *     Small 위아래 space/2xs·좌우 space/xs, 간격 space/xs (Content 간격 space/2xs)
+ *     Tiny 배경·테두리·안쪽 여백 없음, Content 간격 space/2xs
+ *   Text: 좌우 space/2xs(Tiny 0). Large·Medium Body 1/Regular, Small Label 1/Regular, Tiny Label 1/Medium
+ *   Icon(Icon/Normal/Arrows Down·Up, label/normal): Large·Medium 16 + 안쪽 space/2xs,
+ *     Small 13 + 안쪽 3.33 (아이콘 크기 토큰이 없어 14 + space/3), Tiny 14 + 안쪽 space/3xs
+ *   Disable: 배경 fill/alternative, 테두리 line/alternative, 글자 label/disable
+ *   Supporting Text: Caption 1/Regular label/alternative
+ *   Interaction: 전체, label/normal
+ * 동작: 누르거나 ↓·Enter·Space로 열고, 바깥 클릭·Esc로 닫는다. 열린 목록은 ↑↓·Enter로 고른다.
+ */
+export type SelectSize = "large" | "medium" | "small" | "tiny";
+
+type SelectProps = {
+  size?: SelectSize;
+  /** 고른 값. 없으면 Placeholder가 보인다 (Active=False) */
+  value?: string;
+  placeholder?: string;
+  options: MenuItem[];
+  onChange?: (value: string) => void;
+  /** Figma "Focus" — 목록이 열린 모습. 주면 그 상태로 고정한다 (스토리용) */
+  focus?: boolean;
+  disable?: boolean;
+  overflow?: boolean;
+  /** Figma "Heading" + "Text" — 위 제목 */
+  heading?: string;
+  required?: boolean;
+  /** Figma "Supporting Text" — 아래 도움말 */
+  supportingText?: string;
+  /** Figma "Leading Icon" — 등록된 아이콘 이름 (24) */
+  leadingIcon?: IconName;
+  /** Menu의 Search Tab (기본 꺼짐: 항목이 적은 설정 목록) */
+  searchTab?: boolean;
+  /** 스크린리더용 이름 (heading이 없을 때) */
+  ariaLabel?: string;
+  className?: string;
+};
+
+const SIZE_CLASS: Record<SelectSize, { box: string; content: string; text: string; icon: string; iconSize: IconSize }> = {
+  large: { box: "gap-sm p-sm", content: "gap-xs", text: "px-2xs typo-body-1-regular", icon: "p-2xs", iconSize: 16 },
+  medium: { box: "gap-xs px-sm py-xs", content: "gap-xs", text: "px-2xs typo-body-1-regular", icon: "p-2xs", iconSize: 16 },
+  small: { box: "gap-xs px-xs py-2xs", content: "gap-2xs", text: "px-2xs typo-label-1-regular", icon: "p-3", iconSize: 14 },
+  tiny: { box: "gap-xs", content: "gap-2xs", text: "typo-label-1-medium", icon: "p-3xs", iconSize: 14 },
+};
+
+export function Select({
+  size = "medium",
+  value,
+  placeholder = "Placeholder",
+  options,
+  onChange,
+  focus: focusProp,
+  disable = false,
+  overflow = false,
+  heading,
+  required = false,
+  supportingText,
+  leadingIcon,
+  searchTab = false,
+  ariaLabel,
+  className,
+}: SelectProps) {
+  const id = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [openState, setOpenState] = useState(false);
+  const open = !disable && (focusProp ?? openState);
+  const s = SIZE_CLASS[size];
+  const tiny = size === "tiny";
+  const selected = options.find((o) => o.value === value);
+  const active = selected !== undefined;
+
+  // 바깥을 누르면 닫는다
+  useEffect(() => {
+    if (!openState) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpenState(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [openState]);
+
+  const close = () => {
+    setOpenState(false);
+    triggerRef.current?.focus();
+  };
+
+  const handleTriggerKey = (e: KeyboardEvent) => {
+    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      e.preventDefault();
+      setOpenState(true);
+    }
+  };
+
+  return (
+    <div ref={rootRef} className={cn("relative flex flex-col items-start gap-xs", !tiny && "w-full", className)}>
+      {heading && (
+        <label htmlFor={id} className="flex items-center gap-2xs typo-label-1-medium text-label-neutral">
+          {heading}
+          {required && <span className="text-status-negative">*</span>}
+        </label>
+      )}
+      <div className="relative flex w-full flex-col">
+        <button
+          ref={triggerRef}
+          id={id}
+          type="button"
+          disabled={disable}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={heading ? undefined : ariaLabel}
+          onClick={() => setOpenState((v) => !v)}
+          onKeyDown={handleTriggerKey}
+          className={cn(
+            "relative flex w-full items-center rounded-sm text-left",
+            !tiny && (disable ? "bg-fill-alternative" : "bg-background-elevated"),
+            disable ? "cursor-not-allowed" : "interaction cursor-pointer",
+            s.box,
+          )}
+        >
+          {!tiny && (
+            disable ? (
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-line-alternative" />
+            ) : (
+              <ResourceOutline focus={open} />
+            )
+          )}
+          <span className={cn("relative flex min-w-0 flex-1 items-center", s.content)}>
+            {leadingIcon && <Icon name={leadingIcon} size={24} className="text-label-normal" />}
+            <span className={cn("flex min-w-0 flex-1 items-center", s.text)}>
+              <span
+                className={cn(
+                  "min-w-0 flex-1",
+                  overflow ? "break-words" : "truncate",
+                  disable
+                    ? "text-label-disable"
+                    : active
+                      ? tiny
+                        ? "text-label-neutral"
+                        : "text-label-normal"
+                      : "text-label-assistive",
+                )}
+              >
+                {active ? (selected.text ?? selected.label) : placeholder}
+              </span>
+            </span>
+            <span className={cn("flex shrink-0 items-center justify-center text-label-normal", s.icon)}>
+              <Icon name={open ? "arrows-up" : "arrows-down"} size={s.iconSize} />
+            </span>
+          </span>
+        </button>
+        {open && (
+          <Menu
+            items={options}
+            value={value}
+            searchTab={searchTab}
+            scrollBar
+            autoFocus={focusProp === undefined}
+            ariaLabel={heading ?? ariaLabel}
+            onSelect={(v) => {
+              onChange?.(v);
+              close();
+            }}
+            onClose={close}
+            className={cn("absolute top-full left-0 z-30", !tiny && "!w-full")}
+          />
+        )}
+      </div>
+      {supportingText && <p className="w-full typo-caption-1-regular text-label-alternative">{supportingText}</p>}
+    </div>
+  );
+}
