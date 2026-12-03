@@ -1,0 +1,188 @@
+"use client";
+
+import type { User } from "@supabase/supabase-js";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { normalizeDisplayName, validateDisplayName } from "./display-name";
+import { getSupabase } from "./supabase";
+
+/**
+ * 사용자 설정과 계정 (설정 화면, PRD 5장).
+ * 저장 위치: Supabase 로그인 사용자의 user_metadata (2026-12-03 결정. 테이블은 tasks·categories 두 개 그대로)
+ *   user_metadata.settings: 아래 Settings
+ *   user_metadata.display_name: 닉네임. 없으면 구글 프로필 이름(검사를 통과할 때만), 그것도 없으면 "사용자"
+ * 로그인하지 않았거나 Supabase 키가 없으면 기본값으로 동작하고, 바꾼 값은 이 화면(새로고침 전)에만 남는다.
+ */
+export type Settings = {
+  /** 화면 > 처음 표시할 탭 */
+  firstTab: "inbox" | "control";
+  /** 화면 > 시간 표기 방식 */
+  clock: "12" | "24";
+  /** 화면 > 한 주의 시작 요일 */
+  weekStart: "sun" | "mon";
+  /** 화면 > 기본 캘린더 뷰. 7일(주) 뷰만 있어 5일·월은 저장만 한다 (PRD 2장 제외) */
+  view: "5day" | "week" | "month";
+  /** 화면 > 기본 일정 길이(분). 새 타임블록 길이 */
+  blockMinutes: number;
+  /** 화면 > 타임블록 표시 시간 범위. 예: "06-02" = 06:00~다음 날 02:00 */
+  timeRange: string;
+  /** 일정 > 진행중 일정 다음 날 이월 */
+  carryOver: boolean;
+  /** 일정 > 완료 일정 맨 아래로 */
+  completedLast: boolean;
+  /** 일정 > 마감 임박 기준(일) */
+  dueSoonDays: number;
+  /** 일정 > Option(Alt) 드래그로 복사 */
+  copyDrag: boolean;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  firstTab: "inbox",
+  clock: "24",
+  weekStart: "mon",
+  view: "week",
+  blockMinutes: 60,
+  timeRange: "06-02",
+  carryOver: true,
+  completedLast: true,
+  dueSoonDays: 3,
+  copyDrag: true,
+};
+
+const FALLBACK_NAME = "사용자";
+
+/**
+ * 지금 설정값. 화면 밖 규칙(lib/tasks 정렬·현황, lib/drag 길이·복사, lib/schedule 시각 표기, 시간표 범위)이 읽는다.
+ * SettingsProvider가 그릴 때마다 맞춰 두고, 설정을 쓰는 화면(홈·설정)은 useSettings로 다시 그려진다.
+ */
+let active: Settings = DEFAULT_SETTINGS;
+export function currentSettings(): Settings {
+  return active;
+}
+
+type SettingsStore = {
+  settings: Settings;
+  /** 값 하나 이상을 바꾸고 저장한다 (로그인했을 때만 서버에) */
+  updateSettings: (patch: Partial<Settings>) => void;
+  /** Supabase 키가 있는지 */
+  configured: boolean;
+  /** 로그인 확인이 끝났는지 */
+  ready: boolean;
+  user: User | null;
+  displayName: string;
+  email: string | null;
+  avatarUrl: string | null;
+  /** 닉네임 저장. 실패하면 throw */
+  saveDisplayName: (name: string) => Promise<void>;
+  signIn: () => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+const SettingsContext = createContext<SettingsStore | null>(null);
+
+function readSettings(user: User | null): Settings {
+  const saved = (user?.user_metadata?.settings ?? {}) as Partial<Settings>;
+  return { ...DEFAULT_SETTINGS, ...saved };
+}
+
+function readDisplayName(user: User | null): string {
+  const meta = user?.user_metadata ?? {};
+  if (typeof meta.display_name === "string" && meta.display_name) return meta.display_name;
+  // 최초 기본값: 구글 프로필 이름 (닉네임 검사를 통과할 때만)
+  const google = normalizeDisplayName(String(meta.full_name ?? meta.name ?? ""));
+  return google && validateDisplayName(google) === null ? google : FALLBACK_NAME;
+}
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [configured, setConfigured] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [localName, setLocalName] = useState<string | null>(null);
+  active = settings;
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    setConfigured(supabase !== null);
+    if (!supabase) {
+      setReady(true);
+      return;
+    }
+    const apply = (next: User | null) => {
+      setUser(next);
+      setSettings(readSettings(next));
+      setReady(true);
+    };
+    void supabase.auth.getUser().then(({ data }) => apply(data.user));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION") apply(session?.user ?? null);
+      if (event === "USER_UPDATED") setUser(session?.user ?? null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const updateSettings = useCallback(
+    (patch: Partial<Settings>) => {
+      const next = { ...settings, ...patch };
+      setSettings(next);
+      const supabase = getSupabase();
+      if (supabase && user) void supabase.auth.updateUser({ data: { settings: next } });
+    },
+    [settings, user],
+  );
+
+  const saveDisplayName = useCallback(
+    async (name: string) => {
+      const supabase = getSupabase();
+      if (!supabase || !user) {
+        setLocalName(name);
+        return;
+      }
+      const { data, error } = await supabase.auth.updateUser({
+        data: { display_name: name },
+      });
+      if (error) throw error;
+      setUser(data.user);
+    },
+    [user],
+  );
+
+  const signIn = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.href },
+    });
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  }, []);
+
+  const value = useMemo<SettingsStore>(
+    () => ({
+      settings,
+      updateSettings,
+      configured,
+      ready,
+      user,
+      displayName: user ? readDisplayName(user) : (localName ?? FALLBACK_NAME),
+      email: user?.email ?? null,
+      avatarUrl: (user?.user_metadata?.avatar_url as string | undefined) ?? null,
+      saveDisplayName,
+      signIn,
+      signOut,
+    }),
+    [settings, updateSettings, configured, ready, user, localName, saveDisplayName, signIn, signOut],
+  );
+
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
+}
+
+export function useSettings(): SettingsStore {
+  const store = useContext(SettingsContext);
+  if (!store) throw new Error("useSettings는 SettingsProvider 안에서만 쓴다");
+  return store;
+}

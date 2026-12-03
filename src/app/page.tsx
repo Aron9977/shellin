@@ -17,7 +17,8 @@ import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_NOW, TODAY } from "@/data/sample";
 import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
-import { addDays, todayCaption, weekStartOf } from "@/lib/schedule";
+import { addDays, timeRangeLabel, todayCaption, weekStartOf } from "@/lib/schedule";
+import { useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 
@@ -35,6 +36,8 @@ export default function Home() {
   const [leaving, setLeaving] = useState(false);
   // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
   const { tasks, setTasks, justAddedIds, addTask, toggleStar, cycleStatus } = useTaskStore();
+  // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
+  const { settings } = useSettings();
 
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
@@ -102,6 +105,8 @@ export default function Home() {
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
+        // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다
+        defaultTab={settings.firstTab}
         // 아이콘 메뉴: 홈은 캘린더가 Active. 설정을 누르면 설정 화면으로 간다
         activeMenu={leaving ? "setting" : "calendar"}
         onMenuSelect={(menu) => {
@@ -187,7 +192,7 @@ export default function Home() {
             interaction="pressed"
             status={dragging.task.status}
             title={dragging.task.title}
-            caption={`${dragging.task.startTime}–${dragging.task.endTime}`}
+            caption={timeRangeLabel(dragging.task.startTime ?? "", dragging.task.endTime ?? "")}
             favorite={dragging.task.isStarred}
             color={draggingColor}
             className="cursor-grabbing"

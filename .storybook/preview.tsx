@@ -4,6 +4,7 @@ import { ComponentDocs } from "./ComponentDocs";
 import { useEffect } from "react";
 // 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
 import "../src/app/globals.css";
+import { SettingsProvider } from "../src/lib/settings-store";
 import { TasksProvider } from "../src/lib/task-store";
 
 /**
@@ -39,11 +40,13 @@ const preview: Preview = {
       return (
         <div data-theme={theme} className="min-h-dvh bg-background-normal p-xl text-label-normal">
           {/* 드래그를 쓰는 컴포넌트(Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
-          <TasksProvider>
-            <DndContext>
-              <Story />
-            </DndContext>
-          </TasksProvider>
+          <SettingsProvider>
+            <TasksProvider>
+              <DndContext>
+                <Story />
+              </DndContext>
+            </TasksProvider>
+          </SettingsProvider>
         </div>
       );
     },
@@ -52,7 +55,9 @@ const preview: Preview = {
     docs: { page: ComponentDocs },
     // 사이드바: 파운데이션(토큰)을 먼저, 그다음 컴포넌트
     options: {
-      storySort: { order: ["Guides", "Code", "Foundations", ["Color", "Scale", "Typography", "Shadow", "Icons"], "Home", "*"] },
+      storySort: {
+        order: ["Guides", "Code", "Foundations", ["Color", "Scale", "Typography", "Shadow", "Icons"], "Home", "*"],
+      },
     },
     // 배경은 테마(background/normal)가 정한다
     backgrounds: { disable: true },

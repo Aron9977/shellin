@@ -1,5 +1,6 @@
 import type { Category, Task } from "@/data/sample";
 import type { TaskStatus } from "@/types/task";
+import { currentSettings } from "./settings-store";
 import { daysBetween } from "./schedule";
 
 /**
@@ -33,23 +34,26 @@ export function createInboxTask(draft: TaskDraft): Task {
   };
 }
 
-/** "마감기한 임박": 마감까지 이 일수 이내 (오늘 0 ~ D-3). 지난 마감은 세지 않는다 (PRD 5장, 2026-12-01 결정) */
-export const DUE_SOON_DAYS = 3;
+/**
+ * "마감기한 임박": 마감까지 이 일수 이내 (오늘 0 ~ D-3). 지난 마감은 세지 않는다 (PRD 5장, 2026-12-01 결정)
+ * 일수는 설정 > 일정 > 마감 임박 기준 (기본 3일)
+ */
 
 /**
  * GNB 컨트롤 탭 현황 메뉴의 숫자 (PRD 4장: 저장하지 않고 일정에서 계산)
  *   중요 일정: 별 표시했고 완료하지 않은 일정 (인박스 포함)
- *   마감기한 임박 일정: 완료하지 않았고 마감이 오늘~DUE_SOON_DAYS일 뒤인 일정
+ *   마감기한 임박 일정: 완료하지 않았고 마감이 오늘~(마감 임박 기준)일 뒤인 일정
  *   미시작 일정: 날짜를 정했고(투데이·타임블록) 아직 시작하지 않은 일정
  */
 export function taskSummary(tasks: Task[], today: string) {
   const open = tasks.filter((t) => t.status !== "completed");
+  const dueSoonDays = currentSettings().dueSoonDays;
   return {
     starred: open.filter((t) => t.isStarred).length,
     dueSoon: open.filter((t) => {
       if (!t.dueDate) return false;
       const left = daysBetween(today, t.dueDate);
-      return left >= 0 && left <= DUE_SOON_DAYS;
+      return left >= 0 && left <= dueSoonDays;
     }).length,
     notStarted: tasks.filter((t) => t.date && t.status === "not_started").length,
   };
@@ -76,9 +80,10 @@ export function passesFilters(task: Task, status: StatusFilter, category: Catego
 /**
  * 투데이 카테고리 안 순서 (2026-12-02 결정)
  *   완료한 일정만 맨 아래. 그 밖에는 사용자가 정한 순서 그대로 (끌어서 바꾼다)
+ *   설정 > 일정 > 완료 일정 맨 아래로를 끄면 완료한 일정도 정한 순서 그대로
  */
 function todayRank(task: Task): number {
-  return task.status === "completed" ? 1 : 0;
+  return currentSettings().completedLast && task.status === "completed" ? 1 : 0;
 }
 export function sortTodayTasks(tasks: Task[]): Task[] {
   return tasks

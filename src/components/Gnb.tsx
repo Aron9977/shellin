@@ -149,6 +149,15 @@ export function Gnb({
   useEffect(() => {
     lastTab = tab;
   }, [tab]);
+  // defaultTab이 화면에 들어온 뒤 바뀌면(로그인 사용자의 "처음 표시할 탭" 설정을 늦게 읽음) 그 탭으로 맞춘다.
+  // 사용자가 이미 탭을 바꿨으면 그대로 둔다. 처음 그릴 때는 직전 탭(lastTab)을 지키려고 건너뛴다
+  const tabTouched = useRef(false);
+  const firstDefault = useRef(defaultTab);
+  useEffect(() => {
+    if (defaultTab === firstDefault.current || tabTouched.current) return;
+    firstDefault.current = defaultTab;
+    setTab(defaultTab);
+  }, [defaultTab]);
   // enterTab: 이 화면에 들어오면 이 탭으로 바꾼다. 직전 탭에서 한 프레임 뒤에 바꿔 너비가 부드럽게 바뀐다 (탭을 눌러 바꿀 때와 같다)
   useEffect(() => {
     if (!enterTab) return;
@@ -295,8 +304,10 @@ export function Gnb({
       if (event.isComposing) return;
       event.preventDefault();
       // 접혀 있으면 지금 탭 그대로 연다
-      if (openRef.current) setTab((current) => (current === "inbox" ? "control" : "inbox"));
-      else setOpen(true);
+      if (openRef.current) {
+        tabTouched.current = true;
+        setTab((current) => (current === "inbox" ? "control" : "inbox"));
+      } else setOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -467,7 +478,10 @@ export function Gnb({
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
             ariaLabel="패널 전환"
             value={tab}
-            onChange={setTab}
+            onChange={(next: GnbTab) => {
+              tabTouched.current = true;
+              setTab(next);
+            }}
           >
             <ResourceButton value="control" label="컨트롤" />
             <ResourceButton value="inbox" label="인박스" />

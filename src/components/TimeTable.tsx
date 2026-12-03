@@ -5,7 +5,19 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { blockLength, dragId, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
-import { dateParts, durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, SLOT_MINUTES, toMinutes, weekDates, yearPrefix } from "@/lib/schedule";
+import {
+  dateParts,
+  durationMinutes,
+  formatHour,
+  fromMinutes,
+  gridRange,
+  newBlockMinutes,
+  SLOT_MINUTES,
+  timeRangeLabel,
+  toMinutes,
+  weekDates,
+  yearPrefix,
+} from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
@@ -35,21 +47,20 @@ const SCROLLBAR_HIDE_DELAY = 800;
 /** 스크롤을 멈춘 뒤 헤더 그림자·빛이 돌아가기 시작하기까지 (ms). 멈추자마자 돌아오게 짧게 */
 const SCROLL_FX_HIDE_DELAY = 150;
 
-/** Grid 맨 위 칸의 시각. Figma처럼 06:00 라벨 위로 한 칸(05:00)이 더 있다 */
-const GRID_START = 5 * 60;
-const GRID_ROWS = 22;
-/** 처음 스크롤 위치(05:00에서 몇 분 아래). Figma Home 프레임 기준 */
+/**
+ * Grid 범위는 설정 > 화면 > 타임블록 표시 시간 범위를 따른다 (lib/schedule gridRange).
+ * 기본(06-02): 맨 위 칸 05:00(06:00 라벨 위로 한 칸 더, Figma), 22칸, 라벨 06:00 ~ 02:00
+ */
+/** 처음 스크롤 위치(맨 위 칸에서 몇 분 아래). Figma Home 프레임 기준 */
 const INITIAL_SCROLL_MINUTES = 86.4;
-/** 라벨이 붙는 시각: 06:00 ~ 02:00 */
-const LABELS = Array.from({ length: GRID_ROWS - 1 }, (_, i) => `${String((6 + i) % 24).padStart(2, "0")}:00`);
 
 /** 시간표 위 위치: 1시간 = --layout-hour-height */
 const hours = (minutes: number) => `calc(var(--layout-hour-height) * ${minutes / 60})`;
 
-/** 자정 이후(00:00~03:00)는 다음 날로 이어서 센다 */
+/** 맨 위 칸보다 이른 시각(기본 범위의 자정 이후 00:00~03:00)은 다음 날로 이어서 센다 */
 function gridMinutes(time: string) {
   const m = toMinutes(time);
-  return m < GRID_START ? m + 24 * 60 : m;
+  return m < gridRange().start ? m + 24 * 60 : m;
 }
 
 function useNow(fixed?: string) {
@@ -180,12 +191,12 @@ export function TimeTable({
     const y = pointer.current.y - rect.top;
     const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
     const task = (event.active.data.current as DragData | undefined)?.task;
-    const length = task ? blockLength(task) : NEW_BLOCK_MINUTES;
-    const cursor = GRID_START + (y / rect.height) * GRID_ROWS * 60;
+    const length = task ? blockLength(task) : newBlockMinutes();
+    const cursor = gridRange().start + (y / rect.height) * gridRange().rows * 60;
     const top = cursor - grabMinutes.current;
     const snapped = grabMinutes.current ? Math.round(top / SLOT_MINUTES) : Math.floor(top / SLOT_MINUTES);
-    const last = GRID_START + GRID_ROWS * 60 - length;
-    const start = Math.min(last, Math.max(GRID_START, snapped * SLOT_MINUTES));
+    const last = gridRange().start + gridRange().rows * 60 - length;
+    const start = Math.min(last, Math.max(gridRange().start, snapped * SLOT_MINUTES));
     return { date: dates[col], start: fromMinutes(start) };
   };
   useDndMonitor({
@@ -196,7 +207,7 @@ export function TimeTable({
       const grid = columnsRef.current?.getBoundingClientRect();
       const from = event.activatorEvent as PointerEvent | null;
       grabMinutes.current =
-        block && grid && from ? ((from.clientY - block.getBoundingClientRect().top) / grid.height) * GRID_ROWS * 60 : 0;
+        block && grid && from ? ((from.clientY - block.getBoundingClientRect().top) / grid.height) * gridRange().rows * 60 : 0;
     },
     onDragMove(event) {
       const slot = slotAt(event);
@@ -307,16 +318,16 @@ export function TimeTable({
       {/* Grid */}
       <div className="relative min-h-0 flex-1">
         <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
-          <div className="relative flex" style={{ height: hours(GRID_ROWS * 60) }}>
+          <div className="relative flex" style={{ height: hours(gridRange().rows * 60) }}>
             {/* Time Axis */}
             <div className="relative w-time-axis shrink-0">
-              {LABELS.map((label, i) => (
+              {gridRange().labels.map((hour) => (
                 <span
-                  key={label}
+                  key={hour}
                   className="absolute left-6 -translate-y-1/2 typo-caption-2-regular text-label-alternative"
-                  style={{ top: hours((i + 1) * 60) }}
+                  style={{ top: hours(hour * 60 - gridRange().start) }}
                 >
-                  {label}
+                  {formatHour(hour)}
                 </span>
               ))}
             </div>
@@ -333,7 +344,7 @@ export function TimeTable({
             >
               {dates.map((date) => (
                 <div key={date} className="flex flex-col">
-                  {Array.from({ length: GRID_ROWS }, (_, r) => (
+                  {Array.from({ length: gridRange().rows }, (_, r) => (
                     // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
                     <TimeCell key={r} edges="end" interactive />
                   ))}
@@ -347,7 +358,7 @@ export function TimeTable({
                   className="pointer-events-none absolute inset-y-0 flex flex-col"
                   style={{ left: `calc(100% / 7 * ${resizingCol})`, width: "calc(100% / 7)" }}
                 >
-                  {Array.from({ length: GRID_ROWS * 4 }, (_, q) => (
+                  {Array.from({ length: gridRange().rows * 4 }, (_, q) => (
                     <div
                       key={q}
                       className={cn(
@@ -392,7 +403,7 @@ export function TimeTable({
                   style={{
                     left: `calc(100% / 7 * ${previewCol})`,
                     width: "calc(100% / 7)",
-                    top: hours(gridMinutes(preview.start) - GRID_START),
+                    top: hours(gridMinutes(preview.start) - gridRange().start),
                     height: hours(blockLength(preview.task)),
                   }}
                 >
@@ -410,7 +421,7 @@ export function TimeTable({
               )}
 
               {/* Now: 전체 선(primary 22%) + 오늘 열 선(primary 1.3px, 왼쪽 끝 채워진 점) */}
-              <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - GRID_START) }}>
+              <div className="pointer-events-none absolute inset-x-0" style={{ top: hours(nowMinutes - gridRange().start) }}>
                 <span className="absolute inset-x-0 h-hairline bg-primary-normal opacity-[var(--opacity-22)]" />
                 {todayIndex >= 0 && (
                   <span
@@ -426,7 +437,7 @@ export function TimeTable({
             {/* Now: 시각 라벨 */}
             <span
               className="pointer-events-none absolute left-6 -translate-y-1/2 bg-background-normal typo-caption-2-regular text-primary-normal"
-              style={{ top: hours(nowMinutes - GRID_START) }}
+              style={{ top: hours(nowMinutes - gridRange().start) }}
             >
               {now}
             </span>
@@ -510,7 +521,7 @@ function DraggableBlock({
     handle.setPointerCapture(event.pointerId);
     const hourPx = parseFloat(getComputedStyle(handle).getPropertyValue("--layout-hour-height")) || 1;
     const fromY = event.clientY;
-    const max = GRID_START + GRID_ROWS * 60 - start;
+    const max = gridRange().start + gridRange().rows * 60 - start;
     let next = length;
     const move = (e: PointerEvent) => {
       const minutes = length + ((e.clientY - fromY) / hourPx) * 60;
@@ -548,7 +559,7 @@ function DraggableBlock({
       style={{
         left: `calc(100% / 7 * ${col})`,
         width: "calc(100% / 7)",
-        top: hours(start - GRID_START),
+        top: hours(start - gridRange().start),
         height: hours(shown),
       }}
     >
@@ -557,7 +568,7 @@ function DraggableBlock({
         interaction={isDragging ? "focused" : "default"}
         status={task.status}
         title={task.title}
-        caption={`${task.startTime}–${end}`}
+        caption={timeRangeLabel(task.startTime ?? "", end)}
         favorite={task.isStarred}
         color={color}
         edge={resizing !== null || edgeHover}

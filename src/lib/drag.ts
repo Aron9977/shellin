@@ -1,7 +1,8 @@
 import type { CollisionDetection } from "@dnd-kit/core";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { Task } from "@/data/sample";
-import { durationMinutes, fromMinutes, NEW_BLOCK_MINUTES, toMinutes } from "./schedule";
+import { currentSettings } from "./settings-store";
+import { durationMinutes, fromMinutes, newBlockMinutes, toMinutes } from "./schedule";
 import { sortTodayTasks } from "./tasks";
 
 /**
@@ -25,7 +26,7 @@ export function dragId(from: DragData["from"], taskId: string): string {
 
 /** 타임블록에 놓았을 때의 길이(분): 이미 시간이 있으면 그 길이 그대로, 없으면 1시간 (PRD 5장) */
 export function blockLength(task: Task): number {
-  return task.startTime && task.endTime ? durationMinutes(task.startTime, task.endTime) : NEW_BLOCK_MINUTES;
+  return task.startTime && task.endTime ? durationMinutes(task.startTime, task.endTime) : newBlockMinutes();
 }
 
 export type TimeSlot = { date: string; start: string };
@@ -170,8 +171,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerdown", track, { capture: true, passive: true });
   window.addEventListener("blur", () => setCopyHeld(false));
 }
+/** 설정 > 일정 > Option(Alt) 드래그로 복사를 끄면 키를 눌러도 복사하지 않는다 */
 export function isCopyHeld(): boolean {
-  return copyHeld || copyAtStart;
+  return currentSettings().copyDrag && (copyHeld || copyAtStart);
 }
 /** Alt/Option을 누르고 있는지 (바뀌면 다시 그린다) */
 export function useCopyHeld(): boolean {
@@ -180,7 +182,7 @@ export function useCopyHeld(): boolean {
       copyListeners.add(listener);
       return () => copyListeners.delete(listener);
     },
-    () => copyHeld || copyAtStart,
+    () => currentSettings().copyDrag && (copyHeld || copyAtStart),
     () => false,
   );
 }

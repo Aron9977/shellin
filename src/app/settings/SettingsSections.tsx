@@ -29,6 +29,7 @@ import {
   validateDisplayName,
   type DisplayNameError,
 } from "@/lib/display-name";
+import { useSettings } from "@/lib/settings-store";
 import type { SettingsSectionId } from "./sections";
 
 /**
@@ -54,18 +55,19 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
  */
 function AccountSettings() {
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
+  const { user, ready, email, avatarUrl, signIn, signOut } = useSettings();
   return (
     <div className="flex flex-col">
       {/* Content 1: 아바타·닉네임·이메일. 위·왼쪽·아래 space/xl (패널 Content의 space/md + space/xs) */}
       <div className="pt-xs pb-xl pl-xs">
         <div className="flex w-[var(--layout-setting-account-width)] flex-col items-start gap-2xl">
-          <Avatar size="xxl" iconBadge />
+          <Avatar size="xxl" iconBadge src={avatarUrl ?? undefined} />
           <div className="flex w-full flex-col gap-md">
             <DisplayNameField />
-            {/* 이메일: 읽기 전용. 로그인(4단계 Supabase) 전이라 예시 주소 */}
+            {/* 이메일: 읽기 전용. 로그인한 구글 계정 주소 */}
             <ListSection title="이메일">
               <div className="px-2xs py-2xs">
-                <ListCell label="name@example.com" verticalAlign="center" interactive={false} />
+                <ListCell label={email ?? "-"} verticalAlign="center" interactive={false} />
               </div>
             </ListSection>
           </div>
@@ -87,14 +89,21 @@ function AccountSettings() {
         </div>
         {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
             로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
-        <div className="flex items-start gap-xs">
-          <SolidButton onClick={() => setConfirm("logout")}>
-            <span className="typo-label-2-bold">로그아웃</span>
+        {/* 로그인하지 않았으면 두 버튼 자리에 구글 로그인 버튼 하나 */}
+        {ready && !user ? (
+          <SolidButton onClick={() => void signIn()}>
+            <span className="typo-label-2-bold">구글 계정으로 로그인</span>
           </SolidButton>
-          <SolidButton onClick={() => setConfirm("delete")}>
-            <span className="text-status-negative">계정 삭제</span>
-          </SolidButton>
-        </div>
+        ) : (
+          <div className="flex items-start gap-xs">
+            <SolidButton onClick={() => setConfirm("logout")}>
+              <span className="typo-label-2-bold">로그아웃</span>
+            </SolidButton>
+            <SolidButton onClick={() => setConfirm("delete")}>
+              <span className="text-status-negative">계정 삭제</span>
+            </SolidButton>
+          </div>
+        )}
       </div>
       {confirm === "logout" && (
         <Alert
@@ -106,7 +115,10 @@ function AccountSettings() {
           subAction="취소"
           mainAction="로그아웃"
           onSubAction={() => setConfirm(null)}
-          onMainAction={() => setConfirm(null)}
+          onMainAction={() => {
+            setConfirm(null);
+            void signOut();
+          }}
           onClose={() => setConfirm(null)}
         />
       )}
@@ -137,10 +149,10 @@ function AccountSettings() {
  *   취소: Cancel 버튼 없이 입력란 바깥을 누르거나 Esc (저장하지 않고 마지막 저장값으로, 오류도 지운다)
  *   검사: lib/display-name (화면과 분리). 포커스가 빠질 때 검사하고, 20자 초과는 입력 즉시(한글 조합이 끝난 뒤) 보인다.
  *   오류가 풀리면 바로 기본 상태로. 저장 버튼은 유효하고 저장된 값과 다르고 저장 중이 아닐 때만 켜진다.
- *   저장 성공·실패는 Toast로 알린다. 아직 서버가 없어 이 화면 안에만 저장한다(4단계에서 display_name으로)
+ *   저장 성공·실패는 Toast로 알린다. 저장 위치는 Supabase user_metadata.display_name (lib/settings-store)
  */
 function DisplayNameField() {
-  const [saved, setSaved] = useState("사용자");
+  const { displayName: saved, saveDisplayName } = useSettings();
   /** 고치는 중이면 입력 중인 글자, 아니면 null */
   const [draft, setDraft] = useState<string | null>(null);
   const [shownError, setShownError] = useState<DisplayNameError | null>(null);
@@ -186,9 +198,8 @@ function DisplayNameField() {
     const next = normalizeDisplayName(draft);
     setSaving(true);
     try {
-      // 4단계에서 Supabase 프로필(display_name) 저장으로 바꾼다. 지금은 잠깐 기다려 저장 중 상태만 보여 준다
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      setSaved(next);
+      // Supabase user_metadata.display_name에 저장 (로그인하지 않았으면 이 화면에만)
+      await saveDisplayName(next);
       setDraft(null);
       setShownError(null);
       showToast(DISPLAY_NAME_MESSAGES.saved);
@@ -270,7 +281,10 @@ function DisplayNameField() {
           <div className="flex min-h-0 w-full items-start gap-xs overflow-hidden px-2xs opacity-[var(--opacity-88)]">
             <p
               role={shownError ? "alert" : undefined}
-              className={cn("min-w-0 flex-1 typo-caption-1-regular", shownError ? "text-status-negative" : "text-label-alternative")}
+              className={cn(
+                "min-w-0 flex-1 typo-caption-1-regular",
+                shownError ? "text-status-negative" : "text-label-alternative",
+              )}
             >
               {message}
             </p>
@@ -305,20 +319,56 @@ function DisplayNameField() {
  *   바깥 여백은 계정과 같이 위·왼쪽 space/xl. 고른 값은 Figma 시안 그대로이고 아직 저장·동작과 연결하지 않았다
  */
 function DisplaySettings() {
-  const [firstTab, setFirstTab] = useState<"inbox" | "control">("control");
-  const [clock, setClock] = useState<"12" | "24">("24");
-  const [weekStart, setWeekStart] = useState<"sun" | "mon">("mon");
-  const [view, setView] = useState<"5day" | "week" | "month">("week");
-  const [length, setLength] = useState("60");
-  const [timeRange, setTimeRange] = useState("06-02");
+  const { settings, updateSettings } = useSettings();
+  const { firstTab, clock, weekStart, view, timeRange } = settings;
+  const length = String(settings.blockMinutes);
+  const setFirstTab = (v: typeof firstTab) => updateSettings({ firstTab: v });
+  const setClock = (v: typeof clock) => updateSettings({ clock: v });
+  const setWeekStart = (v: typeof weekStart) => updateSettings({ weekStart: v });
+  const setView = (v: typeof view) => updateSettings({ view: v });
+  const setLength = (v: string) => updateSettings({ blockMinutes: Number(v) });
+  const setTimeRange = (v: string) => updateSettings({ timeRange: v });
   return (
     // 줄 너비 440, 제목은 줄 왼쪽 끝(패널에서 space/xl)에서 시작한다 (Figma List Cell Fill Width=False: 안쪽 좌우 여백 없음).
     // ListCell이 좌우 space/xs를 갖고 있어 그만큼 열을 넓히고 왼쪽 여백(pl)은 두지 않는다
     <div className="flex w-[calc(var(--layout-setting-display-width)+var(--space-xs)*2)] flex-col gap-2xs pt-xs">
-      <SegmentRow label="처음 표시할 탭" value={firstTab} onChange={setFirstTab} options={[["inbox", "인박스"], ["control", "컨트롤"]]} />
-      <SegmentRow label="시간 표기 방식" value={clock} onChange={setClock} options={[["12", "12시간"], ["24", "24시간"]]} />
-      <SegmentRow label="한 주의 시작 요일" value={weekStart} onChange={setWeekStart} options={[["sun", "일요일"], ["mon", "월요일"]]} />
-      <SegmentRow label="기본 캘린더 뷰" value={view} onChange={setView} options={[["5day", "5일"], ["week", "주"], ["month", "월"]]} />
+      <SegmentRow
+        label="처음 표시할 탭"
+        value={firstTab}
+        onChange={setFirstTab}
+        options={[
+          ["inbox", "인박스"],
+          ["control", "컨트롤"],
+        ]}
+      />
+      <SegmentRow
+        label="시간 표기 방식"
+        value={clock}
+        onChange={setClock}
+        options={[
+          ["12", "12시간"],
+          ["24", "24시간"],
+        ]}
+      />
+      <SegmentRow
+        label="한 주의 시작 요일"
+        value={weekStart}
+        onChange={setWeekStart}
+        options={[
+          ["sun", "일요일"],
+          ["mon", "월요일"],
+        ]}
+      />
+      <SegmentRow
+        label="기본 캘린더 뷰"
+        value={view}
+        onChange={setView}
+        options={[
+          ["5day", "5일"],
+          ["week", "주"],
+          ["month", "월"],
+        ]}
+      />
       <SelectRow label="기본 일정 길이" value={length} onChange={setLength} options={BLOCK_LENGTHS} />
       <SelectRow label="타임블록 표시 시간 범위" value={timeRange} onChange={setTimeRange} options={TIME_RANGES} />
     </div>
@@ -489,10 +539,13 @@ const TIME_RANGES = [
  *   마감 임박 기준: Select(Small, 너비 160). List Cell Interaction=False
  */
 function RuleSettings() {
-  const [carryOver, setCarryOver] = useState(true);
-  const [completedLast, setCompletedLast] = useState(true);
-  const [dueSoon, setDueSoon] = useState("3");
-  const [copyDrag, setCopyDrag] = useState(true);
+  const { settings, updateSettings } = useSettings();
+  const { carryOver, completedLast, copyDrag } = settings;
+  const dueSoon = String(settings.dueSoonDays);
+  const setCarryOver = (v: boolean) => updateSettings({ carryOver: v });
+  const setCompletedLast = (v: boolean) => updateSettings({ completedLast: v });
+  const setDueSoon = (v: string) => updateSettings({ dueSoonDays: Number(v) });
+  const setCopyDrag = (v: boolean) => updateSettings({ copyDrag: v });
   return (
     <div className="flex w-[calc(var(--layout-setting-column-width)+var(--space-xs)*2)] flex-col gap-2xs pt-xs">
       <ToggleRow label="진행중 일정 다음 날 이월" active={carryOver} onChange={setCarryOver} />
@@ -516,7 +569,11 @@ function RuleSettings() {
 }
 
 /** 마감 임박 기준: 마감이 오늘부터 며칠 안이면 임박으로 셀지 (지금 규칙 3일, PRD 5장) */
-const DUE_SOON_DAYS = [1, 2, 3, 5, 7].map((d) => ({ value: String(d), label: `${d}일`, caption: d === 3 ? "기본" : undefined }));
+const DUE_SOON_DAYS = [1, 2, 3, 5, 7].map((d) => ({
+  value: String(d),
+  label: `${d}일`,
+  caption: d === 3 ? "기본" : undefined,
+}));
 
 /**
  * 스위치 한 줄 (List Cell Interaction=True): 줄을 누르면 켜고 끈다.

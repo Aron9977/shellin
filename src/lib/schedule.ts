@@ -1,4 +1,5 @@
 import type { Task } from "@/data/sample";
+import { currentSettings } from "./settings-store";
 
 /** "09:30" → 570 (분) */
 export function toMinutes(time: string): number {
@@ -14,9 +15,29 @@ export function durationMinutes(start: string, end: string): number {
   return e - s;
 }
 
+/**
+ * 화면에 보이는 시각 (설정 > 화면 > 시간 표기 방식). 저장 값은 늘 "HH:MM" 24시간이다
+ *   24시간: "14:30" / 12시간: "2:30 PM" (자정 12:00 AM, 정오 12:00 PM)
+ */
+export function formatTime(time: string): string {
+  if (currentSettings().clock === "24") return time;
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+/** 시간표 왼쪽 시각 라벨 (정시만): 24시간 "14:00" / 12시간 "2 PM" (좁은 칸이라 분을 뺀다) */
+export function formatHour(hour: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  if (currentSettings().clock === "24") return `${String(h).padStart(2, "0")}:00`;
+  return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+}
+/** "09:30–11:00" (시간 표기 방식을 따른다) */
+export function timeRangeLabel(start: string, end: string): string {
+  return `${formatTime(start)}–${formatTime(end)}`;
+}
+
 /** Today Row 보조 문구: "09:30–11:00 · 홈 시안 2종 정리" (PRD 5장: 시간 · 설명) */
 export function todayCaption(task: Task): string | undefined {
-  const time = task.startTime && task.endTime ? `${task.startTime}–${task.endTime}` : undefined;
+  const time = task.startTime && task.endTime ? timeRangeLabel(task.startTime, task.endTime) : undefined;
   return [time, task.description].filter(Boolean).join(" · ") || undefined;
 }
 
@@ -95,5 +116,23 @@ export function fromMinutes(minutes: number): string {
 
 /** 시간은 15분 단위 (PRD 4장) */
 export const SLOT_MINUTES = 15;
-/** 새 타임블록의 길이 1시간 (PRD 5장 드래그 규칙) */
-export const NEW_BLOCK_MINUTES = 60;
+/** 새 타임블록의 길이. 기본 1시간 (PRD 5장 드래그 규칙), 설정 > 화면 > 기본 일정 길이로 바꾼다 */
+export function newBlockMinutes(): number {
+  return currentSettings().blockMinutes;
+}
+
+/**
+ * 시간표에 보이는 시간 범위 (설정 > 화면 > 타임블록 표시 시간 범위, 기본 "06-02")
+ * Figma처럼 첫 라벨 위와 마지막 라벨 아래에 한 칸씩 더 둔다 (06-02 → 05:00~03:00, 22칸). 00시 시작이면 위 칸은 없다.
+ *   start: 맨 위 칸의 시각(분), rows: 칸 수, labels: 라벨을 붙일 시(hour)들
+ */
+export function gridRange() {
+  const [from, to] = currentSettings().timeRange.split("-").map(Number);
+  const first = from;
+  const last = to <= from ? to + 24 : to;
+  const start = Math.max(0, first - 1) * 60;
+  const end = (last + 1) * 60;
+  const labels: number[] = [];
+  for (let h = Math.max(1, start / 60 + 1); h < end / 60; h++) labels.push(h);
+  return { start, rows: (end - start) / 60, labels };
+}

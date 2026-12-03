@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { SAMPLE_TASKS, TODAY, type Task } from "@/data/sample";
+import { useSettings } from "@/lib/settings-store";
 import { carryOver, createInboxTask, NEXT_STATUS, type TaskDraft } from "@/lib/tasks";
 
 /** 방금 추가한 일정을 강조하는 시간 (ms). 지나면 흐려지며 사라진다 */
@@ -29,8 +30,13 @@ const TaskStoreContext = createContext<TaskStore | null>(null);
  * 아직 저장하지 않는다: 가짜 데이터로 시작하고 새로고침하면 처음으로 돌아간다. 4단계에서 Supabase로 바꾼다.
  */
 export function TasksProvider({ children }: { children: ReactNode }) {
+  const [tasks, setTasks] = useState(SAMPLE_TASKS);
   // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장). 4단계에서 실제 날짜·저장으로 바꾼다
-  const [tasks, setTasks] = useState(() => carryOver(SAMPLE_TASKS, TODAY));
+  // 설정 > 일정 > 진행중 일정 다음 날 이월을 끄면 하지 않는다. 설정(로그인 사용자 값)을 읽은 뒤에 한다
+  const { ready, settings } = useSettings();
+  useEffect(() => {
+    if (ready && settings.carryOver) setTasks((prev) => carryOver(prev, TODAY));
+  }, [ready, settings.carryOver]);
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
   const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
   const focusTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
