@@ -10,6 +10,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
@@ -43,6 +44,7 @@ const FOCUS_DURATION = 600;
  */
 export default function Home() {
   // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장). 4단계에서 실제 날짜·저장으로 바꾼다
+  const router = useRouter();
   const [tasks, setTasks] = useState(() => carryOver(SAMPLE_TASKS, TODAY));
   // 방금 추가한 일정들. 일정마다 FOCUS_DURATION 동안 Focused로 강조하고 흐려지며 사라진다.
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
@@ -137,6 +139,9 @@ export default function Home() {
     <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
+        // 아이콘 메뉴: 홈은 캘린더가 Active. 설정을 누르면 설정 화면으로 간다
+        activeMenu="calendar"
+        onMenuSelect={(menu) => menu === "setting" && router.push("/settings")}
         focusedIds={justAddedIds}
         onAddTask={addTask}
         onToggleStar={toggleStar}

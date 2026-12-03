@@ -85,10 +85,16 @@ type GnbProps = {
   defaultTab?: GnbTab;
   /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
   defaultCollapsed?: boolean;
+  /** 아이콘 메뉴 중 Active(GNB Menu Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
+  activeMenu?: GnbMenuName;
+  /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
+  onMenuSelect?: (menu: GnbMenuName) => void;
   className?: string;
 };
 
 export type GnbTab = "control" | "inbox";
+/** GNB 왼쪽 아이콘 메뉴 3개 (캘린더, 보기, 설정) */
+export type GnbMenuName = "calendar" | "view" | "setting";
 
 /** GNB 컨트롤 탭 (미니 캘린더, 현황, 필터) */
 export type GnbControl = {
@@ -120,6 +126,8 @@ export function Gnb({
   control,
   defaultTab = "inbox",
   defaultCollapsed = false,
+  activeMenu = "calendar",
+  onMenuSelect,
   className,
 }: GnbProps) {
   const [tab, setTab] = useState<GnbTab>(defaultTab);
@@ -375,12 +383,26 @@ export function Gnb({
       <nav className="flex w-control-xl shrink-0 flex-col items-center justify-between px-xs pt-2xl pb-3xl">
         <div className="flex flex-col items-center gap-5xl">
           <Avatar />
-          {/* GNB Menu 3개, 간격 space/xl (Figma: 캘린더만 Active=True) */}
+          {/* GNB Menu 3개, 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
           <div className="flex flex-col items-center gap-xl">
-            {/* 캘린더(Active): 패널이 접혀 있으면 다시 연다 */}
-            <GnbMenu active label="캘린더" icon="calendar" aria-expanded={open} onClick={() => setOpen(true)} />
-            <GnbMenu label="보기" icon="grid" />
-            <GnbMenu label="설정" icon="setting" />
+            {/* 캘린더: 패널이 접혀 있으면 다시 연다. Active는 activeMenu로 정한다 (홈 캘린더, 설정 화면 설정) */}
+            <GnbMenu
+              active={activeMenu === "calendar"}
+              label="캘린더"
+              icon="calendar"
+              aria-expanded={open}
+              onClick={() => {
+                setOpen(true);
+                onMenuSelect?.("calendar");
+              }}
+            />
+            <GnbMenu active={activeMenu === "view"} label="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
+            <GnbMenu
+              active={activeMenu === "setting"}
+              label="설정"
+              icon="setting"
+              onClick={() => onMenuSelect?.("setting")}
+            />
           </div>
         </div>
         {/* Trailing Menu: Drawer(패널 접기·펼치기, Assistive 61%) 위, 도움말 아래, 간격 space/xl. 모든 GNB Variant에서 같은 자리 */}

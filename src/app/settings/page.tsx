@@ -1,6 +1,7 @@
 "use client";
 
 import { DndContext } from "@dnd-kit/core";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Gnb } from "@/components/Gnb";
 import { Alert } from "@/components/ui/Alert";
@@ -36,6 +37,7 @@ const TIME_RANGES = [
 type Confirm = { kind: "delete"; categoryId: string } | { kind: "logout" } | null;
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [name, setName] = useState("사용자");
   /** 닉네임을 고치는 중이면 입력 중인 글자, 아니면 null */
   const [nameDraft, setNameDraft] = useState<string | null>(null);
@@ -75,6 +77,9 @@ export default function SettingsPage() {
       <DndContext id="settings">
       <Gnb
         inbox={inbox}
+        // 아이콘 메뉴: 설정 화면은 설정이 Active. 캘린더를 누르면 홈으로 돌아간다
+        activeMenu="setting"
+        onMenuSelect={(menu) => menu === "calendar" && router.push("/")}
         control={{
           today: TODAY,
           selectedDate: TODAY,
