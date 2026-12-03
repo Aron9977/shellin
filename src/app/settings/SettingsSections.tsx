@@ -42,8 +42,6 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
       return <DisplaySettings />;
     case "category":
       return <CategorySettings />;
-    case "timetable":
-      return <TimetableSettings />;
     case "rules":
       return <RuleSettings />;
   }
@@ -462,11 +460,6 @@ const TIME_RANGES = [
   { value: "07-24", label: "07:00 – 24:00" },
   { value: "00-24", label: "00:00 – 24:00" },
 ];
-
-/** 시간표: 남은 설정이 없다. 타임블록 표시 시간 범위는 화면(Figma Setting/Display)으로 옮겼다 */
-function TimetableSettings() {
-  return null;
-}
 
 /** 일정: 진행중 이월, 완료 일정 맨 아래로, 마감기한 임박 기준, Option/Alt 드래그 복사 */
 function RuleSettings() {

@@ -34,5 +34,4 @@ const story = (start: SettingsSectionId): Story => ({
 export const Account = story("account");
 export const Display = story("display");
 export const Category = story("category");
-export const Timetable = story("timetable");
 export const Rules = story("rules");

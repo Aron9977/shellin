@@ -6,7 +6,6 @@ export const SETTINGS_SECTIONS = [
   { id: "account", label: "계정" },
   { id: "display", label: "화면" },
   { id: "category", label: "카테고리" },
-  { id: "timetable", label: "시간표" },
   { id: "rules", label: "일정" },
 ] as const;
 
