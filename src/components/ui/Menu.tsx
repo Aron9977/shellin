@@ -78,7 +78,7 @@ export function Menu({
     if (!q) return items;
     return items.filter((item) => (item.text ?? String(item.label)).toLowerCase().includes(q));
   }, [items, query]);
-  const [focusIndex, setFocusIndex] = useState(() => Math.max(0, items.findIndex((i) => i.value === value)));
+  const [focusIndex, setFocusIndex] = useState(() => items.findIndex((i) => i.value === value));
   const [scroll, setScroll] = useState({ percent: 100, position: 0 });
 
   useEffect(() => {
@@ -102,9 +102,10 @@ export function Menu({
 
   const move = (delta: number) => {
     if (shown.length === 0) return;
-    let i = focusIndex;
+    // 아직 고른 항목이 없으면(-1) ↓는 첫 항목, ↑는 끝 항목부터
+    let i = focusIndex < 0 ? (delta > 0 ? -1 : shown.length) : focusIndex;
     for (let n = 0; n < shown.length; n++) {
-      i = (i + delta + shown.length) % shown.length;
+      i = (((i + delta) % shown.length) + shown.length) % shown.length;
       if (!shown[i].disable) break;
     }
     setFocusIndex(i);
@@ -141,7 +142,7 @@ export function Menu({
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
-                setFocusIndex(0);
+                setFocusIndex(-1);
               }}
             />
           </div>
