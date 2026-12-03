@@ -212,7 +212,8 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
                 if (el) rowRefs.current.set(`header:${category.id}`, el);
                 else rowRefs.current.delete(`header:${category.id}`);
               }}
-              className="flex py-2xs pl-xs"
+              // 아래 space/xs: 카테고리 이름과 첫 일정 사이 8 (2026-12-03 요청)
+              className="flex pt-2xs pb-xs pl-xs"
             >
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"

@@ -554,8 +554,12 @@ function DraggableBlock({
       }}
       {...attributes}
       {...listeners}
-      // 옮기는 동안 원래 블록은 숨기지 않고 제자리에 Focused로 남긴다. 다른 곳에 놓으면 그때 데이터가 바뀌어 옮겨진다
-      className={cn("absolute cursor-grab touch-none outline-none", resizing !== null && "z-10")}
+      // 옮기는 동안 원래 블록은 숨기지 않고 제자리에 Focused + 투명도 52%로 남긴다 (2026-12-03 요청). 다른 곳에 놓으면 그때 데이터가 바뀌어 옮겨진다
+      className={cn(
+        "absolute cursor-grab touch-none outline-none",
+        resizing !== null && "z-10",
+        isDragging && "opacity-[var(--opacity-52)]",
+      )}
       style={{
         left: `calc(100% / 7 * ${col})`,
         width: "calc(100% / 7)",

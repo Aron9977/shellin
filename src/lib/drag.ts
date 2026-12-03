@@ -58,9 +58,9 @@ export function applyDrop(
     const duplicate: Task = { ...original, id: crypto.randomUUID() };
     return applyDrop([...tasks, duplicate], duplicate.id, drop, todayDate, { from });
   }
-  // 타임블록 → 투데이: start_time, end_time 비움 (PRD 5장). 날짜·카테고리·자리는 아래 투데이 규칙대로
-  const task: Task =
-    from === "timeblock" && drop.kind === "today" ? { ...original, startTime: undefined, endTime: undefined } : original;
+  // 타임블록 → 투데이: 시간(start_time, end_time)은 그대로 두고 날짜·카테고리·자리만 아래 투데이 규칙대로 바꾼다
+  // (2026-12-03 결정. 카테고리가 바뀌면 블록 색도 새 카테고리 색이 된다)
+  const task: Task = original;
   const others = tasks.filter((t) => t.id !== id);
 
   if (drop.kind === "inbox") {
