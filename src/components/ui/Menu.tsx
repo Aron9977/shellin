@@ -18,7 +18,7 @@ import { TextField } from "./TextField";
  *   바깥: 너비 320(최소 140), 위아래 space/xs
  *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/sm, 그림자 Shadow/Large, 최대 높이 400
  *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다
- *     Container: 좌우 space/lg, 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
+ *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
  *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar
  *   Menu Action Area: Resource/Action Area (Text Button + Solid Button)
  * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
@@ -156,7 +156,7 @@ export function Menu({
             aria-activedescendant={shown[focusIndex] ? `${id}-${focusIndex}` : undefined}
             tabIndex={-1}
             onScroll={measure}
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-lg py-xs outline-none [scrollbar-width:none]"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-sm py-xs outline-none [scrollbar-width:none]"
           >
             <div className="flex w-full flex-col gap-2xs">
               {shown.map((item, index) => (
