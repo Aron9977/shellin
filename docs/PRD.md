@@ -164,11 +164,11 @@ Home
 - 테마(다크/라이트)는 다크 MVP라 이번에는 넣지 않는다.
 - 저장 (2026-12-03 결정): Supabase 로그인 사용자의 `user_metadata`에 둔다(`settings`, `display_name`). 테이블은 `tasks`·`categories` 두 개 그대로. 로그인은 구글(OAuth). 로그인하지 않았으면 기본값으로 동작하고 바꾼 값은 새로고침 전까지만 남는다. 코드: `src/lib/settings-store.tsx`, `src/lib/supabase.ts`
 - 동작 연결 (2026-12-03): 처음 표시할 탭, 시간 표기 방식(12시간은 `2:30 PM`, 시간표 라벨 `2 PM`), 기본 일정 길이, 타임블록 표시 시간 범위(첫 라벨 위·마지막 라벨 아래 한 칸씩 더), 진행중 이월, 완료 일정 맨 아래로, 마감 임박 기준, Option(Alt) 복사. 기본값은 지금 동작과 같다(처음 탭은 인박스).
-- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 Calendar.tsx 수정 필요), 기본 캘린더 뷰(5일·월 뷰는 2장 제외라 저장만), 계정 삭제(서버 키가 필요), 비밀번호 변경(구글 로그인이라 해당 없음), 카테고리 설정(4단계 categories 저장 뒤).
+- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 Calendar.tsx 수정 필요), 기본 캘린더 뷰(5일·월 뷰는 2장 제외라 저장만), 계정 삭제(서버 키가 필요), 카테고리 설정(4단계 categories 저장 뒤).
 
 | 메뉴 | 항목 | 컴포넌트 |
 | --- | --- | --- |
-| 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 비밀번호 변경(List Cell + Chevron, 1차는 화면만), 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
+| 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
 | 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(5일/주/월), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 홈 컨트롤 탭의 카테고리 추가도 그대로 둔다 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
 | 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |

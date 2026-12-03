@@ -50,7 +50,7 @@ export function SettingsSection({ id }: { id: SettingsSectionId }) {
 }
 
 /**
- * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일 | Divider | 비밀번호 변경, 로그아웃·계정 삭제
+ * 계정 (Figma Setting/Account 379:89661): 아바타(XXL + 연필 배지), 닉네임, 이메일 | Divider | 로그아웃·계정 삭제
  * 왼쪽에 너비 320 열. 바깥 여백은 Figma처럼 왼쪽·위 space/xl (패널 Content의 space/md에 space/xs를 더한다)
  */
 function AccountSettings() {
@@ -77,16 +77,8 @@ function AccountSettings() {
       <div className="-mx-md">
         <Divider className="opacity-[var(--opacity-28)]" />
       </div>
-      {/* Content 2 (Figma 390:100704): 비밀번호 변경, 로그아웃·계정 삭제. 위·왼쪽 space/xl, 간격 space/2xl */}
+      {/* Content 2 (Figma 390:100704): 로그아웃·계정 삭제. 위·왼쪽 space/xl. 비밀번호 변경은 구글 로그인만 써서 뺐다 (2026-12-03) */}
       <div className="flex flex-col items-start gap-2xl pt-xl pl-xs">
-        {/* 비밀번호 변경: 제목 없는 List Section 안 List Cell + Chevron. 1차는 화면만(누르면 아무 일도 없음) */}
-        <div className="w-[var(--layout-setting-account-width)]">
-          <ListSection>
-            <div className="px-2xs py-2xs">
-              <ListCell label="비밀번호 변경" verticalAlign="center" chevron />
-            </div>
-          </ListSection>
-        </div>
         {/* 로그아웃·계정 삭제 (Figma 385:93500): Solid Button Assistive/Small 두 개, 간격 space/xs.
             로그아웃 글자는 Label 2/Bold, 계정 삭제 글자는 status/negative (Figma 인스턴스에서 덮어쓴 값) */}
         {/* 로그인하지 않았으면 두 버튼 자리에 구글 로그인 버튼 하나. Supabase 키가 아직 없으면(배포 환경 변수 전) 예전처럼 두 버튼만 */}
