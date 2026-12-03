@@ -156,7 +156,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
   const groups: { id: string; name: string; color?: string }[] = [{ id: UNCATEGORIZED, name: "기본" }, ...categories];
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-xs px-2xs py-md">
+    <div ref={rootRef} className="flex flex-col gap-xs px-xs py-md">
       {groups.map((category) => {
         const items = itemsOf(category.id);
         const slotIndex = slot?.categoryId === category.id ? slot.index : -1;
