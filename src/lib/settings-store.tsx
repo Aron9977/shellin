@@ -36,6 +36,12 @@ export type Settings = {
   copyDrag: boolean;
   /** 일정 > 인박스 일정을 옮겨도 인박스에 남기기 (끄면 옮긴 일정은 인박스에서 빠진다) */
   keepInboxOnDrop: boolean;
+  /**
+   * 패널 너비(px, 2026-12-04). 홈에서 패널 오른쪽 끝을 끌어 넓힌 값. 0이면 기본(= 최소) 너비
+   *   inboxWidth: GNB가 인박스 탭일 때만 쓴다 (컨트롤 탭은 늘 고정 너비) / todayWidth: 투두리스트
+   */
+  inboxWidth: number;
+  todayWidth: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -50,7 +56,19 @@ export const DEFAULT_SETTINGS: Settings = {
   dueSoonDays: 3,
   copyDrag: true,
   keepInboxOnDrop: false,
+  inboxWidth: 0,
+  todayWidth: 0,
 };
+
+/**
+ * 패널 너비 설정을 CSS 변수로 화면 전체(html)에 건다. GNB(w-gnb)·투두리스트(w-today)가 이 변수를 따른다.
+ * 0이면 지우고 기본값(component-values.css)으로 돌아간다. 끄는 동안에는 저장하지 않고 이것만 바꾼다
+ */
+export function applyPanelWidth(name: "--layout-gnb-width" | "--layout-today-width", px: number) {
+  if (typeof document === "undefined") return;
+  if (px > 0) document.documentElement.style.setProperty(name, `${px}px`);
+  else document.documentElement.style.removeProperty(name);
+}
 
 const FALLBACK_NAME = "사용자";
 
@@ -207,6 +225,12 @@ export function SettingsProvider({
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
   const hidden = (requireLogin && !isPublic && configured && !ready) || redirectTo !== null;
+
+  // 패널 너비 설정 → CSS 변수 (홈·설정 화면 공통)
+  useEffect(() => {
+    applyPanelWidth("--layout-gnb-width", settings.inboxWidth);
+    applyPanelWidth("--layout-today-width", settings.todayWidth);
+  }, [settings.inboxWidth, settings.todayWidth]);
 
   return <SettingsContext.Provider value={value}>{hidden ? null : children}</SettingsContext.Provider>;
 }

@@ -1,0 +1,42 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "storybook/preview-api";
+import { ResizeHandle } from "./ResizeHandle";
+
+/**
+ * Resize Handle (2026-12-04, Figma에 아직 없음). 패널 사이 간격에서 끌어 왼쪽 패널 너비를 바꾼다.
+ * 호버하거나 끄는 동안 세로선이 보인다. 더블클릭하면 처음 너비, ←→ 키로 16씩
+ */
+const meta = {
+  title: "Resize Handle",
+  component: ResizeHandle,
+  argTypes: {
+    disable: { name: "Disable", control: "boolean" },
+    label: { table: { disable: true } },
+  },
+  args: { label: "패널 너비", disable: false },
+  render: function Render(args) {
+    const [width, setWidth] = useState(240);
+    const [start, setStart] = useState(240);
+    return (
+      <div className="flex h-[var(--size-menu-max-h)] gap-panel-gap">
+        <div className="shrink-0 rounded-2xl bg-background-elevated p-md typo-label-1-regular text-label-alternative" style={{ width }}>
+          {width}px
+        </div>
+        <ResizeHandle
+          {...args}
+          onResizeStart={() => setStart(width)}
+          onResize={(dx) => setWidth(Math.max(160, start + dx))}
+          onStep={(dx) => setWidth((w) => Math.max(160, w + dx))}
+          onReset={() => setWidth(240)}
+        />
+        <div className="min-w-0 flex-1 rounded-2xl bg-background-elevated" />
+      </div>
+    );
+  },
+} satisfies Meta<typeof ResizeHandle>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: "Disable=False" };
+export const Disabled: Story = { name: "Disable=True", args: { disable: true } };

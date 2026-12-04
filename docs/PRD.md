@@ -58,6 +58,8 @@ Shellin은 떠오른 일정을 한곳에 쏟아내고, 오늘 할 일로 옮기�
 
 투데이와 타임블록은 Figma에서 `Workspace` 프레임으로 묶여 있습니다.
 
+**패널 너비 조절 (2026-12-04)**: GNB(인박스 탭일 때만)와 투두리스트는 오른쪽 끝 간격(Resize Handle)을 끌어 넓힌다. 위 너비(368, 342)가 최소다. 넓히면 옆 패널이 아니라 타임블록이 줄어들고, 타임블록은 600(`--layout-timetable-min-width`)보다 좁아지지 않는다. GNB가 컨트롤 탭이거나 접히면 고정 너비(281)이고, 인박스로 돌아오면 넓혀 둔 너비로 돌아간다. 손잡이를 더블클릭하면 기본 너비. 너비는 설정(user_metadata `inboxWidth`, `todayWidth`)에 저장된다.
+
 ```
 Home
 ├─ GNB
@@ -270,6 +272,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
+| Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Small) → `size` | 공용: 카테고리 색 견본 8개 중 하나를 고른다 |
 | TextField (추가) | `TextField` | Variant에 Wrap → `variant="wrap"` (여러 줄, Size=40px) | 메모 |
@@ -308,6 +311,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | GNB Menu | Active | True, False | (변경 없음) |
 | GNB (코드 전용) | activeMenu, onMenuSelect | `calendar`, `view`, `setting` | 어느 아이콘 메뉴가 Active인지와 눌렀을 때 동작. Figma variant가 아니라 화면 상태라 코드에만 둔다 (2026-12-03) |
 | GNB (코드 전용) | controlPanel | 내용 | 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴 (2026-12-03) |
+| GNB (코드 전용) | onPanelChange | `inbox`, `control`, `collapsed` | 패널 상태가 바뀔 때 알린다. 홈이 인박스일 때만 너비 손잡이를 켠다 (2026-12-04) |
 | GNB (코드 전용) | drawerDisable | true, false | 패널 접기 버튼을 Icon Button Disable=True로. 설정 화면은 true (2026-12-03) |
 | GNB (코드 전용) | enterTab | `control`, `inbox` | 화면에 들어오면 바꿀 탭. 직전 페이지의 탭에서 시작해 너비가 부드럽게 바뀐다. 설정 화면은 `control` (2026-12-03) |
 | Calendar | Variant | Default | 속성 1 = 기본 |

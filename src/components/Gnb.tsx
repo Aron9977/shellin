@@ -43,6 +43,8 @@ import { TextField } from "./ui/TextField";
  * 왼쪽 아이콘 메뉴(48) + 세로 Divider + 인박스·컨트롤 패널
  *   배경 background/elevated, 라운드 radius/2xl
  *   너비: Inbox 368(w-gnb), Control 281(w-gnb-control). 탭을 바꾸면 --duration-gnb-width 동안 너비가 바뀐다
+ *     인박스 너비는 홈에서 오른쪽 끝(Resize Handle)을 끌어 넓힐 수 있다: --layout-gnb-width를 덮어쓴다 (설정 inboxWidth, 2026-12-04).
+ *     컨트롤 탭은 늘 281 고정, 인박스로 돌아오면 넓힌 너비로
  * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
  *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
  *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
@@ -97,6 +99,8 @@ type GnbProps = {
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
   onMenuSelect?: (menu: GnbMenuName) => void;
+  /** 패널 상태가 바뀔 때: 인박스 탭, 컨트롤 탭, 접힘 (홈이 인박스일 때만 너비 손잡이를 켠다, 2026-12-04) */
+  onPanelChange?: (panel: GnbTab | "collapsed") => void;
   className?: string;
 };
 
@@ -145,6 +149,7 @@ export function Gnb({
   activeMenu = "calendar",
   onMenuSelect,
   controlPanel,
+  onPanelChange,
   className,
 }: GnbProps) {
   const { avatarUrl } = useSettings();
@@ -168,6 +173,11 @@ export function Gnb({
     return () => cancelAnimationFrame(id);
   }, [enterTab]);
   const [open, setOpen] = useState(!defaultCollapsed);
+  const onPanelChangeRef = useRef(onPanelChange);
+  onPanelChangeRef.current = onPanelChange;
+  useEffect(() => {
+    onPanelChangeRef.current?.(open ? tab : "collapsed");
+  }, [open, tab]);
   const openRef = useRef(open);
   openRef.current = open;
   const [query, setQuery] = useState("");

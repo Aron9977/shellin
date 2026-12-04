@@ -9,9 +9,10 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Gnb } from "@/components/Gnb";
+import { Gnb, type GnbTab } from "@/components/Gnb";
+import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
 import { TodayDateContext } from "@/components/TaskList";
 import { TimeTable } from "@/components/TimeTable";
@@ -28,7 +29,7 @@ import {
   type DropData,
 } from "@/lib/drag";
 import { addDays, shiftView, timeRangeLabel, todayCaption, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
-import { useSettings } from "@/lib/settings-store";
+import { applyPanelWidth, useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 
@@ -46,7 +47,60 @@ export default function Home() {
   const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus, notify } =
     useTaskStore();
   // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
+
+  // 패널 너비 조절 (2026-12-04): GNB(인박스 탭일 때만)·투두리스트의 오른쪽 끝을 끌어 넓힌다.
+  // 기본 너비가 최소, 넓힌 만큼 타임블록이 줄어들고 타임블록은 --layout-timetable-min-width 아래로 줄지 않는다.
+  // 끄는 동안은 CSS 변수만 바꾸고(다시 그리지 않음), 놓으면 설정(inboxWidth·todayWidth)에 저장한다
+  const mainRef = useRef<HTMLElement>(null);
+  const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
+  const [resizing, setResizing] = useState(false);
+  const resize = useRef<{ start: number; min: number; max: number; width: number } | null>(null);
+  type PanelKey = "inbox" | "today";
+  const PANEL = {
+    inbox: { cssVar: "--layout-gnb-width", minVar: "--layout-gnb-min-width", setting: "inboxWidth", el: () => mainRef.current?.querySelector<HTMLElement>(":scope > aside") },
+    today: { cssVar: "--layout-today-width", minVar: "--layout-today-min-width", setting: "todayWidth", el: () => mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[0] },
+  } as const;
+  const measure = (key: PanelKey) => {
+    const root = getComputedStyle(document.documentElement);
+    const px = (name: string) => parseFloat(root.getPropertyValue(name)) || 0;
+    const start = PANEL[key].el()?.getBoundingClientRect().width ?? 0;
+    const timetable = mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[1]?.getBoundingClientRect().width ?? 0;
+    const min = px(PANEL[key].minVar);
+    // 타임블록이 최소 너비까지 줄어드는 만큼만 넓힐 수 있다
+    return { start, min, max: Math.max(min, start + timetable - px("--layout-timetable-min-width")), width: start };
+  };
+  const clampWidth = (w: number, r: { min: number; max: number }) => Math.round(Math.min(r.max, Math.max(r.min, w)));
+  const save = (key: PanelKey, w: number, min: number) => updateSettings({ [PANEL[key].setting]: w <= min ? 0 : w });
+  const handleProps = (key: PanelKey) => ({
+    onResizeStart: () => {
+      resize.current = measure(key);
+      setResizing(true);
+    },
+    onResize: (dx: number) => {
+      const r = resize.current;
+      if (!r) return;
+      r.width = clampWidth(r.start + dx, r);
+      applyPanelWidth(PANEL[key].cssVar, r.width);
+    },
+    onResizeEnd: () => {
+      const r = resize.current;
+      resize.current = null;
+      setResizing(false);
+      if (r) save(key, r.width, r.min);
+    },
+    onStep: (dx: number) => {
+      const r = measure(key);
+      const w = clampWidth(r.start + dx, r);
+      applyPanelWidth(PANEL[key].cssVar, w);
+      save(key, w, r.min);
+    },
+    // 더블클릭: 기본(최소) 너비로
+    onReset: () => {
+      applyPanelWidth(PANEL[key].cssVar, 0);
+      updateSettings({ [PANEL[key].setting]: 0 });
+    },
+  });
 
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 기간을 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
@@ -137,7 +191,7 @@ export default function Home() {
         setDragging(null);
       }}
     >
-    <main className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
+    <main ref={mainRef} className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
         // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다
@@ -153,6 +207,9 @@ export default function Home() {
         focusedIds={justAddedIds}
         onAddTask={addTask}
         onToggleStar={toggleStar}
+        onPanelChange={setGnbPanel}
+        // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게)
+        className={resizing ? "!transition-none" : undefined}
         control={{
           today: TODAY,
           selectedDate,
@@ -167,6 +224,8 @@ export default function Home() {
           onCategoryFilterChange: setCategoryFilter,
         }}
       />
+      {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정) */}
+      <ResizeHandle label="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
       {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
       <TodayDateContext.Provider value={selectedDate}>
       <TodayPanel
@@ -184,8 +243,11 @@ export default function Home() {
         onToggleStar={toggleStar}
       />
       </TodayDateContext.Provider>
+      {/* 투두리스트 오른쪽 끝 */}
+      <ResizeHandle label="투두리스트 너비" {...handleProps("today")} />
       <TimeTable
-        className="animate-panel-enter"
+        // 인박스·투두리스트를 넓혀도 이 너비 아래로 줄지 않는다
+        className="animate-panel-enter !min-w-[var(--layout-timetable-min-width)]"
         weekStart={timelineStart}
         view={view}
         onViewChange={setViewState}

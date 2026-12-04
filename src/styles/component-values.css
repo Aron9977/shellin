@@ -351,8 +351,13 @@
   /* ── Layout: 홈 화면 (PRD 3장) ──────────────── */
   --layout-home-width: 1594px;
   --layout-home-height: 960px;
-  --layout-gnb-width: 368px;
-  --layout-today-width: 342px;
+  /* GNB(인박스)·투두리스트 너비. 기본이 곧 최소이고, 홈에서 오른쪽 끝을 끌어 넓히면 html에 이 변수를 덮어쓴다 (2026-12-04, settings inboxWidth·todayWidth) */
+  --layout-gnb-min-width: 368px;
+  --layout-today-min-width: 342px;
+  --layout-gnb-width: var(--layout-gnb-min-width);
+  --layout-today-width: var(--layout-today-min-width);
+  /* 타임블록 최소 너비: 인박스·투두리스트를 넓혀도 이보다 좁아지지 않는다 (7일 열이 읽히는 정도) */
+  --layout-timetable-min-width: 600px;
   --layout-timetable-width: 852px;
   --layout-panel-gap: 8px;
   --layout-hour-height: 50px;
