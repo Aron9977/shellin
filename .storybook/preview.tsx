@@ -52,6 +52,8 @@ const preview: Preview = {
     },
   ],
   parameters: {
+    // 앱은 App Router라 next/navigation(useRouter·usePathname)을 쓴다. 로그인 확인(SettingsProvider)이 모든 스토리에서 쓰므로 전역으로 켠다
+    nextjs: { appDirectory: true },
     docs: { page: ComponentDocs },
     // 사이드바: 파운데이션(토큰)을 먼저, 그다음 컴포넌트
     options: {
