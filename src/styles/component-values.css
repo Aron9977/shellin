@@ -414,6 +414,8 @@
   --size-task-detail-field: 200px;
   /* Period Picker: 판 너비 (미니 캘린더가 GNB 컨트롤 탭 너비와 같게) */
   --size-period-picker-w: 296px;
+  /* Date Picker: 펼친 판 너비 (Period Picker와 같은 미니 캘린더 크기) */
+  --size-date-picker-w: 296px;
   /* Time Table 보기 Select 너비 */
   --size-view-select: 96px;
   /* Month Grid: 날짜 칸 하나에 보여 줄 일정 줄 높이 (Caption 한 줄) */

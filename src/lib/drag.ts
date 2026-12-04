@@ -126,7 +126,8 @@ export function hasTimeConflict(prev: Task[], next: Task[]): boolean {
   return changed.some((moved) => {
     const [s, e] = span(moved);
     return timed.some((other) => {
-      if (other.id === moved.id || other.date !== moved.date || other.status === "completed") return false;
+      // 완료한 일정끼리도 겹치지 않는다 (2026-12-04: 완료 제외 규칙을 없앴다)
+      if (other.id === moved.id || other.date !== moved.date) return false;
       const [os, oe] = span(other);
       return s < oe && os < e;
     });

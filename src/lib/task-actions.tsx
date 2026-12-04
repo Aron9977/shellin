@@ -51,7 +51,7 @@ type DetailState = {
 };
 
 export function TaskActionsProvider({ children }: { children: ReactNode }) {
-  const { tasks, categories, updateTask, deleteTask, createTask, notify } = useTaskStore();
+  const { tasks, categories, today, updateTask, deleteTask, createTask, notify } = useTaskStore();
   const [menu, setMenu] = useState<{ taskId: string; anchor: PopoverAnchor } | null>(null);
   const [detail, setDetail] = useState<DetailState | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -125,6 +125,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
           mode={detail.mode}
           task={detail.values}
           categories={categories}
+          today={today}
           anchor={detail.anchor}
           placement={detail.placement}
           onSave={save}

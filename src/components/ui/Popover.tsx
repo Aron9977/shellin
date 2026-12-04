@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 
@@ -14,7 +14,11 @@ import { cn } from "@/lib/cn";
  *     below — 기준 아래 왼쪽 끝을 맞춘다(넘치면 위로·왼쪽으로) (버튼 아래 Period Picker, 우클릭 Task Menu)
  *     기준과 판 사이 space/2xs, 화면 가장자리와 space/xs 이상 떨어진다
  *   동작: 바깥을 누르거나 Esc면 onClose. 부모의 transform·overflow에 갇히지 않게 body에 그린다
+ *   겹쳐 열기: Popover 안에서 연 Popover(예: Task Detail 안 Date Picker)를 누르는 것은 바깥이 아니다.
+ *     Esc는 맨 안쪽 Popover만 닫는다
  */
+/** 안쪽 Popover들이 자기 판을 바깥 Popover에 알린다 */
+const NestedPopovers = createContext<Set<HTMLElement> | null>(null);
 export type PopoverAnchor = { left: number; top: number; right: number; bottom: number };
 export type PopoverPlacement = "side" | "below";
 
@@ -53,10 +57,20 @@ export function Popover({
   onClose,
   role = "dialog",
   ariaLabel,
-  children,
+  children: childrenNode,
   className,
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const parent = useContext(NestedPopovers);
+  const children = useRef(new Set<HTMLElement>());
+  useEffect(() => {
+    const el = ref.current;
+    if (!parent || !el) return;
+    parent.add(el);
+    return () => {
+      parent.delete(el);
+    };
+  }, [parent]);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -103,12 +117,15 @@ export function Popover({
     const onDown = (e: PointerEvent) => {
       const target = e.target as Element;
       if (ref.current?.contains(target)) return;
+      // 안쪽 Popover를 누른 것은 이 판 안을 누른 것과 같다
+      for (const child of children.current) if (child.contains(target)) return;
       // 이 판을 연 버튼(열린 상태: aria-expanded=true)은 그 버튼이 직접 닫는다 (여기서 닫으면 바로 다시 열린다)
       if (target.closest?.('[aria-haspopup][aria-expanded="true"]')) return;
       onCloseRef.current?.();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current?.();
+      // 안쪽 Popover가 열려 있으면 그것만 닫힌다
+      if (e.key === "Escape" && children.current.size === 0) onCloseRef.current?.();
     };
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("keydown", onKey);
@@ -134,7 +151,7 @@ export function Popover({
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0 }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {children}
+      <NestedPopovers.Provider value={children.current}>{childrenNode}</NestedPopovers.Provider>
     </div>,
     document.body,
   );

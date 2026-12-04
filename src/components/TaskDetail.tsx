@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
+import { DatePicker } from "./DatePicker";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import type { MenuItem } from "./ui/Menu";
 import { Popover, type PopoverAnchor, type PopoverPlacement } from "./ui/Popover";
@@ -25,7 +26,7 @@ import { TextField } from "./ui/TextField";
  *   Header: 제목 TextField(40px) + Favorite Button(중요), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
  *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
  *     상태 Segmented Control(미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
- *     날짜 TextField(date, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음") / 마감 TextField(date)
+ *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음") / 마감 Date Picker
  *   메모: TextField Variant=Wrap
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)
  * 키보드: 제목에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
@@ -39,6 +40,8 @@ type TaskDetailProps = {
   /** 처음 값 (Edit: 그 일정, Create: 미리 채울 값) */
   task: TaskDetailValues;
   categories: Category[];
+  /** 오늘 (Date Picker의 오늘 표시·"오늘" 버튼). 없으면 이 기기의 오늘 */
+  today?: string;
   anchor: PopoverAnchor;
   placement?: PopoverPlacement;
   onSave?: (values: TaskDetailValues) => void;
@@ -63,7 +66,17 @@ function timeOptions(): MenuItem[] {
   return options;
 }
 
-export function TaskDetail({ mode = "edit", task, categories, anchor, placement = "side", onSave, onDelete, onClose }: TaskDetailProps) {
+export function TaskDetail({
+  mode = "edit",
+  task,
+  categories,
+  today = new Date().toLocaleDateString("sv-SE"),
+  anchor,
+  placement = "side",
+  onSave,
+  onDelete,
+  onClose,
+}: TaskDetailProps) {
   const [values, setValues] = useState<TaskDetailValues>(task);
   const [titleError, setTitleError] = useState(false);
   const set = (patch: Partial<TaskDetailValues>) => setValues((v) => ({ ...v, ...patch }));
@@ -174,7 +187,8 @@ export function TaskDetail({ mode = "edit", task, categories, anchor, placement 
             />
           </Row>
           <Row label="날짜">
-            <TextField type="date" label="날짜" value={values.date ?? ""} onChange={(e) => setDate(e.target.value)} />
+            {/* 비우면 인박스 */}
+            <DatePicker ariaLabel="날짜" placeholder="날짜 없음 (인박스)" today={today} value={values.date} onChange={(d) => setDate(d ?? "")} />
           </Row>
           <Row label="시간">
             <div className="flex w-full items-center gap-2xs">
@@ -200,7 +214,7 @@ export function TaskDetail({ mode = "edit", task, categories, anchor, placement 
             </div>
           </Row>
           <Row label="마감">
-            <TextField type="date" label="마감" value={values.dueDate ?? ""} onChange={(e) => set({ dueDate: e.target.value || undefined })} />
+            <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
           </Row>
           <TextField
             variant="wrap"
