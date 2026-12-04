@@ -132,7 +132,7 @@ export function Menu({
         className,
       )}
     >
-      <div className="flex max-h-[var(--size-menu-max-h)] w-full min-h-0 flex-1 flex-col overflow-clip rounded-lg border border-line-normal bg-background-elevated shadow-large">
+      <div className="flex max-h-[var(--size-menu-max-h)] w-full min-h-0 flex-1 flex-col overflow-clip rounded-lg bg-background-elevated shadow-large">
         {searchTab && (
           <div className="flex w-full flex-col border-b border-line-normal p-xs">
             <TextField
