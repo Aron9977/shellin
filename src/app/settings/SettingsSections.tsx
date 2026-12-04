@@ -447,16 +447,23 @@ function SelectRow({
  *   색: 색 견본 버튼 → Popover 안 Color Picker. 고르면 바로 바뀐다 (투두리스트·타임블록 색도 함께)
  *   카테고리 추가: "새 카테고리"를 만들고 바로 이름 고치기 상태로
  *   이름 바꾸기: 이름 자리가 TextField(32px)로. Enter·바깥 클릭 저장, Esc 취소. 비었거나 같은 이름이 있으면 Toast로 알리고 되돌린다
- *   삭제: 확인 창(Alert Negative) → 그 카테고리 일정은 카테고리를 비워 '기본' 그룹으로
+ *   삭제: 확인 창(Alert Negative) → 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제
  */
 function CategorySettings() {
-  const { categories: CATEGORIES, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
+  const { tasks, categories: CATEGORIES, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [colorFor, setColorFor] = useState<{ id: string; anchor: PopoverAnchor } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const deleting = CATEGORIES.find((c) => c.id === deletingId);
+  // 삭제 확인 단계: confirm(지울지) → tasks(일정이 있으면 옮길지·함께 지울지)
+  const [deleteStep, setDeleteStep] = useState<"confirm" | "tasks">("confirm");
+  const deletingCount = deleting ? tasks.filter((t) => t.categoryId === deleting.id).length : 0;
+  const closeDelete = () => {
+    setDeletingId(null);
+    setDeleteStep("confirm");
+  };
 
   // 더보기 메뉴: 바깥을 누르면 닫는다
   useEffect(() => {
@@ -565,21 +572,47 @@ function CategorySettings() {
           />
         </Popover>
       )}
-      {deleting && (
+      {/* 삭제 1단계: 정말 지울지 */}
+      {deleting && deleteStep === "confirm" && (
         <Alert
           modal
           variant="double action"
           negative
           title={`'${deleting.name}' 카테고리를 삭제할까요?`}
-          description="이 카테고리의 일정은 '기본' 그룹으로 옮겨집니다."
+          description={deletingCount > 0 ? `이 카테고리에 일정 ${deletingCount}개가 있어요.` : undefined}
           subAction="취소"
           mainAction="삭제"
-          onSubAction={() => setDeletingId(null)}
+          onSubAction={closeDelete}
           onMainAction={() => {
-            deleteCategory(deleting.id);
-            setDeletingId(null);
+            // 일정이 없으면 바로 지우고, 있으면 일정을 어떻게 할지 묻는다
+            if (deletingCount === 0) {
+              deleteCategory(deleting.id);
+              closeDelete();
+            } else setDeleteStep("tasks");
           }}
-          onClose={() => setDeletingId(null)}
+          onClose={closeDelete}
+        />
+      )}
+      {/* 삭제 2단계 (일정이 있을 때): '기본'으로 옮길지, 함께 지울지 (2026-12-04). Esc·바깥 클릭은 삭제 취소 */}
+      {deleting && deleteStep === "tasks" && (
+        <Alert
+          modal
+          variant="double action"
+          vertical
+          negative
+          title={`일정 ${deletingCount}개를 어떻게 할까요?`}
+          description={`'${deleting.name}' 카테고리의 일정을 '기본'으로 옮기거나 함께 삭제할 수 있어요. 삭제한 일정은 되돌릴 수 없어요.`}
+          subAction="'기본'으로 옮기기"
+          mainAction="일정도 모두 삭제"
+          onSubAction={() => {
+            deleteCategory(deleting.id);
+            closeDelete();
+          }}
+          onMainAction={() => {
+            deleteCategory(deleting.id, { withTasks: true });
+            closeDelete();
+          }}
+          onClose={closeDelete}
         />
       )}
     </Rows>

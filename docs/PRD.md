@@ -177,7 +177,7 @@ Home
 | --- | --- | --- |
 | 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
 | 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(3일/5일/주/월, 2026-12-04 연결), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
-| 카테고리 | 목록과 색(Color Picker), 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 이름 바꾸기는 그 자리 TextField. 삭제하면 그 카테고리 일정은 '기본'으로 (2026-12-04 동작 연결, categories 저장) | List Cell, Resource/Check box, Color Picker, TextField, Text Button, Menu (Normal), Alert (Negative=True) |
+| 카테고리 | 목록과 색(Color Picker), 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 이름 바꾸기는 그 자리 TextField. 삭제는 확인 창 뒤, 그 카테고리에 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제. Esc·바깥 클릭은 삭제 취소 (2026-12-04 동작 연결, categories 저장) | List Cell, Resource/Check box, Color Picker, TextField, Text Button, Menu (Normal), Alert (Negative=True) |
 | 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사, 옮긴 인박스 일정 인박스에 남기기. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |
 
 #### 닉네임 (계정, 2026-12-03)

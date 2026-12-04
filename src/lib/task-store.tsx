@@ -52,7 +52,8 @@ type TaskStore = {
   /** 카테고리 추가·바꾸기·지우기 (설정 > 카테고리). 지우면 그 일정은 카테고리를 비워 "기본"으로 간다 */
   addCategory: (name: string, color: string) => Category;
   updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
-  deleteCategory: (id: string) => void;
+  /** withTasks: 그 카테고리 일정도 함께 지운다. 아니면 일정은 카테고리를 비워 "기본"으로 (2026-12-04) */
+  deleteCategory: (id: string, options?: { withTasks?: boolean }) => void;
 };
 
 const TaskStoreContext = createContext<TaskStore | null>(null);
@@ -190,9 +191,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   };
   const updateCategory = (id: string, patch: Partial<Omit<Category, "id">>) =>
     setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-  const deleteCategory = (id: string) => {
+  const deleteCategory = (id: string, { withTasks = false }: { withTasks?: boolean } = {}) => {
     setCategories((prev) => prev.filter((c) => c.id !== id));
-    setTasks((prev) => prev.map((t) => (t.categoryId === id ? { ...t, categoryId: undefined } : t)));
+    setTasks((prev) =>
+      withTasks
+        ? prev.filter((t) => t.categoryId !== id)
+        : prev.map((t) => (t.categoryId === id ? { ...t, categoryId: undefined } : t)),
+    );
   };
 
   return (
