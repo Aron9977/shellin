@@ -107,7 +107,8 @@ export function SettingsShell({
       </DndContext>
       {/* 오른쪽 패널: 타임 테이블(캘린더) 패널과 같은 틀 — 라운드 radius/2xl, Shadow/Xlarge, 모서리 테두리 빛,
           아래 페이드, 안쪽 흰 그림자. 헤더는 고정이고 내용만 스크롤된다. 내용은 패널 너비를 꽉 채운다(Fill) */}
-      <section className="relative isolate flex min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge">
+      {/* data-alert-anchor: 확인 창(Alert)을 이 패널의 정중앙에 띄운다 */}
+      <section data-alert-anchor className="relative isolate flex min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge">
         {/* Header: 고른 항목의 제목 (타임 테이블 헤더와 같은 글자). 홈으로는 GNB 메뉴로 돌아간다 */}
         <header className="relative z-20 isolate flex items-center overflow-clip bg-background-normal px-lg py-sm">
           {/* 왼쪽 위·오른쪽 위 모서리 테두리 빛 (타임 테이블 Header > Gradient 1·2) */}
