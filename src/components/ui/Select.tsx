@@ -137,7 +137,7 @@ export function Select({
             "relative flex w-full items-center text-left",
             // 라운드: Large·Medium radius/sm, Small radius/lg (Disable이면 radius/md), Tiny radius/xs
             tiny ? "rounded-xs" : size === "small" ? (disable ? "rounded-md" : "rounded-lg") : "rounded-sm",
-            !tiny && (disable ? "bg-fill-alternative" : "bg-background-elevated"),
+            !tiny && disable && "bg-fill-alternative",
             disable ? "cursor-not-allowed" : "interaction cursor-pointer",
             s.box,
           )}
