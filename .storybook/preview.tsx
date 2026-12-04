@@ -5,6 +5,7 @@ import { useEffect } from "react";
 // 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
 import "../src/app/globals.css";
 import { SettingsProvider } from "../src/lib/settings-store";
+import { TaskActionsProvider } from "../src/lib/task-actions";
 import { TasksProvider } from "../src/lib/task-store";
 
 /**
@@ -42,9 +43,12 @@ const preview: Preview = {
           {/* 드래그를 쓰는 컴포넌트(Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
           <SettingsProvider requireLogin={false}>
             <TasksProvider>
-              <DndContext>
-                <Story />
-              </DndContext>
+              {/* 일정 클릭·우클릭 → Task Detail·Task Menu (앱과 같다) */}
+              <TaskActionsProvider>
+                <DndContext>
+                  <Story />
+                </DndContext>
+              </TaskActionsProvider>
             </TasksProvider>
           </SettingsProvider>
         </div>

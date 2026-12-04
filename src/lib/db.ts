@@ -19,6 +19,7 @@ type TaskRow = {
   start_time: string | null;
   end_time: string | null;
   due_date: string | null;
+  memo?: string | null;
   sort_order: number;
 };
 
@@ -39,8 +40,17 @@ function fromTaskRow(row: TaskRow): Task {
     startTime: hhmm(row.start_time),
     endTime: hhmm(row.end_time),
     dueDate: row.due_date ?? undefined,
+    memo: row.memo ?? undefined,
   };
 }
+
+/**
+ * memo 열(2026-12-04 추가)이 DB에 있는지. schema.sql의 alter를 아직 실행하지 않았으면 false로 두고
+ * 읽기·쓰기에서 memo를 빼서, 메모만 저장되지 않고 나머지는 그대로 동작하게 한다
+ */
+let memoColumn = true;
+/** PostgREST: 없는 열을 고르면 42703(undefined_column) 또는 PGRST204 */
+const missingColumn = (error: { code?: string } | null) => error?.code === "42703" || error?.code === "PGRST204";
 
 function toTaskRow(task: Task, sortOrder: number, userId: string) {
   return {
@@ -55,6 +65,7 @@ function toTaskRow(task: Task, sortOrder: number, userId: string) {
     start_time: task.startTime ?? null,
     end_time: task.endTime ?? null,
     due_date: task.dueDate ?? null,
+    ...(memoColumn ? { memo: task.memo ?? null } : {}),
     sort_order: sortOrder,
   };
 }
@@ -78,11 +89,18 @@ export async function loadUserData(supabase: SupabaseClient, userId: string): Pr
     ({ data: categoryRows, error } = await readCategories());
     if (error) throw error;
   }
-  const { data: taskRows, error: taskError } = await supabase
-    .from("tasks")
-    .select("id, title, description, category_id, status, is_starred, date, start_time, end_time, due_date, sort_order")
-    .order("sort_order")
-    .returns<TaskRow[]>();
+  const TASK_COLUMNS = "id, title, description, category_id, status, is_starred, date, start_time, end_time, due_date, sort_order";
+  const readTasks = () =>
+    supabase
+      .from("tasks")
+      .select(memoColumn ? `${TASK_COLUMNS}, memo` : TASK_COLUMNS)
+      .order("sort_order")
+      .returns<TaskRow[]>();
+  let { data: taskRows, error: taskError } = await readTasks();
+  if (missingColumn(taskError) && memoColumn) {
+    memoColumn = false;
+    ({ data: taskRows, error: taskError } = await readTasks());
+  }
   if (taskError) throw taskError;
   return {
     categories: (categoryRows ?? []).map(({ id, name, color }) => ({ id, name, color })),
@@ -107,7 +125,8 @@ function sameTask(a: Task, b: Task): boolean {
     a.date === b.date &&
     a.startTime === b.startTime &&
     a.endTime === b.endTime &&
-    a.dueDate === b.dueDate
+    a.dueDate === b.dueDate &&
+    a.memo === b.memo
   );
 }
 
@@ -132,6 +151,42 @@ export async function syncTasks(supabase: SupabaseClient, userId: string, prev: 
   }
   if (removed.length > 0) {
     const { error } = await supabase.from("tasks").delete().in("id", removed);
+    if (error) throw error;
+  }
+}
+
+/** 마지막으로 서버에 맞춰 둔 카테고리: id → (카테고리, 순서) */
+export type SyncedCategories = Map<string, { category: Category; index: number }>;
+
+export function categorySnapshotOf(categories: Category[]): SyncedCategories {
+  return new Map(categories.map((category, index) => [category.id, { category, index }]));
+}
+
+/**
+ * 화면의 카테고리 목록을 서버에 맞춘다 (설정 > 카테고리: 추가, 이름·색 바꾸기, 삭제. 2026-12-04).
+ * 지운 카테고리의 일정은 DB가 category_id를 비운다(on delete set null) → 투두리스트 "기본" 그룹.
+ */
+export async function syncCategories(
+  supabase: SupabaseClient,
+  userId: string,
+  prev: SyncedCategories,
+  categories: Category[],
+): Promise<void> {
+  const changed = categories
+    .map((category, index) => ({ category, index }))
+    .filter(({ category, index }) => {
+      const old = prev.get(category.id);
+      return !old || old.index !== index || old.category.name !== category.name || old.category.color !== category.color;
+    })
+    .map(({ category, index }) => ({ id: category.id, user_id: userId, name: category.name, color: category.color, sort_order: index }));
+  const ids = new Set(categories.map((c) => c.id));
+  const removed = [...prev.keys()].filter((id) => !ids.has(id));
+  if (removed.length > 0) {
+    const { error } = await supabase.from("categories").delete().in("id", removed);
+    if (error) throw error;
+  }
+  if (changed.length > 0) {
+    const { error } = await supabase.from("categories").upsert(changed);
     if (error) throw error;
   }
 }

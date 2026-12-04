@@ -1,0 +1,251 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import { TaskDetail, type TaskDetailMode, type TaskDetailValues } from "@/components/TaskDetail";
+import { TaskMenu } from "@/components/TaskMenu";
+import { Alert } from "@/components/ui/Alert";
+import { elementAnchor, pointAnchor, type PopoverAnchor, type PopoverPlacement } from "@/components/ui/Popover";
+import type { Task } from "@/data/sample";
+import { hasTimeConflict, TIME_CONFLICT_MESSAGE } from "./drag";
+import { useTaskStore } from "./task-store";
+import { parseTaskInput } from "./tasks";
+
+/**
+ * 일정 수정·삭제·상세 (PRD 5장 "일정 수정·삭제와 상세", 2026-12-04)
+ * 홈·설정 어디서든 같은 Task Menu(우클릭), Task Detail(클릭), 삭제 확인(Alert)을 띄우도록 맨 위(app/layout)에 둔다.
+ * 목록(투두리스트, 인박스, 타임블록, 월 뷰)은 useTaskPointer로 클릭·더블클릭·우클릭을 연결하고,
+ * 더블클릭으로 제목을 그 자리에서 고칠 때는 useInlineTitleEdit을 TextField에 붙인다.
+ */
+type TaskActions = {
+  /** Task Menu (우클릭 자리) */
+  openMenu: (taskId: string, anchor: PopoverAnchor) => void;
+  /** Task Detail Mode=Edit (일정 옆) */
+  openDetail: (taskId: string, anchor: PopoverAnchor, placement?: PopoverPlacement) => void;
+  /** Task Detail Mode=Create (카테고리 그룹 + 등). defaults로 날짜·카테고리를 미리 채운다 */
+  openCreate: (defaults: Partial<TaskDetailValues>, anchor: PopoverAnchor, placement?: PopoverPlacement) => void;
+  /** 삭제 확인 창 */
+  confirmDelete: (taskId: string) => void;
+};
+
+const TaskActionsContext = createContext<TaskActions | null>(null);
+
+type DetailState = {
+  mode: TaskDetailMode;
+  taskId?: string;
+  values: TaskDetailValues;
+  anchor: PopoverAnchor;
+  placement: PopoverPlacement;
+};
+
+export function TaskActionsProvider({ children }: { children: ReactNode }) {
+  const { tasks, categories, updateTask, deleteTask, createTask, notify } = useTaskStore();
+  const [menu, setMenu] = useState<{ taskId: string; anchor: PopoverAnchor } | null>(null);
+  const [detail, setDetail] = useState<DetailState | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const actions: TaskActions = {
+    openMenu: (taskId, anchor) => {
+      setDetail(null);
+      setMenu({ taskId, anchor });
+    },
+    openDetail: (taskId, anchor, placement = "side") => {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      const { id: _id, ...values } = task;
+      void _id;
+      setMenu(null);
+      setDetail({ mode: "edit", taskId, values, anchor, placement });
+    },
+    openCreate: (defaults, anchor, placement = "side") => {
+      setMenu(null);
+      setDetail({
+        mode: "create",
+        values: { title: "", status: "not_started", isStarred: false, ...defaults },
+        anchor,
+        placement,
+      });
+    },
+    confirmDelete: (taskId) => {
+      setMenu(null);
+      setDetail(null);
+      setDeletingId(taskId);
+    },
+  };
+
+  const save = (values: TaskDetailValues) => {
+    if (!detail) return;
+    // 시간을 정하거나 바꿔 같은 날 다른 일정과 겹치면 저장하지 않는다 (드래그와 같은 규칙)
+    if (detail.mode === "edit" && detail.taskId) {
+      const next = tasks.map((t) => (t.id === detail.taskId ? { ...values, id: t.id } : t));
+      if (hasTimeConflict(tasks, next)) return notify(TIME_CONFLICT_MESSAGE);
+      updateTask(detail.taskId, values);
+    } else {
+      if (hasTimeConflict(tasks, [...tasks, { ...values, id: "new" }])) return notify(TIME_CONFLICT_MESSAGE);
+      createTask(values);
+    }
+    setDetail(null);
+  };
+
+  const menuTask = menu && tasks.find((t) => t.id === menu.taskId);
+  const deleting = deletingId ? tasks.find((t) => t.id === deletingId) : undefined;
+
+  return (
+    <TaskActionsContext.Provider value={actions}>
+      {children}
+      {menu && menuTask && (
+        <TaskMenu
+          anchor={menu.anchor}
+          title={menuTask.title}
+          onClose={() => setMenu(null)}
+          onSelect={(action) => {
+            if (action === "delete") return actions.confirmDelete(menu.taskId);
+            // 수정: 메뉴를 연 자리 옆에 Task Detail
+            actions.openDetail(menu.taskId, menu.anchor, "below");
+          }}
+        />
+      )}
+      {detail && (
+        <TaskDetail
+          // 다른 일정을 열면 입력값을 새로 채운다
+          key={`${detail.mode}:${detail.taskId ?? "new"}`}
+          mode={detail.mode}
+          task={detail.values}
+          categories={categories}
+          anchor={detail.anchor}
+          placement={detail.placement}
+          onSave={save}
+          onDelete={detail.taskId ? () => actions.confirmDelete(detail.taskId!) : undefined}
+          onClose={() => setDetail(null)}
+        />
+      )}
+      {deleting && (
+        <Alert
+          modal
+          variant="double action"
+          negative
+          title="일정을 삭제할까요?"
+          description={`'${deleting.title}'을(를) 삭제하면 되돌릴 수 없어요.`}
+          subAction="취소"
+          mainAction="삭제"
+          onSubAction={() => setDeletingId(null)}
+          onMainAction={() => {
+            deleteTask(deleting.id);
+            setDeletingId(null);
+          }}
+          onClose={() => setDeletingId(null)}
+        />
+      )}
+    </TaskActionsContext.Provider>
+  );
+}
+
+/** Provider 밖(일부 Storybook 스토리)에서는 null: 클릭·우클릭이 아무것도 하지 않는다 */
+export function useTaskActions(): TaskActions | null {
+  return useContext(TaskActionsContext);
+}
+
+/** 한 번 누르고 이만큼 기다려도 두 번째 누르기가 없으면 클릭으로 본다 (ms). 더블클릭과 나누려고 */
+const CLICK_DELAY = 220;
+/** 누른 뒤 이만큼(px) 넘게 움직였으면 드래그라 클릭으로 보지 않는다 (드래그 시작 거리와 같다) */
+const CLICK_SLOP = 4;
+
+/**
+ * 일정 하나(행·블록)의 클릭·더블클릭·우클릭
+ *   클릭: Task Detail (일정 옆). 체크박스·별 같은 버튼과 입력칸을 누른 것은 건너뛴다
+ *   더블클릭: onDoubleClick(제목 바로 고치기). 주지 않으면 클릭과 같다
+ *   우클릭: Task Menu (누른 자리). Task Item의 더보기(⋯) 버튼을 눌러도 Task Menu (버튼 아래)
+ * 돌려준 핸들러를 행을 감싼 요소에 붙인다.
+ */
+export function useTaskPointer(
+  taskId: string,
+  { onDoubleClick, placement = "side" }: { onDoubleClick?: () => void; placement?: PopoverPlacement } = {},
+) {
+  const actions = useTaskActions();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const down = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const fromControl = (e: MouseEvent) => Boolean((e.target as HTMLElement).closest("button, input, textarea, [role=checkbox]"));
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      down.current = { x: e.clientX, y: e.clientY };
+    },
+    onClick: (e: MouseEvent<HTMLElement>) => {
+      if (!actions) return;
+      // Task Item 호버 때 보이는 더보기(⋯) 버튼: 그 버튼 아래에 Task Menu
+      const more = (e.target as HTMLElement).closest('button[aria-label="더보기"]');
+      if (more) return actions.openMenu(taskId, elementAnchor(more));
+      if (fromControl(e) || e.detail > 1) return;
+      const start = down.current;
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_SLOP) return;
+      const el = e.currentTarget;
+      clearTimeout(timer.current);
+      const open = () => actions.openDetail(taskId, elementAnchor(el), placement);
+      if (!onDoubleClick) return open();
+      timer.current = setTimeout(open, CLICK_DELAY);
+    },
+    onDoubleClick: (e: MouseEvent<HTMLElement>) => {
+      if (!actions || fromControl(e)) return;
+      clearTimeout(timer.current);
+      if (onDoubleClick) onDoubleClick();
+      else actions.openDetail(taskId, elementAnchor(e.currentTarget), placement);
+    },
+    onContextMenu: (e: MouseEvent) => {
+      if (!actions) return;
+      e.preventDefault();
+      clearTimeout(timer.current);
+      actions.openMenu(taskId, pointAnchor(e.clientX, e.clientY));
+    },
+  };
+}
+
+/**
+ * 더블클릭으로 제목을 그 자리에서 고치기 (투두리스트·인박스 행)
+ * TextField에 돌려준 props를 붙인다. Enter·바깥 클릭이면 저장, Esc면 취소, 끝나면 onDone.
+ * "제목/설명"으로 적으면 Task Input처럼 나눠 설명도 바꾼다. 제목을 비우면 바꾸지 않는다.
+ */
+export function useInlineTitleEdit(task: Task, onDone: () => void) {
+  const { updateTask } = useTaskStore();
+  const [value, setValue] = useState(task.title);
+  const finished = useRef(false);
+  const finish = (save: boolean) => {
+    if (finished.current) return;
+    finished.current = true;
+    const draft = save ? parseTaskInput(value) : null;
+    if (draft && (draft.title !== task.title || (draft.description && draft.description !== task.description))) {
+      updateTask(task.id, draft.description ? { title: draft.title, description: draft.description } : { title: draft.title });
+    }
+    onDone();
+  };
+  return {
+    value,
+    autoFocus: true,
+    label: "제목 고치기",
+    onFocus: (e: { target: HTMLInputElement }) => e.target.select(),
+    onChange: (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
+    onBlur: () => finish(true),
+    onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
+      // 드래그(키보드 센서)나 목록 단축키로 넘어가지 않게
+      e.stopPropagation();
+      if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        finish(false);
+      }
+    },
+    // 입력칸을 눌러도 행 드래그가 시작되지 않게
+    onPointerDown: (e: PointerEvent) => e.stopPropagation(),
+  };
+}

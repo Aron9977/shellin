@@ -112,3 +112,18 @@ export const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   in_progress: "completed",
   completed: "not_started",
 };
+
+/**
+ * 카테고리 색으로 고를 수 있는 시맨틱 컬러 토큰 (categories.color에 이 이름을 저장한다).
+ * 설정 > 카테고리의 Color Picker 순서 (2026-12-04)
+ */
+export const CATEGORY_COLORS = [
+  "denotives-violet",
+  "primary-normal",
+  "denotives-skyblue",
+  "status-positive",
+  "denotives-yellow",
+  "denotives-orange",
+  "status-negative",
+  "denotives-light-brown",
+] as const;

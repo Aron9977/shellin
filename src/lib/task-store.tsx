@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type Dispatch, 
 import { createPortal } from "react-dom";
 import { Toast } from "@/components/ui/Toast";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Category, type Task } from "@/data/sample";
-import { loadUserData, snapshotOf, syncTasks, type SyncedTasks } from "@/lib/db";
+import { categorySnapshotOf, loadUserData, snapshotOf, syncCategories, syncTasks, type SyncedCategories, type SyncedTasks } from "@/lib/db";
 import { useSettings } from "@/lib/settings-store";
 import { getSupabase } from "@/lib/supabase";
 import { carryOver, createInboxTask, NEXT_STATUS, type TaskDraft } from "@/lib/tasks";
@@ -43,6 +43,16 @@ type TaskStore = {
   cycleStatus: (id: string) => void;
   /** 화면 아래 가운데 Toast로 잠깐 알린다 */
   notify: (message: string) => void;
+  /** 일정 하나의 값을 바꾼다 (Task Detail 저장, 더블클릭 제목 고치기. 2026-12-04) */
+  updateTask: (id: string, patch: Partial<Omit<Task, "id">>) => void;
+  /** 일정을 지운다 (Task Menu·Task Detail의 삭제) */
+  deleteTask: (id: string) => void;
+  /** 값을 다 정한 새 일정 (카테고리 그룹 + → Task Detail 만들기). 목록 맨 뒤에 붙는다 */
+  createTask: (task: Omit<Task, "id">) => Task;
+  /** 카테고리 추가·바꾸기·지우기 (설정 > 카테고리). 지우면 그 일정은 카테고리를 비워 "기본"으로 간다 */
+  addCategory: (name: string, color: string) => Category;
+  updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
+  deleteCategory: (id: string) => void;
 };
 
 const TaskStoreContext = createContext<TaskStore | null>(null);
@@ -66,8 +76,9 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState(TODAY);
   // 화면 아래 Toast 하나 (저장 오류, 겹치는 일정 등)
   const [saveError, setSaveError] = useState<string | null>(null);
-  /** 마지막으로 서버와 맞춘 일정 (user 모드에서만) */
+  /** 마지막으로 서버와 맞춘 일정·카테고리 (user 모드에서만) */
   const synced = useRef<SyncedTasks | null>(null);
+  const syncedCategories = useRef<SyncedCategories | null>(null);
 
   // 날짜가 지났는데 진행중인 일정은 오늘로 이월하고 시간을 비운다 (PRD 5장).
   // 설정 > 일정 > 진행중 일정 다음 날 이월을 끄면 하지 않는다. 데이터를 읽을 때 한 번 한다
@@ -95,6 +106,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       .then((data) => {
         if (cancelled) return;
         synced.current = snapshotOf(data.tasks);
+        syncedCategories.current = categorySnapshotOf(data.categories);
         setCategories(data.categories);
         // 이월로 바뀐 일정은 아래 저장 단계가 서버에 반영한다
         setTasks(carry ? carryOver(data.tasks, date) : data.tasks);
@@ -110,23 +122,29 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, userId]);
 
-  // 일정이 바뀌면 잠깐 기다렸다 서버에 저장한다 (바뀐 것만)
+  // 일정·카테고리가 바뀌면 잠깐 기다렸다 서버에 저장한다 (바뀐 것만).
+  // 카테고리를 먼저 저장한다: 새 카테고리에 넣은 일정이 그 카테고리보다 먼저 저장되면 DB가 거절한다(외래 키)
   useEffect(() => {
-    if (mode !== "user" || !userId || !synced.current) return;
+    if (mode !== "user" || !userId || !synced.current || !syncedCategories.current) return;
     const supabase = getSupabase();
     if (!supabase) return;
     const timer = setTimeout(() => {
       const prev = synced.current;
-      if (!prev) return;
+      const prevCategories = syncedCategories.current;
+      if (!prev || !prevCategories) return;
       synced.current = snapshotOf(tasks);
-      syncTasks(supabase, userId, prev, tasks).catch(() => {
-        // 실패하면 다음 변경 때 다시 저장하도록 이전 상태로 되돌린다
-        synced.current = prev;
-        setSaveError("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");
-      });
+      syncedCategories.current = categorySnapshotOf(categories);
+      syncCategories(supabase, userId, prevCategories, categories)
+        .then(() => syncTasks(supabase, userId, prev, tasks))
+        .catch(() => {
+          // 실패하면 다음 변경 때 다시 저장하도록 이전 상태로 되돌린다
+          synced.current = prev;
+          syncedCategories.current = prevCategories;
+          setSaveError("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");
+        });
     }, SYNC_DELAY);
     return () => clearTimeout(timer);
-  }, [tasks, mode, userId]);
+  }, [tasks, categories, mode, userId]);
 
   // 저장 오류 Toast는 잠깐 보였다 사라진다
   useEffect(() => {
@@ -157,6 +175,25 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
   const cycleStatus = (id: string) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
+  const updateTask = (id: string, patch: Partial<Omit<Task, "id">>) =>
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const deleteTask = (id: string) => setTasks((prev) => prev.filter((t) => t.id !== id));
+  const createTask = (draft: Omit<Task, "id">) => {
+    const task: Task = { ...draft, id: crypto.randomUUID() };
+    setTasks((prev) => [...prev, task]);
+    return task;
+  };
+  const addCategory = (name: string, color: string) => {
+    const category: Category = { id: crypto.randomUUID(), name, color };
+    setCategories((prev) => [...prev, category]);
+    return category;
+  };
+  const updateCategory = (id: string, patch: Partial<Omit<Category, "id">>) =>
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const deleteCategory = (id: string) => {
+    setCategories((prev) => prev.filter((c) => c.id !== id));
+    setTasks((prev) => prev.map((t) => (t.categoryId === id ? { ...t, categoryId: undefined } : t)));
+  };
 
   return (
     <TaskStoreContext.Provider
@@ -172,6 +209,12 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         toggleStar,
         cycleStatus,
         notify: setSaveError,
+        updateTask,
+        deleteTask,
+        createTask,
+        addCategory,
+        updateCategory,
+        deleteCategory,
       }}
     >
       {children}

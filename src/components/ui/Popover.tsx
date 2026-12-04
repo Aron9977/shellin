@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "@/lib/cn";
+
+/**
+ * Popover (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전)
+ * 기준 위치(anchor) 옆이나 아래에 떠 있는 판. Task Detail, Task Menu, Period Picker, Color Picker가 이 위에 놓인다.
+ *   판: background/elevated, 라운드 radius/lg, 그림자 Shadow/Large (Menu Container와 같은 모양)
+ *     surface={false}면 판을 그리지 않는다 (안에 Menu처럼 스스로 판을 가진 컴포넌트를 넣을 때)
+ *   위치: placement
+ *     side  — 기준 오른쪽(넘치면 왼쪽), 위끝을 맞춘다 (투두리스트·타임블록 일정 옆에 뜨는 Task Detail)
+ *     below — 기준 아래 왼쪽 끝을 맞춘다(넘치면 위로·왼쪽으로) (버튼 아래 Period Picker, 우클릭 Task Menu)
+ *     기준과 판 사이 space/2xs, 화면 가장자리와 space/xs 이상 떨어진다
+ *   동작: 바깥을 누르거나 Esc면 onClose. 부모의 transform·overflow에 갇히지 않게 body에 그린다
+ */
+export type PopoverAnchor = { left: number; top: number; right: number; bottom: number };
+export type PopoverPlacement = "side" | "below";
+
+type PopoverProps = {
+  /** 기준 영역 (화면 좌표). 우클릭 위치처럼 점이면 left=right, top=bottom */
+  anchor: PopoverAnchor;
+  placement?: PopoverPlacement;
+  surface?: boolean;
+  onClose?: () => void;
+  role?: string;
+  ariaLabel?: string;
+  children: ReactNode;
+  className?: string;
+};
+
+/** 점(x, y)을 기준 영역으로 */
+export function pointAnchor(x: number, y: number): PopoverAnchor {
+  return { left: x, top: y, right: x, bottom: y };
+}
+
+/** 요소의 화면 영역을 기준으로 */
+export function elementAnchor(el: Element): PopoverAnchor {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+}
+
+/** CSS 변수(px 토큰)를 숫자로 */
+function tokenPx(name: string): number {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+}
+
+export function Popover({
+  anchor,
+  placement = "below",
+  surface = true,
+  onClose,
+  role = "dialog",
+  ariaLabel,
+  children,
+  className,
+}: PopoverProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // 판 크기를 잰 뒤 화면 안에 들어오게 자리를 정한다 (내용이 바뀌어 커져도 다시 잰다)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const place = () => {
+      const gap = tokenPx("--space-2xs");
+      const margin = tokenPx("--space-xs");
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let left: number;
+      let top: number;
+      if (placement === "side") {
+        left = anchor.right + gap;
+        if (left + w > vw - margin) left = anchor.left - gap - w;
+        top = anchor.top;
+      } else {
+        left = anchor.left;
+        if (left + w > vw - margin) left = anchor.right - w;
+        top = anchor.bottom + gap;
+        if (top + h > vh - margin) top = anchor.top - gap - h;
+      }
+      left = Math.min(Math.max(margin, left), vw - margin - w);
+      top = Math.min(Math.max(margin, top), vh - margin - h);
+      setPos((prev) => (prev && prev.left === left && prev.top === top ? prev : { left, top }));
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [anchor.left, anchor.top, anchor.right, anchor.bottom, placement]);
+
+  // 바깥 누르기·Esc로 닫기
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (ref.current?.contains(target)) return;
+      // 이 판을 연 버튼(열린 상태: aria-expanded=true)은 그 버튼이 직접 닫는다 (여기서 닫으면 바로 다시 열린다)
+      if (target.closest?.('[aria-haspopup][aria-expanded="true"]')) return;
+      onCloseRef.current?.();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current?.();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  return createPortal(
+    <div
+      ref={ref}
+      role={role}
+      aria-label={ariaLabel}
+      // 날짜·시간 입력의 브라우저 기본 달력도 어두운 색으로 (앱 기본 Dark)
+      className={cn(
+        "fixed z-40 [color-scheme:dark]",
+        surface && "rounded-lg bg-background-elevated shadow-large",
+        // 자리를 재기 전에는 숨긴다 (왼쪽 위에서 한 번 깜박이지 않게)
+        !pos && "invisible",
+        className,
+      )}
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0 }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {children}
+    </div>,
+    document.body,
+  );
+}

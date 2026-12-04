@@ -39,7 +39,9 @@ Shellin은 떠오른 일정을 한곳에 쏟아내고, 오늘 할 일로 옮기�
 | 포함 | 설정 화면 | `/settings`. 설정값은 Supabase 로그인 사용자의 user_metadata에 저장하고 앱 동작에 연결 (2026-12-03). GNB 설정 아이콘으로 들어가고 캘린더 아이콘으로 홈에 돌아온다 (2026-12-03 범위에 추가) |
 | 여유 있으면 | 일정 검색 | 사이드바 검색창 |
 | 제외 | 반복 일정 자동 생성 | 루틴은 카테고리로만 구분 |
-| 제외 | 5일, 3일, 매트릭스 뷰 | 7일 뷰만 구현 |
+| 포함 | 타임블록 3일·5일·7일·월 뷰 | 헤더의 보기 Select와 캘린더 버튼(Period Picker)으로 바꾼다. 설정 > 화면 > 기본 캘린더 뷰와 연결 (2026-12-04 범위에 추가) |
+| 포함 | 일정 수정·삭제, 일정 상세 팝업 | 우클릭 Task Menu(수정·삭제), 클릭 Task Detail(메모·마감 등 모든 값), 더블클릭 제목 바로 고치기 (2026-12-04 범위에 추가) |
+| 제외 | 매트릭스 뷰 | 3·5·7일과 월 뷰만 구현 (2026-12-04) |
 | 제외 | 구글캘린더 연동, 모바일 대응 | 2주 이후 |
 
 범위를 늘리고 싶어지면 이 표의 "제외"를 먼저 확인합니다. 일정이 밀리면 드래그와 컨트롤 탭 순서로 줄입니다.
@@ -101,6 +103,7 @@ Home
 | `date` | date | 할 날짜. 비어 있으면 인박스 |
 | `start_time`, `end_time` | time | 타임블록 시간. 15분 단위 |
 | `due_date` | date | 마감기한. D-day 계산에 사용 |
+| `memo` | text | 메모. 선택. 설명(목록에 보이는 한 줄)과 달리 상세 팝업에서만 보이는 긴 글 (2026-12-04 추가, `supabase/schema.sql`) |
 | `sort_order` | number | 목록 안 순서 |
 | `created_at` | timestamp | 생성 시각 |
 
@@ -166,13 +169,13 @@ Home
 - 테마(다크/라이트)는 다크 MVP라 이번에는 넣지 않는다.
 - 저장 (2026-12-03 결정): Supabase 로그인 사용자의 `user_metadata`에 둔다(`settings`, `display_name`). 테이블은 `tasks`·`categories` 두 개 그대로. 로그인은 구글(OAuth). 로그인하지 않았으면 기본값으로 동작하고 바꾼 값은 새로고침 전까지만 남는다. 코드: `src/lib/settings-store.tsx`, `src/lib/supabase.ts`
 - 동작 연결 (2026-12-03): 처음 표시할 탭, 시간 표기 방식(12시간은 `2:30 PM`, 시간표 라벨 `2 PM`), 기본 일정 길이, 타임블록 표시 시간 범위(첫 라벨 위·마지막 라벨 아래 한 칸씩 더), 진행중 이월, 완료 일정 맨 아래로, 마감 임박 기준, Option(Alt) 복사. 기본값은 지금 동작과 같다(처음 탭은 인박스).
-- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 Calendar.tsx 수정 필요), 기본 캘린더 뷰(5일·월 뷰는 2장 제외라 저장만), 계정 삭제(서버 키가 필요), 카테고리 설정(4단계 categories 저장 뒤).
+- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 Calendar.tsx 수정 필요), 계정 삭제(서버 키가 필요). 기본 캘린더 뷰와 카테고리 설정은 2026-12-04 연결.
 
 | 메뉴 | 항목 | 컴포넌트 |
 | --- | --- | --- |
 | 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
-| 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(5일/주/월), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
-| 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 홈 컨트롤 탭의 카테고리 추가도 그대로 둔다 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
+| 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(3일/5일/주/월, 2026-12-04 연결), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
+| 카테고리 | 목록과 색(Color Picker), 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 이름 바꾸기는 그 자리 TextField. 삭제하면 그 카테고리 일정은 '기본'으로 (2026-12-04 동작 연결, categories 저장) | List Cell, Resource/Check box, Color Picker, TextField, Text Button, Menu (Normal), Alert (Negative=True) |
 | 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사, 옮긴 인박스 일정 인박스에 남기기. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |
 
 #### 닉네임 (계정, 2026-12-03)
@@ -190,8 +193,24 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 - 결과(토스트): 성공 `닉네임이 변경되었어요.`, 실패 `닉네임을 저장하지 못했어요. 다시 시도해 주세요.` 실패하면 저장값은 그대로, 입력값도 그대로.
 - 4단계(Supabase): 사용자 프로필 `display_name`에 저장, 본인만 수정. 지금은 화면 안에서만 저장된다.
 
-- Figma에 아직 없는 Color Picker(카테고리 색)는 회색 자리 표시로 둔다. 마감 임박 일수는 Select로 정했다 (2026-12-03).
+- Color Picker(카테고리 색): Figma에 아직 없어 디자인 시스템 컬러로 만들었다 (2026-12-04). 고를 수 있는 색은 categories.color에 저장하는 시맨틱 토큰 8개. 마감 임박 일수는 Select로 정했다 (2026-12-03).
 - "저장됨" 알림(Toast)은 Storybook에서만 보여 준다.
+
+### 일정 수정·삭제와 상세 (2026-12-04 추가)
+
+- **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜, 시작·종료 시간(15분 단위), 마감기한, 메모를 고치고 `저장`한다. `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
+- **우클릭**: **Task Menu**(Menu Normal: 수정, 삭제). 수정은 Task Detail을 연다.
+- **더블클릭**: 투두리스트·인박스 행의 제목이 그 자리에서 TextField(32px)가 된다. Enter·바깥 클릭 저장, Esc 취소. `제목/설명` 형식이면 Task Input처럼 나눈다. 타임블록은 더블클릭해도 Task Detail.
+- **카테고리 그룹 +**: Task Detail이 만들기 모드(Mode=Create)로 뜬다. 날짜는 투데이 날짜, 카테고리는 그 그룹. `추가`로 만든다.
+- 시간을 정하거나 바꿔 같은 날 다른 일정과 겹치면 저장하지 않고 드래그와 같은 Toast를 띄운다.
+- 날짜를 비우면 인박스로, 날짜만 있으면 투두리스트, 시간까지 있으면 타임블록에 보인다 (4장 규칙 그대로).
+
+### 타임블록 보기 (2026-12-04 추가)
+
+- 헤더 오른쪽 **보기 Select**(Small): 3일, 5일, 주(7일), 월. 처음 보기는 설정 > 화면 > 기본 캘린더 뷰.
+- 3일·5일은 투데이 날짜부터, 주는 그 날짜가 든 주의 월요일부터, 월은 그 달 전체(**Month Grid**). 이전·다음은 보기 길이만큼(월은 한 달) 옮긴다.
+- **캘린더 버튼**: **Period Picker** 팝업(미니 Calendar + 보기 Segmented Control). 날짜를 누르면 투데이 날짜와 타임블록 기간이 그 날짜로 옮겨진다. 회색 배경이 지금 보이는 기간이다.
+- 월 뷰: 날짜 칸마다 일정(카테고리 색 점 + 시간 + 제목)을 보여 주고 넘치면 `+n`. 날짜를 누르면 투데이가 그 날짜로. 일정을 끌어 다른 날짜 칸에 놓으면 날짜만 바뀐다(시간 유지).
 
 ### 드래그 규칙
 
@@ -242,6 +261,19 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Time Cell | `TimeCell` | Component 1 | 시간표의 1시간 칸 |
 | Day Label | `DayLabel` | Component 24 | 요일 헤더의 날짜·요일 표시 |
 | Timeblocks | `Timeblocks` | Checkboxes | 시간표 위에 놓이는 일정 블록 묶음 |
+
+**일정 수정·보기 컴포넌트 (2026-12-04 추가, Figma에는 아직 없음 → 코드 먼저, Figma에 옮길 때 같은 이름)**
+
+| Figma 이름 | 코드 이름 | variant 속성 → props | 역할 |
+| --- | --- | --- | --- |
+| Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Segmented Control·Favorite Button·Resource/Action Area |
+| Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
+| Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar + Segmented Control(3일·5일·주·월) |
+| Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
+| Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
+| Color Picker | `ColorPicker` | Size(Small) → `size` | 공용: 카테고리 색 견본 8개 중 하나를 고른다 |
+| TextField (추가) | `TextField` | Variant에 Wrap → `variant="wrap"` (여러 줄, Size=40px) | 메모 |
+| Time Table (추가) | `TimeTable` | View(3 Days, 5 Days, Week, Month) → `view` | 보기 |
 
 **디자인 시스템 공용 컴포넌트 (설정 화면, 2026-12-03 추가)**
 

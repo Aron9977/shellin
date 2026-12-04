@@ -21,7 +21,7 @@ export type Settings = {
   /** 화면 > 한 주의 시작 요일 */
   weekStart: "sun" | "mon";
   /** 화면 > 기본 캘린더 뷰. 7일(주) 뷰만 있어 5일·월은 저장만 한다 (PRD 2장 제외) */
-  view: "5day" | "week" | "month";
+  view: "3day" | "5day" | "week" | "month";
   /** 화면 > 기본 일정 길이(분). 새 타임블록 길이 */
   blockMinutes: number;
   /** 화면 > 타임블록 표시 시간 범위. 예: "06-02" = 06:00~다음 날 02:00 */

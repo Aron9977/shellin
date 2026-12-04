@@ -61,7 +61,7 @@ export function DragHarness({
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <TaskItem
-            type={dragging.from}
+            type={dragging.from === "month" ? "today" : dragging.from}
             interaction="pressed"
             status={dragging.task.status}
             title={dragging.task.title}

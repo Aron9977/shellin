@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
+import { TodayDateContext } from "@/components/TaskList";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import {
@@ -26,13 +27,11 @@ import {
   type DragData,
   type DropData,
 } from "@/lib/drag";
-import { addDays, timeRangeLabel, todayCaption, weekStartOf } from "@/lib/schedule";
+import { addDays, shiftView, timeRangeLabel, todayCaption, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
 import { useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 
-/** 타임블록이 한 번에 보여 주는 일수. 지금은 7일 뷰만 있다 (PRD 2장) */
-const TIMELINE_DAYS = 7;
 
 /**
  * Home (Figma: Home 126:82378)
@@ -49,21 +48,31 @@ export default function Home() {
   // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
   const { settings } = useSettings();
 
-  // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 주를 보여 준다 (PRD 5장)
+  // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 기간을 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
-  // 타임블록이 보여 주는 기간: 시작일 + TIMELINE_DAYS일. 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음 주)
-  // 미니 캘린더로 날짜를 고르면 타임블록도 그 날짜가 든 주로 따라간다. 투데이 헤더의 이전·다음·오늘은 투데이만 옮긴다
-  const [timelineStart, setTimelineStart] = useState(() => weekStartOf(TODAY));
+  // 타임블록 보기: 3일·5일·주·월 (2026-12-04). 처음은 설정 > 화면 > 기본 캘린더 뷰
+  const [view, setViewState] = useState<TimelineView>(settings.view);
+  useEffect(() => setViewState(settings.view), [settings.view]);
+  // 타임블록이 보여 주는 기간의 첫날 (일수는 보기가 정한다). 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음)
+  // 미니 캘린더로 날짜를 고르면 타임블록도 그 날짜가 든 기간으로 따라간다. 투데이 헤더의 이전·다음·오늘은 투데이만 옮긴다
+  const [timelineStart, setTimelineStart] = useState(() => viewStart(settings.view, TODAY));
   // 로그인해 오늘이 실제 날짜로 바뀌면(데모 → 사용자 데이터) 투데이·타임블록도 오늘로 옮긴다
   useEffect(() => {
     setDate(TODAY);
-    setTimelineStart(weekStartOf(TODAY));
+    setTimelineStart(viewStart(view, TODAY));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [TODAY]);
+  // 보기를 바꾸면 투데이 날짜가 든 기간으로 다시 맞춘다
+  useEffect(() => {
+    setTimelineStart(viewStart(view, selectedDate));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
   const setSelectedDate = (next: string | ((date: string) => string)) => {
     const date = typeof next === "function" ? next(selectedDate) : next;
     setDate(date);
-    setTimelineStart(weekStartOf(date));
+    setTimelineStart(viewStart(view, date));
   };
+  const timelineDays = viewDays(view, timelineStart);
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
@@ -98,7 +107,7 @@ export default function Home() {
     // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
     // 설정 > 일정 > 인박스 일정 남기기를 켜면, 인박스에서 투두리스트·타임블록으로 옮길 때도 인박스에 그대로 남긴다(복사)
     const copy =
-      ((from === "today" || from === "timeblock") && copyHeld) ||
+      ((from === "today" || from === "timeblock" || from === "month") && copyHeld) ||
       (from === "inbox" && drop.kind !== "inbox" && settings.keepInboxOnDrop);
     const next = applyDrop(tasks, id, drop, selectedDate, { copy, from });
     // 같은 날 다른 일정과 시간이 겹치면 놓지 않고 알린다
@@ -149,7 +158,7 @@ export default function Home() {
           selectedDate,
           onSelectDate: setSelectedDate,
           timelineStart,
-          timelineDays: TIMELINE_DAYS,
+          timelineDays,
           tasks,
           categories: CATEGORIES,
           statusFilter,
@@ -158,6 +167,8 @@ export default function Home() {
           onCategoryFilterChange: setCategoryFilter,
         }}
       />
+      {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
+      <TodayDateContext.Provider value={selectedDate}>
       <TodayPanel
         // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
         className="animate-panel-enter"
@@ -172,18 +183,22 @@ export default function Home() {
         onStatusClick={cycleStatus}
         onToggleStar={toggleStar}
       />
+      </TodayDateContext.Provider>
       <TimeTable
         className="animate-panel-enter"
         weekStart={timelineStart}
+        view={view}
+        onViewChange={setViewState}
+        onPickDate={setSelectedDate}
         today={TODAY}
         categories={CATEGORIES}
         tasks={scheduled}
         now={now}
         selectedDate={selectedDate}
         onSelectDate={setSelectedDate}
-        onToday={() => setTimelineStart(weekStartOf(TODAY))}
-        onPrevWeek={() => setTimelineStart((d) => addDays(d, -TIMELINE_DAYS))}
-        onNextWeek={() => setTimelineStart((d) => addDays(d, TIMELINE_DAYS))}
+        onToday={() => setTimelineStart(viewStart(view, TODAY))}
+        onPrevWeek={() => setTimelineStart((d) => shiftView(view, d, -1))}
+        onNextWeek={() => setTimelineStart((d) => shiftView(view, d, 1))}
         onResizeTask={(id, endTime) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, endTime } : t)))}
       />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
@@ -198,8 +213,8 @@ export default function Home() {
             className="cursor-grabbing"
           />
         )}
-        {/* 투데이 행: Task Item Today Pressed (Figma 16:28899) */}
-        {dragging?.from === "today" && (
+        {/* 투데이 행·월 뷰 일정: Task Item Today Pressed (Figma 16:28899) */}
+        {(dragging?.from === "today" || dragging?.from === "month") && (
           <TaskItem
             type="today"
             interaction="pressed"

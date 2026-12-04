@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
+import { ColorPicker } from "@/components/ui/ColorPicker";
+import { elementAnchor, Popover, type PopoverAnchor } from "@/components/ui/Popover";
 import { Avatar } from "@/components/ui/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
@@ -19,6 +21,7 @@ import { ListSection } from "@/components/ui/ListSection";
 import { Toast } from "@/components/ui/Toast";
 import { Divider } from "@/components/ui/Divider";
 import { useTaskStore } from "@/lib/task-store";
+import { CATEGORY_COLORS } from "@/lib/tasks";
 import { cn } from "@/lib/cn";
 import {
   canSaveDisplayName,
@@ -34,7 +37,7 @@ import type { SettingsSectionId } from "./sections";
 
 /**
  * 설정 항목별 페이지 내용. 1차: 화면 구성만 — 값은 그 페이지 안에서만 바뀌고 저장하지 않는다.
- * Figma에 아직 없는 Stepper(마감 임박 일수)와 Color Picker(카테고리 색)는 회색 자리 표시(Placeholder)로 둔다.
+ * Color Picker(카테고리 색)는 2026-12-04 디자인 시스템 컬러로 만들었다 (components/ui/ColorPicker).
  */
 export function SettingsSection({ id }: { id: SettingsSectionId }) {
   switch (id) {
@@ -356,6 +359,7 @@ function DisplaySettings() {
         value={view}
         onChange={setView}
         options={[
+          ["3day", "3일"],
           ["5day", "5일"],
           ["week", "주"],
           ["month", "월"],
@@ -387,7 +391,7 @@ function SegmentRow<T extends string>({
         interactive={false}
         trailingContent={
           <SegmentedControl
-            className={options.length === 3 ? "w-[var(--size-setting-segmented-3)]" : "w-[var(--size-setting-segmented-2)]"}
+            className={options.length >= 3 ? "w-[var(--size-setting-segmented-3)]" : "w-[var(--size-setting-segmented-2)]"}
             ariaLabel={label}
             value={value}
             onChange={onChange}
@@ -438,11 +442,19 @@ function SelectRow({
   );
 }
 
-/** 카테고리: 목록과 색, 추가, 더보기(이름 바꾸기·삭제) */
+/**
+ * 카테고리 (2026-12-04 동작 연결): 목록과 색, 추가, 더보기(이름 바꾸기·삭제). categories에 저장한다 (lib/task-store)
+ *   색: 색 견본 버튼 → Popover 안 Color Picker. 고르면 바로 바뀐다 (투두리스트·타임블록 색도 함께)
+ *   카테고리 추가: "새 카테고리"를 만들고 바로 이름 고치기 상태로
+ *   이름 바꾸기: 이름 자리가 TextField(32px)로. Enter·바깥 클릭 저장, Esc 취소. 비었거나 같은 이름이 있으면 Toast로 알리고 되돌린다
+ *   삭제: 확인 창(Alert Negative) → 그 카테고리 일정은 카테고리를 비워 '기본' 그룹으로
+ */
 function CategorySettings() {
-  const { categories: CATEGORIES } = useTaskStore();
+  const { categories: CATEGORIES, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [colorFor, setColorFor] = useState<{ id: string; anchor: PopoverAnchor } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const deleting = CATEGORIES.find((c) => c.id === deletingId);
 
@@ -456,10 +468,30 @@ function CategorySettings() {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [menuFor]);
 
+  const add = () => {
+    const names = new Set(CATEGORIES.map((c) => c.name));
+    let name = "새 카테고리";
+    for (let n = 2; names.has(name); n++) name = `새 카테고리 ${n}`;
+    // 아직 안 쓴 색부터
+    const used = new Set(CATEGORIES.map((c) => c.color));
+    const color = CATEGORY_COLORS.find((c) => !used.has(c)) ?? CATEGORY_COLORS[CATEGORIES.length % CATEGORY_COLORS.length];
+    const category = addCategory(name, color);
+    setRenamingId(category.id);
+  };
+  const rename = (id: string, value: string) => {
+    setRenamingId(null);
+    const name = value.trim();
+    const current = CATEGORIES.find((c) => c.id === id);
+    if (!current || name === current.name) return;
+    if (!name) return notify("카테고리 이름을 입력해 주세요.");
+    if (CATEGORIES.some((c) => c.id !== id && c.name === name)) return notify("같은 이름의 카테고리가 있어요.");
+    updateCategory(id, { name });
+  };
+
   return (
     <Rows
       action={
-        <TextButton variant="assistive" leadingIcon="plus">
+        <TextButton variant="assistive" leadingIcon="plus" onClick={add}>
           카테고리 추가
         </TextButton>
       }
@@ -467,11 +499,29 @@ function CategorySettings() {
       {CATEGORIES.map((category) => (
         <Row
           key={category.id}
-          label={category.name}
+          label={
+            renamingId === category.id ? (
+              <RenameField name={category.name} onDone={(value) => rename(category.id, value)} onCancel={() => setRenamingId(null)} />
+            ) : (
+              category.name
+            )
+          }
           leading={<ResourceCheckbox label={category.name} state="checked" color={`var(--${category.color})`} />}
         >
-          {/* Color Picker: Figma에 아직 없음 */}
-          <Placeholder>색 고르기</Placeholder>
+          {/* 색: 지금 색 견본. 누르면 Color Picker */}
+          <button
+            type="button"
+            aria-label={`${category.name} 색 바꾸기`}
+            aria-haspopup="dialog"
+            aria-expanded={colorFor?.id === category.id}
+            onClick={(e) => {
+              const anchor = elementAnchor(e.currentTarget);
+              setColorFor((v) => (v?.id === category.id ? null : { id: category.id, anchor }));
+            }}
+            className="interaction flex size-control-md items-center justify-center rounded-md"
+          >
+            <span aria-hidden className="size-icon-lg rounded-full" style={{ backgroundColor: `var(--${category.color})` }} />
+          </button>
           <div ref={menuFor === category.id ? menuRef : undefined} className="relative">
             <IconButton
               variant="secondary"
@@ -488,12 +538,13 @@ function CategorySettings() {
                 ariaLabel={`${category.name} 더보기`}
                 items={[
                   { value: "rename", label: "이름 바꾸기" },
-                  { value: "delete", label: "삭제" },
+                  { value: "delete", label: <span className="text-status-negative">삭제</span>, text: "삭제" },
                 ]}
                 onClose={() => setMenuFor(null)}
                 onSelect={(action) => {
                   setMenuFor(null);
                   if (action === "delete") setDeletingId(category.id);
+                  if (action === "rename") setRenamingId(category.id);
                 }}
                 className="absolute top-full right-0 z-30 !w-[var(--size-menu-min-w)]"
               />
@@ -501,6 +552,19 @@ function CategorySettings() {
           </div>
         </Row>
       ))}
+      {colorFor && (
+        <Popover anchor={colorFor.anchor} placement="below" onClose={() => setColorFor(null)} ariaLabel="카테고리 색">
+          <ColorPicker
+            className="p-sm"
+            ariaLabel="카테고리 색"
+            value={CATEGORIES.find((c) => c.id === colorFor.id)?.color}
+            onChange={(color) => {
+              updateCategory(colorFor.id, { color });
+              setColorFor(null);
+            }}
+          />
+        </Popover>
+      )}
       {deleting && (
         <Alert
           modal
@@ -511,11 +575,40 @@ function CategorySettings() {
           subAction="취소"
           mainAction="삭제"
           onSubAction={() => setDeletingId(null)}
-          onMainAction={() => setDeletingId(null)}
+          onMainAction={() => {
+            deleteCategory(deleting.id);
+            setDeletingId(null);
+          }}
           onClose={() => setDeletingId(null)}
         />
       )}
     </Rows>
+  );
+}
+
+/** 카테고리 이름 고치기: TextField(32px). Enter·바깥 클릭 저장(onDone), Esc 취소 */
+function RenameField({ name, onDone, onCancel }: { name: string; onDone: (value: string) => void; onCancel: () => void }) {
+  const [value, setValue] = useState(name);
+  const finished = useRef(false);
+  const finish = (save: boolean) => {
+    if (finished.current) return;
+    finished.current = true;
+    if (save) onDone(value);
+    else onCancel();
+  };
+  return (
+    <TextField
+      label="카테고리 이름"
+      autoFocus
+      value={value}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={() => finish(true)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing) finish(true);
+        if (e.key === "Escape") finish(false);
+      }}
+    />
   );
 }
 
@@ -615,7 +708,7 @@ function Row({
   leading,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   caption?: string;
   leading?: ReactNode;
   children?: ReactNode;
@@ -634,14 +727,3 @@ function Row({
   );
 }
 
-/** Figma에 아직 없는 컴포넌트 자리 (회색 상자) */
-function Placeholder({ children }: { children: ReactNode }) {
-  return (
-    <div
-      aria-label={`${children} (준비 중)`}
-      className="flex h-control-md items-center rounded-sm border border-dashed border-line-strong bg-fill-strong px-sm typo-caption-1-regular text-label-assistive"
-    >
-      {children}
-    </div>
-  );
-}

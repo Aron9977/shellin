@@ -402,4 +402,15 @@
   --delay-login-objects: 120ms;
   --delay-login-logo: 320ms;
   --delay-login-action: 480ms;
+
+  /* ── 일정 수정·보기 (2026-12-04, Figma에 아직 없음 → 코드 먼저 정한 크기) ── */
+  /* Task Detail: 판 너비 360, 오른쪽 입력칸(Select·날짜) 너비 200 */
+  --size-task-detail-w: 360px;
+  --size-task-detail-field: 200px;
+  /* Period Picker: 판 너비 (미니 캘린더가 GNB 컨트롤 탭 너비와 같게) */
+  --size-period-picker-w: 296px;
+  /* Time Table 보기 Select 너비 */
+  --size-view-select: 96px;
+  /* Month Grid: 날짜 칸 하나에 보여 줄 일정 줄 높이 (Caption 한 줄) */
+  --size-month-chip-h: 20px;
 }

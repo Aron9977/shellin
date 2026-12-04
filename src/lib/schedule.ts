@@ -136,3 +136,45 @@ export function gridRange() {
   for (let h = Math.max(1, start / 60 + 1); h < end / 60; h++) labels.push(h);
   return { start, rows: (end - start) / 60, labels };
 }
+
+/**
+ * 타임블록 보기 (PRD 5장 "타임블록 보기", 2026-12-04). 설정 > 화면 > 기본 캘린더 뷰와 같은 값
+ *   3day·5day: 투데이 날짜부터 3·5일 / week: 그 날짜가 든 주의 월요일부터 7일 / month: 그 달 (Month Grid)
+ */
+export type TimelineView = "3day" | "5day" | "week" | "month";
+export const TIMELINE_VIEWS: [TimelineView, string][] = [
+  ["3day", "3일"],
+  ["5day", "5일"],
+  ["week", "주"],
+  ["month", "월"],
+];
+
+/** 그 달의 날 수 ("2026-10" → 31) */
+export function daysInMonth(month: string): number {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+/** 보기가 보여 주는 일수 (월은 그 달의 날 수) */
+export function viewDays(view: TimelineView, start: string): number {
+  if (view === "month") return daysInMonth(monthOf(start));
+  return view === "3day" ? 3 : view === "5day" ? 5 : 7;
+}
+
+/** 그 날짜를 보여 줄 때 보기의 첫날 */
+export function viewStart(view: TimelineView, date: string): string {
+  if (view === "week") return weekStartOf(date);
+  if (view === "month") return `${monthOf(date)}-01`;
+  return date;
+}
+
+/** 이전·다음: 보기 길이만큼(월은 한 달) 옮긴 첫날 */
+export function shiftView(view: TimelineView, start: string, direction: 1 | -1): string {
+  if (view === "month") return `${addMonths(monthOf(start), direction)}-01`;
+  return addDays(start, direction * viewDays(view, start));
+}
+
+/** 첫날부터 n일 */
+export function rangeDates(start: string, days: number): string[] {
+  return Array.from({ length: days }, (_, i) => addDays(start, i));
+}

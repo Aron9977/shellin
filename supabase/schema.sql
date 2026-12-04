@@ -34,6 +34,9 @@ create table if not exists public.tasks (
   created_at timestamptz not null default now()
 );
 
+-- 메모 (2026-12-04 추가). 이미 만든 테이블에도 열만 더한다
+alter table public.tasks add column if not exists memo text;
+
 create index if not exists tasks_user_id_idx on public.tasks (user_id);
 create index if not exists categories_user_id_idx on public.categories (user_id);
 

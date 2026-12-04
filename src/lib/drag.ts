@@ -14,7 +14,8 @@ import { sortTodayTasks } from "./tasks";
  *   타임블록 Day Columns:  { kind: "timeblock", slot } — slot은 포인터 아래 15분 칸 (없으면 놓을 수 없음)
  */
 /** from: 어디서 끌어 왔는지 (인박스 행, 투데이 행, 시간표 위 블록) */
-export type DragData = { task: Task; from: "inbox" | "today" | "timeblock" };
+/** month: 월 뷰(Month Grid)의 일정 (2026-12-04) */
+export type DragData = { task: Task; from: "inbox" | "today" | "timeblock" | "month" };
 
 /**
  * 드래그 id: 영역마다 따로 붙인다. 시간이 있는 투데이 일정은 투데이와 시간표 두 곳에 함께 보이므로,
@@ -34,11 +35,14 @@ export type TimeSlot = { date: string; start: string };
 export type DropData =
   | { kind: "inbox"; beforeId: string | null }
   | { kind: "today"; categoryId: string; beforeId: string | null }
-  | { kind: "timeblock"; slot: TimeSlot | null };
+  | { kind: "timeblock"; slot: TimeSlot | null }
+  /** 월 뷰(Month Grid)의 날짜 칸: 날짜만 바꾸고 시간은 그대로 (2026-12-04) */
+  | { kind: "day"; date: string };
 
 export const INBOX_DROP_ID = "inbox-list";
 export const TODAY_DROP_PREFIX = "today-group:";
 export const TIMEBLOCK_DROP_ID = "time-table";
+export const DAY_DROP_PREFIX = "month-day:";
 
 /**
  * 놓은 자리에 맞게 바꾼 일정 목록. 놓을 수 없는 자리면 그대로 돌려준다.
@@ -84,6 +88,12 @@ export function applyDrop(
     const at = drop.beforeId ? group.findIndex((t) => t.id === drop.beforeId) : -1;
     group.splice(at < 0 ? group.length : at, 0, moved);
     return [...others.filter((t) => !group.includes(t)), ...group];
+  }
+
+  if (drop.kind === "day") {
+    // 월 뷰 날짜 칸: date만 그 날짜로. 시간·카테고리는 그대로
+    const moved: Task = { ...task, date: drop.date };
+    return [...others, moved];
   }
 
   if (!drop.slot) return tasks;

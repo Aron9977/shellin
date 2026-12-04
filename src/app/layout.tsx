@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans } from "next/font/google";
 import "./globals.css";
 import { SettingsProvider } from "@/lib/settings-store";
+import { TaskActionsProvider } from "@/lib/task-actions";
 import { TasksProvider } from "@/lib/task-store";
 
 // Caption 텍스트 스타일(Figma: Noto Sans)용. Pretendard는 globals.css에서 불러온다.
@@ -26,7 +27,10 @@ export default function RootLayout({
       <body>
         {/* 설정·계정(Supabase user_metadata)과 일정 데이터: 홈·설정 화면이 함께 쓴다 (페이지를 옮겨도 남는다) */}
         <SettingsProvider>
-          <TasksProvider>{children}</TasksProvider>
+          <TasksProvider>
+            {/* 일정 우클릭 메뉴·상세 팝업·삭제 확인 (홈·설정 공용) */}
+            <TaskActionsProvider>{children}</TaskActionsProvider>
+          </TasksProvider>
         </SettingsProvider>
       </body>
     </html>

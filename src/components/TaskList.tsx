@@ -1,15 +1,18 @@
 "use client";
 
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
 import { dragId, TODAY_DROP_PREFIX, useCopyHeld, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { useFlip } from "@/lib/flip";
+import { useInlineTitleEdit, useTaskActions, useTaskPointer } from "@/lib/task-actions";
 import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
+import { elementAnchor } from "./ui/Popover";
 import { TextButton } from "./ui/TextButton";
+import { TextField } from "./ui/TextField";
 
 /**
  * Task List (Figma: Task List, Today Panel 안)
@@ -22,11 +25,20 @@ import { TextButton } from "./ui/TextButton";
  * 드래그 (PRD 5장): 인박스 일정이나 투데이 일정을 끌면 커서가 있는 행 사이에 놓을 자리(Today Row Empty, 회색 칸)가 펼쳐지며 생기고,
  *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
  *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
+ * 수정·상세 (2026-12-04, lib/task-actions): 행 클릭 → Task Detail, 우클릭 → Task Menu,
+ *   더블클릭 → 제목이 그 자리에서 TextField(32px)로 바뀐다(Enter 저장, Esc 취소).
+ *   카테고리 이름 옆 + → Task Detail 만들기(날짜 = 이 목록의 날짜, 카테고리 = 그 그룹). onAddClick을 주면 그것을 쓴다
  */
 /** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
 const SETTLE_DELAY = 400;
 
 type Slot = { categoryId: string; index: number };
+
+/**
+ * 투데이가 보고 있는 날짜. Today Panel(보호된 컴포넌트)이 Task List에 날짜를 넘기지 않아 Home이 이 값으로 알려 준다.
+ * 카테고리 그룹 + 로 만드는 일정의 날짜
+ */
+export const TodayDateContext = createContext<string | undefined>(undefined);
 
 /** 기본 그룹의 id. 카테고리 없는 일정이 여기 모인다 (2026-12-02 결정, PRD 5장) */
 const UNCATEGORIZED = "";
@@ -34,6 +46,8 @@ const UNCATEGORIZED = "";
 type TaskListProps = {
   categories: Category[];
   tasks: Task[];
+  /** 이 목록의 날짜 (+ 로 만드는 일정의 날짜). 없으면 목록 일정의 날짜 */
+  date?: string;
   /** 카테고리 이름 옆 +: 그 카테고리에 일정 추가 (PRD 5장) */
   onAddClick?: (categoryId: string) => void;
   /** 체크박스를 눌렀을 때 (다음 상태는 부모가 정한다: 미완료 → 진행중 → 완료 → 미완료) */
@@ -42,8 +56,18 @@ type TaskListProps = {
   onToggleStar?: (id: string) => void;
 };
 
-export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
+export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const actions = useTaskActions();
+  // 더블클릭으로 제목을 고치는 중인 일정
+  const [editingId, setEditingId] = useState<string | null>(null);
+  // 날짜: prop → Home이 알려 준 투데이 날짜 → 목록 일정의 날짜 → 오늘(로컬)
+  const contextDate = useContext(TodayDateContext);
+  const listDate = date ?? contextDate ?? tasks.find((t) => t.date)?.date ?? new Date().toLocaleDateString("sv-SE");
+  const addTo = (categoryId: string, header: HTMLElement) => {
+    if (onAddClick) return onAddClick(categoryId);
+    actions?.openCreate({ date: listDate, categoryId: categoryId || undefined }, elementAnchor(header));
+  };
   const rowRefs = useRef(new Map<string, HTMLElement>());
   // 순서가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (FLIP)
   const lastTops = useFlip(rootRef, rowRefs);
@@ -171,19 +195,28 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
             // 놓을 자리는 회색 칸이 따로 보여 준다. GNB나 다른 날짜로 옮기면 놓는 순간 데이터가 바뀌어 사라진다
             className="relative"
           >
-            <DraggableTodayRow task={task}>
-              <TaskItem
-                type="today"
-                interaction={task.id === movingId ? "focused" : "default"}
-                status={task.status}
-                title={task.title}
-                caption={todayCaption(task)}
-                favorite={task.isStarred}
-                color={category.color && `var(--${category.color})`}
-                onStatusClick={() => onStatusClick?.(task.id)}
-                onFavoriteToggle={() => onToggleStar?.(task.id)}
-              />
-            </DraggableTodayRow>
+            {editingId === task.id ? (
+              // 더블클릭: 행 자리에 TextField(32px). 행과 같은 높이
+              <TodayRow>
+                <InlineTitleField task={task} onDone={() => setEditingId(null)} />
+              </TodayRow>
+            ) : (
+              <TaskRowPointer taskId={task.id} onDoubleClick={() => setEditingId(task.id)}>
+                <DraggableTodayRow task={task}>
+                  <TaskItem
+                    type="today"
+                    interaction={task.id === movingId ? "focused" : "default"}
+                    status={task.status}
+                    title={task.title}
+                    caption={todayCaption(task)}
+                    favorite={task.isStarred}
+                    color={category.color && `var(--${category.color})`}
+                    onStatusClick={() => onStatusClick?.(task.id)}
+                    onFavoriteToggle={() => onToggleStar?.(task.id)}
+                  />
+                </DraggableTodayRow>
+              </TaskRowPointer>
+            )}
           </div>
         );
         const rows: ReactNode[] = items.map(row);
@@ -217,7 +250,7 @@ export function TaskList({ categories, tasks, onAddClick, onStatusClick, onToggl
             >
               <TextButton
                 trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]"
-                onClick={() => onAddClick?.(category.id)}
+                onClick={(e) => addTo(category.id, e.currentTarget)}
                 aria-label={`${category.name}에 일정 추가`}
               >
                 {category.name}
@@ -279,4 +312,16 @@ function DraggableTodayRow({ task, children }: { task: Task; children: ReactNode
       <TodayRow>{children}</TodayRow>
     </div>
   );
+}
+
+/** 행 하나의 클릭(Task Detail)·더블클릭(제목 고치기)·우클릭(Task Menu). 드래그 손잡이 바깥에서 받는다 */
+function TaskRowPointer({ taskId, onDoubleClick, children }: { taskId: string; onDoubleClick: () => void; children: ReactNode }) {
+  const handlers = useTaskPointer(taskId, { onDoubleClick });
+  return <div {...handlers}>{children}</div>;
+}
+
+/** 더블클릭한 행의 제목 입력칸 (TextField 32px). Enter·바깥 클릭 저장, Esc 취소 */
+function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) {
+  const field = useInlineTitleEdit(task, onDone);
+  return <TextField {...field} />;
 }

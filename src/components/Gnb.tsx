@@ -11,6 +11,7 @@ import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import { useSettings } from "@/lib/settings-store";
+import { useInlineTitleEdit, useTaskPointer } from "@/lib/task-actions";
 import type { Category } from "@/data/sample";
 import {
   parseTaskInput,
@@ -191,6 +192,8 @@ export function Gnb({
   );
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
   const rows = useFilterRows(inbox, visibleInbox);
+  // 더블클릭으로 제목을 고치는 중인 인박스 일정 (2026-12-04)
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   // Task Input의 별: 켜고 적으면 새 일정에 중요 표시. 추가하면 다시 꺼진다
   const [draftStarred, setDraftStarred] = useState(false);
@@ -572,15 +575,25 @@ export function Gnb({
                 >
                   {/* 들어오고 빠질 때 행 높이가 펼쳐지고 접히도록, 그동안만 안을 자른다 */}
                   <div className={state === "stay" ? undefined : "min-h-0 overflow-clip"}>
-                  <DraggableInboxRow task={task} focused={focusedIds.includes(task.id)} disabled={state === "leave"}>
-                    <TaskItem
-                      type="inbox"
-                      title={highlight(task.title, matches(task.title), searching)}
-                      caption={task.description && highlight(task.description, matches(task.description), searching)}
-                      favorite={task.isStarred}
-                      onFavoriteToggle={() => onToggleStar?.(task.id)}
-                    />
-                  </DraggableInboxRow>
+                  {editingId === task.id ? (
+                    // 더블클릭: 행 자리에 TextField(32px). Enter·바깥 클릭 저장, Esc 취소
+                    <InboxRow>
+                      <InlineTitleField task={task} onDone={() => setEditingId(null)} />
+                    </InboxRow>
+                  ) : (
+                    // 클릭 → Task Detail(GNB 오른쪽), 우클릭 → Task Menu (lib/task-actions)
+                    <InboxRowPointer taskId={task.id} onDoubleClick={() => setEditingId(task.id)}>
+                      <DraggableInboxRow task={task} focused={focusedIds.includes(task.id)} disabled={state === "leave"}>
+                        <TaskItem
+                          type="inbox"
+                          title={highlight(task.title, matches(task.title), searching)}
+                          caption={task.description && highlight(task.description, matches(task.description), searching)}
+                          favorite={task.isStarred}
+                          onFavoriteToggle={() => onToggleStar?.(task.id)}
+                        />
+                      </DraggableInboxRow>
+                    </InboxRowPointer>
+                  )}
                   </div>
                 </li>
                 ));
@@ -679,6 +692,18 @@ function DraggableInboxRow({
       <InboxRow variant={focused ? "focused" : "default"}>{children}</InboxRow>
     </div>
   );
+}
+
+/** 인박스 행의 클릭·더블클릭·우클릭 (드래그 손잡이 바깥에서 받는다) */
+function InboxRowPointer({ taskId, onDoubleClick, children }: { taskId: string; onDoubleClick: () => void; children: ReactNode }) {
+  const handlers = useTaskPointer(taskId, { onDoubleClick });
+  return <div {...handlers}>{children}</div>;
+}
+
+/** 더블클릭한 인박스 행의 제목 입력칸 */
+function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) {
+  const field = useInlineTitleEdit(task, onDone);
+  return <TextField {...field} />;
 }
 
 function useFilterRows(inbox: Task[], visible: Task[]) {

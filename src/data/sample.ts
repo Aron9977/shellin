@@ -26,6 +26,8 @@ export type Task = {
   endTime?: string;
   /** 마감기한 "2026-10-24" (PRD: due_date). D-day와 "마감기한 임박" 개수에 쓴다 */
   dueDate?: string;
+  /** 메모 (PRD: memo, 2026-12-04). Task Detail에서만 보이는 긴 글 */
+  memo?: string;
 };
 
 export const CATEGORIES: Category[] = [

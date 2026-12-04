@@ -11,20 +11,29 @@ import {
   formatHour,
   fromMinutes,
   gridRange,
+  monthOf,
   newBlockMinutes,
+  rangeDates,
   SLOT_MINUTES,
   timeRangeLabel,
+  TIMELINE_VIEWS,
   toMinutes,
-  weekDates,
+  viewDays,
   yearPrefix,
+  type TimelineView,
 } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
+import { useTaskPointer } from "@/lib/task-actions";
 import { DayLabel } from "./DayLabel";
+import { MonthGrid } from "./MonthGrid";
+import { PeriodPicker } from "./PeriodPicker";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
 import { Divider } from "./ui/Divider";
 import { IconButton } from "./ui/IconButton";
+import { elementAnchor, type PopoverAnchor } from "./ui/Popover";
 import { ScrollBar } from "./ui/ScrollBar";
+import { Select } from "./ui/Select";
 import { SolidButton } from "./ui/SolidButton";
 
 /**
@@ -41,6 +50,10 @@ import { SolidButton } from "./ui/SolidButton";
  *   패널 그림자 Shadow/Xlarge + 안쪽 흰 테두리(헤더 위에 그려 네 변 모두), 모서리 테두리 빛 3곳,
  *   헤더 안 은은한 빛, 헤더 아래 Shadow, 아래 66px 페이드
  *   스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다. 헤더 아래 그림자·헤더 빛도 스크롤하는 동안만
+ * variant 속성 (2026-12-04, PRD 6장): View = 3 Days | 5 Days | Week | Month → view
+ *   3·5·7일: 열 수만 바뀐다 (weekStart부터 n일). Month: Day Header·종일·Grid 대신 Month Grid
+ *   헤더 오른쪽: 보기 Select(Small, 너비 --size-view-select) + 캘린더 버튼(누르면 Period Picker)
+ *   블록: 클릭·더블클릭 Task Detail, 우클릭 Task Menu (lib/task-actions)
  */
 /** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이와 같다 */
 const SCROLLBAR_HIDE_DELAY = 800;
@@ -74,8 +87,13 @@ function useNow(fixed?: string) {
 }
 
 type TimeTableProps = {
-  /** 주의 첫날(월요일) "2026-10-19" */
+  /** 보이는 기간의 첫날 "2026-10-19" (주 보기는 월요일, 월 보기는 그 달 아무 날) */
   weekStart: string;
+  /** 보기 (기본 주) */
+  view?: TimelineView;
+  onViewChange?: (view: TimelineView) => void;
+  /** Period Picker에서 날짜를 골랐을 때 (투데이 날짜와 기간을 그 날짜로) */
+  onPickDate?: (date: string) => void;
   today: string;
   categories: Category[];
   /** 이 주의 일정 */
@@ -96,6 +114,9 @@ type TimeTableProps = {
 
 export function TimeTable({
   weekStart,
+  view = "week",
+  onViewChange,
+  onPickDate,
   today,
   categories,
   tasks,
@@ -108,8 +129,16 @@ export function TimeTable({
   onSelectDate,
   className,
 }: TimeTableProps) {
-  const dates = weekDates(weekStart);
-  const todayIndex = dates.indexOf(today);
+  const month = view === "month";
+  // 3·5·7일: 열 수. 월 보기는 Grid를 그리지 않는다
+  const dates = rangeDates(weekStart, month ? 7 : viewDays(view, weekStart));
+  const cols = dates.length;
+  const colWidth = `calc(100% / ${cols})`;
+  const colLeft = (i: number) => `calc(100% / ${cols} * ${i})`;
+  const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
+  const todayIndex = month ? (monthOf(today) === monthOf(weekStart) ? 0 : -1) : dates.indexOf(today);
+  // 캘린더 버튼 → Period Picker
+  const [picker, setPicker] = useState<PopoverAnchor | null>(null);
   const now = useNow(fixedNow);
   const nowMinutes = gridMinutes(now);
   const colorOf = (id?: string) => {
@@ -164,7 +193,8 @@ export function TimeTable({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [measure]);
+    // 월 보기에서 돌아오면 Grid를 새로 그리므로 다시 맞춘다
+  }, [measure, month]);
 
   // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 놓일 자리(15분 단위)가 블록 크기의 테두리로 보인다.
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
@@ -189,7 +219,7 @@ export function TimeTable({
     const rect = el.getBoundingClientRect();
     const x = pointer.current.x - rect.left;
     const y = pointer.current.y - rect.top;
-    const col = Math.min(dates.length - 1, Math.max(0, Math.floor((x / rect.width) * dates.length)));
+    const col = Math.min(cols - 1, Math.max(0, Math.floor((x / rect.width) * cols)));
     const task = (event.active.data.current as DragData | undefined)?.task;
     const length = task ? blockLength(task) : newBlockMinutes();
     const cursor = gridRange().start + (y / rect.height) * gridRange().rows * 60;
@@ -231,17 +261,20 @@ export function TimeTable({
       className={cn("relative isolate flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge", className)}
     >
       {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}
-      <header className="relative z-20 isolate flex flex-col overflow-clip bg-background-normal">
-        {/* Header > Gradient: 은은한 빛 (글자 뒤). 가로 가운데, 너비는 패널을 따라 늘어난다.
-            스크롤하는 동안만 그림자와 함께 16%까지 진해지고, 멈추면 다시 사라진다 */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
-          style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scrollFx})` }}
-        />
-        {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
-        <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
-        <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
+      <header className="relative z-20 isolate flex flex-col bg-background-normal">
+        {/* 헤더 빛들은 이 층 안에서만 잘린다. 헤더 자체는 자르지 않아 보기 Select의 목록이 헤더 아래로 펼쳐진다 (2026-12-04) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-clip">
+          {/* Header > Gradient: 은은한 빛 (글자 뒤). 가로 가운데, 너비는 패널을 따라 늘어난다.
+              스크롤하는 동안만 그림자와 함께 16%까지 진해지고, 멈추면 다시 사라진다 */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
+            style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scrollFx})` }}
+          />
+          {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
+          <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
+          <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
+        </div>
         <div className="flex items-center justify-between pt-sm pr-sm pb-2xs pl-md">
           <div className="flex items-center gap-xs">
             <h2 className="typo-headline-medium text-label-strong">
@@ -249,8 +282,8 @@ export function TimeTable({
               {dateParts(weekStart).month}월
             </h2>
             <div className="flex items-center gap-2xs">
-              <IconButton variant="secondary" label="이전 주" icon="arrows-left" onClick={onPrevWeek} />
-              <IconButton variant="secondary" label="다음 주" icon="arrows-right" onClick={onNextWeek} />
+              <IconButton variant="secondary" label={month ? "이전 달" : "이전"} icon="arrows-left" onClick={onPrevWeek} />
+              <IconButton variant="secondary" label={month ? "다음 달" : "다음"} icon="arrows-right" onClick={onNextWeek} />
               {/* 보고 있는 주에 오늘이 있으면 누를 필요가 없어 Disable (투데이 패널의 "오늘"과 같다) */}
               <SolidButton disable={todayIndex >= 0} onClick={onToday}>
                 오늘
@@ -258,15 +291,49 @@ export function TimeTable({
             </div>
           </div>
           <div className="flex items-center gap-2xs">
-            <SolidButton trailingIcon="mini-arrow-down">주</SolidButton>
-            <IconButton variant="secondary" label="날짜 선택" icon="calendar" />
+            {/* 보기: Select(Small) + Menu (2026-12-04, 디자인 시스템 컴포넌트로) */}
+            <div className="w-[var(--size-view-select)]">
+              <Select
+                size="small"
+                ariaLabel="보기"
+                options={TIMELINE_VIEWS.map(([value, label]) => ({ value, label }))}
+                value={view}
+                onChange={(v) => onViewChange?.(v as TimelineView)}
+              />
+            </div>
+            <IconButton
+              variant="secondary"
+              label="기간 선택"
+              icon="calendar"
+              aria-haspopup="dialog"
+              aria-expanded={picker !== null}
+              onClick={(e) => {
+                const anchor = elementAnchor(e.currentTarget);
+                setPicker((open) => (open ? null : anchor));
+              }}
+            />
+            {picker && (
+              <PeriodPicker
+                anchor={picker}
+                selected={selectedDate ?? today}
+                today={today}
+                view={view}
+                rangeStart={month ? `${monthOf(weekStart)}-01` : weekStart}
+                rangeDays={viewDays(view, month ? `${monthOf(weekStart)}-01` : weekStart)}
+                onSelect={(date) => onPickDate?.(date)}
+                onViewChange={onViewChange}
+                onClose={() => setPicker(null)}
+              />
+            )}
           </div>
         </div>
 
+        {/* Day Header · 종일: 월 보기에서는 Month Grid가 요일을 그린다 */}
+        {!month && (<>
         {/* Day Header */}
         <div className="flex">
           <div className="w-time-axis shrink-0" />
-          <div className="grid flex-1 grid-cols-7">
+          <div className="grid flex-1" style={gridCols}>
             {dates.map((date, i) => {
               const p = dateParts(date);
               return (
@@ -294,13 +361,14 @@ export function TimeTable({
           <div className="flex w-time-axis shrink-0 items-center justify-end pr-xs">
             <span className="typo-caption-2-regular text-label-alternative">종일</span>
           </div>
-          <div className="grid flex-1 grid-cols-7">
+          <div className="grid flex-1" style={gridCols}>
             {dates.map((date) => (
               // Figma All day의 Time Cell은 테두리가 없다 (줄 아래 0.5px 선만)
               <TimeCell key={date} size="all-day" edges="none" />
             ))}
           </div>
         </div>
+        </>)}
       </header>
 
       {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래. 스크롤하는 동안만 (맨 위면 0) */}
@@ -315,7 +383,22 @@ export function TimeTable({
         }}
       />
 
+      {/* 월 보기: Month Grid (2026-12-04) */}
+      {month && (
+        <div className="relative min-h-0 flex-1 px-sm pb-sm">
+          <MonthGrid
+            month={weekStart}
+            today={today}
+            selectedDate={selectedDate}
+            tasks={tasks}
+            categories={categories}
+            onSelectDate={onSelectDate}
+          />
+        </div>
+      )}
+
       {/* Grid */}
+      {!month && (
       <div className="relative min-h-0 flex-1">
         <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
           <div className="relative flex" style={{ height: hours(gridRange().rows * 60) }}>
@@ -340,7 +423,8 @@ export function TimeTable({
                 columnsRef.current = el;
                 setDropRef(el);
               }}
-              className="relative grid flex-1 grid-cols-7 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border"
+              className="relative grid flex-1 border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border"
+              style={gridCols}
             >
               {dates.map((date) => (
                 <div key={date} className="flex flex-col">
@@ -356,7 +440,7 @@ export function TimeTable({
                 <div
                   aria-hidden
                   className="pointer-events-none absolute inset-y-0 flex flex-col"
-                  style={{ left: `calc(100% / 7 * ${resizingCol})`, width: "calc(100% / 7)" }}
+                  style={{ left: colLeft(resizingCol), width: colWidth }}
                 >
                   {Array.from({ length: gridRange().rows * 4 }, (_, q) => (
                     <div
@@ -382,6 +466,7 @@ export function TimeTable({
                     task={task}
                     color={colorOf(task.categoryId)}
                     col={col}
+                    cols={cols}
                     start={start}
                     length={length}
                     onResize={(end) => onResizeTask?.(task.id, end)}
@@ -401,8 +486,8 @@ export function TimeTable({
                   aria-hidden
                   className="pointer-events-none absolute flex flex-col border-[length:var(--size-timecell-border)] border-solid border-line-strong"
                   style={{
-                    left: `calc(100% / 7 * ${previewCol})`,
-                    width: "calc(100% / 7)",
+                    left: colLeft(previewCol),
+                    width: colWidth,
                     top: hours(gridMinutes(preview.start) - gridRange().start),
                     height: hours(blockLength(preview.task)),
                   }}
@@ -426,7 +511,7 @@ export function TimeTable({
                 {todayIndex >= 0 && (
                   <span
                     className="absolute h-[var(--size-now-today-line)] bg-primary-normal"
-                    style={{ left: `calc(100% / 7 * ${todayIndex})`, width: "calc(100% / 7)" }}
+                    style={{ left: colLeft(todayIndex), width: colWidth }}
                   >
                     <span className="absolute top-1/2 left-0 size-[var(--size-now-dot)] -translate-1/2 rounded-full bg-primary-normal" />
                   </span>
@@ -464,6 +549,7 @@ export function TimeTable({
           />
         )}
       </div>
+      )}
 
       {/* 왼쪽 아래 모서리 테두리 빛 */}
       <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 z-20 h-[var(--size-timetable-corner-bl-h)] w-[var(--size-timetable-corner-bl-w)] bg-[url(/assets/timetable-corner-bottom-left.svg)] bg-no-repeat" />
@@ -484,6 +570,7 @@ function DraggableBlock({
   task,
   color,
   col,
+  cols,
   start,
   length,
   onResize,
@@ -492,8 +579,9 @@ function DraggableBlock({
 }: {
   task: Task;
   color?: string;
-  /** 열(0~6), 시작(Grid 기준 분), 길이(분) */
+  /** 열(0~cols-1), 열 수, 시작(Grid 기준 분), 길이(분) */
   col: number;
+  cols: number;
   start: number;
   length: number;
   onResize: (endTime: string) => void;
@@ -509,6 +597,8 @@ function DraggableBlock({
   const [resizing, setResizing] = useState<number | null>(null);
   const [edgeHover, setEdgeHover] = useState(false);
   const shown = resizing ?? length;
+  // 클릭·더블클릭 → Task Detail, 우클릭 → Task Menu (lib/task-actions)
+  const pointer = useTaskPointer(task.id);
   const end = fromMinutes(start + shown);
 
   const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -554,6 +644,13 @@ function DraggableBlock({
       }}
       {...attributes}
       {...listeners}
+      onPointerDown={(e) => {
+        pointer.onPointerDown(e);
+        listeners?.onPointerDown?.(e);
+      }}
+      onClick={pointer.onClick}
+      onDoubleClick={pointer.onDoubleClick}
+      onContextMenu={pointer.onContextMenu}
       // 옮기는 동안 원래 블록은 숨기지 않고 제자리에 Focused + 투명도 52%로 남긴다 (2026-12-03 요청). 다른 곳에 놓으면 그때 데이터가 바뀌어 옮겨진다
       className={cn(
         "absolute cursor-grab touch-none outline-none",
@@ -561,8 +658,8 @@ function DraggableBlock({
         isDragging && "opacity-[var(--opacity-52)]",
       )}
       style={{
-        left: `calc(100% / 7 * ${col})`,
-        width: "calc(100% / 7)",
+        left: `calc(100% / ${cols} * ${col})`,
+        width: `calc(100% / ${cols})`,
         top: hours(start - gridRange().start),
         height: hours(shown),
       }}
