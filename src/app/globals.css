@@ -34,12 +34,30 @@
   --animate-panel-enter: panel-enter var(--duration-inbox-filter) var(--ease-inbox-filter) both;
   /* 로그인 화면 등장 (2026-12-04): 배경 → 3D 그림(살짝 회전하며) → 로고 → 버튼 */
   --animate-login-bg: login-fade var(--duration-login-enter) var(--ease-login-enter) both;
+  /* 위쪽 양옆 빛: 위 바깥 모서리에서 아래로 쏘듯 길게 뻗으며 켜지고, 잠깐 더 밝았다가 가라앉는다 */
+  --animate-login-light: login-light var(--duration-login-light) var(--ease-login-enter) both;
   --animate-login-objects: login-objects var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-objects) both;
   --animate-login-logo: login-rise var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-logo) both;
   --animate-login-action: login-rise var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-action) both;
   @keyframes login-fade {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes login-light {
+    0% {
+      opacity: 0;
+      scale: 1 0.35;
+      filter: brightness(1);
+    }
+    45% {
+      opacity: 1;
+      filter: brightness(1.6);
+    }
+    100% {
+      opacity: 1;
+      scale: 1 1;
+      filter: brightness(1);
     }
   }
   @keyframes login-objects {

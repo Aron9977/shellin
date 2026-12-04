@@ -23,17 +23,14 @@ export default function LoginPage() {
     <main className="relative h-dvh min-h-[var(--layout-home-height)] w-full min-w-[var(--layout-home-width)] overflow-hidden bg-background-normal motion-reduce:[&_*]:!animate-none">
       <div className="absolute top-1/2 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] -translate-x-1/2 -translate-y-1/2">
         {/* 위쪽 양옆 빛 (배경과 함께 먼저 나타난다) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 animate-login-bg">
-          <img
-            src="/assets/login/light-left.svg"
-            alt=""
-            className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] max-w-none"
-          />
-          <img
-            src="/assets/login/light-right.svg"
-            alt=""
-            className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] max-w-none -scale-x-100"
-          />
+        {/* 빛은 위 바깥 모서리에서 아래로 쏘듯 뻗으며 켜진다 (늘어나는 기준점: 왼쪽 빛은 왼쪽 위, 오른쪽 빛은 오른쪽 위) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
+            <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
+          </div>
+          <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
+            <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
+          </div>
         </div>
 
         {/* 3D 그림: 살짝 회전하며 커지면서 나타난다 */}
@@ -72,7 +69,7 @@ export default function LoginPage() {
             <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />
             <span className="typo-body-2-bold text-label-neutral">Google로 계속하기</span>
           </button>
-          <p className="w-full text-center typo-caption-1-tabular-regular text-label-alternative">
+          <p className="w-full text-center typo-caption-1-tabular-regular leading-[var(--leading-login-legal)] text-label-alternative">
             로그인하면 <span className="text-label-neutral">이용약관</span>에 동의하고
             <br />
             <Link href="/privacy" className="text-label-neutral hover:underline">

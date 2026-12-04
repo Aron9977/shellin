@@ -391,9 +391,12 @@
   --login-action-x: 652px;
   --login-action-y: 712px;
   --login-action-w: 290px;
+  /* 버튼 아래 안내 문구 행간 170% (2026-12-04 요청. Caption 1/Tabular - Regular는 150%) */
+  --leading-login-legal: 1.7;
   /* 등장 모션: 빠르지만 부드럽게. 배경 → 3D 그림(살짝 회전) → 로고 → 버튼 순서 */
   --duration-login-enter: 700ms;
   --ease-login-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-login-light: 900ms;
   --delay-login-objects: 120ms;
   --delay-login-logo: 320ms;
   --delay-login-action: 480ms;
