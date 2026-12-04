@@ -26,7 +26,8 @@ import { TextField } from "./ui/TextField";
  *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
  *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
- *     마감·메모: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 마감 Date Picker / 메모 TextField Variant=Wrap이 열린다
+ *     마감: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
+ *   메모: TextField Variant=Wrap, 늘 열려 있다
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)
  * 키보드: 제목에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
  * 값 규칙 (PRD 4장): 날짜가 없으면 시간도 없다. 시작만 고르면 종료는 시작 + 기본 일정 길이. 제목은 필수.
@@ -80,9 +81,8 @@ export function TaskDetail({
 }: TaskDetailProps) {
   const [values, setValues] = useState<TaskDetailValues>(task);
   const [titleError, setTitleError] = useState(false);
-  // 마감·메모는 값이 있거나 + 를 눌렀을 때만 입력칸을 보인다
+  // 마감은 값이 있거나 + 를 눌렀을 때만 입력칸을 보인다. X로 지우고 다시 + 로
   const [showDue, setShowDue] = useState(Boolean(task.dueDate));
-  const [showMemo, setShowMemo] = useState(Boolean(task.memo));
   const set = (patch: Partial<TaskDetailValues>) => setValues((v) => ({ ...v, ...patch }));
   const times = timeOptions();
   const categoryOptions: MenuItem[] = [
@@ -221,26 +221,31 @@ export function TaskDetail({
           </Row>
           <Row label="마감">
             {showDue ? (
-              <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
+              <div className="flex w-full items-center gap-xs">
+                <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
+                <IconButton
+                  variant="assistive"
+                  icon="x"
+                  label="마감 지우기"
+                  onClick={() => {
+                    set({ dueDate: undefined });
+                    setShowDue(false);
+                  }}
+                />
+              </div>
             ) : (
               <IconButton variant="assistive" icon="plus" label="마감 추가" onClick={() => setShowDue(true)} />
             )}
           </Row>
-          <Row label="메모">
-            {!showMemo && <IconButton variant="assistive" icon="plus" label="메모 추가" onClick={() => setShowMemo(true)} />}
-          </Row>
-          {showMemo && (
-            <TextField
-              variant="wrap"
-              size="40px"
-              label="메모"
-              placeholder="메모"
-              rows={4}
-              autoFocus={!task.memo}
-              value={values.memo ?? ""}
-              onChange={(e) => set({ memo: e.target.value })}
-            />
-          )}
+          <TextField
+            variant="wrap"
+            size="40px"
+            label="메모"
+            placeholder="메모"
+            rows={4}
+            value={values.memo ?? ""}
+            onChange={(e) => set({ memo: e.target.value })}
+          />
         </div>
 
         {/* 판(Popover)은 열린 Select 목록이 잘리지 않게 자르지 않는다. 아래 모서리는 Action Area가 따라 둥글린다 */}
