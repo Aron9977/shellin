@@ -45,18 +45,42 @@ export function createInboxTask(draft: TaskDraft): Task {
  *   마감기한 임박 일정: 완료하지 않았고 마감이 오늘~(마감 임박 기준)일 뒤인 일정
  *   미시작 일정: 날짜를 정했고(투데이·타임블록) 아직 시작하지 않은 일정
  */
-export function taskSummary(tasks: Task[], today: string) {
+export type SummaryKind = "starred" | "dueSoon" | "notStarted";
+
+/** 현황 메뉴 하나에 드는 일정 (숫자와 목록이 같은 규칙을 쓴다) */
+export function summaryTasks(tasks: Task[], today: string, kind: SummaryKind): Task[] {
   const open = tasks.filter((t) => t.status !== "completed");
+  if (kind === "starred") return open.filter((t) => t.isStarred);
+  if (kind === "notStarted") return tasks.filter((t) => t.date && t.status === "not_started");
   const dueSoonDays = currentSettings().dueSoonDays;
+  return open.filter((t) => {
+    if (!t.dueDate) return false;
+    const left = daysBetween(today, t.dueDate);
+    return left >= 0 && left <= dueSoonDays;
+  });
+}
+
+export function taskSummary(tasks: Task[], today: string) {
   return {
-    starred: open.filter((t) => t.isStarred).length,
-    dueSoon: open.filter((t) => {
-      if (!t.dueDate) return false;
-      const left = daysBetween(today, t.dueDate);
-      return left >= 0 && left <= dueSoonDays;
-    }).length,
-    notStarted: tasks.filter((t) => t.date && t.status === "not_started").length,
+    starred: summaryTasks(tasks, today, "starred").length,
+    dueSoon: summaryTasks(tasks, today, "dueSoon").length,
+    notStarted: summaryTasks(tasks, today, "notStarted").length,
   };
+}
+
+/**
+ * 현황 목록 순서 (2026-12-04): 마감기한 임박은 마감이 가까운 순, 그 밖에는 날짜·시작 시각 순. 날짜 없는(인박스) 일정은 맨 뒤
+ */
+export function sortSummaryTasks(tasks: Task[], kind: SummaryKind): Task[] {
+  const key = (t: Task) =>
+    kind === "dueSoon" ? `${t.dueDate ?? "9999"}${t.date ?? "9999"}${t.startTime ?? "99"}` : `${t.date ?? "9999"}${t.startTime ?? "99"}`;
+  return [...tasks].sort((a, b) => key(a).localeCompare(key(b)));
+}
+
+/** "D-2", 오늘이면 "D-day", 지났으면 "D+1" */
+export function dDayLabel(today: string, dueDate: string): string {
+  const left = daysBetween(today, dueDate);
+  return left === 0 ? "D-day" : left > 0 ? `D-${left}` : `D+${-left}`;
 }
 
 /** 컨트롤 탭 필터. 켜진(true) 상태·카테고리의 일정만 투데이와 타임블록에 보인다 */

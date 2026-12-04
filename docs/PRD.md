@@ -137,7 +137,7 @@ Home
 ### GNB: 컨트롤 탭
 
 - **Calender**: 날짜를 누르면 투데이의 날짜와 타임블록의 주가 그 날짜로 이동합니다.
-- **현황 메뉴**: 중요 일정, 마감기한 임박 일정, 미시작 일정의 개수를 보여줍니다.
+- **현황 메뉴**: 중요 일정, 마감기한 임박 일정, 미시작 일정의 개수를 보여줍니다. 누르면 컨트롤 패널 안이 그 목록 페이지(Status List)로 바뀝니다: 위에 뒤로가기 버튼·제목·개수, 아래 일정 행(Task Item Today, 보조 문구 = 날짜 · 시간, 마감기한 임박은 D-day 먼저, 인박스 일정은 "인박스"). 행을 누르면 Task Detail, 체크박스·별도 그대로 동작. 뒤로가기나 Esc로 현황 메뉴로 돌아옵니다. 순서는 날짜·시작 시각 순(마감기한 임박은 마감 순), 날짜 없는 일정은 맨 뒤. (2026-12-04 결정)
 - **Status Filter**: 미완료한 일정, 진행중인 일정, 완료한 일정을 체크해 투데이와 타임블록에 보일 일정을 거릅니다.
 - **Category Filter**: 카테고리별로 보이기를 켜고 끄며, "카테고리 추가"로 새 카테고리를 만듭니다.
 
@@ -238,7 +238,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 - [x] 체크박스를 눌렀을 때 상태가 바뀌는 순서 → 누를 때마다 미완료 → 진행중 → 완료 → 미완료 (2026-12-01)
 - [ ] Task Input의 `+`, 시계 아이콘이 하는 일
-- [ ] 현황 메뉴를 눌렀을 때 목록을 어디에 보여줄지 (지금은 숫자만 보여 준다)
+- [x] 현황 메뉴를 눌렀을 때 목록을 어디에 보여줄지 → GNB 컨트롤 패널 안 목록 페이지(Status List) + 뒤로가기 (2026-12-04)
 - [x] "마감기한 임박"의 기준 일수 → 마감이 오늘부터 3일 이내(D-3~D-day), 완료하지 않은 일정. 지난 마감은 세지 않음 (2026-12-01)
 - [ ] 종일(All day) 행에 표시할 일정의 조건
 
@@ -325,6 +325,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Home 화면 | Workspace | Frame 2147224628 |
 | GNB (인박스) | Inbox, Inbox List, Input Area | Control, Checkboxes, Input field |
 | GNB (컨트롤) | Status Filter, Category Filter | Filter 1, Filter 2 |
+| GNB (컨트롤) | Status List (현황 목록 페이지: Header > Back · Title · Count, List) | (새 레이어, 2026-12-04) |
 | Today Panel | Header | header |
 | Task List | Category Group, Header | wrapper, wrapper |
 | Time Table | Grid, Time Axis, Time Labels, Day Columns, Day Column | Time boxes, week, Time table, Time Table, week |

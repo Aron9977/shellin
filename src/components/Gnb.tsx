@@ -11,11 +11,17 @@ import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import { useSettings } from "@/lib/settings-store";
-import { useInlineTitleEdit, useTaskActions, useTaskPointer } from "@/lib/task-actions";
+import { useInlineTitleEdit, useTaskActive, useTaskActions, useTaskPointer } from "@/lib/task-actions";
+import { useTaskStore } from "@/lib/task-store";
+import { dateParts, formatTime } from "@/lib/schedule";
 import type { Category } from "@/data/sample";
 import {
+  dDayLabel,
   parseTaskInput,
+  sortSummaryTasks,
+  summaryTasks,
   taskSummary,
+  type SummaryKind,
   type CategoryFilter,
   type StatusFilter,
   type TaskDraft,
@@ -24,6 +30,7 @@ import type { TaskStatus } from "@/types/task";
 import { Calendar } from "./Calendar";
 import { GnbMenu } from "./GnbMenu";
 import { InboxRow } from "./InboxRow";
+import { TodayRow } from "./TodayRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
@@ -820,6 +827,19 @@ function ControlPanel({
 }: GnbControl) {
   const summary = taskSummary(tasks, today);
   const scheduled = tasks.filter((t) => t.date);
+  // 현황 메뉴를 누르면 컨트롤 패널 안이 그 목록 페이지로 바뀐다 (Status List, 2026-12-04). 뒤로가기로 돌아온다
+  const [page, setPage] = useState<SummaryKind | null>(null);
+  if (page) {
+    return (
+      <StatusList
+        kind={page}
+        tasks={tasks}
+        today={today}
+        categories={categories}
+        onBack={() => setPage(null)}
+      />
+    );
+  }
   const count = (n: number) => (
     <NumberBadge filled={false} className="pl-lg">
       {n}
@@ -832,9 +852,25 @@ function ControlPanel({
       <Divider className="opacity-[var(--opacity-28)]" />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">
-        <ListCell role="listitem" verticalAlign="center" label="중요 일정" trailingContent={count(summary.starred)} chevron />
-        <ListCell role="listitem" verticalAlign="center" label="마감기한 임박 일정" trailingContent={count(summary.dueSoon)} chevron />
-        <ListCell role="listitem" verticalAlign="center" label="미시작 일정" trailingContent={count(summary.notStarted)} chevron />
+        {SUMMARY_MENUS.map(({ kind, label }) => (
+          <ListCell
+            key={kind}
+            role="listitem"
+            verticalAlign="center"
+            label={label}
+            trailingContent={count(summary[kind])}
+            chevron
+            className="cursor-pointer"
+            tabIndex={0}
+            onClick={() => setPage(kind)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setPage(kind);
+              }
+            }}
+          />
+        ))}
       </div>
       <Divider className="opacity-[var(--opacity-28)]" />
 
@@ -875,6 +911,123 @@ function ControlPanel({
           />
         ))}
       </FilterGroup>
+    </div>
+  );
+}
+
+/** 현황 메뉴 (PRD 5장: 중요 일정, 마감기한 임박 일정, 미시작 일정) */
+const SUMMARY_MENUS: { kind: SummaryKind; label: string; empty: string }[] = [
+  { kind: "starred", label: "중요 일정", empty: "중요 표시한 일정이 없어요" },
+  { kind: "dueSoon", label: "마감기한 임박 일정", empty: "마감이 다가온 일정이 없어요" },
+  { kind: "notStarted", label: "미시작 일정", empty: "시작하지 않은 일정이 없어요" },
+];
+
+/**
+ * Status List (GNB 컨트롤 패널 안 현황 목록 페이지, 2026-12-04 결정. PRD 5장 "현황 메뉴")
+ *   Header: 뒤로가기(Icon Button Secondary, Arrows Left) + 제목(Body 1/Bold label/normal) + 개수(Number Badge), 왼쪽 space/xs
+ *   Divider (28%)
+ *   목록: Task Item(Today) 행. 보조 문구 = 날짜 · 시간 (마감기한 임박은 D-day 먼저, 날짜 없으면 "인박스"), 색 = 카테고리
+ *     체크박스로 상태, 별로 중요, 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions)
+ *     일정이 바뀌어 조건에서 빠지면 목록에서도 빠진다 (숫자와 같은 규칙 lib/tasks summaryTasks)
+ *   비었으면 안내 문구(Label 1/Regular label/assistive)
+ *   Esc로도 돌아간다. 들어올 때 살짝 떠오르며 나타난다
+ */
+function StatusList({
+  kind,
+  tasks,
+  today,
+  categories,
+  onBack,
+}: {
+  kind: SummaryKind;
+  tasks: Task[];
+  today: string;
+  categories: Category[];
+  onBack: () => void;
+}) {
+  const menu = SUMMARY_MENUS.find((m) => m.kind === kind)!;
+  const items = sortSummaryTasks(summaryTasks(tasks, today, kind), kind);
+  const { cycleStatus, toggleStar } = useTaskStore();
+  const caption = (task: Task) => {
+    const parts: string[] = [];
+    if (kind === "dueSoon" && task.dueDate) parts.push(dDayLabel(today, task.dueDate));
+    if (task.date) {
+      const d = dateParts(task.date);
+      parts.push(task.date === today ? "오늘" : `${d.month}월 ${d.date}일 (${d.weekday})`);
+      if (task.startTime) parts.push(formatTime(task.startTime));
+    } else parts.push("인박스");
+    return parts.join(" · ");
+  };
+  return (
+    <div
+      className="flex min-h-0 flex-1 animate-panel-enter flex-col gap-xs pb-xl"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !e.defaultPrevented) onBack();
+      }}
+    >
+      <header className="flex items-center gap-2xs px-xs">
+        <IconButton variant="secondary" label="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
+        <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
+        <NumberBadge filled={false} className="pr-xs">
+          {items.length}
+        </NumberBadge>
+      </header>
+      <Divider className="opacity-[var(--opacity-28)]" />
+      {items.length === 0 ? (
+        <p className="px-md py-xl text-center typo-label-1-regular text-label-assistive">{menu.empty}</p>
+      ) : (
+        <ul aria-label={menu.label} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-xs [scrollbar-width:none]">
+          {items.map((task) => (
+            <li key={task.id}>
+              <StatusListRow
+                task={task}
+                caption={caption(task)}
+                color={(() => {
+                  const c = categories.find((x) => x.id === task.categoryId);
+                  return c && `var(--${c.color})`;
+                })()}
+                onStatusClick={() => cycleStatus(task.id)}
+                onFavoriteToggle={() => toggleStar(task.id)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** 현황 목록의 한 행: Today Row + Task Item(Today). 누르면 Task Detail(GNB 오른쪽), 우클릭 Task Menu */
+function StatusListRow({
+  task,
+  caption,
+  color,
+  onStatusClick,
+  onFavoriteToggle,
+}: {
+  task: Task;
+  caption: string;
+  color?: string;
+  onStatusClick: () => void;
+  onFavoriteToggle: () => void;
+}) {
+  const pointer = useTaskPointer(task.id);
+  const active = useTaskActive(task.id);
+  return (
+    <div {...pointer} className="cursor-pointer">
+      <TodayRow>
+        <TaskItem
+          type="today"
+          interaction={active ? "focused" : "default"}
+          status={task.status}
+          title={task.title}
+          caption={caption}
+          favorite={task.isStarred}
+          color={color}
+          onStatusClick={onStatusClick}
+          onFavoriteToggle={onFavoriteToggle}
+        />
+      </TodayRow>
     </div>
   );
 }
