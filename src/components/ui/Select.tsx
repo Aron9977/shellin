@@ -188,7 +188,8 @@ export function Select({
               close();
             }}
             onClose={close}
-            className={cn("absolute top-full left-0 z-30", !tiny && "!w-full")}
+            // 버튼과 목록 사이 4 (2026-12-04 요청): Menu 위쪽 여백 space/xs에서 space/2xs만큼 끌어올린다
+            className={cn("absolute top-full left-0 z-30 -mt-2xs", !tiny && "!w-full")}
           />
         )}
       </div>
