@@ -32,6 +32,29 @@
   /* 화면·항목이 바뀌어 새 패널(내용)이 나타나는 모습: 투명 → 불투명, space/2xs 아래에서 제자리로
      (홈 ↔ 설정 이동, 설정 항목 전환, GNB 컨트롤 탭 내용) */
   --animate-panel-enter: panel-enter var(--duration-inbox-filter) var(--ease-inbox-filter) both;
+  /* 로그인 화면 등장 (2026-12-04): 배경 → 3D 그림(살짝 회전하며) → 로고 → 버튼 */
+  --animate-login-bg: login-fade var(--duration-login-enter) var(--ease-login-enter) both;
+  --animate-login-objects: login-objects var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-objects) both;
+  --animate-login-logo: login-rise var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-logo) both;
+  --animate-login-action: login-rise var(--duration-login-enter) var(--ease-login-enter) var(--delay-login-action) both;
+  @keyframes login-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes login-objects {
+    from {
+      opacity: 0;
+      rotate: -12deg;
+      scale: 0.92;
+    }
+  }
+  @keyframes login-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-md);
+    }
+  }
   @keyframes panel-enter {
     from {
       opacity: 0;

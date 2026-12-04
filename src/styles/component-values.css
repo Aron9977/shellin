@@ -357,4 +357,44 @@
   --layout-panel-gap: 8px;
   --layout-hour-height: 50px;
   --layout-time-axis-width: 42px;
+
+  /* ── Layout: 로그인 (Figma Login 402:101862, 2026-12-04) ──────────────── */
+  /* 1594×960 무대를 화면 가운데에 두고, 그 안에 Figma 좌표 그대로 놓는다 (무대 = 홈 화면 크기) */
+  /* 3D 그림: 690×690 (449, 42), 투명 배경 원본(2배 크기 PNG). Figma Drop shadow 3겹 → CSS drop-shadow(흐림은 Figma 값의 절반) */
+  --login-objects-x: 449px;
+  --login-objects-y: 42px;
+  --login-objects-size: 690px;
+  --shadow-login-objects: drop-shadow(0 0 2.9px rgb(0 0 0 / 0.08)) drop-shadow(0 5.8px 5.8px rgb(0 0 0 / 0.08))
+    drop-shadow(0 11.6px 7.26px rgb(0 0 0 / 0.12));
+  /* 그림 뒤 어둡게 가라앉히는 타원 784×445 (394, 164) */
+  --login-glow-x: 394px;
+  --login-glow-y: 164px;
+  --login-glow-w: 784px;
+  --login-glow-h: 445px;
+  /* Shellin 로고: 내보낸 SVG(그림자 포함) 578×161 (508.675, 318.327) */
+  --login-logo-x: 508.675px;
+  --login-logo-y: 318.327px;
+  --login-logo-w: 578px;
+  --login-logo-h: 161px;
+  /* 맨 위 "SHALL WE" 101×14 (746.752, 76.553) */
+  --login-tagline-x: 746.752px;
+  --login-tagline-y: 76.553px;
+  --login-tagline-w: 101px;
+  --login-tagline-h: 14px;
+  /* 위쪽 양옆 빛 (흐림 포함 SVG 1511.31×1288.71). 왼쪽 (-518.67, -609.54), 오른쪽 (601.41, -609.39) */
+  --login-light-left-x: -518.67px;
+  --login-light-right-x: 601.41px;
+  --login-light-y: -609.5px;
+  --login-light-w: 1511.31px;
+  --login-light-h: 1288.71px;
+  /* 버튼 + 안내 문구 묶음: 너비 290 (652, 712) */
+  --login-action-x: 652px;
+  --login-action-y: 712px;
+  --login-action-w: 290px;
+  /* 등장 모션: 빠르지만 부드럽게. 배경 → 3D 그림(살짝 회전) → 로고 → 버튼 순서 */
+  --duration-login-enter: 700ms;
+  --ease-login-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --delay-login-objects: 120ms;
+  --delay-login-logo: 320ms;
+  --delay-login-action: 480ms;
 }
