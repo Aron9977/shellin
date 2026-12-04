@@ -28,6 +28,8 @@ import { parseTaskInput } from "./tasks";
  * 더블클릭으로 제목을 그 자리에서 고칠 때는 useInlineTitleEdit을 TextField에 붙인다.
  */
 type TaskActions = {
+  /** 지금 Task Detail·Task Menu가 떠 있는 일정. 그 일정의 행·블록은 Focused로 보인다 (2026-12-04) */
+  activeTaskId: string | null;
   /** Task Menu (우클릭 자리) */
   openMenu: (taskId: string, anchor: PopoverAnchor) => void;
   /** Task Detail Mode=Edit (일정 옆) */
@@ -55,6 +57,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const actions: TaskActions = {
+    activeTaskId: detail?.taskId ?? menu?.taskId ?? null,
     openMenu: (taskId, anchor) => {
       setDetail(null);
       setMenu({ taskId, anchor });
@@ -251,4 +254,9 @@ export function useInlineTitleEdit(task: Task, onDone: () => void) {
     // 입력칸을 눌러도 행 드래그가 시작되지 않게
     onPointerDown: (e: PointerEvent) => e.stopPropagation(),
   };
+}
+
+/** 이 일정에 Task Detail·Task Menu가 떠 있는지 (행·블록을 Focused로) */
+export function useTaskActive(taskId: string): boolean {
+  return useTaskActions()?.activeTaskId === taskId;
 }

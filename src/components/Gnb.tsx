@@ -11,7 +11,7 @@ import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
 import { useSettings } from "@/lib/settings-store";
-import { useInlineTitleEdit, useTaskPointer } from "@/lib/task-actions";
+import { useInlineTitleEdit, useTaskActions, useTaskPointer } from "@/lib/task-actions";
 import type { Category } from "@/data/sample";
 import {
   parseTaskInput,
@@ -202,6 +202,8 @@ export function Gnb({
   );
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
   const rows = useFilterRows(inbox, visibleInbox);
+  // Task Detail·Task Menu가 떠 있는 인박스 일정: Inbox Row Focused (2026-12-04)
+  const activeTaskId = useTaskActions()?.activeTaskId ?? null;
   // 더블클릭으로 제목을 고치는 중인 인박스 일정 (2026-12-04)
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -593,7 +595,7 @@ export function Gnb({
                   ) : (
                     // 클릭 → Task Detail(GNB 오른쪽), 우클릭 → Task Menu (lib/task-actions)
                     <InboxRowPointer taskId={task.id} onDoubleClick={() => setEditingId(task.id)}>
-                      <DraggableInboxRow task={task} focused={focusedIds.includes(task.id)} disabled={state === "leave"}>
+                      <DraggableInboxRow task={task} focused={focusedIds.includes(task.id) || task.id === activeTaskId} disabled={state === "leave"}>
                         <TaskItem
                           type="inbox"
                           title={highlight(task.title, matches(task.title), searching)}

@@ -23,7 +23,7 @@ import {
   type TimelineView,
 } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
-import { useTaskPointer } from "@/lib/task-actions";
+import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
 import { DayLabel } from "./DayLabel";
 import { MonthGrid } from "./MonthGrid";
 import { PeriodPicker } from "./PeriodPicker";
@@ -599,6 +599,8 @@ function DraggableBlock({
   const shown = resizing ?? length;
   // 클릭·더블클릭 → Task Detail, 우클릭 → Task Menu (lib/task-actions)
   const pointer = useTaskPointer(task.id);
+  // Task Detail·Task Menu가 떠 있으면 Focused
+  const active = useTaskActive(task.id);
   const end = fromMinutes(start + shown);
 
   const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -666,7 +668,7 @@ function DraggableBlock({
     >
       <TaskItem
         type="timeblock"
-        interaction={isDragging ? "focused" : "default"}
+        interaction={isDragging || active ? "focused" : "default"}
         status={task.status}
         title={task.title}
         caption={timeRangeLabel(task.startTime ?? "", end)}

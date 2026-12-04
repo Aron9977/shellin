@@ -205,7 +205,8 @@ export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, o
                 <DraggableTodayRow task={task}>
                   <TaskItem
                     type="today"
-                    interaction={task.id === movingId ? "focused" : "default"}
+                    // 끄는 중이거나 Task Detail·Task Menu가 떠 있는 일정은 Focused
+                    interaction={task.id === movingId || task.id === actions?.activeTaskId ? "focused" : "default"}
                     status={task.status}
                     title={task.title}
                     caption={todayCaption(task)}

@@ -6,7 +6,7 @@ import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { DAY_DROP_PREFIX, dragId, type DragData, type DropData } from "@/lib/drag";
 import { dateParts, formatTime, monthGrid, monthOf } from "@/lib/schedule";
-import { useTaskPointer } from "@/lib/task-actions";
+import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
 
 /**
  * Month Grid (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전) — 타임블록 월 뷰
@@ -136,6 +136,8 @@ function MonthChip({ task, color }: { task: Task; color: string }) {
     data: { task, from: "month" } satisfies DragData,
   });
   const pointer = useTaskPointer(task.id);
+  // Task Detail·Task Menu가 떠 있으면 Focused 배경 (fill/alternative)
+  const active = useTaskActive(task.id);
   const done = task.status === "completed";
   return (
     <div
@@ -152,6 +154,7 @@ function MonthChip({ task, color }: { task: Task; color: string }) {
       className={cn(
         "interaction flex h-[var(--size-month-chip-h)] min-w-0 shrink-0 cursor-grab touch-none items-center gap-2xs rounded-xs px-2xs outline-none",
         isDragging && "opacity-[var(--opacity-52)]",
+        active && "bg-fill-alternative",
       )}
     >
       <span aria-hidden className="size-icon-2xs shrink-0 rounded-full" style={{ backgroundColor: color }} />
