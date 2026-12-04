@@ -261,7 +261,12 @@ export default function Home() {
         onToday={() => setTimelineStart(viewStart(view, TODAY))}
         onPrevWeek={() => setTimelineStart((d) => shiftView(view, d, -1))}
         onNextWeek={() => setTimelineStart((d) => shiftView(view, d, 1))}
-        onResizeTask={(id, endTime) => setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, endTime } : t)))}
+        // 길이 조절도 같은 날 다른 일정과 겹치면 바꾸지 않고 알린다 (드래그·상세와 같은 규칙, 2026-12-04)
+        onResizeTask={(id, endTime) => {
+          const next = tasks.map((t) => (t.id === id ? { ...t, endTime } : t));
+          if (hasTimeConflict(tasks, next)) return notify(TIME_CONFLICT_MESSAGE);
+          setTasks(next);
+        }}
       />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
