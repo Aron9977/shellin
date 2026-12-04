@@ -60,6 +60,13 @@
       filter: brightness(1);
     }
   }
+  /* 3D 그림: 나타난 뒤 아주 천천히 계속 돈다 */
+  --animate-login-objects-spin: login-spin var(--duration-login-spin) linear infinite;
+  @keyframes login-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
   @keyframes login-objects {
     from {
       opacity: 0;

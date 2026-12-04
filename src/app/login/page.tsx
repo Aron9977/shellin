@@ -34,12 +34,17 @@ export default function LoginPage() {
         </div>
 
         {/* 3D 그림: 살짝 회전하며 커지면서 나타난다 */}
-        <img
-          src="/assets/login/objects.png"
-          alt=""
+        {/* 나타난 뒤에는 아주 천천히 계속 돈다 (등장 회전은 바깥, 계속 도는 것은 안쪽 그림) */}
+        <div
           aria-hidden
-          className="pointer-events-none absolute top-[var(--login-objects-y)] left-[var(--login-objects-x)] size-[var(--login-objects-size)] max-w-none animate-login-objects opacity-[var(--opacity-88)] [filter:var(--shadow-login-objects)]"
-        />
+          className="pointer-events-none absolute top-[var(--login-objects-y)] left-[var(--login-objects-x)] size-[var(--login-objects-size)] animate-login-objects opacity-[var(--opacity-88)]"
+        >
+          <img
+            src="/assets/login/objects.png"
+            alt=""
+            className="size-full max-w-none animate-login-objects-spin [filter:var(--shadow-login-objects)]"
+          />
+        </div>
         {/* 그림 가운데를 어둡게 가라앉혀 로고가 읽히게 하는 타원 (그림과 같이 나타난다) */}
         <img
           src="/assets/login/glow.svg"

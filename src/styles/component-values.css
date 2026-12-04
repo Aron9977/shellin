@@ -397,6 +397,8 @@
   --duration-login-enter: 700ms;
   --ease-login-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-login-light: 900ms;
+  /* 3D 그림이 계속 도는 속도: 한 바퀴 3분 (아주 천천히) */
+  --duration-login-spin: 180s;
   --delay-login-objects: 120ms;
   --delay-login-logo: 320ms;
   --delay-login-action: 480ms;
