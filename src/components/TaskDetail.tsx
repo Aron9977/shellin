@@ -6,11 +6,10 @@ import { fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } fro
 import type { TaskStatus } from "@/types/task";
 import { DatePicker } from "./DatePicker";
 import { FavoriteButton } from "./ui/FavoriteButton";
+import { IconButton } from "./ui/IconButton";
 import type { MenuItem } from "./ui/Menu";
 import { Popover, type PopoverAnchor, type PopoverPlacement } from "./ui/Popover";
 import { ResourceActionArea } from "./ui/ResourceActionArea";
-import { ResourceButton } from "./ui/ResourceButton";
-import { SegmentedControl } from "./ui/SegmentedControl";
 import { Select } from "./ui/Select";
 import { SolidButton } from "./ui/SolidButton";
 import { TextButton } from "./ui/TextButton";
@@ -23,11 +22,11 @@ import { TextField } from "./ui/TextField";
  *   Edit: 있는 일정을 고친다. 아래 왼쪽 "삭제"
  *   Create: 카테고리 그룹의 + 로 새 일정을 만든다 (날짜·카테고리가 미리 채워짐). 버튼 글자 "추가"
  * 구성 (디자인 시스템 부품만, 판은 Popover)
- *   Header: 제목 TextField(40px) + Favorite Button(중요), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
+ *   Header: 맨 위 줄 Favorite Button(중요) 하나, 그 아래 제목 TextField(40px), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
  *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
- *     상태 Segmented Control(미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
- *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음") / 마감 Date Picker
- *   메모: TextField Variant=Wrap
+ *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
+ *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
+ *     마감·메모: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 마감 Date Picker / 메모 TextField Variant=Wrap이 열린다
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)
  * 키보드: 제목에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
  * 값 규칙 (PRD 4장): 날짜가 없으면 시간도 없다. 시작만 고르면 종료는 시작 + 기본 일정 길이. 제목은 필수.
@@ -49,11 +48,13 @@ type TaskDetailProps = {
   onClose?: () => void;
 };
 
-const STATUSES: [TaskStatus, string][] = [
-  ["not_started", "미완료"],
-  ["in_progress", "진행중"],
-  ["completed", "완료"],
-];
+const STATUSES: MenuItem[] = (
+  [
+    ["not_started", "미완료"],
+    ["in_progress", "진행중"],
+    ["completed", "완료"],
+  ] as [TaskStatus, string][]
+).map(([value, label]) => ({ value, label, text: label }));
 
 /** 시간 고르기: 하루 96칸(15분). 값은 "HH:MM", 글자는 시간 표기 방식(12/24) */
 const NO_TIME = "";
@@ -79,6 +80,9 @@ export function TaskDetail({
 }: TaskDetailProps) {
   const [values, setValues] = useState<TaskDetailValues>(task);
   const [titleError, setTitleError] = useState(false);
+  // 마감·메모는 값이 있거나 + 를 눌렀을 때만 입력칸을 보인다
+  const [showDue, setShowDue] = useState(Boolean(task.dueDate));
+  const [showMemo, setShowMemo] = useState(Boolean(task.memo));
   const set = (patch: Partial<TaskDetailValues>) => setValues((v) => ({ ...v, ...patch }));
   const times = timeOptions();
   const categoryOptions: MenuItem[] = [
@@ -137,29 +141,29 @@ export function TaskDetail({
   return (
     <Popover anchor={anchor} placement={placement} onClose={onClose} ariaLabel={mode === "create" ? "새 일정" : "일정 상세"}>
       <div onKeyDown={handleKeyDown} className="flex w-[var(--size-task-detail-w)] flex-col">
-        {/* Header: 제목 + 중요, 설명 */}
+        {/* Header: 중요(한 줄), 제목, 설명 */}
         <div className="flex flex-col gap-xs p-md">
-          <div className="flex items-center gap-xs">
-            <TextField
-              size="40px"
-              label="제목"
-              placeholder="제목"
-              autoFocus
-              error={titleError}
-              value={values.title}
-              onChange={(e) => {
-                set({ title: e.target.value });
-                if (e.target.value.trim()) setTitleError(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  save();
-                }
-              }}
-            />
+          <div className="flex items-center">
             <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
+          <TextField
+            size="40px"
+            label="제목"
+            placeholder="제목"
+            autoFocus
+            error={titleError}
+            value={values.title}
+            onChange={(e) => {
+              set({ title: e.target.value });
+              if (e.target.value.trim()) setTitleError(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                save();
+              }
+            }}
+          />
           <TextField
             size="40px"
             label="설명"
@@ -171,11 +175,13 @@ export function TaskDetail({
 
         <div className="flex flex-col gap-xs px-md pb-md">
           <Row label="상태">
-            <SegmentedControl ariaLabel="상태" value={values.status} onChange={(status) => set({ status })} className="w-full">
-              {STATUSES.map(([v, l]) => (
-                <ResourceButton key={v} value={v} label={l} />
-              ))}
-            </SegmentedControl>
+            <Select
+              size="small"
+              ariaLabel="상태"
+              options={STATUSES}
+              value={values.status}
+              onChange={(status) => set({ status: status as TaskStatus })}
+            />
           </Row>
           <Row label="카테고리">
             <Select
@@ -214,17 +220,27 @@ export function TaskDetail({
             </div>
           </Row>
           <Row label="마감">
-            <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
+            {showDue ? (
+              <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
+            ) : (
+              <IconButton variant="assistive" icon="plus" label="마감 추가" onClick={() => setShowDue(true)} />
+            )}
           </Row>
-          <TextField
-            variant="wrap"
-            size="40px"
-            label="메모"
-            placeholder="메모"
-            rows={4}
-            value={values.memo ?? ""}
-            onChange={(e) => set({ memo: e.target.value })}
-          />
+          <Row label="메모">
+            {!showMemo && <IconButton variant="assistive" icon="plus" label="메모 추가" onClick={() => setShowMemo(true)} />}
+          </Row>
+          {showMemo && (
+            <TextField
+              variant="wrap"
+              size="40px"
+              label="메모"
+              placeholder="메모"
+              rows={4}
+              autoFocus={!task.memo}
+              value={values.memo ?? ""}
+              onChange={(e) => set({ memo: e.target.value })}
+            />
+          )}
         </div>
 
         {/* 판(Popover)은 열린 Select 목록이 잘리지 않게 자르지 않는다. 아래 모서리는 Action Area가 따라 둥글린다 */}

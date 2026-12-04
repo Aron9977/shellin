@@ -724,11 +724,11 @@ function ToggleRow({ label, active, onChange }: { label: string; active: boolean
   );
 }
 
-/** 한 항목의 행 묶음. action은 목록 위 오른쪽(예: 카테고리 추가) */
+/** 한 항목의 행 묶음. action은 목록 위 왼쪽(예: 카테고리 추가, 2026-12-04) */
 function Rows({ action, children }: { action?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col">
-      {action && <div className="flex justify-end px-xs pb-2xs">{action}</div>}
+      {action && <div className="flex justify-start px-xs pb-2xs">{action}</div>}
       {children}
     </div>
   );

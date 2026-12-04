@@ -200,7 +200,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 ### 일정 수정·삭제와 상세 (2026-12-04 추가)
 
-- **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜·마감기한(Date Picker: 디자인 시스템 Calendar), 시작·종료 시간(15분 단위), 메모를 고치고 `저장`한다. `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
+- **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜·마감기한(Date Picker: 디자인 시스템 Calendar), 시작·종료 시간(15분 단위), 메모를 고치고 `저장`한다. 중요(별)는 제목 위 한 줄에 따로, 상태는 Select(드롭다운), 마감과 메모는 값이 없으면 `+`만 보이고 눌러야 입력칸이 열린다 (2026-12-04). `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
 - **우클릭**: **Task Menu**(Menu Normal: 수정, 삭제). 수정은 Task Detail을 연다.
 - Task Detail·Task Menu가 떠 있는 동안 그 일정(투두리스트 행, 인박스 행, 타임블록, 월 뷰 일정)은 Focused로 보인다. Task Item Interaction=Focused, Inbox Row Variant=Focused, 월 뷰는 fill/alternative 배경 (2026-12-04)
 - **더블클릭**: 투두리스트·인박스 행이 그 자리에서 TextField(Variant=Underline, Size=32px, Figma 21:47547)가 되고 `제목/설명`이 함께 나온다(설명이 없으면 제목만). 첫 `/`로 나눠 둘 다 고친다. 글이 길면 줄바꿈되어 늘고 세 줄을 넘으면 칸 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소. 타임블록은 더블클릭해도 Task Detail. (2026-12-04)
@@ -269,7 +269,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 | Figma 이름 | 코드 이름 | variant 속성 → props | 역할 |
 | --- | --- | --- | --- |
-| Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Segmented Control·Favorite Button·Resource/Action Area |
+| Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Date Picker·Icon Button(+)·Favorite Button·Resource/Action Area |
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
