@@ -41,6 +41,8 @@ type TaskStore = {
   toggleStar: (id: string) => void;
   /** 체크박스: 미완료 → 진행중 → 완료 → 미완료 */
   cycleStatus: (id: string) => void;
+  /** 화면 아래 가운데 Toast로 잠깐 알린다 */
+  notify: (message: string) => void;
 };
 
 const TaskStoreContext = createContext<TaskStore | null>(null);
@@ -62,6 +64,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [today, setToday] = useState(TODAY);
+  // 화면 아래 Toast 하나 (저장 오류, 겹치는 일정 등)
   const [saveError, setSaveError] = useState<string | null>(null);
   /** 마지막으로 서버와 맞춘 일정 (user 모드에서만) */
   const synced = useRef<SyncedTasks | null>(null);
@@ -168,6 +171,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         addTask,
         toggleStar,
         cycleStatus,
+        notify: setSaveError,
       }}
     >
       {children}

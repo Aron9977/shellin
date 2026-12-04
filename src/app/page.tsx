@@ -15,7 +15,17 @@ import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
-import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
+import {
+  applyDrop,
+  endCopyDrag,
+  hasTimeConflict,
+  isCopyHeld,
+  pointerInside,
+  startCopyDrag,
+  TIME_CONFLICT_MESSAGE,
+  type DragData,
+  type DropData,
+} from "@/lib/drag";
 import { addDays, timeRangeLabel, todayCaption, weekStartOf } from "@/lib/schedule";
 import { useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
@@ -34,7 +44,8 @@ export default function Home() {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
-  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus } = useTaskStore();
+  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus, notify } =
+    useTaskStore();
   // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
   const { settings } = useSettings();
 
@@ -85,8 +96,17 @@ export default function Home() {
     const id = (event.active.data.current as DragData | undefined)?.task.id;
     if (!id) return;
     // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
-    const copy = (from === "today" || from === "timeblock") && copyHeld;
-    setTasks((prev) => applyDrop(prev, id, drop, selectedDate, { copy, from }));
+    // 설정 > 일정 > 인박스 일정 남기기를 켜면, 인박스에서 투두리스트·타임블록으로 옮길 때도 인박스에 그대로 남긴다(복사)
+    const copy =
+      ((from === "today" || from === "timeblock") && copyHeld) ||
+      (from === "inbox" && drop.kind !== "inbox" && settings.keepInboxOnDrop);
+    const next = applyDrop(tasks, id, drop, selectedDate, { copy, from });
+    // 같은 날 다른 일정과 시간이 겹치면 놓지 않고 알린다
+    if (hasTimeConflict(tasks, next)) {
+      notify(TIME_CONFLICT_MESSAGE);
+      return;
+    }
+    setTasks(next);
   };
 
   return (

@@ -539,6 +539,7 @@ function RuleSettings() {
   const setCompletedLast = (v: boolean) => updateSettings({ completedLast: v });
   const setDueSoon = (v: string) => updateSettings({ dueSoonDays: Number(v) });
   const setCopyDrag = (v: boolean) => updateSettings({ copyDrag: v });
+  const setKeepInbox = (v: boolean) => updateSettings({ keepInboxOnDrop: v });
   return (
     <div className="flex w-[calc(var(--layout-setting-column-width)+var(--space-xs)*2)] flex-col gap-2xs pt-xs">
       <ToggleRow label="진행중 일정 다음 날 이월" active={carryOver} onChange={setCarryOver} />
@@ -557,6 +558,8 @@ function RuleSettings() {
         />
       </div>
       <ToggleRow label="Option(Alt) 드래그로 복사" active={copyDrag} onChange={setCopyDrag} />
+      {/* 인박스 일정을 투두리스트·타임블록에 놓아도 인박스에 남길지 (2026-12-04 추가. 기본 꺼짐 = 옮기면 인박스에서 빠짐) */}
+      <ToggleRow label="옮긴 인박스 일정 인박스에 남기기" active={settings.keepInboxOnDrop} onChange={setKeepInbox} />
     </div>
   );
 }

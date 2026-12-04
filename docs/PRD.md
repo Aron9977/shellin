@@ -173,7 +173,7 @@ Home
 | 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
 | 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(5일/주/월), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
 | 카테고리 | 목록과 색, 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 홈 컨트롤 탭의 카테고리 추가도 그대로 둔다 | List Cell, Resource/Check box, Text Button, Menu (Normal), Alert (Negative=True) |
-| 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |
+| 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사, 옮긴 인박스 일정 인박스에 남기기. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |
 
 #### 닉네임 (계정, 2026-12-03)
 
@@ -205,6 +205,10 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 | 투데이, 타임블록 | 인박스 | `date`, `start_time`, `end_time` 비움 |
 
 끄는 동안 원래 일정(투두리스트 행, 타임블록)은 숨기지 않고 제자리에 Focused로 남는다(타임블록은 투명도 52%, 2026-12-03). 놓으면 값이 바뀐 대로 보인다: 같은 날 타임블록에 놓으면 투두리스트에도 그대로 있고, 인박스나 다른 날짜로 옮기면 원래 자리에서 사라진다. (2026-12-03 결정)
+
+**시간 겹침 (2026-12-04 결정)**: 놓은 뒤 시간이 정해지거나 바뀐 일정이 같은 날 다른 일정(완료 제외)과 시간이 겹치면 놓지 않고 Toast "이미 진행 중이거나 진행 예정인 일정이 있습니다."를 띄운다. 끝과 시작이 맞닿는 것은 겹침이 아니다. 원래부터 겹쳐 있던 일정끼리는 따지지 않는다.
+
+**인박스 일정 남기기 (2026-12-04 추가)**: 설정 > 일정 > "옮긴 인박스 일정 인박스에 남기기"를 켜면 인박스 일정을 투두리스트·타임블록에 놓아도 인박스에 그대로 남는다(복사). 기본은 꺼짐(옮기면 인박스에서 빠짐).
 
 투두리스트·타임블록 일정을 Windows는 Alt, Mac은 Option을 누른 채 끌어 놓으면 옮기지 않고 복사합니다. 원래 일정은 그대로 두고 같은 내용의 새 일정을 놓은 자리(타임블록이면 그 날짜·시각)에 만듭니다. (2026-12-02 결정)
 

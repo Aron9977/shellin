@@ -34,6 +34,8 @@ export type Settings = {
   dueSoonDays: number;
   /** 일정 > Option(Alt) 드래그로 복사 */
   copyDrag: boolean;
+  /** 일정 > 인박스 일정을 옮겨도 인박스에 남기기 (끄면 옮긴 일정은 인박스에서 빠진다) */
+  keepInboxOnDrop: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   completedLast: true,
   dueSoonDays: 3,
   copyDrag: true,
+  keepInboxOnDrop: false,
 };
 
 const FALLBACK_NAME = "사용자";

@@ -95,6 +95,34 @@ export function applyDrop(
   return task.startTime ? tasks.map((t) => (t.id === id ? moved : t)) : [...others, moved];
 }
 
+/** 겹치는 시간에 놓으려 할 때 알리는 문구 (2026-12-04) */
+export const TIME_CONFLICT_MESSAGE = "이미 진행 중이거나 진행 예정인 일정이 있습니다.";
+
+/**
+ * 타임블록 시간 겹침 (2026-12-04 결정): 놓은 뒤 새로 시간이 정해지거나 바뀐 일정이, 같은 날 다른 일정(완료 제외)과
+ * 시간이 겹치면 true. 겹치면 놓기를 취소한다. 원래부터 겹쳐 있던 일정끼리는 따지지 않는다.
+ */
+export function hasTimeConflict(prev: Task[], next: Task[]): boolean {
+  const before = new Map(prev.map((t) => [t.id, t]));
+  const span = (t: Task) => {
+    const start = toMinutes(t.startTime!);
+    return [start, start + durationMinutes(t.startTime!, t.endTime!)] as const;
+  };
+  const timed = next.filter((t) => t.date && t.startTime && t.endTime);
+  const changed = timed.filter((t) => {
+    const old = before.get(t.id);
+    return !old || old.date !== t.date || old.startTime !== t.startTime || old.endTime !== t.endTime;
+  });
+  return changed.some((moved) => {
+    const [s, e] = span(moved);
+    return timed.some((other) => {
+      if (other.id === moved.id || other.date !== moved.date || other.status === "completed") return false;
+      const [os, oe] = span(other);
+      return s < oe && os < e;
+    });
+  });
+}
+
 /**
  * 마지막 포인터 위치 (화면 좌표). 드래그 중 놓을 자리를 계산할 때 쓴다.
  * dnd-kit의 delta는 스크롤 보정이 섞여 실제 포인터와 어긋나서 직접 기록한다.
