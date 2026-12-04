@@ -26,7 +26,7 @@ import { TextField } from "./ui/TextField";
  *   커서를 따라 자리를 옮긴다. 놓으면 그 자리에 들어간다.
  *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
  * 수정·상세 (2026-12-04, lib/task-actions): 행 클릭 → Task Detail, 우클릭 → Task Menu,
- *   더블클릭 → 제목이 그 자리에서 TextField(32px)로 바뀐다(Enter 저장, Esc 취소).
+ *   더블클릭 → 행이 그 자리에서 TextField(Underline)로 바뀌고 "제목/설명"을 함께 고친다(Enter 저장, Esc 취소).
  *   카테고리 이름 옆 + → Task Detail 만들기(날짜 = 이 목록의 날짜, 카테고리 = 그 그룹). onAddClick을 주면 그것을 쓴다
  */
 /** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
@@ -196,7 +196,7 @@ export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, o
             className="relative"
           >
             {editingId === task.id ? (
-              // 더블클릭: 행 자리에 TextField(32px). 행과 같은 높이
+              // 더블클릭: 행 자리에 TextField(Underline). "제목/설명", 세 줄 넘으면 안에서 스크롤
               <TodayRow>
                 <InlineTitleField task={task} onDone={() => setEditingId(null)} />
               </TodayRow>
@@ -320,8 +320,8 @@ function TaskRowPointer({ taskId, onDoubleClick, children }: { taskId: string; o
   return <div {...handlers}>{children}</div>;
 }
 
-/** 더블클릭한 행의 제목 입력칸 (TextField 32px). Enter·바깥 클릭 저장, Esc 취소 */
+/** 더블클릭한 행의 "제목/설명" 입력칸 (TextField Underline, Figma 21:47547). 세 줄 넘으면 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소 */
 function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) {
   const field = useInlineTitleEdit(task, onDone);
-  return <TextField {...field} />;
+  return <TextField variant="underline" {...field} />;
 }

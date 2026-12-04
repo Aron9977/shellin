@@ -210,29 +210,32 @@ export function useTaskPointer(
 }
 
 /**
- * 더블클릭으로 제목을 그 자리에서 고치기 (투두리스트·인박스 행)
- * TextField에 돌려준 props를 붙인다. Enter·바깥 클릭이면 저장, Esc면 취소, 끝나면 onDone.
- * "제목/설명"으로 적으면 Task Input처럼 나눠 설명도 바꾼다. 제목을 비우면 바꾸지 않는다.
+ * 더블클릭으로 제목·설명을 그 자리에서 고치기 (투두리스트·인박스 행)
+ * TextField(Variant=Underline)에 돌려준 props를 붙인다. Enter·바깥 클릭이면 저장, Esc면 취소, 끝나면 onDone.
+ * 입력칸에는 "제목/설명"으로 함께 나온다 (설명이 없으면 제목만). Task Input처럼 첫 "/"로 나눠 둘 다 바꾼다.
+ * "/"와 설명을 지우면 설명도 지운다. 제목을 비우면 바꾸지 않는다.
  */
 export function useInlineTitleEdit(task: Task, onDone: () => void) {
   const { updateTask } = useTaskStore();
-  const [value, setValue] = useState(task.title);
+  const [value, setValue] = useState(task.description ? `${task.title}/${task.description}` : task.title);
   const finished = useRef(false);
   const finish = (save: boolean) => {
     if (finished.current) return;
     finished.current = true;
     const draft = save ? parseTaskInput(value) : null;
-    if (draft && (draft.title !== task.title || (draft.description && draft.description !== task.description))) {
-      updateTask(task.id, draft.description ? { title: draft.title, description: draft.description } : { title: draft.title });
+    if (draft && (draft.title !== task.title || draft.description !== task.description)) {
+      updateTask(task.id, { title: draft.title, description: draft.description });
     }
     onDone();
   };
   return {
     value,
     autoFocus: true,
-    label: "제목 고치기",
-    onFocus: (e: { target: HTMLInputElement }) => e.target.select(),
-    onChange: (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value),
+    label: "제목/설명 고치기",
+    // 커서는 글 끝에
+    onFocus: (e: { target: HTMLInputElement }) => e.target.setSelectionRange(e.target.value.length, e.target.value.length),
+    // 줄바꿈은 넣지 않는다 (제목·설명은 한 줄 값. 길면 칸 안에서 줄바꿈되어 보인다)
+    onChange: (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value.replace(/\n/g, " ")),
     onBlur: () => finish(true),
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       // 드래그(키보드 센서)나 목록 단축키로 넘어가지 않게

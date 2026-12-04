@@ -200,7 +200,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 - **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜, 시작·종료 시간(15분 단위), 마감기한, 메모를 고치고 `저장`한다. `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
 - **우클릭**: **Task Menu**(Menu Normal: 수정, 삭제). 수정은 Task Detail을 연다.
-- **더블클릭**: 투두리스트·인박스 행의 제목이 그 자리에서 TextField(32px)가 된다. Enter·바깥 클릭 저장, Esc 취소. `제목/설명` 형식이면 Task Input처럼 나눈다. 타임블록은 더블클릭해도 Task Detail.
+- **더블클릭**: 투두리스트·인박스 행이 그 자리에서 TextField(Variant=Underline, Size=32px, Figma 21:47547)가 되고 `제목/설명`이 함께 나온다(설명이 없으면 제목만). 첫 `/`로 나눠 둘 다 고친다. 글이 길면 줄바꿈되어 늘고 세 줄을 넘으면 칸 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소. 타임블록은 더블클릭해도 Task Detail. (2026-12-04)
 - **카테고리 그룹 +**: Task Detail이 만들기 모드(Mode=Create)로 뜬다. 날짜는 투데이 날짜, 카테고리는 그 그룹. `추가`로 만든다.
 - 시간을 정하거나 바꿔 같은 날 다른 일정과 겹치면 저장하지 않고 드래그와 같은 Toast를 띄운다.
 - 날짜를 비우면 인박스로, 날짜만 있으면 투두리스트, 시간까지 있으면 타임블록에 보인다 (4장 규칙 그대로).
@@ -273,6 +273,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Small) → `size` | 공용: 카테고리 색 견본 8개 중 하나를 고른다 |
 | TextField (추가) | `TextField` | Variant에 Wrap → `variant="wrap"` (여러 줄, Size=40px) | 메모 |
+| TextField (추가) | `TextField` | Variant에 Underline → `variant="underline"` (Size=32px, 줄바꿈, 세 줄 넘으면 스크롤 `maxLines`) | 더블클릭 제목/설명 고치기 |
 | Time Table (추가) | `TimeTable` | View(3 Days, 5 Days, Week, Month) → `view` | 보기 |
 
 **디자인 시스템 공용 컴포넌트 (설정 화면, 2026-12-03 추가)**

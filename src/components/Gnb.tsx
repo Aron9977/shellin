@@ -576,7 +576,7 @@ export function Gnb({
                   {/* 들어오고 빠질 때 행 높이가 펼쳐지고 접히도록, 그동안만 안을 자른다 */}
                   <div className={state === "stay" ? undefined : "min-h-0 overflow-clip"}>
                   {editingId === task.id ? (
-                    // 더블클릭: 행 자리에 TextField(32px). Enter·바깥 클릭 저장, Esc 취소
+                    // 더블클릭: 행 자리에 TextField(Underline). "제목/설명". Enter·바깥 클릭 저장, Esc 취소
                     <InboxRow>
                       <InlineTitleField task={task} onDone={() => setEditingId(null)} />
                     </InboxRow>
@@ -700,10 +700,10 @@ function InboxRowPointer({ taskId, onDoubleClick, children }: { taskId: string; 
   return <div {...handlers}>{children}</div>;
 }
 
-/** 더블클릭한 인박스 행의 제목 입력칸 */
+/** 더블클릭한 인박스 행의 "제목/설명" 입력칸 (TextField Underline, Figma 21:47547) */
 function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) {
   const field = useInlineTitleEdit(task, onDone);
-  return <TextField {...field} />;
+  return <TextField variant="underline" {...field} />;
 }
 
 function useFilterRows(inbox: Task[], visible: Task[]) {

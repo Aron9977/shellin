@@ -1,4 +1,6 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+"use client";
+
+import { useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName, type IconSize } from "./Icon";
 
@@ -7,6 +9,11 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * variant 속성: Variant = Truncate | Wrap | Underline, Error, Disable, Input, Active, Size = 40px | 32px
  * 쓰는 조합만 만든다: Variant=Truncate, Size=32px(Home 검색) · 40px(설정 > 계정 Display name), Error, Disable=False
  *   Variant=Wrap (2026-12-04): Size=40px 모양 그대로 여러 줄 입력(textarea). Task Detail 메모. rows로 줄 수
+ *   Variant=Underline, Size=32px, Active=True (Figma 21:47547, 2026-12-04): 배경·테두리 없이 아래 밑줄만.
+ *     Wrapper 위 space/3xs·아래 space/2xs·왼쪽 space/xs·오른쪽 space/3xs, 간격 space/2xs
+ *     Text: Label 1/Medium label/normal, 위아래 space/1, 커서 label/alternative
+ *     Outlined: 아래 2px(space/3xs) label/normal, 끝 둥글게
+ *     줄바꿈한다(Wrap): 글이 길면 아래로 늘고 세 줄(maxLines)을 넘으면 그 안에서 스크롤. 투두리스트·인박스 더블클릭 제목/설명 고치기
  *   Input(값 있음), Active(포커스)는 실제 입력 상태가 정한다.
  * Size=40px (Figma Setting/Name 382:93150 안의 TextField):
  *   안쪽 위아래 space/xs·좌우 space/sm, 간격 space/xs, 글자 Body 2/Regular, 배경 fill/alternative
@@ -25,7 +32,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Interaction: Figma TextField에는 없다. 다른 공용 컴포넌트처럼 label/normal 레이어를 맨 위에 깔아 hover·pressed만 보인다
  *   Active = 입력에 포커스(focus-within), Input = 값이 있음(placeholder가 안 보임)
  */
-export type TextFieldVariant = "truncate" | "wrap";
+export type TextFieldVariant = "truncate" | "wrap" | "underline";
 export type TextFieldSize = "32px" | "40px";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
@@ -41,6 +48,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   trailingContent?: ReactNode;
   /** Variant=Wrap의 줄 수 (기본 4) */
   rows?: number;
+  /** Variant=Underline: 이 줄 수까지 늘고, 넘으면 안에서 스크롤 (기본 3) */
+  maxLines?: number;
 };
 
 /** Size별 아이콘 크기 (Figma: 40px·32px 모두 16) */
@@ -55,8 +64,12 @@ export function TextField({
   variant = "truncate",
   size = "32px",
   rows = 4,
+  maxLines = 3,
   ...rest
 }: TextFieldProps) {
+  if (variant === "underline") {
+    return <UnderlineField label={label} leadingIcon={leadingIcon} maxLines={maxLines} className={className} {...rest} />;
+  }
   if (variant === "wrap") {
     // Variant=Wrap: Size=40px와 같은 배경·테두리, 글자는 줄바꿈한다
     return (
@@ -146,6 +159,39 @@ export function TextField({
         {...rest}
       />
       {trailingContent && <span className="relative flex shrink-0 items-center gap-6">{trailingContent}</span>}
+    </label>
+  );
+}
+
+/** Variant=Underline (Figma 21:47547): 밑줄 하나, 여러 줄로 늘다가 maxLines를 넘으면 안에서 스크롤 */
+function UnderlineField({
+  label,
+  leadingIcon,
+  maxLines,
+  className,
+  ...rest
+}: Omit<TextFieldProps, "variant" | "size" | "rows" | "error" | "trailingContent"> & { maxLines: number }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // 내용 높이에 맞춰 늘린다 (최대 높이는 CSS max-height: maxLines줄)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [rest.value]);
+  return (
+    <label className={cn("relative flex w-full items-start gap-2xs pt-3xs pr-3xs pb-2xs pl-xs text-label-alternative", className)}>
+      {leadingIcon && <Icon name={leadingIcon} size={16} className="relative mt-3xs" />}
+      <textarea
+        ref={ref}
+        aria-label={label}
+        rows={1}
+        className="relative min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 typo-label-1-medium break-words text-label-normal caret-label-alternative outline-none [scrollbar-width:none] placeholder:text-label-assistive"
+        style={{ maxHeight: `calc(${maxLines}lh + 2 * var(--space-1))` }}
+        {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+      />
+      {/* Outlined: 아래 2px 밑줄 */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-3xs rounded-full bg-label-normal" />
     </label>
   );
 }
