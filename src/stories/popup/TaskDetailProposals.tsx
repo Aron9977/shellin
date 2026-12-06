@@ -217,7 +217,8 @@ function Memo({ form, rows = 3, placeholder = "메모" }: { form: Form; rows?: n
 }
 
 /**
- * 아래 줄 입력 (B): 칸·배경 없이 아래 1px 줄. 평소 line/neutral, 포커스 label/alternative, 오류 status/negative
+ * 아래 줄 입력 (B): 칸·배경 없이 아래 1px 줄. 평소엔 줄 없음(투명), 포커스면 label/alternative, 오류면 status/negative
+ *   팝업을 열면 제목에 포커스가 가서 제목 밑줄이 보이고, 다른 곳을 누르면 사라진다 (2026-12-06 피드백)
  * 위아래 space/2xs, 좌우 여백 없음(왼쪽 끝이 아래 속성 아이콘과 같은 선)
  */
 function UnderlineInput({
@@ -250,9 +251,27 @@ function UnderlineInput({
       onKeyDown={onKeyDown}
       className={cn(
         "w-full min-w-0 border-b bg-transparent py-2xs caret-label-alternative outline-none placeholder:text-label-assistive",
-        error ? "border-status-negative" : "border-line-neutral focus:border-label-alternative",
+        error ? "border-status-negative" : "border-transparent focus:border-label-alternative",
         className,
       )}
+    />
+  );
+}
+
+/**
+ * 메모 (B): TextField Variant=Wrap과 같은 칸(fill/alternative, radius/md, 1px line/neutral, 포커스 label/alternative, 안쪽 space/sm × space/xs)
+ * 글자만 Caption 1/Regular로 — 제목(Body 1/Bold)·설명(Label 1/Regular)보다 두 단계 작게 (2026-12-06 피드백)
+ * TextField Wrap은 글자 스타일이 Body 2/Regular로 정해져 있어 시안에서 같은 모양을 따로 그린다
+ */
+function SmallMemo({ form }: { form: Form }) {
+  return (
+    <textarea
+      aria-label="메모"
+      placeholder="메모를 입력하세요"
+      rows={4}
+      value={form.values.memo ?? ""}
+      onChange={(e) => form.set({ memo: e.target.value })}
+      className="w-full resize-none rounded-md bg-fill-alternative px-sm py-xs typo-caption-1-regular text-label-normal caret-label-alternative outline-none ring-1 ring-inset ring-line-neutral placeholder:text-label-assistive focus:ring-label-alternative"
     />
   );
 }
@@ -306,11 +325,11 @@ function RowA({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** B: 아이콘 + 이름 | 값 */
-function PropB({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
+function PropB({ icon, label, children }: { icon?: IconName; label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-[var(--size-control-md)] items-center justify-between gap-xs">
       <span className="flex items-center gap-xs typo-label-1-regular text-label-alternative">
-        <Icon name={icon} size={16} />
+        {icon && <Icon name={icon} size={16} />}
         {label}
       </span>
       <div className="flex w-[var(--size-task-detail-field)] shrink-0 items-center">{children}</div>
@@ -396,10 +415,13 @@ export function TaskDetailProposalA(props: TaskDetailProposalProps) {
  *     아래 줄 입력(구글 캘린더처럼): 칸 없이 아래 1px 줄 line/neutral, 포커스 label/alternative. 열면 제목에 커서(글 끝)
  *     제목 Body 1/Bold label/strong, 설명 Label 1/Regular label/alternative "설명을 입력하세요"
  *     (2026-12-06 수정: 제목 Headline/Bold → Body 1/Bold, 제목-설명 간격 줄임, 칸 → 아래 줄)
- *   속성 줄: 아이콘 16(label/alternative) + 이름(Label 1/Regular label/alternative) | 값. 줄 사이 space/2xs, 이름 칸은 남는 너비
- *     상태 check(드롭다운 값·목록에 투두리스트 체크박스 모양: 미완료·진행중·완료, 카테고리 색)
- *     카테고리 grid(드롭다운 값·목록에 색 칩 size-icon-2xs + 이름) / 날짜 calendar / 시간 clock / 마감 bell
- *   메모: TextField Wrap, "메모를 입력하세요". 위 구분선 없음(칸 테두리 하나만)
+ *   속성 두 묶음, 사이 Divider (2026-12-06 피드백)
+ *     [상태·카테고리] 이름(Label 1/Regular label/alternative) | 값. 아이콘 없음 — 드롭다운 값에 이미 체크박스 모양·색 칩이 있어서
+ *       상태: 드롭다운 값·목록에 투두리스트 체크박스 모양(미완료·진행중·완료, 카테고리 색)
+ *       카테고리: 드롭다운 값·목록에 색 칩 size-icon-2xs + 이름
+ *     [날짜·시간·마감] 아이콘 16(label/alternative) + 이름 | 값. 날짜 calendar / 시간 clock / 마감 bell
+ *     줄 사이 space/2xs, 이름 칸은 남는 너비
+ *   메모: Wrap 칸, 글자 Caption 1/Regular, "메모를 입력하세요". 위 구분선 없음
  */
 export function TaskDetailProposalB(props: TaskDetailProposalProps) {
   const form = useDetailForm(props);
@@ -450,13 +472,16 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
           />
         </div>
         <div className="flex flex-col gap-2xs px-md pb-sm">
-          <PropB icon="check" label="상태">
+          <PropB label="상태">
             <Select size="small" ariaLabel="상태" options={statusOptions(categoryColor)} value={values.status} onChange={(s) => set({ status: s as TaskStatus })} />
           </PropB>
-          <PropB icon="grid" label="카테고리">
+          <PropB label="카테고리">
             {/* 옵션에 text를 주지 않아 고른 값 자리에도 색 칩 + 이름이 보인다 */}
             <Select size="small" ariaLabel="카테고리" options={form.categoryOptions.map(({ text: _t, ...o }) => (void _t, o))} value={values.categoryId ?? ""} onChange={(id) => set({ categoryId: id || undefined })} />
           </PropB>
+        </div>
+        <Divider />
+        <div className="flex flex-col gap-2xs px-md pt-sm pb-sm">
           <PropB icon="calendar" label="날짜">
             <DatePicker ariaLabel="날짜" placeholder="날짜 없음 (인박스)" today={form.today} value={values.date} onChange={form.setDate} />
           </PropB>
@@ -468,7 +493,7 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
           </PropB>
         </div>
         <div className="px-md pt-2xs pb-md">
-          <Memo form={form} placeholder="메모를 입력하세요" />
+          <SmallMemo form={form} />
         </div>
         <Footer form={form} props={props} primary />
       </div>
