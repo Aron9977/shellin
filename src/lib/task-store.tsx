@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
-import { Toast } from "@/components/ui/Toast";
+import { Toast, ToastAction } from "@/components/ui/Toast";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Category, type Task } from "@/data/sample";
 import { categorySnapshotOf, loadUserData, snapshotOf, syncCategories, syncTasks, type SyncedCategories, type SyncedTasks } from "@/lib/db";
 import { useSettings } from "@/lib/settings-store";
@@ -21,6 +21,9 @@ const SYNC_DELAY = 300;
  *   user: 로그인함. Supabase에서 읽고, 바꾸면 바로 저장한다 (오늘 = 실제 날짜)
  */
 export type DataMode = "loading" | "demo" | "user";
+
+/** Toast 오른쪽 버튼 (예: 일정 삭제 뒤 "취소") */
+export type ToastActionSpec = { label: string; onClick: () => void };
 
 type TaskStore = {
   /** 모든 일정. 인박스·투데이·타임블록은 이 하나를 값으로 걸러 보여 준다 (PRD 4장) */
@@ -41,8 +44,8 @@ type TaskStore = {
   toggleStar: (id: string) => void;
   /** 체크박스: 미완료 → 진행중 → 완료 → 미완료 */
   cycleStatus: (id: string) => void;
-  /** 화면 아래 가운데 Toast로 잠깐 알린다 */
-  notify: (message: string) => void;
+  /** 화면 아래 가운데 Toast로 잠깐 알린다. action을 주면 오른쪽에 버튼(예: 삭제 뒤 "취소") */
+  notify: (message: string, action?: ToastActionSpec) => void;
   /** 일정 하나의 값을 바꾼다 (Task Detail 저장, 더블클릭 제목 고치기. 2026-12-04) */
   updateTask: (id: string, patch: Partial<Omit<Task, "id">>) => void;
   /** 일정을 지운다 (Task Menu·Task Detail의 삭제) */
@@ -75,8 +78,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [today, setToday] = useState(TODAY);
-  // 화면 아래 Toast 하나 (저장 오류, 겹치는 일정 등)
+  // 화면 아래 Toast 하나 (저장 오류, 겹치는 일정, 수정·삭제 알림 등). 버튼이 있으면 함께
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [toastAction, setToastAction] = useState<ToastActionSpec | null>(null);
+  // 같은 문구를 연달아 띄워도 새로 보이게(타이머를 다시 잰다)
+  const [toastKey, setToastKey] = useState(0);
+  const notify = (message: string, action?: ToastActionSpec) => {
+    setSaveError(message);
+    setToastAction(action ?? null);
+    setToastKey((k) => k + 1);
+  };
   /** 마지막으로 서버와 맞춘 일정·카테고리 (user 모드에서만) */
   const synced = useRef<SyncedTasks | null>(null);
   const syncedCategories = useRef<SyncedCategories | null>(null);
@@ -150,9 +161,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   // 저장 오류 Toast는 잠깐 보였다 사라진다
   useEffect(() => {
     if (!saveError) return;
-    const timer = setTimeout(() => setSaveError(null), 3000);
+    // 버튼이 있는 Toast는 누를 시간을 더 준다 (5초)
+    const timer = setTimeout(
+      () => {
+        setSaveError(null);
+        setToastAction(null);
+      },
+      toastAction ? 5000 : 3000,
+    );
     return () => clearTimeout(timer);
-  }, [saveError]);
+  }, [saveError, toastAction, toastKey]);
 
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
   const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
@@ -213,7 +231,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         addTask,
         toggleStar,
         cycleStatus,
-        notify: setSaveError,
+        notify,
         updateTask,
         deleteTask,
         createTask,
@@ -227,7 +245,23 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       {saveError &&
         createPortal(
           <div className="fixed bottom-xl left-1/2 z-50 -translate-x-1/2">
-            <Toast>{saveError}</Toast>
+            <Toast
+              trailingContent={
+                toastAction && (
+                  <ToastAction
+                    onClick={() => {
+                      toastAction.onClick();
+                      setSaveError(null);
+                      setToastAction(null);
+                    }}
+                  >
+                    {toastAction.label}
+                  </ToastAction>
+                )
+              }
+            >
+              {saveError}
+            </Toast>
           </div>,
           document.body,
         )}

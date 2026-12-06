@@ -55,7 +55,7 @@ type DetailState = {
 };
 
 export function TaskActionsProvider({ children }: { children: ReactNode }) {
-  const { tasks, categories, today, updateTask, deleteTask, createTask, notify } = useTaskStore();
+  const { tasks, setTasks, categories, today, updateTask, deleteTask, createTask, notify } = useTaskStore();
   const [menu, setMenu] = useState<{ taskId: string; anchor: PopoverAnchor } | null>(null);
   const [detail, setDetail] = useState<DetailState | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -154,9 +154,21 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
           mainAction="삭제"
           onSubAction={() => setDeletingId(null)}
           onMainAction={() => {
-            deleteTask(deleting.id);
+            // "취소"를 누르면 지운 일정을 원래 자리(목록 순서)로 되돌린다 (2026-12-06)
+            const removed = deleting;
+            const index = tasks.findIndex((t) => t.id === removed.id);
+            deleteTask(removed.id);
             setDeletingId(null);
-            notify(TASK_DELETED_MESSAGE);
+            notify(TASK_DELETED_MESSAGE, {
+              label: "취소",
+              onClick: () =>
+                setTasks((prev) => {
+                  if (prev.some((t) => t.id === removed.id)) return prev;
+                  const next = [...prev];
+                  next.splice(Math.min(Math.max(index, 0), next.length), 0, removed);
+                  return next;
+                }),
+            });
           }}
           onClose={() => setDeletingId(null)}
         />

@@ -206,7 +206,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 - **더블클릭**: 투두리스트·인박스 행이 그 자리에서 TextField(Variant=Underline, Size=32px, Figma 21:47547)가 되고 `제목/설명`이 함께 나온다(설명이 없으면 제목만). 첫 `/`로 나눠 둘 다 고친다. 글이 길면 줄바꿈되어 늘고 세 줄을 넘으면 칸 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소. 타임블록은 더블클릭해도 Task Detail. (2026-12-04)
 - **카테고리 그룹 +**: Task Detail이 만들기 모드(Mode=Create)로 뜬다. 날짜는 투데이 날짜, 카테고리는 그 그룹. `추가`로 만든다.
 - 시간을 정하거나 바꿔 같은 날 다른 일정과 겹치면 저장하지 않고 드래그와 같은 Toast를 띄운다.
-- **알림 Toast (2026-12-06)**: Task Detail에서 저장해 값이 바뀌면 "일정을 수정했어요.", 삭제 확인 창에서 삭제하면 "일정을 삭제했어요."를 띄운다. 바뀐 값이 없으면 저장해도 띄우지 않는다. (더블클릭 제목 고치기, 드래그는 띄우지 않는다)
+- **알림 Toast (2026-12-06)**: Task Detail에서 저장해 값이 바뀌면 "일정을 수정했어요.", 삭제 확인 창에서 삭제하면 "일정을 삭제했어요."를 띄우고 오른쪽에 "취소" 버튼(Toast Trailing Content)을 둔다. 누르면 지운 일정이 원래 자리로 돌아온다. 버튼이 있는 Toast는 5초, 없는 Toast는 3초 보인다. 바뀐 값이 없으면 저장해도 띄우지 않는다. (더블클릭 제목 고치기, 드래그는 띄우지 않는다)
 - 날짜를 비우면 인박스로, 날짜만 있으면 투두리스트, 시간까지 있으면 타임블록에 보인다 (4장 규칙 그대로).
 
 ### 타임블록 보기 (2026-12-04 추가)
@@ -293,7 +293,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
 | Resource/Outline | `ResourceOutline` | Focus → `focus` |
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
-| Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line` |
+| Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |
 | Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
