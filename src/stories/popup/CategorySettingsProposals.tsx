@@ -5,6 +5,8 @@ import { Alert } from "@/components/ui/Alert";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Divider } from "@/components/ui/Divider";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/IconButton";
+import { ListCell } from "@/components/ui/ListCell";
 import { ListSection } from "@/components/ui/ListSection";
 import { Menu } from "@/components/ui/Menu";
 import { elementAnchor, Popover, type PopoverAnchor } from "@/components/ui/Popover";
@@ -81,13 +83,16 @@ function useCategoryEditor() {
             ariaLabel="더보기"
             items={[
               { value: "rename", label: "이름 바꾸기" },
+              { value: "color", label: "색 바꾸기" },
               { value: "delete", label: <span className="text-status-negative">삭제</span>, text: "삭제" },
             ]}
             onClose={() => setMenuFor(null)}
             onSelect={(action) => {
-              const id = menuFor.id;
+              const { id, anchor } = menuFor;
               setMenuFor(null);
               if (action === "rename") setRenamingId(id);
+              // 색 바꾸기: 메뉴를 연 자리 아래에 Color Picker
+              if (action === "color") setColorFor({ id, anchor });
               if (action === "delete") setDeletingId(id);
             }}
             className="!w-[var(--size-menu-min-w)]"
@@ -270,33 +275,60 @@ export function CategorySettingsProposalA() {
   );
 }
 
-/* ───────────── 시안 B: 목록 상자 — List Section 안에 줄과 Divider, 줄마다 일정 수 (GitHub·Linear·Todoist) ───────────── */
+/* ───────────── 시안 B: 목록 상자 — List Section 안에 List Cell과 Divider, 줄마다 일정 수 (GitHub·Linear·Todoist) ───────────── */
 /**
- *   폭 440. 위 왼쪽 "카테고리 추가" → List Section(제목 "카테고리 n개", fill/alternative, radius/md) 안에 줄
- *   줄: [색 견본] 이름(Body 2/Regular label/normal) + 아래 "일정 n개"(Caption 1/Regular label/alternative) …… [더보기]
- *   줄 사이 Divider (List Section 규칙: 맨 위·아래 없음). 줄 좌우 space/2xs
+ *   폭 440. 위 왼쪽 "카테고리 추가"(위 여백 줄임, A와 같다) → List Section(제목 없음, fill/alternative, radius/md)
+ *   줄 = 디자인 시스템 List Cell (Vertical Align=Center). 누르는 영역·호버·눌림은 List Cell 그대로 (셀 전체, radius/md, Interaction/Light)
+ *     Leading: 색 칩 size-icon-sm / 제목: 이름 (Label 1/Medium label/normal) / 보조 문구: "일정 n개" (Caption 1/Tabular - Regular)
+ *     Trailing: Icon Button Assistive(더보기 dot-horizontal) → Menu(Normal): 이름 바꾸기 / 색 바꾸기 / 삭제(status/negative)
+ *     줄을 눌러도 같은 메뉴가 더보기 버튼 아래에 열린다
+ *   줄 사이 Divider (List Section 규칙: 맨 위·아래 없음)
+ *   (2026-12-06 피드백) 제목 "카테고리 n개" 삭제, 위 여백 줄임, 줄을 List Cell로, 메뉴에 색 바꾸기 추가
  */
 export function CategorySettingsProposalB() {
   const editor = useCategoryEditor();
+  const openMenu = (id: string, el: Element) => editor.setMenuFor((v) => (v?.id === id ? null : { id, anchor: elementAnchor(el) }));
   return (
-    <Page>
-      <AddButton editor={editor} />
-      <ListSection title={`카테고리 ${editor.categories.length}개`}>
-        {editor.categories.map((category, i) => (
-          <div key={category.id} className="flex w-full flex-col">
-            {i > 0 && <Divider />}
-            <div className="flex items-center gap-2xs px-2xs">
-              <ColorSwatchButton category={category} editor={editor} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <NameOrField category={category} editor={editor} className="typo-body-2-regular text-label-normal" />
-                {editor.renamingId !== category.id && (
-                  <span className="typo-caption-1-regular text-label-alternative">일정 {editor.countOf(category.id)}개</span>
-                )}
-              </div>
-              <MoreButton category={category} editor={editor} />
+    <Page top={false}>
+      <AddButton editor={editor} className="-mt-xs" />
+      <ListSection>
+        {editor.categories.map((category, i) => {
+          const renaming = editor.renamingId === category.id;
+          return (
+            <div key={category.id} className="flex w-full flex-col">
+              {i > 0 && <Divider />}
+              {renaming ? (
+                // 이름 고치는 중: List Cell 제목 자리(<p>)에는 입력을 넣을 수 없어 같은 안쪽 여백(space/xs × space/2xs)의 줄로 바꾼다
+                <div className="flex w-full items-center gap-xs px-xs py-2xs">
+                  <span aria-hidden className="size-icon-sm shrink-0 rounded-full" style={{ backgroundColor: `var(--${category.color})` }} />
+                  <RenameInput category={category} editor={editor} />
+                </div>
+              ) : (
+                <ListCell
+                  verticalAlign="center"
+                  onClick={(e) => {
+                    const more = e.currentTarget.querySelector('button[aria-haspopup="menu"]');
+                    if (more && !more.contains(e.target as Node)) openMenu(category.id, more);
+                  }}
+                  className="cursor-pointer"
+                  leadingContent={<span aria-hidden className="size-icon-sm rounded-full" style={{ backgroundColor: `var(--${category.color})` }} />}
+                  label={category.name}
+                  caption={`일정 ${editor.countOf(category.id)}개`}
+                  trailingContent={
+                    <IconButton
+                      variant="assistive"
+                      icon="dot-horizontal"
+                      label={`${category.name} 더보기`}
+                      aria-haspopup="menu"
+                      aria-expanded={editor.menuFor?.id === category.id}
+                      onClick={(e) => openMenu(category.id, e.currentTarget)}
+                    />
+                  }
+                />
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </ListSection>
       {editor.overlays}
     </Page>
