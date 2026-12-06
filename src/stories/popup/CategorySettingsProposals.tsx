@@ -144,7 +144,7 @@ type Editor = ReturnType<typeof useCategoryEditor>;
 const HIT_ICON =
   "interaction flex size-control-xl shrink-0 items-center justify-center rounded-full [--interaction-inset:var(--space-xs)] text-label-neutral";
 
-function ColorSwatchButton({ category, editor }: { category: Category; editor: Editor }) {
+function ColorSwatchButton({ category, editor, className }: { category: Category; editor: Editor; className?: string }) {
   return (
     <button
       type="button"
@@ -155,7 +155,7 @@ function ColorSwatchButton({ category, editor }: { category: Category; editor: E
         const anchor = elementAnchor(e.currentTarget);
         editor.setColorFor((v) => (v?.id === category.id ? null : { id: category.id, anchor }));
       }}
-      className={HIT_ICON}
+      className={cn(HIT_ICON, className)}
     >
       <span aria-hidden className="size-icon-sm rounded-full" style={{ backgroundColor: `var(--${category.color})` }} />
     </button>
@@ -182,12 +182,15 @@ function MoreButton({ category, editor }: { category: Category; editor: Editor }
 }
 
 /** 카테고리 추가: Text Button 모양(+ 아이콘 14, Label 2/Medium label/neutral), 누르는 영역 48 */
-function AddButton({ editor }: { editor: Editor }) {
+function AddButton({ editor, className }: { editor: Editor; className?: string }) {
   return (
     <button
       type="button"
       onClick={editor.add}
-      className="interaction flex h-control-xl items-center gap-2xs self-start px-xs typo-label-2-medium text-label-neutral [--interaction-inset:var(--space-xs)_0] [--interaction-radius:var(--radius-md)]"
+      className={cn(
+        "interaction flex h-control-xl items-center gap-2xs self-start px-xs typo-label-2-medium text-label-neutral [--interaction-inset:var(--space-xs)_0] [--interaction-radius:var(--radius-md)]",
+        className,
+      )}
     >
       <Icon name="plus" size={14} />
       카테고리 추가
@@ -236,23 +239,26 @@ function RenameInput({ category, editor }: { category: Category; editor: Editor 
 }
 
 /** 설정 항목 폭: 화면 설정과 같은 440 + 좌우 space/xs (지금 설정 화면의 Rows와 같은 계산) */
-function Page({ children }: { children: ReactNode }) {
-  return <div className="flex w-[calc(var(--layout-setting-display-width)+var(--space-xs)*2)] max-w-full flex-col pt-xs">{children}</div>;
+function Page({ children, top = true }: { children: ReactNode; top?: boolean }) {
+  return <div className={cn("flex w-[calc(var(--layout-setting-display-width)+var(--space-xs)*2)] max-w-full flex-col", top && "pt-xs")}>{children}</div>;
 }
 
 /* ───────────── 시안 A: 정돈 — 지금 줄 구성 유지, 폭·앞 요소·버튼만 ───────────── */
 /**
  *   폭 440. 위 왼쪽 "카테고리 추가". 줄: [색 견본 버튼] 이름(Body 2/Regular label/normal) …… [더보기]
- *   줄 높이 48(누르는 영역), 줄 사이 없음, 좌우 space/xs. 구분선 없음(지금 설정 화면과 같다)
+ *   줄 높이 48(누르는 영역), 줄 사이 없음. 구분선 없음(지금 설정 화면과 같다)
+ *   (2026-12-06 수정) 위 여백 space/xs를 없애고, 색 칩을 왼쪽으로 붙여 + 아이콘과 같은 선에. 색 칩-이름 사이도 줄였다
  */
 export function CategorySettingsProposalA() {
   const editor = useCategoryEditor();
   return (
-    <Page>
-      <AddButton editor={editor} />
+    <Page top={false}>
+      {/* 누르는 영역(48)의 위쪽 space/xs를 패널 여백 쪽으로 겹쳐 올려, 보이는 글자가 패널 제목에 더 가깝게 */}
+      <AddButton editor={editor} className="-mt-xs" />
       {editor.categories.map((category) => (
-        <div key={category.id} className="flex items-center gap-2xs rounded-md px-2xs">
-          <ColorSwatchButton category={category} editor={editor} />
+        <div key={category.id} className="flex items-center rounded-md">
+          {/* 누르는 영역(48)은 그대로, 왼쪽 space/xs를 바깥으로 빼서 색 칩이 "카테고리 추가"의 + 와 같은 선에 온다 */}
+          <ColorSwatchButton category={category} editor={editor} className="-ml-xs" />
           <div className="flex min-w-0 flex-1 items-center">
             <NameOrField category={category} editor={editor} className="typo-body-2-regular text-label-normal" />
           </div>
