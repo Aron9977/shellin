@@ -152,11 +152,13 @@ const enterSaves = (form: Form) => (e: KeyboardEvent) => {
  * 아래 버튼 줄: 위 hairline line/alternative, 좌우 space/sm. 왼쪽 삭제(빨간 글자), 오른쪽 취소(글자)·저장(Solid Button 모양)
  * 지금 Task Detail은 Resource/Action Area + Solid Button(높이 32)이라 누르는 영역이 32다.
  * 시안은 보이는 모양은 그대로(32) 두고 누르는 영역만 --size-control-xl(48)로 넓힌다 (기준: 44 이상)
+ * primary(시안 B, 2026-12-06 피드백): 저장을 Figma Solid Button Variant=Primary Size=Small 모양으로
+ *   primary/normal 배경, radius/lg, 좌우 space/sm, Label 2/Bold static/white, 인터랙션 static/white. (Figma의 Gradient 레이어는 그리지 않았다)
  */
 const HIT =
   "interaction flex h-control-xl items-center justify-center whitespace-nowrap [--interaction-inset:var(--space-xs)_0] [--interaction-radius:var(--radius-lg)]";
 const PILL = "flex h-control-md items-center justify-center rounded-lg px-sm typo-label-2-medium";
-function Footer({ form, props }: { form: Form; props: TaskDetailProposalProps }) {
+function Footer({ form, props, primary = false }: { form: Form; props: TaskDetailProposalProps; primary?: boolean }) {
   const { mode = "edit", onDelete, onClose } = props;
   return (
     <div className="flex items-center justify-between rounded-b-lg border-t border-line-alternative px-sm">
@@ -171,8 +173,10 @@ function Footer({ form, props }: { form: Form; props: TaskDetailProposalProps })
         <button type="button" onClick={onClose} className={HIT}>
           <span className={cn(PILL, "text-label-neutral")}>취소</span>
         </button>
-        <button type="button" onClick={form.save} className={HIT}>
-          <span className={cn(PILL, "border border-line-neutral text-label-neutral")}>{mode === "create" ? "추가" : "저장"}</span>
+        <button type="button" onClick={form.save} className={cn(HIT, primary && "[--interaction-color:var(--static-white)]")}>
+          <span className={cn(PILL, primary ? "bg-primary-normal typo-label-2-bold text-static-white" : "border border-line-neutral text-label-neutral")}>
+            {mode === "create" ? "추가" : "저장"}
+          </span>
         </button>
       </div>
     </div>
@@ -466,7 +470,7 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
         <div className="px-md pt-2xs pb-md">
           <Memo form={form} placeholder="메모를 입력하세요" />
         </div>
-        <Footer form={form} props={props} />
+        <Footer form={form} props={props} primary />
       </div>
     </Popover>
   );

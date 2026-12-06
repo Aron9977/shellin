@@ -42,6 +42,10 @@ type TaskActions = {
 
 const TaskActionsContext = createContext<TaskActions | null>(null);
 
+/** Toast 문구 (PRD 5장 "일정 수정·삭제와 상세", 2026-12-06) */
+export const TASK_UPDATED_MESSAGE = "일정을 수정했어요.";
+export const TASK_DELETED_MESSAGE = "일정을 삭제했어요.";
+
 type DetailState = {
   mode: TaskDetailMode;
   taskId?: string;
@@ -92,7 +96,13 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
     if (detail.mode === "edit" && detail.taskId) {
       const next = tasks.map((t) => (t.id === detail.taskId ? { ...values, id: t.id } : t));
       if (hasTimeConflict(tasks, next)) return notify(TIME_CONFLICT_MESSAGE);
-      updateTask(detail.taskId, values);
+      // 바뀐 값이 있을 때만 저장하고 Toast로 알린다 (2026-12-06)
+      const before = tasks.find((t) => t.id === detail.taskId);
+      const changed = !before || (Object.keys(values) as (keyof TaskDetailValues)[]).some((k) => (values[k] ?? undefined) !== (before[k] ?? undefined));
+      if (changed) {
+        updateTask(detail.taskId, values);
+        notify(TASK_UPDATED_MESSAGE);
+      }
     } else {
       if (hasTimeConflict(tasks, [...tasks, { ...values, id: "new" }])) return notify(TIME_CONFLICT_MESSAGE);
       createTask(values);
@@ -146,6 +156,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
           onMainAction={() => {
             deleteTask(deleting.id);
             setDeletingId(null);
+            notify(TASK_DELETED_MESSAGE);
           }}
           onClose={() => setDeletingId(null)}
         />
