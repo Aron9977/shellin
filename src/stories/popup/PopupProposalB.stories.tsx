@@ -4,7 +4,7 @@ import { Gallery, ModalDemo, popupArgs, popupArgTypes, VARIANTS } from "./shared
 
 /** Popup(Alert) 디자인 시안 B — 설명은 PopupProposals.tsx의 PopupProposalB 주석, 채점은 docs/popup-proposals.md */
 const meta = {
-  title: "Popup/Proposal B",
+  title: "Proposals/Alert/B",
   component: PopupProposalB,
   argTypes: popupArgTypes,
   args: popupArgs,

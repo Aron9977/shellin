@@ -31,7 +31,7 @@ function Compare() {
   );
 }
 
-const meta = { title: "Popup/Compare", component: Compare } satisfies Meta<typeof Compare>;
+const meta = { title: "Proposals/Alert/Compare", component: Compare } satisfies Meta<typeof Compare>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const SideBySide: Story = { name: "지금 vs 시안 A·B·C" };
