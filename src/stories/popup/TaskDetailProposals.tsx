@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { DatePicker, dateLabel } from "@/components/DatePicker";
 import { TaskDetail, type TaskDetailValues } from "@/components/TaskDetail";
 import { Divider } from "@/components/ui/Divider";
@@ -33,6 +33,42 @@ const STATUSES: MenuItem[] = (
   ] as [TaskStatus, string][]
 ).map(([value, label]) => ({ value, label, text: label }));
 
+/**
+ * 상태 표시: 투두리스트 체크박스(Resource/Check box Small)와 같은 모양을 글자 앞에 그린다
+ *   미완료 = 테두리 line/normal, 진행중 = 카테고리 색 52% + 점 세 개, 완료 = 카테고리 색 + 체크 (아이콘 14, static/white)
+ *   Select 버튼 안에 들어가므로 버튼(ResourceCheckbox)이 아니라 같은 모양의 span으로 그린다 (버튼 안 버튼 금지)
+ */
+function StatusMark({ status, color }: { status: TaskStatus; color: string }) {
+  return (
+    <span
+      aria-hidden
+      style={{ ["--checkbox-color" as string]: color }}
+      className={cn(
+        "relative flex size-checkbox-sm shrink-0 items-center justify-center rounded-sm",
+        status === "not_started" && "border-checkbox border-line-normal",
+        status === "completed" && "bg-[var(--checkbox-color)]",
+      )}
+    >
+      {status === "in_progress" && <span className="absolute inset-0 rounded-sm bg-[var(--checkbox-color)] opacity-[var(--opacity-52)]" />}
+      {status === "completed" && <Icon name="checkbox-check" size={14} className="relative text-static-white" />}
+      {status === "in_progress" && <Icon name="dot-horizontal" size={14} className="relative text-static-white" />}
+    </span>
+  );
+}
+
+/** 상태 옵션: 아이콘 + 글자. text를 주지 않아 고른 값 자리(Select 버튼)에도 아이콘이 함께 보인다 */
+function statusOptions(color: string): MenuItem[] {
+  return (STATUSES as { value: TaskStatus; text: string }[]).map(({ value, text }) => ({
+    value,
+    label: (
+      <span className="flex items-center gap-xs">
+        <StatusMark status={value} color={color} />
+        {text}
+      </span>
+    ),
+  }));
+}
+
 const NO_TIME = "";
 const TIMES: MenuItem[] = (() => {
   const options: MenuItem[] = [{ value: NO_TIME, label: "없음", text: "없음" }];
@@ -49,7 +85,16 @@ function useDetailForm({ task, categories, onSave, today = new Date().toLocaleDa
   const [showDue, setShowDue] = useState(Boolean(task.dueDate));
   const set = (patch: Partial<TaskDetailValues>) => setValues((v) => ({ ...v, ...patch }));
   const categoryOptions: MenuItem[] = [
-    { value: "", label: "기본", text: "기본" },
+    {
+      value: "",
+      text: "기본",
+      label: (
+        <span className="flex items-center gap-xs">
+          <span aria-hidden className="size-icon-2xs shrink-0 rounded-full bg-label-assistive" />
+          기본
+        </span>
+      ),
+    },
     ...categories.map((c) => ({
       value: c.id,
       text: c.name,
@@ -165,6 +210,47 @@ function TimeRange({ form }: { form: Form }) {
 
 function Memo({ form, rows = 3, placeholder = "메모" }: { form: Form; rows?: number; placeholder?: string }) {
   return <TextField variant="wrap" size="40px" label="메모" placeholder={placeholder} rows={rows} value={form.values.memo ?? ""} onChange={(e) => form.set({ memo: e.target.value })} />;
+}
+
+/**
+ * 아래 줄 입력 (B): 칸·배경 없이 아래 1px 줄. 평소 line/neutral, 포커스 label/alternative, 오류 status/negative
+ * 위아래 space/2xs, 좌우 여백 없음(왼쪽 끝이 아래 속성 아이콘과 같은 선)
+ */
+function UnderlineInput({
+  value,
+  onChange,
+  placeholder,
+  label,
+  className,
+  onKeyDown,
+  error,
+  inputRef,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  label: string;
+  className: string;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
+  error?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  return (
+    <input
+      ref={inputRef}
+      aria-label={label}
+      aria-invalid={error || undefined}
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
+      className={cn(
+        "w-full min-w-0 border-b bg-transparent py-2xs caret-label-alternative outline-none placeholder:text-label-assistive",
+        error ? "border-status-negative" : "border-line-neutral focus:border-label-alternative",
+        className,
+      )}
+    />
+  );
 }
 
 /** 제목·설명을 칸 없이 글자로 (B·C): 마우스를 올리거나 입력 중이면 fill/alternative 배경 */
@@ -302,17 +388,20 @@ export function TaskDetailProposalA(props: TaskDetailProposalProps) {
 
 /* ───────────── 시안 B: 속성 목록 — 제목은 글자로, 값은 아이콘 + 이름 + 값 줄 (Linear·Notion·Apple 캘린더) ───────────── */
 /**
- *   Header: 별 한 줄 → 제목·설명 입력 칸(space/xs 아래)
- *     열자마자 켜진 입력 칸: fill/alternative, radius/md, 1px ring line/neutral(포커스 label/alternative, 오류 status/negative), 안쪽 space/sm × space/xs
- *     칸 안 두 줄(사이 space/3xs): 제목 Body 1/Bold label/strong(제목에 커서, 글 끝), 설명 Label 1/Regular label/alternative "설명을 입력하세요"
- *     (2026-12-06 수정: 제목 Headline/Bold → Body 1/Bold로 한 단계 낮추고, 제목-설명 간격을 줄였다)
+ *   Header: 별 한 줄 → 제목 입력 → 설명 입력 (따로 된 두 입력, 사이 space/xs)
+ *     아래 줄 입력(구글 캘린더처럼): 칸 없이 아래 1px 줄 line/neutral, 포커스 label/alternative. 열면 제목에 커서(글 끝)
+ *     제목 Body 1/Bold label/strong, 설명 Label 1/Regular label/alternative "설명을 입력하세요"
+ *     (2026-12-06 수정: 제목 Headline/Bold → Body 1/Bold, 제목-설명 간격 줄임, 칸 → 아래 줄)
  *   속성 줄: 아이콘 16(label/alternative) + 이름(Label 1/Regular label/alternative) | 값. 줄 사이 space/2xs, 이름 칸은 남는 너비
- *     상태 check / 카테고리 grid(드롭다운 왼쪽에 고른 카테고리 색 칩 size-icon-2xs) / 날짜 calendar / 시간 clock / 마감 bell
+ *     상태 check(드롭다운 값·목록에 투두리스트 체크박스 모양: 미완료·진행중·완료, 카테고리 색)
+ *     카테고리 grid(드롭다운 값·목록에 색 칩 size-icon-2xs + 이름) / 날짜 calendar / 시간 clock / 마감 bell
  *   메모: TextField Wrap, "메모를 입력하세요". 위 구분선 없음(칸 테두리 하나만)
  */
 export function TaskDetailProposalB(props: TaskDetailProposalProps) {
   const form = useDetailForm(props);
   const { values, set } = form;
+  // 상태 아이콘 색 = 투두리스트 체크박스처럼 카테고리 색 (기본이면 primary/normal)
+  const categoryColor = form.category ? `var(--${form.category.color})` : "var(--primary-normal)";
   // 열자마자 제목에 커서(글 끝). Popover는 자리를 잡기 전까지 invisible이라 autoFocus가 먹지 않는다 → 보이면 그때 포커스
   const titleRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -334,49 +423,35 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
           <div className="flex items-center">
             <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
-          {/* 제목·설명: 열자마자 입력칸이 켜진 상태(제목에 커서). 한 칸 안에 두 줄, 테두리는 1px */}
-          <label
-            className={cn(
-              "flex flex-col gap-3xs rounded-md bg-fill-alternative px-sm py-xs ring-1 ring-inset",
-              form.titleError ? "ring-status-negative" : "ring-line-neutral focus-within:ring-label-alternative",
-            )}
-          >
-            <input
-              ref={titleRef}
-              aria-label="제목"
-              aria-invalid={form.titleError || undefined}
-              placeholder="제목"
-              value={values.title}
-              onChange={(e) => {
-                set({ title: e.target.value });
-                if (e.target.value.trim()) form.setTitleError(false);
-              }}
-              onKeyDown={enterSaves(form)}
-              className="min-w-0 bg-transparent typo-body-1-bold text-label-strong caret-label-alternative outline-none placeholder:text-label-assistive"
-            />
-            <input
-              aria-label="설명"
-              placeholder="설명을 입력하세요"
-              value={values.description ?? ""}
-              onChange={(e) => set({ description: e.target.value })}
-              className="min-w-0 bg-transparent typo-label-1-regular text-label-alternative caret-label-alternative outline-none placeholder:text-label-assistive"
-            />
-          </label>
+          {/* 제목·설명: 따로 된 입력 두 줄. 칸 없이 아래 줄(1px)만 — 열자마자 고칠 수 있게 보이고 제목에 커서 */}
+          <UnderlineInput
+            inputRef={titleRef}
+            label="제목"
+            placeholder="제목"
+            error={form.titleError}
+            value={values.title}
+            onChange={(title) => {
+              set({ title });
+              if (title.trim()) form.setTitleError(false);
+            }}
+            onKeyDown={enterSaves(form)}
+            className="typo-body-1-bold text-label-strong"
+          />
+          <UnderlineInput
+            label="설명"
+            placeholder="설명을 입력하세요"
+            value={values.description ?? ""}
+            onChange={(description) => set({ description })}
+            className="typo-label-1-regular text-label-alternative"
+          />
         </div>
         <div className="flex flex-col gap-2xs px-md pb-sm">
           <PropB icon="check" label="상태">
-            <Select size="small" ariaLabel="상태" options={STATUSES} value={values.status} onChange={(s) => set({ status: s as TaskStatus })} />
+            <Select size="small" ariaLabel="상태" options={statusOptions(categoryColor)} value={values.status} onChange={(s) => set({ status: s as TaskStatus })} />
           </PropB>
           <PropB icon="grid" label="카테고리">
-            {/* 고른 카테고리의 색 칩 (기본이면 label/assistive) */}
-            <div className="flex w-full min-w-0 items-center gap-xs">
-              <span
-                aria-hidden
-                className="size-icon-2xs shrink-0 rounded-full"
-                style={{ backgroundColor: form.category ? `var(--${form.category.color})` : "var(--label-assistive)" }}
-              />
-              <Select size="small" ariaLabel="카테고리" options={form.categoryOptions} value={values.categoryId ?? ""} onChange={(id) => set({ categoryId: id || undefined })} />
-            </div>
+            {/* 옵션에 text를 주지 않아 고른 값 자리에도 색 칩 + 이름이 보인다 */}
+            <Select size="small" ariaLabel="카테고리" options={form.categoryOptions.map(({ text: _t, ...o }) => (void _t, o))} value={values.categoryId ?? ""} onChange={(id) => set({ categoryId: id || undefined })} />
           </PropB>
           <PropB icon="calendar" label="날짜">
             <DatePicker ariaLabel="날짜" placeholder="날짜 없음 (인박스)" today={form.today} value={values.date} onChange={form.setDate} />
