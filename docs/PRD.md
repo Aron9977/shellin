@@ -286,6 +286,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 | Figma 이름 | 코드 이름 | variant 속성 → props |
 | --- | --- | --- |
+| Solid Button | `SolidButton` | Variant(Assistive, Tertiary) → `variant`, Size(Small, Large) → `size`, Disable → `disable`, Leading Icon (IconName 또는 Icon/Color 요소) → `leadingIcon` (2026-12-07) |
 | Switch | `Switch` | Size(Medium, Small) → `size`, Active → `active`, Disable → `disable` |
 | Select | `Select` | Size(Large, Medium, Small, Tiny) → `size`, Active(값 있음) → `value`, Focus → `focus`, Disable → `disable`, Overflow → `overflow` |
 | Menu | `Menu` | Variant(Normal) → `variant`, Cell Padding(8px) → `cellPadding`, Search Tab·Scroll Bar·Action Area → `searchTab`·`scrollBar`·`actionArea` |

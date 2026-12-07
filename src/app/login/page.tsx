@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Figma에서 내보낸 고정 그림(SVG·PNG)을 정해진 크기 그대로 쓴다 */
 
 import Link from "next/link";
+import { SolidButton } from "@/components/ui/SolidButton";
 import { useSettings } from "@/lib/settings-store";
 
 /**
@@ -11,8 +12,8 @@ import { useSettings } from "@/lib/settings-store";
  *        → 버튼 + 안내 문구 (아래 가운데, 너비 290, 사이 space/xl)
  * 그림·로고·문구 그림(SHALL WE 글꼴이 웹에 없어 SVG)은 Figma에서 내보내 public/assets/login에 둔다.
  * 등장: 배경 → 3D 그림(살짝 회전하며) → 로고 → 버튼 순서. 빠르지만 부드럽게 (globals.css --animate-login-*)
- * 버튼 (Figma Solid Button 인스턴스): 높이 48, 좌우 space/xl, 라운드 radius/lg, 배경 fill/normal + 배경 흐림 32,
- *   Google 아이콘 16(size-icon-sm) + 간격 space/6 + Body 2/Bold label/neutral. 코드의 SolidButton은 Assistive/Small만 있어 여기서 같은 토큰으로 그린다.
+ * 버튼: 디자인 시스템 Solid Button (Variant=Tertiary, Size=Large, Figma 인스턴스 402:101902), 너비는 영역 꽉 채움.
+ *   Leading Icon은 Icon/Color/Google(여러 색이라 <img>), 글자는 인스턴스에서 Body 2/Bold로 덮어써 그대로 따른다.
  * 안내 문구: Caption 1/Tabular - Regular label/alternative, 링크 글자 label/neutral.
  *   이용약관 페이지는 아직 없어 글자만 둔다. 개인정보처리방침은 /privacy로 연결.
  * 로그인하지 않은 채 다른 화면에 들어오면 여기로 온다(lib/settings-store). 로그인하면 홈으로 간다.
@@ -66,14 +67,15 @@ export default function LoginPage() {
 
         {/* 버튼 + 안내 문구 */}
         <div className="absolute top-[var(--login-action-y)] left-[var(--login-action-x)] flex w-[var(--login-action-w)] animate-login-action flex-col items-start gap-xl">
-          <button
-            type="button"
+          <SolidButton
+            variant="tertiary"
+            size="large"
+            leadingIcon={<img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />}
+            className="w-full"
             onClick={() => void signIn()}
-            className="interaction flex h-control-xl w-full cursor-pointer items-center justify-center gap-6 overflow-clip rounded-lg bg-fill-normal px-xl backdrop-blur-[var(--blur-chrome)]"
           >
-            <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />
-            <span className="typo-body-2-bold text-label-neutral">Google로 계속하기</span>
-          </button>
+            <span className="typo-body-2-bold">Google로 계속하기</span>
+          </SolidButton>
           <p className="w-full text-center typo-caption-1-tabular-regular leading-[var(--leading-login-legal)] text-label-alternative">
             로그인하면 <span className="text-label-neutral">이용약관</span>에 동의하고
             <br />
