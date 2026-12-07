@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid } from "@/stories/VariantGrid";
 import { TaskMenu } from "./TaskMenu";
 import { pointAnchor } from "./ui/Popover";
 
@@ -19,3 +20,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid>
+      <AnchoredCell label="Task Menu (variant 없음)" className="h-[calc(var(--size-control-xl)*3)] w-[var(--size-menu-min-w)]">
+        {(anchor) => <TaskMenu anchor={anchor} title="케이크 예약" onSelect={() => {}} onClose={() => {}} />}
+      </AnchoredCell>
+    </VariantGrid>
+  ),
+};

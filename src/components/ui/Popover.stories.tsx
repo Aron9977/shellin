@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, AnchorBoxCell, VariantGrid } from "@/stories/VariantGrid";
 import { Popover, pointAnchor } from "./Popover";
 
 /**
  * Popover (2026-12-04, Figma에 아직 없음). 기준 위치 옆·아래에 떠 있는 판.
  * Task Detail·Task Menu·Period Picker·Color Picker가 이 위에 놓인다. 바깥 클릭·Esc → onClose
+ * All Variants: 회색 상자가 기준(anchor)이다
  */
 const meta = {
   title: "Popover",
@@ -26,5 +28,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Below: Story = { name: "Placement=Below" };
-export const Side: Story = { name: "Placement=Side", args: { placement: "side", anchor: { left: 40, top: 80, right: 240, bottom: 120 } } };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["below", "side"] as const).map((placement) => (
+        <AnchorBoxCell
+          key={placement}
+          label={`Placement=${placement === "below" ? "Below" : "Side"}, Surface=True`}
+          className="h-[calc(var(--size-control-xl)*3)] w-[var(--size-menu-w)]"
+        >
+          {(anchor) => (
+            <Popover anchor={anchor} placement={placement}>
+              <p className="p-md typo-label-1-regular text-label-normal">Popover 내용</p>
+            </Popover>
+          )}
+        </AnchorBoxCell>
+      ))}
+    </VariantGrid>
+  ),
+};

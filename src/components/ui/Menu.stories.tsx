@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { Menu } from "./Menu";
 import { SolidButton } from "./SolidButton";
@@ -28,37 +29,52 @@ const meta = {
     ariaLabel: { table: { disable: true } },
   },
   args: { variant: "normal", cellPadding: "8px", searchTab: true, scrollBar: false, items: ITEMS, ariaLabel: "메뉴" },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<typeof args>();
-    return <Menu {...args} onSelect={(value) => updateArgs({ value })} />;
-  },
 } satisfies Meta<typeof Menu>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Figma 363:81573 (기본: Search Tab 켜짐, Scroll Bar·Action Area 꺼짐) */
-export const Normal: Story = { name: "Variant=Normal, Cell Padding=8px" };
-export const WithActive: Story = { name: "Variant=Normal + Active 항목", args: { value: "item1" } };
-export const ScrollBar: Story = { name: "Variant=Normal + Scroll Bar", args: { scrollBar: true } };
-export const ActionArea: Story = {
-  name: "Variant=Normal + Action Area",
-  args: {
-    actionArea: {
-      leadingContent: <TextButton>Text</TextButton>,
-      trailingContent: <SolidButton>Text</SolidButton>,
-    },
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <Menu {...args} onSelect={(value) => updateArgs({ value })} />;
   },
 };
-/** 설정 화면 카테고리 행의 더보기 메뉴 */
-export const CategoryMore: Story = {
-  name: "설정: 카테고리 더보기",
-  args: {
-    searchTab: false,
-    items: [
-      { value: "rename", label: "이름 바꾸기" },
-      { value: "delete", label: "삭제" },
-    ],
-    className: "!w-[var(--size-menu-min-w)]",
+
+const CELLS = [
+  { label: "Search Tab=True, Scroll Bar=False, Action Area=False", props: {} },
+  { label: "Search Tab=True, Active 항목", props: { value: "item1" } },
+  { label: "Search Tab=True, Scroll Bar=True", props: { scrollBar: true } },
+  {
+    label: "Search Tab=True, Action Area=True",
+    props: { actionArea: { leadingContent: <TextButton>Text</TextButton>, trailingContent: <SolidButton>Text</SolidButton> } },
   },
+  /** 설정 화면 카테고리 행의 더보기 메뉴 */
+  {
+    label: "Search Tab=False (카테고리 더보기)",
+    props: {
+      searchTab: false,
+      items: [
+        { value: "rename", label: "이름 바꾸기" },
+        { value: "delete", label: "삭제" },
+      ],
+      className: "!w-[var(--size-menu-min-w)]",
+    },
+  },
+];
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={3}>
+      {CELLS.map(({ label, props }) => (
+        <VariantCell key={label} label={`Variant=Normal, Cell Padding=8px, ${label}`}>
+          <Menu variant="normal" cellPadding="8px" searchTab items={ITEMS} ariaLabel="메뉴" onSelect={() => {}} {...props} />
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
 };

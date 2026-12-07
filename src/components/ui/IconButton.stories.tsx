@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { iconNames } from "@/icons";
 import { IconButton } from "./IconButton";
 
@@ -25,8 +26,26 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = { name: "Variant=Primary", args: { variant: "primary", icon: "calendar" } };
-export const Assistive: Story = { name: "Variant=Assistive", args: { variant: "assistive", icon: "drawer" } };
-export const Tertiary: Story = { name: "Variant=Tertiary", args: { variant: "tertiary", icon: "calendar" } };
-export const Secondary: Story = { name: "Variant=Secondary", args: { variant: "secondary", icon: "arrows-left" } };
-export const Floated: Story = { name: "Variant=Floated", args: { variant: "floated", icon: "arrow-up" } };
+export const Default: Story = { name: "Default" };
+
+const VARIANTS = [
+  ["primary", "Primary", "calendar"],
+  ["assistive", "Assistive", "drawer"],
+  ["tertiary", "Tertiary", "calendar"],
+  ["secondary", "Secondary", "arrows-left"],
+  ["floated", "Floated", "arrow-up"],
+] as const;
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={5}>
+      {VARIANTS.map(([variant, name, icon]) => (
+        <VariantCell key={variant} label={`Variant=${name}, Disable=False`}>
+          <IconButton variant={variant} icon={icon} label={name} />
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

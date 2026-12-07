@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid } from "@/stories/VariantGrid";
 import { CATEGORIES, TODAY } from "@/data/sample";
 import { TaskDetail } from "./TaskDetail";
 import { pointAnchor } from "./ui/Popover";
@@ -43,8 +44,34 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Edit: Story = { name: "Mode=Edit" };
-export const Create: Story = {
-  name: "Mode=Create",
-  args: { mode: "create", task: { title: "", status: "not_started", isStarred: false, date: TODAY, categoryId: "work" } },
+export const Default: Story = { name: "Default" };
+
+const CREATE_TASK = { title: "", status: "not_started", isStarred: false, date: TODAY, categoryId: "work" } as const;
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["edit", "create"] as const).map((mode) => (
+        <AnchoredCell
+          key={mode}
+          label={`Mode=${mode === "edit" ? "Edit" : "Create"}`}
+          className="h-[calc(var(--size-menu-max-h)*1.5)] w-[var(--size-task-detail-w)]"
+        >
+          {(anchor) => (
+            <TaskDetail
+              mode={mode}
+              anchor={anchor}
+              categories={CATEGORIES}
+              task={mode === "edit" ? meta.args.task : CREATE_TASK}
+              onDelete={mode === "edit" ? () => {} : undefined}
+              onSave={() => {}}
+              onClose={() => {}}
+            />
+          )}
+        </AnchoredCell>
+      ))}
+    </VariantGrid>
+  ),
 };

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 // useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
 import { useArgs, useState } from "storybook/preview-api";
 import { weekStartOf } from "@/lib/schedule";
@@ -56,6 +57,13 @@ const meta = {
     },
   },
   args: { inbox, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+} satisfies Meta<typeof Gnb>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   // Task Input에 입력하고 Enter → 인박스 맨 위에 추가된다 ("제목/설명" 형식이면 나눈다)
   render: function Render(args) {
     const [{ inbox: current, focusedIds = [] }, updateArgs] = useArgs<typeof args>();
@@ -99,17 +107,42 @@ const meta = {
       </DragHarness>
     );
   },
-} satisfies Meta<typeof Gnb>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+/** 컨트롤 탭 내용 (All Variants는 고정 값) */
+const STATIC_CONTROL = {
+  today: TODAY,
+  selectedDate: TODAY,
+  onSelectDate: () => {},
+  timelineStart: weekStartOf(TODAY),
+  timelineDays: 7,
+  tasks: SAMPLE_TASKS,
+  categories: CATEGORIES,
+  statusFilter: ALL_STATUSES,
+  onStatusFilterChange: () => {},
+  categoryFilter: allCategories(CATEGORIES),
+  onCategoryFilterChange: () => {},
+};
 
-export const Inbox: Story = { name: "Variant=Inbox" };
-/** 목록 아래에 더 있음: 스크롤 바 표시 */
-export const ScrolledFalse: Story = { name: "Variant=Inbox, Scrolled=False", args: { scrolled: false } };
-/** 맨 아래까지 내림: 스크롤 바 숨김 */
-export const ScrolledTrue: Story = { name: "Variant=Inbox, Scrolled=True", args: { scrolled: true } };
-export const Control: Story = { name: "Variant=Control, Scrolled=False", args: { defaultTab: "control" } };
-/** 패널을 접은 상태: 아이콘 메뉴만 */
-export const Collapsed: Story = { name: "Variant=GNB, Scrolled=False", args: { defaultCollapsed: true } };
-export const Empty: Story = { name: "인박스 비어 있음", args: { inbox: [], focusedIds: [] } };
+const CELLS = [
+  { label: "Variant=Inbox, Scrolled=False", props: { scrolled: false } },
+  { label: "Variant=Inbox, Scrolled=True", props: { scrolled: true } },
+  { label: "Variant=Control, Scrolled=False", props: { defaultTab: "control" } },
+  { label: "Variant=GNB (접힘), Scrolled=False", props: { defaultCollapsed: true } },
+] as const;
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      {CELLS.map(({ label, props }) => (
+        <VariantCell key={label} label={label}>
+          <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+            <Gnb inbox={inbox} onAddTask={() => {}} onToggleStar={() => {}} control={STATIC_CONTROL} {...props} />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

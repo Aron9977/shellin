@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ScrollBar } from "./ScrollBar";
 
 /** Figma: Scroll Bar (24:51608). Home에서 쓰는 Size=Small, Position=Center, Percent=75% | 50%만. */
@@ -22,5 +23,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Percent75: Story = { name: "Percent=75%", args: { percent: "75%" } };
-export const Percent50: Story = { name: "Percent=50%", args: { percent: "50%" } };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["75%", "50%"] as const).map((percent) => (
+        <VariantCell key={percent} label={`Size=Small, Position=Center, Percent=${percent}`}>
+          <div className="flex h-[calc(var(--layout-hour-height)*4)]">
+            <ScrollBar size="small" position="center" percent={percent} />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

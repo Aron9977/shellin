@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { MonthGrid } from "./MonthGrid";
@@ -26,6 +27,13 @@ const meta = {
     tasks: SAMPLE_TASKS.filter((t) => t.date),
     categories: CATEGORIES,
   },
+} satisfies Meta<typeof MonthGrid>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [, update] = useArgs();
     return (
@@ -34,9 +42,25 @@ const meta = {
       </div>
     );
   },
-} satisfies Meta<typeof MonthGrid>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = { name: "Default" };
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid>
+      <VariantCell label="Month Grid (variant 없음)">
+        <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] w-timetable">
+          <MonthGrid
+            month={TODAY.slice(0, 7)}
+            today={TODAY}
+            selectedDate={TODAY}
+            tasks={SAMPLE_TASKS.filter((t) => t.date)}
+            categories={CATEGORIES}
+            onSelectDate={() => {}}
+          />
+        </div>
+      </VariantCell>
+    </VariantGrid>
+  ),
+};

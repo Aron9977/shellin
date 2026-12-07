@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { iconNames } from "@/icons";
 import { GnbMenu } from "./GnbMenu";
 
@@ -17,5 +18,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ActiveTrue: Story = { name: "Active=True", args: { active: true } };
-export const ActiveFalse: Story = { name: "Active=False", args: { active: false } };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {[true, false].map((active) => (
+        <VariantCell key={String(active)} label={`Active=${active ? "True" : "False"}`}>
+          <GnbMenu active={active} icon="calendar" label="캘린더" />
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { iconNames } from "@/icons";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { SolidButton } from "./SolidButton";
 
 /* eslint-disable @next/next/no-img-element -- Figma Icon/Color/Google은 여러 색 그림이라 <img>로 넘긴다 */
@@ -29,22 +30,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Disable=False" };
-export const Disabled: Story = { name: "Disable=True", args: { disable: true } };
+export const Default: Story = { name: "Default" };
 
-export const TertiaryLarge: Story = {
-  name: "Variant=Tertiary, Size=Large",
-  args: { variant: "tertiary", size: "large", children: "Google로 계속하기" },
-};
-
-/** 로그인 페이지 (Figma Login 402:101902): Icon/Color/Google, 글자 Body 2/Bold, 너비 290 */
-export const LoginGoogle: Story = {
-  name: "로그인: Google로 계속하기",
-  args: {
-    variant: "tertiary",
-    size: "large",
-    leadingIcon: <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />,
-    className: "w-[var(--login-action-w)]",
-    children: <span className="typo-body-2-bold">Google로 계속하기</span>,
-  },
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      <VariantCell label="Variant=Assistive, Size=Small, Disable=False">
+        <SolidButton variant="assistive" size="small">
+          오늘
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Assistive, Size=Small, Disable=True">
+        <SolidButton variant="assistive" size="small" disable>
+          오늘
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Tertiary, Size=Large, Disable=False">
+        <SolidButton variant="tertiary" size="large">
+          Google로 계속하기
+        </SolidButton>
+      </VariantCell>
+      {/* 로그인 페이지 (Figma Login 402:101902): Icon/Color/Google, 글자 Body 2/Bold, 너비 290 */}
+      <VariantCell label="Variant=Tertiary, Size=Large, Leading Icon=Icon/Color/Google (로그인)">
+        <SolidButton
+          variant="tertiary"
+          size="large"
+          leadingIcon={<img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />}
+          className="w-[var(--login-action-w)]"
+        >
+          <span className="typo-body-2-bold">Google로 계속하기</span>
+        </SolidButton>
+      </VariantCell>
+    </VariantGrid>
+  ),
 };

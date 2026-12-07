@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ResourceCheckbox, type ResourceCheckboxState } from "./ResourceCheckbox";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
@@ -78,9 +79,46 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Vertical Padding=4px, Vertical Align=Top" };
-/** GNB 컨트롤 현황 메뉴: 숫자 + 꺾쇠 */
-export const WithChevron: Story = {
-  name: "Vertical Align=Center, ┗ Chevron=True",
-  args: { label: "중요 일정", caption: undefined, leading: "none", trailing: "number", chevron: true, verticalAlign: "center" },
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={3}>
+      <VariantCell label="Vertical Padding=4px, Vertical Align=Top">
+        <div className="w-today">
+          <ListCell
+            label="서비스 홈 화면 시안 정리"
+            caption="09:30–11:00 · 홈 시안 2종 정리"
+            interactive
+            leadingContent={<ResourceCheckbox label="상태" state="unchecked" />}
+          />
+        </div>
+      </VariantCell>
+      <VariantCell label="Vertical Align=Top, Trailing Content=Icon Button">
+        <div className="w-today">
+          <ListCell
+            label="서비스 홈 화면 시안 정리"
+            caption="09:30–11:00 · 홈 시안 2종 정리"
+            interactive
+            leadingContent={<ResourceCheckbox label="상태" state="in-progress" />}
+            trailingContent={<IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />}
+          />
+        </div>
+      </VariantCell>
+      {/* GNB 컨트롤 현황 메뉴: 숫자 + 꺾쇠 */}
+      <VariantCell label="Vertical Align=Center, ┗ Chevron=True">
+        <div className="w-today">
+          <ListCell
+            label="중요 일정"
+            verticalAlign="center"
+            interactive
+            chevron
+            trailingContent={<NumberBadge filled={false} className="pl-lg">4</NumberBadge>}
+          />
+        </div>
+      </VariantCell>
+    </VariantGrid>
+  ),
 };

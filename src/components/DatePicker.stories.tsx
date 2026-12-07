@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { TODAY } from "@/data/sample";
 import { DatePicker } from "./DatePicker";
@@ -20,6 +21,13 @@ const meta = {
     className: { table: { disable: true } },
   },
   args: { value: TODAY, today: TODAY, placeholder: "날짜 없음", clearable: true, ariaLabel: "날짜" },
+} satisfies Meta<typeof DatePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [, update] = useArgs();
     return (
@@ -28,10 +36,20 @@ const meta = {
       </div>
     );
   },
-} satisfies Meta<typeof DatePicker>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithValue: Story = { name: "값 있음" };
-export const Empty: Story = { name: "값 없음 (Placeholder)", args: { value: undefined } };
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {[TODAY, undefined].map((value) => (
+        <VariantCell key={String(value)} label={value ? "Value=있음" : "Value=없음 (Placeholder)"}>
+          <div className="w-[var(--size-task-detail-field)]">
+            <DatePicker value={value} today={TODAY} placeholder="날짜 없음" clearable ariaLabel="날짜" onChange={() => {}} />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

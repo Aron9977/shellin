@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { TimeCell } from "./TimeCell";
 
 /** Figma: Time Cell (16:33253). State = Default | Highlighted | Guide, Weekend */
@@ -37,7 +38,30 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "State=Default" };
-export const Highlighted: Story = { name: "State=Highlighted, Weekend=True", args: { state: "highlighted", weekend: true } };
-export const Guide: Story = { name: "State=Guide", args: { state: "guide" } };
-export const Weekend: Story = { name: "Weekend=True", args: { weekend: true } };
+export const Default: Story = { name: "Default" };
+
+const STATES = [
+  ["default", "Default"],
+  ["highlighted", "Highlighted"],
+  ["guide", "Guide"],
+] as const;
+
+/** 줄: State, 칸: Weekend */
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {STATES.flatMap(([state, name]) =>
+        [false, true].map((weekend) => (
+          <VariantCell key={state + weekend} label={`State=${name}, Weekend=${weekend ? "True" : "False"}`}>
+            <div className="flex w-[calc(var(--layout-timetable-width)/7*2)]">
+              <TimeCell state={state} weekend={weekend} size="hour" />
+              <TimeCell state={state} weekend={weekend} size="hour" />
+            </div>
+          </VariantCell>
+        )),
+      )}
+    </VariantGrid>
+  ),
+};

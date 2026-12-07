@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ResourceContent } from "./ResourceContent";
 
 /**
@@ -19,31 +20,51 @@ const meta = {
     focused: { table: { disable: true } },
   },
   args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, label: "텍스트" },
-  decorators: [
-    (Story) => (
-      <div className="w-[var(--size-menu-w)] px-lg">
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof ResourceContent>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const P12: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=False, Caption=False, Disable=False", args: {"verticalPadding":"12px"} };
-export const P12Disable: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=False, Caption=False, Disable=True", args: {"verticalPadding":"12px","disable":true} };
-export const P12Caption: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=False, Caption=True, Disable=False", args: {"verticalPadding":"12px","caption":"설명"} };
-export const P12CaptionDisable: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=False, Caption=True, Disable=True", args: {"verticalPadding":"12px","caption":"설명","disable":true} };
-export const P12Active: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=True, Caption=False, Disable=False", args: {"verticalPadding":"12px","active":true} };
-export const P12ActiveDisable: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=True, Caption=False, Disable=True", args: {"verticalPadding":"12px","active":true,"disable":true} };
-export const P12ActiveCaption: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=True, Caption=True, Disable=False", args: {"verticalPadding":"12px","active":true,"caption":"설명"} };
-export const P12ActiveCaptionDisable: Story = { name: "Variant=Normal, Vertical Padding=12px, Active=True, Caption=True, Disable=True", args: {"verticalPadding":"12px","active":true,"caption":"설명","disable":true} };
-export const P8: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=False, Caption=False, Disable=False", args: {"verticalPadding":"8px"} };
-export const P8Disable: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=False, Caption=False, Disable=True", args: {"verticalPadding":"8px","disable":true} };
-export const P8Caption: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=False, Caption=True, Disable=False", args: {"verticalPadding":"8px","caption":"설명"} };
-export const P8CaptionDisable: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=False, Caption=True, Disable=True", args: {"verticalPadding":"8px","caption":"설명","disable":true} };
-export const P8Active: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=True, Caption=False, Disable=False", args: {"verticalPadding":"8px","active":true} };
-export const P8ActiveDisable: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=True, Caption=False, Disable=True", args: {"verticalPadding":"8px","active":true,"disable":true} };
-export const P8ActiveCaption: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=True, Caption=True, Disable=False", args: {"verticalPadding":"8px","active":true,"caption":"설명"} };
-export const P8ActiveCaptionDisable: Story = { name: "Variant=Normal, Vertical Padding=8px, Active=True, Caption=True, Disable=True", args: {"verticalPadding":"8px","active":true,"caption":"설명","disable":true} };
+export const Default: Story = {
+  name: "Default",
+  render: (args) => (
+    <div className="w-[var(--size-menu-w)] px-lg">
+      <ResourceContent {...args} />
+    </div>
+  ),
+};
+
+const bool = (v: boolean) => (v ? "True" : "False");
+
+/** 줄: Vertical Padding × Caption, 칸: Active × Disable (16개) */
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      {(["12px", "8px"] as const).flatMap((verticalPadding) =>
+        [false, true].flatMap((caption) =>
+          [false, true].flatMap((active) =>
+            [false, true].map((disable) => (
+              <VariantCell
+                key={`${verticalPadding}${caption}${active}${disable}`}
+                label={`Vertical Padding=${verticalPadding}, Caption=${bool(caption)}, Active=${bool(active)}, Disable=${bool(disable)}`}
+              >
+                <div className="w-[var(--size-menu-w)] px-lg">
+                  <ResourceContent
+                    variant="normal"
+                    verticalPadding={verticalPadding}
+                    caption={caption ? "설명" : undefined}
+                    active={active}
+                    disable={disable}
+                    label="텍스트"
+                  />
+                </div>
+              </VariantCell>
+            )),
+          ),
+        ),
+      )}
+    </VariantGrid>
+  ),
+};

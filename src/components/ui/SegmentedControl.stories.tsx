@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { iconNames, type IconName } from "@/icons";
 import { ResourceButton } from "./ResourceButton";
@@ -68,4 +69,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<Args>;
 
-export const Solid: Story = { name: "Variant=Solid, Size=Small" };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["segment-1", "segment-2"] as const).map((value) => (
+        <VariantCell key={value} label={`Variant=Solid, Size=Small, Active=${value === "segment-1" ? "Segment 1" : "Segment 2"}`}>
+          <SegmentedControl ariaLabel="패널 전환" value={value} onChange={() => {}} className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]">
+            <ResourceButton value="segment-1" label="컨트롤" />
+            <ResourceButton value="segment-2" label="인박스" />
+          </SegmentedControl>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { Avatar } from "./Avatar";
 
 /** Figma: Avatar (4:188). Home에서 쓰는 Size=Medium만. */
@@ -17,4 +18,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Medium: Story = { name: "Size=Medium" };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid>
+      <VariantCell label="Size=Medium">
+        <Avatar size="medium" />
+      </VariantCell>
+    </VariantGrid>
+  ),
+};

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { Checkbox } from "./Checkbox";
 
@@ -19,17 +20,39 @@ const meta = {
     className: { table: { disable: true } },
   },
   args: { size: "medium", checked: false, tight: false, bold: false, disable: false, label: "텍스트" },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<typeof args>();
-    return <Checkbox {...args} onCheckedChange={(checked) => updateArgs({ checked })} />;
-  },
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const MediumUnchecked: Story = { name: "Size=Medium, Variant=Unchecked, Tight=False, Bold=False" };
-export const MediumChecked: Story = { name: "Size=Medium, Variant=Checked, Tight=False, Bold=False", args: { checked: true } };
-export const MediumBold: Story = { name: "Size=Medium, Variant=Checked, Tight=False, Bold=True", args: { checked: true, bold: true } };
-export const SmallTight: Story = { name: "Size=Small, Variant=Checked, Tight=True, Bold=False", args: { size: "small", tight: true, checked: true } };
-export const Disable: Story = { name: "Size=Medium, Variant=Checked, Disable=True", args: { checked: true, disable: true } };
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <Checkbox {...args} onCheckedChange={(checked) => updateArgs({ checked })} />;
+  },
+};
+
+const COLUMNS = [
+  { label: "Variant=Unchecked", checked: false },
+  { label: "Variant=Checked", checked: true },
+  { label: "Variant=Checked, Bold=True", checked: true, bold: true },
+  { label: "Variant=Checked, Tight=True", checked: true, tight: true },
+  { label: "Variant=Checked, Disable=True", checked: true, disable: true },
+];
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={COLUMNS.length}>
+      {(["medium", "small"] as const).flatMap((size) =>
+        COLUMNS.map(({ label, ...props }) => (
+          <VariantCell key={size + label} label={`Size=${size === "medium" ? "Medium" : "Small"}, ${label}`}>
+            <Checkbox size={size} label="텍스트" {...props} />
+          </VariantCell>
+        )),
+      )}
+    </VariantGrid>
+  ),
+};

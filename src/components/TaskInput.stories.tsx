@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useState } from "react";
 import { parseTaskInput } from "@/lib/tasks";
 import { TaskInput } from "./TaskInput";
@@ -61,7 +62,27 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 실제 동작: 눌러서 포커스하면 위로 늘어나고, 비운 채 밖을 누르면 줄어든다 */
-export const Auto: Story = { name: "자동 (포커스·입력)" };
-export const Collapsed: Story = { name: "State=Collapsed", args: { state: "collapsed" } };
-export const Expanded: Story = { name: "State=Expanded", args: { state: "expanded" } };
+/** State를 "자동"으로 두면 실제 동작: 눌러서 포커스하면 위로 늘어나고, 비운 채 밖을 누르면 줄어든다 */
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["collapsed", "expanded"] as const).map((state) => (
+        <VariantCell key={state} label={`State=${state === "collapsed" ? "Collapsed" : "Expanded"}`}>
+          <div className="flex h-[calc(var(--size-control-xl)*3)] w-gnb flex-col justify-end">
+            <TaskInput
+              state={state}
+              placeholder="마음껏 쏟아내세요"
+              value={state === "expanded" ? "DS 2차 기획안 제출/ 프론트팀 민성님" : ""}
+              onValueChange={() => {}}
+              onSubmit={() => {}}
+            />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

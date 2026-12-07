@@ -43,7 +43,8 @@
 - **컴포넌트를 만들 때마다 스토리도 같이 만든다.** 컴포넌트 옆에 `이름.stories.tsx`를 둔다.
   - 스토리 제목(`title`)은 Figma 컴포넌트 이름과 같게 한다. 예: `Icon Button`, `List Cell`, `Checkbox`, `Resource/Check box`
   - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
-  - 스토리 하나는 Figma variant 하나다. 예: `Variant=Assistive`, `State=In Progress`
+  - 컴포넌트 스토리는 두 개만 둔다 — `Default`(Controls로 값을 바꿔 본다)와 `All Variants`(모양이 바뀌는 prop 조합을 한 화면에 격자로 펼친다, 칸마다 `Variant=…, Size=…` 라벨). 동작 데모 스토리는 만들지 않는다. 화면(Home, Settings), Foundations, 시안(Proposals) 스토리는 예외.
+    - All Variants는 공용 헬퍼 `src/stories/VariantGrid.tsx`(`VariantGrid`, `VariantCell`, 조합이 많으면 `VariantSection`, Popover 위 컴포넌트는 `AnchoredCell`)로 만들고 `parameters: ALL_VARIANTS_PARAMETERS`로 컨트롤을 끈다. 조합이 많으면 줄과 칸에 prop을 하나씩 나누고 Figma에 없는 조합은 뺀다.
 - **토큰 규칙** (자세한 내용은 아래 "토큰" 장)
   - 토큰은 atomic → scale → semantic 3개 파일로 관리한다. 글자는 typography 파일, 그림자는 shadow 파일 하나로 관리한다.
   - 컴포넌트는 시맨틱 컬러와 scale 토큰만 쓴다. 아토믹과 색상 값, px 값을 직접 쓰지 않는다. Tailwind 임의값(`bg-[#...]`, `w-[368px]`)도 쓰지 않는다.

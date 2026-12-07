@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useState } from "storybook/preview-api";
 import { ResizeHandle } from "./ResizeHandle";
 
@@ -38,5 +39,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Disable=False" };
-export const Disabled: Story = { name: "Disable=True", args: { disable: true } };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {[false, true].map((disable) => (
+        <VariantCell key={String(disable)} label={`Disable=${disable ? "True" : "False"}`}>
+          <div className="flex h-[calc(var(--size-control-xl)*3)] w-[var(--size-task-detail-w)] gap-panel-gap">
+            <div className="w-[var(--size-menu-min-w)] shrink-0 rounded-2xl bg-background-elevated" />
+            <ResizeHandle label="패널 너비" disable={disable} onResize={() => {}} />
+            <div className="min-w-0 flex-1 rounded-2xl bg-background-elevated" />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

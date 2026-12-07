@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ResourceCheckbox } from "./ResourceCheckbox";
 
 /** Figma: Resource/Check box (7:25112). Size · State · Tight · Disable */
@@ -35,8 +36,34 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Unchecked: Story = { name: "Size=Small, State=Unchecked, Tight=True" };
-export const Checked: Story = { name: "Size=Small, State=Checked, Tight=True", args: { state: "checked" } };
-export const InProgress: Story = { name: "Size=Small, State=In Progress, Tight=True", args: { state: "in-progress" } };
-export const Medium: Story = { name: "Size=Medium, State=Checked, Tight=False", args: { size: "medium", state: "checked", tight: false } };
-export const Disable: Story = { name: "Size=Small, State=Checked, Disable=True", args: { state: "checked", disable: true } };
+export const Default: Story = { name: "Default" };
+
+const STATES = [
+  ["unchecked", "Unchecked"],
+  ["checked", "Checked"],
+  ["in-progress", "In Progress"],
+] as const;
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      {(["small", "medium"] as const).flatMap((size) =>
+        [true, false].flatMap((tight) => {
+          const prefix = `Size=${size === "small" ? "Small" : "Medium"}, Tight=${tight ? "True" : "False"}`;
+          return [
+            ...STATES.map(([state, name]) => (
+              <VariantCell key={prefix + state} label={`${prefix}, State=${name}`}>
+                <ResourceCheckbox size={size} tight={tight} state={state} label={name} />
+              </VariantCell>
+            )),
+            <VariantCell key={prefix + "disable"} label={`${prefix}, State=Checked, Disable=True`}>
+              <ResourceCheckbox size={size} tight={tight} state="checked" disable label="Disable" />
+            </VariantCell>,
+          ];
+        }),
+      )}
+    </VariantGrid>
+  ),
+};

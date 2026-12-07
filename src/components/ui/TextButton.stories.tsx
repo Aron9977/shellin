@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { iconNames } from "@/icons";
 import { TextButton } from "./TextButton";
 
@@ -26,9 +27,25 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Tertiary: Story = { name: "Variant=Tertiary" };
-/** GNB 컨트롤 카테고리 필터의 "카테고리 추가" */
-export const Assistive: Story = {
-  name: "Variant=Assistive",
-  args: { variant: "assistive", children: "카테고리 추가", leadingIcon: "plus", trailingIcon: undefined, iconClassName: undefined },
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {/* Home 카테고리 헤더: Plus_Fill, 아이콘 투명도 52% */}
+      <VariantCell label="Variant=Tertiary, Disable=False">
+        <TextButton variant="tertiary" trailingIcon="plus-fill" iconClassName="opacity-[var(--opacity-52)]">
+          업무
+        </TextButton>
+      </VariantCell>
+      {/* GNB 컨트롤 카테고리 필터의 "카테고리 추가" */}
+      <VariantCell label="Variant=Assistive, Disable=False">
+        <TextButton variant="assistive" leadingIcon="plus">
+          카테고리 추가
+        </TextButton>
+      </VariantCell>
+    </VariantGrid>
+  ),
 };

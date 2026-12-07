@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { DayLabel } from "./DayLabel";
 
 /**
@@ -26,7 +27,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "State=Default" };
-export const Active: Story = { name: "State=Active, Today=True", args: { state: "active", today: true } };
-export const ActiveNotToday: Story = { name: "State=Active, Today=False", args: { state: "active" } };
-export const TodayOnly: Story = { name: "State=Default, Today=True", args: { today: true } };
+export const Default: Story = { name: "Default" };
+
+/** 줄: State, 칸: Today */
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {(["default", "active"] as const).flatMap((state) =>
+        [false, true].map((today) => (
+          <VariantCell key={state + today} label={`State=${state === "default" ? "Default" : "Active"}, Today=${today ? "True" : "False"}`}>
+            <DayLabel state={state} today={today} date="12" day="화" />
+          </VariantCell>
+        )),
+      )}
+    </VariantGrid>
+  ),
+};

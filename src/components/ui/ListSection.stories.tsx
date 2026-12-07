@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ListCell } from "./ListCell";
 import { ListSection } from "./ListSection";
 import { TextButton } from "./TextButton";
@@ -16,17 +17,38 @@ const meta = {
       </div>
     ),
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[var(--layout-setting-column-width)]">
-        <Story />
-      </div>
-    ),
-  ],
+  render: (args) => (
+    <div className="w-[var(--layout-setting-column-width)]">
+      <ListSection {...args} />
+    </div>
+  ),
 } satisfies Meta<typeof ListSection>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Property 1=Default, Title=True" };
-export const NoTitle: Story = { name: "Property 1=Default, Title=False", args: { title: undefined } };
+export const Default: Story = { name: "Default" };
+
+const Row = () => (
+  <div className="px-2xs py-2xs">
+    <ListCell label="텍스트" verticalAlign="center" trailingContent={<TextButton variant="assistive">Edit</TextButton>} />
+  </div>
+);
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {[true, false].map((title) => (
+        <VariantCell key={String(title)} label={`Property 1=Default, Title=${title ? "True" : "False"}`}>
+          <div className="w-[var(--layout-setting-column-width)]">
+            <ListSection title={title ? "Title" : undefined}>
+              <Row />
+            </ListSection>
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

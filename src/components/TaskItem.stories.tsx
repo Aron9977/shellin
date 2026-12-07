@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import type { TaskStatus } from "@/types/task";
 import { TaskItem } from "./TaskItem";
@@ -72,6 +73,22 @@ const meta = {
     edge: false,
     color: "var(--denotives-violet)",
   },
+} satisfies Meta<typeof TaskItem>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** 놓을 자리: Timeblock은 시간표 칸 크기, 나머지는 투데이 너비 */
+function Frame({ type, children }: { type: string; children: React.ReactNode }) {
+  return type === "timeblock" ? (
+    <div className="h-[calc(var(--layout-hour-height)*2)] w-[calc(var(--layout-timetable-width)/7)]">{children}</div>
+  ) : (
+    <div className="w-today">{children}</div>
+  );
+}
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [{ status, favorite }, updateArgs] = useArgs();
     const item = (
@@ -81,41 +98,54 @@ const meta = {
         onFavoriteToggle={() => updateArgs({ favorite: !favorite })}
       />
     );
-    return args.type === "timeblock" ? (
-      <div className="h-[calc(var(--layout-hour-height)*4)] w-[calc(var(--layout-timetable-width)/7)]">{item}</div>
-    ) : (
-      <div className="w-today">{item}</div>
-    );
+    return <Frame type={args.type ?? "today"}>{item}</Frame>;
   },
-} satisfies Meta<typeof TaskItem>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const TYPES = [
+  { type: "inbox", name: "Inbox", title: "DS 2차 기획안 제출", caption: "프론트팀 민성님" },
+  { type: "today", name: "Today", title: "서비스 홈 화면 시안 정리", caption: "09:30–11:00 · 홈 시안 2종 정리" },
+  { type: "timeblock", name: "Timeblock", title: "학회지 초안 작성하기", caption: "5:30-8:00" },
+] as const;
+const STATUSES = [
+  ["not_started", "Not Started"],
+  ["in_progress", "In Progress"],
+  ["completed", "Completed"],
+] as const;
+const INTERACTIONS = [
+  ["default", "Default"],
+  ["hover", "Hover"],
+  ["pressed", "Pressed"],
+  ["focused", "Focused"],
+] as const;
 
-export const Inbox: Story = { name: "Type=Inbox", args: { type: "inbox", title: "DS 2차 기획안 제출" } };
-export const Today: Story = { name: "Type=Today" };
-export const TodayCompleted: Story = { name: "Type=Today, Status=Completed", args: { status: "completed" } };
-export const Timeblock: Story = {
-  name: "Type=Timeblock",
-  args: { type: "timeblock", title: "학회지 초안 작성하기", caption: "5:30-8:00", status: "in_progress", favorite: true },
-};
-/** 드래그 중 손에 들린 모양 (Figma 58:98246). 인박스 행을 끌면 이 모양이 포인터를 따라간다 */
-export const InboxPressed: Story = {
-  name: "Type=Inbox, Interaction=Pressed",
-  args: { type: "inbox", interaction: "pressed", title: "DS 2차 기획안 제출", caption: "프론트팀 민성님" },
-};
-/** 드래그 중 손에 들린 블록 (Figma 16:39799). 시간표 블록을 끌면 이 모양이 포인터를 따라간다 */
-export const TimeblockPressed: Story = {
-  name: "Type=Timeblock, Interaction=Pressed",
-  args: { type: "timeblock", interaction: "pressed", title: "학회지 초안 작성하기", caption: "5:30-8:00" },
-};
-/** 투데이 행을 끌 때 손에 들린 모양 (Figma 16:28899) */
-export const TodayPressed: Story = {
-  name: "Type=Today, Interaction=Pressed",
-  args: { interaction: "pressed" },
-};
-/** 완료한 타임블록: 흐리게 + 제목 취소선 */
-export const TimeblockCompleted: Story = {
-  name: "Type=Timeblock, Status=Completed",
-  args: { type: "timeblock", title: "클라이언트 피드백 반영", caption: "11:15–12:30", status: "completed" },
+/** 줄: Type × Status, 칸: Interaction (36개) */
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={INTERACTIONS.length}>
+      {TYPES.flatMap(({ type, name, title, caption }) =>
+        STATUSES.flatMap(([status, statusName]) =>
+          INTERACTIONS.map(([interaction, interactionName]) => (
+            <VariantCell
+              key={type + status + interaction}
+              label={`Type=${name}, Status=${statusName}, Interaction=${interactionName}`}
+            >
+              <Frame type={type}>
+                <TaskItem
+                  type={type}
+                  status={status}
+                  interaction={interaction}
+                  title={title}
+                  caption={caption}
+                  color="var(--denotives-violet)"
+                />
+              </Frame>
+            </VariantCell>
+          )),
+        ),
+      )}
+    </VariantGrid>
+  ),
 };

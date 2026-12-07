@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { Switch } from "./Switch";
 
@@ -14,39 +15,39 @@ const meta = {
     onActiveChange: { table: { disable: true } },
   },
   args: { size: "medium", active: false, disable: false, label: "스위치" },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<typeof args>();
-    return <Switch {...args} onActiveChange={(active) => updateArgs({ active })} />;
-  },
 } satisfies Meta<typeof Switch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const MediumOff: Story = { name: "Size=Medium, Active=False, Disable=False" };
-export const MediumOn: Story = { name: "Size=Medium, Active=True, Disable=False", args: { active: true } };
-export const MediumOffDisable: Story = { name: "Size=Medium, Active=False, Disable=True", args: { disable: true } };
-export const MediumOnDisable: Story = { name: "Size=Medium, Active=True, Disable=True", args: { active: true, disable: true } };
-export const SmallOff: Story = { name: "Size=Small, Active=False, Disable=False", args: { size: "small" } };
-export const SmallOn: Story = { name: "Size=Small, Active=True, Disable=False", args: { size: "small", active: true } };
-export const SmallOffDisable: Story = { name: "Size=Small, Active=False, Disable=True", args: { size: "small", disable: true } };
-export const SmallOnDisable: Story = {
-  name: "Size=Small, Active=True, Disable=True",
-  args: { size: "small", active: true, disable: true },
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <Switch {...args} onActiveChange={(active) => updateArgs({ active })} />;
+  },
 };
 
-/** Figma 페이지처럼 8개를 한 화면에 */
+const bool = (v: boolean) => (v ? "True" : "False");
+
+/** 줄: Size, 칸: Active × Disable (8개) */
 export const AllVariants: Story = {
   name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <div className="flex flex-col items-center gap-lg">
-      {(["medium", "small"] as const).map((size) =>
+    <VariantGrid columns={4}>
+      {(["medium", "small"] as const).flatMap((size) =>
         [false, true].flatMap((disable) =>
           [false, true].map((active) => (
-            <Switch key={`${size}${disable}${active}`} size={size} active={active} disable={disable} label="스위치" />
+            <VariantCell
+              key={`${size}${disable}${active}`}
+              label={`Size=${size === "medium" ? "Medium" : "Small"}, Active=${bool(active)}, Disable=${bool(disable)}`}
+            >
+              <Switch size={size} active={active} disable={disable} label="스위치" />
+            </VariantCell>
           )),
         ),
       )}
-    </div>
+    </VariantGrid>
   ),
 };

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 // useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
 import { useArgs, useState } from "storybook/preview-api";
 import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { addDays } from "@/lib/schedule";
 import { NEXT_STATUS } from "@/lib/tasks";
 import { DragHarness } from "../../.storybook/DragHarness";
-import { TaskList } from "./TaskList";
 import { TodayPanel } from "./TodayPanel";
 
 /**
@@ -40,6 +40,13 @@ const meta = {
     className: { table: { disable: true } },
   },
   args: { date: TODAY, today: TODAY, categories: CATEGORIES, tasks: [] },
+} satisfies Meta<typeof TodayPanel>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [{ date }, updateArgs] = useArgs<typeof args>();
     const [tasks, setTasks] = useState(SAMPLE_TASKS);
@@ -61,24 +68,20 @@ const meta = {
       </DragHarness>
     );
   },
-} satisfies Meta<typeof TodayPanel>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Today: Story = { name: "오늘 (자동 Scroll)" };
-export const ScrollFalse: Story = { name: "Scroll=False", args: { scroll: false } };
-export const ScrollTrue: Story = { name: "Scroll=True", args: { scroll: true } };
-export const OtherDay: Story = { name: "다른 날 (오늘 버튼 켜짐)", args: { date: "2026-10-23" } };
-/** 올해가 아닌 날짜: 헤더 앞에 연도 ("2025년 12월 26일") */
-export const OtherYear: Story = { name: "다른 해 (연도 표시)", args: { date: "2025-12-26" } };
-
-/** Figma: Task List (Today Panel 안의 카테고리별 목록) */
-export const TaskListOnly: Story = {
-  name: "Task List",
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <div className="w-today">
-      <TaskList categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
-    </div>
+    <VariantGrid columns={2}>
+      {[false, true].map((scroll) => (
+        <VariantCell key={String(scroll)} label={`Scroll=${scroll ? "True" : "False"}`}>
+          <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+            <TodayPanel date={TODAY} today={TODAY} scroll={scroll} categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
   ),
 };

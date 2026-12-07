@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ResourceActionArea } from "./ResourceActionArea";
 import { SolidButton } from "./SolidButton";
 import { TextButton } from "./TextButton";
@@ -20,16 +21,28 @@ const meta = {
     leadingContent: <TextButton>Text</TextButton>,
     trailingContent: <SolidButton>Text</SolidButton>,
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[var(--size-menu-w)]">
-        <Story />
-      </div>
-    ),
-  ],
+  render: (args) => (
+    <div className="w-[var(--size-menu-w)]">
+      <ResourceActionArea {...args} />
+    </div>
+  ),
 } satisfies Meta<typeof ResourceActionArea>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Variant=Default" };
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid>
+      <VariantCell label="Variant=Default">
+        <div className="w-[var(--size-menu-w)]">
+          <ResourceActionArea variant="default" leadingContent={<TextButton>Text</TextButton>} trailingContent={<SolidButton>Text</SolidButton>} />
+        </div>
+      </VariantCell>
+    </VariantGrid>
+  ),
+};

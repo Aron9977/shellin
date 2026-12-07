@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { TODAY } from "@/data/sample";
 import { viewDays, viewStart, type TimelineView } from "@/lib/schedule";
@@ -28,6 +29,13 @@ const meta = {
     onClose: { table: { disable: true } },
   },
   args: { anchor: pointAnchor(40, 40), selected: TODAY, today: TODAY, view: "week", rangeStart: TODAY, rangeDays: 7 },
+} satisfies Meta<typeof PeriodPicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [, update] = useArgs();
     const view = args.view as TimelineView;
@@ -42,12 +50,40 @@ const meta = {
       />
     );
   },
-} satisfies Meta<typeof PeriodPicker>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const VIEWS = [
+  ["3day", "3 Days"],
+  ["5day", "5 Days"],
+  ["week", "Week"],
+  ["month", "Month"],
+] as const;
 
-export const ThreeDays: Story = { name: "View=3 Days", args: { view: "3day" } };
-export const FiveDays: Story = { name: "View=5 Days", args: { view: "5day" } };
-export const Week: Story = { name: "View=Week" };
-export const Month: Story = { name: "View=Month", args: { view: "month" } };
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      {VIEWS.map(([view, name]) => {
+        const start = viewStart(view, TODAY);
+        return (
+          <AnchoredCell key={view} label={`View=${name}`} className="h-[var(--size-menu-max-h)] w-[var(--size-period-picker-w)]">
+            {(anchor) => (
+              <PeriodPicker
+                anchor={anchor}
+                selected={TODAY}
+                today={TODAY}
+                view={view}
+                rangeStart={start}
+                rangeDays={viewDays(view, start)}
+                onSelect={() => {}}
+                onViewChange={() => {}}
+                onClose={() => {}}
+              />
+            )}
+          </AnchoredCell>
+        );
+      })}
+    </VariantGrid>
+  ),
+};

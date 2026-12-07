@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { TODAY } from "@/data/sample";
 import { Calendar } from "./Calendar";
@@ -20,6 +21,13 @@ const meta = {
     className: { table: { disable: true } },
   },
   args: { selected: "2026-10-24", today: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
+} satisfies Meta<typeof Calendar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: "Default",
   render: function Render(args) {
     const [, updateArgs] = useArgs<typeof args>();
     return (
@@ -28,11 +36,26 @@ const meta = {
       </div>
     );
   },
-} satisfies Meta<typeof Calendar>;
+};
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+/** 회색 배경(타임블록 기간): 주 7일, 3일 (줄을 넘는 기간은 줄마다 나눠 칠한다) */
+const RANGES = [
+  { label: "Variant=Default, 기간=7일", rangeStart: "2026-10-19", rangeDays: 7 },
+  { label: "Variant=Default, 기간=3일 (줄을 넘김)", rangeStart: "2026-10-24", rangeDays: 3 },
+];
 
-export const Default: Story = { name: "Variant=Default" };
-/** 타임블록 3일 뷰 예시: 줄을 넘는 기간은 줄마다 나눠 칠한다 */
-export const ThreeDays: Story = { name: "기간 3일 (줄을 넘김)", args: { rangeStart: "2026-10-24", rangeDays: 3 } };
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {RANGES.map(({ label, ...range }) => (
+        <VariantCell key={label} label={label}>
+          <div className="w-gnb-control">
+            <Calendar selected="2026-10-24" today={TODAY} {...range} onSelect={() => {}} />
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { InboxRow } from "./InboxRow";
 import { TaskItem } from "./TaskItem";
 
@@ -34,7 +35,29 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Variant=Default" };
-export const Focused: Story = { name: "Variant=Focused", args: { variant: "focused" } };
-export const Empty: Story = { name: "Variant=Empty", args: { variant: "empty" } };
-export const DropTarget: Story = { name: "Variant=Drop Target", args: { variant: "drop-target" } };
+export const Default: Story = { name: "Default" };
+
+const VARIANTS = [
+  ["default", "Default"],
+  ["focused", "Focused"],
+  ["empty", "Empty"],
+  ["drop-target", "Drop Target"],
+] as const;
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={4}>
+      {VARIANTS.map(([variant, name]) => (
+        <VariantCell key={variant} label={`Variant=${name}`}>
+          <div className="w-today">
+            <InboxRow variant={variant}>
+              <TaskItem type="inbox" title="DS 2차 기획안 제출" />
+            </InboxRow>
+          </div>
+        </VariantCell>
+      ))}
+    </VariantGrid>
+  ),
+};
