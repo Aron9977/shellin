@@ -116,7 +116,7 @@ function ListItem({
         leadingContent={
           type === "today" ? (
             <StatusToggle
-              label="상태 바꾸기"
+              ariaLabel="상태 바꾸기"
               state={CHECKBOX_STATE[status]}
               color={color}
               onClick={onStatusClick}
@@ -134,7 +134,7 @@ function ListItem({
         <span className={hoverOnly}>
           <IconButton
             variant="assistive"
-            label="더보기"
+            ariaLabel="더보기"
             icon="dot-horizontal"
             iconClassName="text-label-normal"
             className="opacity-[var(--opacity-28)]"

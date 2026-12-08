@@ -148,7 +148,7 @@ export function TaskDetail({
           </div>
           <TextField
             size="40px"
-            label="제목"
+            ariaLabel="제목"
             placeholder="제목"
             autoFocus
             error={titleError}
@@ -166,7 +166,7 @@ export function TaskDetail({
           />
           <TextField
             size="40px"
-            label="설명"
+            ariaLabel="설명"
             placeholder="설명"
             value={values.description ?? ""}
             onChange={(e) => set({ description: e.target.value })}
@@ -226,7 +226,7 @@ export function TaskDetail({
                 <IconButton
                   variant="assistive"
                   icon="x"
-                  label="마감 지우기"
+                  ariaLabel="마감 지우기"
                   onClick={() => {
                     set({ dueDate: undefined });
                     setShowDue(false);
@@ -234,13 +234,13 @@ export function TaskDetail({
                 />
               </div>
             ) : (
-              <IconButton variant="assistive" icon="plus" label="마감 추가" onClick={() => setShowDue(true)} />
+              <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => setShowDue(true)} />
             )}
           </Row>
           <TextField
             variant="wrap"
             size="40px"
-            label="메모"
+            ariaLabel="메모"
             placeholder="메모"
             rows={4}
             value={values.memo ?? ""}

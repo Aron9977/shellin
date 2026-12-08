@@ -225,7 +225,7 @@ export default function Home() {
         }}
       />
       {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정) */}
-      <ResizeHandle label="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
+      <ResizeHandle ariaLabel="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
       {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
       <TodayDateContext.Provider value={selectedDate}>
       <TodayPanel
@@ -244,7 +244,7 @@ export default function Home() {
       />
       </TodayDateContext.Provider>
       {/* 투두리스트 오른쪽 끝 */}
-      <ResizeHandle label="투두리스트 너비" {...handleProps("today")} />
+      <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />
       <TimeTable
         // 인박스·투두리스트를 넓혀도 이 너비 아래로 줄지 않는다
         className="animate-panel-enter !min-w-[var(--layout-timetable-min-width)]"

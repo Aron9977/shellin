@@ -214,7 +214,7 @@ function DisplayNameField() {
             // 변경을 누르면 입력란이 살짝 떠오르며 나타난다 (설정 항목 전환과 같은 시간·곡선)
             className="animate-panel-enter"
             size="40px"
-            label="닉네임"
+            ariaLabel="닉네임"
             placeholder="닉네임을 입력해 주세요"
             autoFocus
             value={draft}
@@ -511,7 +511,7 @@ function CategorySettings() {
               category.name
             )
           }
-          leading={<Checkbox label={category.name} state="checked" color={`var(--${category.color})`} />}
+          leading={<Checkbox ariaLabel={category.name} state="checked" color={`var(--${category.color})`} />}
         >
           {/* 색: 지금 색 견본. 누르면 Color Picker */}
           <button
@@ -531,7 +531,7 @@ function CategorySettings() {
             <IconButton
               variant="secondary"
               icon="dot-horizontal"
-              label={`${category.name} 더보기`}
+              ariaLabel={`${category.name} 더보기`}
               aria-haspopup="listbox"
               aria-expanded={menuFor === category.id}
               onClick={() => setMenuFor((v) => (v === category.id ? null : category.id))}
@@ -629,7 +629,7 @@ function RenameField({ name, onDone, onCancel }: { name: string; onDone: (value:
   };
   return (
     <TextField
-      label="카테고리 이름"
+      ariaLabel="카테고리 이름"
       autoFocus
       value={value}
       onFocus={(e) => e.target.select()}
@@ -710,7 +710,7 @@ function ToggleRow({ label, active, onChange }: { label: string; active: boolean
         trailingContent={
           <Switch
             size="small"
-            label={label}
+            ariaLabel={label}
             active={active}
             onActiveChange={onChange}
             // 줄 클릭과 겹쳐 두 번 바뀌지 않게

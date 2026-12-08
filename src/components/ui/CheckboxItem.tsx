@@ -74,7 +74,7 @@ export function CheckboxItem({
               state={checked ? "checked" : "unchecked"}
               disable={disable}
               color={color}
-              label={typeof label === "string" ? label : ""}
+              ariaLabel={typeof label === "string" ? label : ""}
               aria-labelledby={labelId}
               onClick={toggle}
             />
@@ -86,7 +86,7 @@ export function CheckboxItem({
           state={checked ? "checked" : "unchecked"}
           disable={disable}
           color={color}
-          label={typeof label === "string" ? label : (ariaLabel ?? "")}
+          ariaLabel={typeof label === "string" ? label : (ariaLabel ?? "")}
           aria-labelledby={label ? labelId : undefined}
           onClick={toggle}
         />

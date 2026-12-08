@@ -41,14 +41,14 @@ const meta = {
       },
       control: { type: "radio", labels: { none: "False", textButton: "Text Button" } },
     },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
   args: {
     variant: "truncate",
     size: "32px",
     placeholder: "일정을 검색하세요",
     leadingIcon: "search",
-    label: "일정 검색",
+    ariaLabel: "일정 검색",
     error: false,
   },
   render: (args) => (
@@ -70,19 +70,19 @@ export const AllVariants: Story = {
     <VariantGrid columns={2}>
       <VariantCell label="Variant=Truncate, Size=32px, Input=False">
         <div className="w-today">
-          <TextField variant="truncate" size="32px" leadingIcon="search" placeholder="일정을 검색하세요" label="일정 검색" />
+          <TextField variant="truncate" size="32px" leadingIcon="search" placeholder="일정을 검색하세요" ariaLabel="일정 검색" />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Truncate, Size=32px, Input=True">
         <div className="w-today">
-          <TextField variant="truncate" size="32px" leadingIcon="search" defaultValue="회의 자료" label="일정 검색" />
+          <TextField variant="truncate" size="32px" leadingIcon="search" defaultValue="회의 자료" ariaLabel="일정 검색" />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Truncate, Size=40px, Error=False, Trailing Content 1=True">
         <div className="w-today">
           <TextField
             size="40px"
-            label="닉네임"
+            ariaLabel="닉네임"
             placeholder="닉네임을 입력해 주세요"
             defaultValue="민규"
             trailingContent={<TextButton variant="assistive">저장</TextButton>}
@@ -93,7 +93,7 @@ export const AllVariants: Story = {
         <div className="w-today">
           <TextField
             size="40px"
-            label="닉네임"
+            ariaLabel="닉네임"
             placeholder="닉네임을 입력해 주세요"
             error
             trailingContent={
@@ -106,22 +106,22 @@ export const AllVariants: Story = {
       </VariantCell>
       <VariantCell label="Variant=Truncate, Size=40px, Error=True (Task Detail 제목)">
         <div className="w-[var(--size-task-detail-w)]">
-          <TextField size="40px" label="제목" placeholder="제목" error />
+          <TextField size="40px" ariaLabel="제목" placeholder="제목" error />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Wrap, Size=40px, Input=False">
         <div className="w-[var(--size-task-detail-w)]">
-          <TextField variant="wrap" size="40px" rows={4} placeholder="메모" label="메모" />
+          <TextField variant="wrap" size="40px" rows={4} placeholder="메모" ariaLabel="메모" />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Wrap, Size=40px, Input=True">
         <div className="w-[var(--size-task-detail-w)]">
-          <TextField variant="wrap" size="40px" rows={4} defaultValue={"시연 영상 백업해 두기\n질문 예상 3개"} label="메모" />
+          <TextField variant="wrap" size="40px" rows={4} defaultValue={"시연 영상 백업해 두기\n질문 예상 3개"} ariaLabel="메모" />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Underline, Size=32px">
         <div className="w-[var(--size-task-detail-w)]">
-          <TextField variant="underline" size="32px" maxLines={3} defaultValue="서비스 홈 화면 시안 정리/홈 시안 2종 정리" label="제목/설명" />
+          <TextField variant="underline" size="32px" maxLines={3} defaultValue="서비스 홈 화면 시안 정리/홈 시안 2종 정리" ariaLabel="제목/설명" />
         </div>
       </VariantCell>
     </VariantGrid>

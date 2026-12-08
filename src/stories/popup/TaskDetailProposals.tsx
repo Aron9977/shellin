@@ -191,13 +191,13 @@ function DueField({ form, addLabel }: { form: Form; addLabel?: ReactNode }) {
         {addLabel}
       </TextButton>
     ) : (
-      <IconButton variant="assistive" icon="plus" label="마감 추가" onClick={() => form.setShowDue(true)} />
+      <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => form.setShowDue(true)} />
     );
   }
   return (
     <div className="flex w-full min-w-0 items-center gap-xs">
       <DatePicker ariaLabel="마감" placeholder="마감 없음" today={form.today} value={form.values.dueDate} onChange={(d) => form.set({ dueDate: d })} />
-      <IconButton variant="assistive" icon="x" label="마감 지우기" onClick={form.clearDue} />
+      <IconButton variant="assistive" icon="x" ariaLabel="마감 지우기" onClick={form.clearDue} />
     </div>
   );
 }
@@ -213,7 +213,7 @@ function TimeRange({ form }: { form: Form }) {
 }
 
 function Memo({ form, rows = 3, placeholder = "메모" }: { form: Form; rows?: number; placeholder?: string }) {
-  return <TextField variant="wrap" size="40px" label="메모" placeholder={placeholder} rows={rows} value={form.values.memo ?? ""} onChange={(e) => form.set({ memo: e.target.value })} />;
+  return <TextField variant="wrap" size="40px" ariaLabel="메모" placeholder={placeholder} rows={rows} value={form.values.memo ?? ""} onChange={(e) => form.set({ memo: e.target.value })} />;
 }
 
 /**
@@ -376,7 +376,7 @@ export function TaskDetailProposalA(props: TaskDetailProposalProps) {
             onKeyDown={enterSaves(form)}
             className="typo-headline-medium text-label-strong"
           />
-          <TextField size="32px" label="설명" placeholder="설명" value={values.description ?? ""} onChange={(e) => set({ description: e.target.value })} />
+          <TextField size="32px" ariaLabel="설명" placeholder="설명" value={values.description ?? ""} onChange={(e) => set({ description: e.target.value })} />
         </div>
         <Divider />
         <div className="flex flex-col gap-xs px-md py-sm">
@@ -545,7 +545,7 @@ export function TaskDetailProposalC(props: TaskDetailProposalProps) {
             {summary}
           </p>
           <div className="pt-2xs">
-            <TextField size="32px" label="설명" placeholder="설명" value={values.description ?? ""} onChange={(e) => set({ description: e.target.value })} />
+            <TextField size="32px" ariaLabel="설명" placeholder="설명" value={values.description ?? ""} onChange={(e) => set({ description: e.target.value })} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-x-xs gap-y-sm px-md pb-md">

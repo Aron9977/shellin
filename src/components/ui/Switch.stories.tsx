@@ -11,10 +11,10 @@ const meta = {
     size: { name: "Size", options: ["medium", "small"], control: { type: "radio", labels: { medium: "Medium", small: "Small" } } },
     active: { name: "Active", control: "boolean" },
     disable: { name: "Disable", control: "boolean" },
-    label: { table: { disable: true } },
+    ariaLabel: { table: { disable: true } },
     onActiveChange: { table: { disable: true } },
   },
-  args: { size: "medium", active: false, disable: false, label: "스위치" },
+  args: { size: "medium", active: false, disable: false, ariaLabel: "스위치" },
 } satisfies Meta<typeof Switch>;
 
 export default meta;
@@ -43,7 +43,7 @@ export const AllVariants: Story = {
               key={`${size}${disable}${active}`}
               label={`Size=${size === "medium" ? "Medium" : "Small"}, Active=${bool(active)}, Disable=${bool(disable)}`}
             >
-              <Switch size={size} active={active} disable={disable} label="스위치" />
+              <Switch size={size} active={active} disable={disable} ariaLabel="스위치" />
             </VariantCell>
           )),
         ),

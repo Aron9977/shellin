@@ -51,7 +51,7 @@ export function FavoriteToggle({
   return (
     <IconButton
       variant="assistive"
-      label={active ? "중요 표시 해제" : "중요 표시"}
+      ariaLabel={active ? "중요 표시 해제" : "중요 표시"}
       aria-pressed={active}
       icon={active ? "star-fill" : "star"}
       iconClassName={active ? "text-denotives-yellow" : "text-label-neutral"}

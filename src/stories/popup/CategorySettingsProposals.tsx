@@ -228,7 +228,7 @@ function RenameInput({ category, editor }: { category: Category; editor: Editor 
   return (
     <div className="min-w-0 flex-1">
       <TextField
-        label="카테고리 이름"
+        ariaLabel="카테고리 이름"
         autoFocus
         value={value}
         onFocus={(e) => e.target.select()}
@@ -318,7 +318,7 @@ export function CategorySettingsProposalB() {
                     <IconButton
                       variant="assistive"
                       icon="dot-horizontal"
-                      label={`${category.name} 더보기`}
+                      ariaLabel={`${category.name} 더보기`}
                       aria-haspopup="menu"
                       aria-expanded={editor.menuFor?.id === category.id}
                       onClick={(e) => openMenu(category.id, e.currentTarget)}

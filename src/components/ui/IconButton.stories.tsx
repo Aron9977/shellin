@@ -22,9 +22,9 @@ const meta = {
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
     disabled: { name: "Disable", control: "boolean" },
     iconClassName: { table: { disable: true } },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { variant: "assistive", icon: "drawer", label: "아이콘 버튼", disabled: false },
+  args: { variant: "assistive", icon: "drawer", ariaLabel: "아이콘 버튼", disabled: false },
 } satisfies Meta<typeof IconButton>;
 
 export default meta;
@@ -57,12 +57,12 @@ export const AllVariants: Story = {
     <VariantGrid columns={6}>
       {VARIANTS.map(([variant, name, icon]) => (
         <VariantCell key={variant} label={`Variant=${name}, Disable=False`}>
-          <IconButton variant={variant} icon={icon} label={name} />
+          <IconButton variant={variant} icon={icon} ariaLabel={name} />
         </VariantCell>
       ))}
       {/* 설정 화면 GNB의 Drawer (패널 접기 막힘) */}
       <VariantCell label="Variant=Assistive, Disable=True">
-        <IconButton variant="assistive" icon="drawer" label="패널 접기" disabled className="cursor-not-allowed" iconClassName="text-label-disable" />
+        <IconButton variant="assistive" icon="drawer" ariaLabel="패널 접기" disabled className="cursor-not-allowed" iconClassName="text-label-disable" />
       </VariantCell>
     </VariantGrid>
   ),

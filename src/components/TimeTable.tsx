@@ -267,8 +267,8 @@ export function TimeTable({
               {dateParts(weekStart).month}월
             </h2>
             <div className="flex items-center gap-2xs">
-              <IconButton variant="secondary" label={month ? "이전 달" : "이전"} icon="arrows-left" onClick={onPrevWeek} />
-              <IconButton variant="secondary" label={month ? "다음 달" : "다음"} icon="arrows-right" onClick={onNextWeek} />
+              <IconButton variant="secondary" ariaLabel={month ? "이전 달" : "이전"} icon="arrows-left" onClick={onPrevWeek} />
+              <IconButton variant="secondary" ariaLabel={month ? "다음 달" : "다음"} icon="arrows-right" onClick={onNextWeek} />
               {/* 보고 있는 주에 오늘이 있으면 누를 필요가 없어 Disable (투데이 패널의 "오늘"과 같다) */}
               <SolidButton disable={todayIndex >= 0} onClick={onToday}>
                 오늘
@@ -288,7 +288,7 @@ export function TimeTable({
             </div>
             <IconButton
               variant="secondary"
-              label="기간 선택"
+              ariaLabel="기간 선택"
               icon="calendar"
               aria-haspopup="dialog"
               aria-expanded={picker !== null}

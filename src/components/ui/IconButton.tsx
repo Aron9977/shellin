@@ -16,7 +16,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
   /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Toggle의 text-denotives-yellow) */
   iconClassName?: string;
   /** 스크린리더용 이름 (아이콘만 있으므로 필수) */
-  label: string;
+  ariaLabel: string;
 };
 
 const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; color: string }> = {
@@ -66,7 +66,7 @@ export function IconButton({
   variant = "secondary",
   icon,
   iconClassName,
-  label,
+  ariaLabel,
   className,
   type = "button",
   ...rest
@@ -75,7 +75,7 @@ export function IconButton({
   return (
     <button
       type={type}
-      aria-label={label}
+      aria-label={ariaLabel}
       className={cn("interaction inline-flex shrink-0 items-center justify-center", v.className, v.color, className)}
       {...rest}
     >

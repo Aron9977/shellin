@@ -41,7 +41,7 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   /** Figma "Leading Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다. 색은 label/alternative를 상속 */
   leadingIcon?: IconName;
   /** 스크린리더용 이름. placeholder만으로는 부족할 때 */
-  label?: string;
+  ariaLabel?: string;
   /** Figma "Error" — 테두리·배경·커서를 status/negative로 (Size=40px) */
   error?: boolean;
   /** Figma "Trailing Content 1" — 입력 오른쪽 내용 (예: Text Button) */
@@ -57,7 +57,7 @@ const ICON_SIZE: Record<TextFieldSize, IconSize> = { "32px": 16, "40px": 16 };
 
 export function TextField({
   leadingIcon,
-  label,
+  ariaLabel,
   error = false,
   trailingContent,
   className,
@@ -68,7 +68,7 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   if (variant === "underline") {
-    return <UnderlineField label={label} leadingIcon={leadingIcon} maxLines={maxLines} className={className} {...rest} />;
+    return <UnderlineField ariaLabel={ariaLabel} leadingIcon={leadingIcon} maxLines={maxLines} className={className} {...rest} />;
   }
   if (variant === "wrap") {
     // Variant=Wrap: Size=40px와 같은 배경·테두리, 글자는 줄바꿈한다
@@ -80,7 +80,7 @@ export function TextField({
           className="pointer-events-none absolute inset-0 rounded-md ring-1 ring-inset ring-line-neutral group-focus-within:ring-label-alternative"
         />
         <textarea
-          aria-label={label}
+          aria-label={ariaLabel}
           rows={rows}
           className="relative min-w-0 flex-1 resize-none bg-transparent py-1 typo-body-2-regular text-label-normal caret-label-alternative outline-none placeholder:text-label-assistive"
           {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
@@ -114,7 +114,7 @@ export function TextField({
         />
         {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} className="relative" />}
         <input
-          aria-label={label}
+          aria-label={ariaLabel}
           aria-invalid={error || undefined}
           className={cn(
             "relative min-w-0 flex-1 truncate bg-transparent py-1 outline-none",
@@ -151,7 +151,7 @@ export function TextField({
       </span>
       {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} className="relative" />}
       <input
-        aria-label={label}
+        aria-label={ariaLabel}
         className={cn(
           "relative min-w-0 flex-1 truncate bg-transparent py-1 outline-none",
           "typo-label-1-regular text-label-normal placeholder:text-label-assistive",
@@ -165,7 +165,7 @@ export function TextField({
 
 /** Variant=Underline (Figma 21:47547): 밑줄 하나, 여러 줄로 늘다가 maxLines를 넘으면 안에서 스크롤 */
 function UnderlineField({
-  label,
+  ariaLabel,
   leadingIcon,
   maxLines,
   className,
@@ -184,7 +184,7 @@ function UnderlineField({
       {leadingIcon && <Icon name={leadingIcon} size={16} className="relative mt-3xs" />}
       <textarea
         ref={ref}
-        aria-label={label}
+        aria-label={ariaLabel}
         rows={1}
         className="relative min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 typo-label-1-medium break-words text-label-normal caret-label-alternative outline-none [scrollbar-width:none] placeholder:text-label-assistive"
         style={{ maxHeight: `calc(${maxLines}lh + 2 * var(--space-1))` }}

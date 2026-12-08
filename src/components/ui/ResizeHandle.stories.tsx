@@ -12,9 +12,9 @@ const meta = {
   component: ResizeHandle,
   argTypes: {
     disable: { name: "Disable", control: "boolean" },
-    label: { table: { disable: true } },
+    ariaLabel: { table: { disable: true } },
   },
-  args: { label: "패널 너비", disable: false },
+  args: { ariaLabel: "패널 너비", disable: false },
   render: function Render(args) {
     const [width, setWidth] = useState(240);
     const [start, setStart] = useState(240);
@@ -50,7 +50,7 @@ export const AllVariants: Story = {
         <VariantCell key={String(disable)} label={`Disable=${disable ? "True" : "False"}`}>
           <div className="flex h-[calc(var(--size-control-xl)*3)] w-[var(--size-task-detail-w)] gap-panel-gap">
             <div className="w-[var(--size-menu-min-w)] shrink-0 rounded-2xl bg-background-elevated" />
-            <ResizeHandle label="패널 너비" disable={disable} onResize={() => {}} />
+            <ResizeHandle ariaLabel="패널 너비" disable={disable} onResize={() => {}} />
             <div className="min-w-0 flex-1 rounded-2xl bg-background-elevated" />
           </div>
         </VariantCell>

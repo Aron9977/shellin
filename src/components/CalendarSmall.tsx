@@ -74,8 +74,8 @@ export function CalendarSmall({ selected, today, rangeStart, rangeDays = 7, onSe
           </span>
         </p>
         <div className="flex items-center gap-sm opacity-[var(--opacity-74)]">
-          <IconButton variant="assistive" label="이전 달" icon="arrows-up" onClick={() => setMonth(addMonths(month, -1))} />
-          <IconButton variant="assistive" label="다음 달" icon="arrows-down" onClick={() => setMonth(addMonths(month, 1))} />
+          <IconButton variant="assistive" ariaLabel="이전 달" icon="arrows-up" onClick={() => setMonth(addMonths(month, -1))} />
+          <IconButton variant="assistive" ariaLabel="다음 달" icon="arrows-down" onClick={() => setMonth(addMonths(month, 1))} />
         </div>
       </div>
 

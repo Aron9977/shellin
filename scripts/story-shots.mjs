@@ -98,12 +98,14 @@ async function diff(fa, fb, maskFile) {
   const [ia, ib] = [await raw(fa), await raw(fb)];
   if (ia.width !== ib.width || ia.height !== ib.height) return `크기 ${ia.width}×${ia.height} → ${ib.width}×${ib.height}`;
   let count = 0;
+  let delta = 0;
   let [x0, y0, x1, y1] = [ia.width, ia.height, -1, -1];
   const mask = Buffer.alloc(ia.data.length);
   for (let i = 0; i < ia.data.length; i += 4) {
     const same = ia.data[i] === ib.data[i] && ia.data[i + 1] === ib.data[i + 1] && ia.data[i + 2] === ib.data[i + 2] && ia.data[i + 3] === ib.data[i + 3];
     if (same) { mask[i] = ib.data[i] >> 2; mask[i + 1] = ib.data[i + 1] >> 2; mask[i + 2] = ib.data[i + 2] >> 2; mask[i + 3] = 255; continue; }
     count++;
+    for (let c = 0; c < 4; c++) delta = Math.max(delta, Math.abs(ia.data[i + c] - ib.data[i + c]));
     const p = i / 4;
     const [x, y] = [p % ia.width, Math.floor(p / ia.width)];
     x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
@@ -114,7 +116,9 @@ async function diff(fa, fb, maskFile) {
     mkdirSync(path.dirname(maskFile), { recursive: true });
     await sharp(mask, { raw: { width: ia.width, height: ia.height, channels: 4 } }).png().toFile(maskFile);
   }
-  return `${count}px 다름, 영역 (${x0},${y0})–(${x1},${y1})`;
+  // 가장자리 다듬기(안티에일리어싱) 정도의 차이: 몇 픽셀이 색 값 조금만 다르다. 눈에 보이지 않아 "미세"로 따로 센다
+  const tiny = count <= TINY_PIXELS && delta <= TINY_DELTA ? "미세: " : "";
+  return `${tiny}${count}px 다름 (색 차이 최대 ${delta}/255), 영역 (${x0},${y0})–(${x1},${y1})`;
 }
 
 /**
@@ -122,6 +126,9 @@ async function diff(fa, fb, maskFile) {
  * 글꼴이 늦게 바뀌는 등 찍을 때마다 흔들리는 스토리가 있어서, 다른 것은 <후>를 다시 찍어(최대 RETRIES번) 그래도 다를 때만 "다름"이다.
  */
 const RETRIES = 3;
+/** 이 픽셀 수 이하이고 색 차이가 이 값 이하면 "미세"(실패로 치지 않고 따로 적는다) */
+const TINY_PIXELS = 40;
+const TINY_DELTA = 16;
 async function compare(before, after) {
   const bases = before.split(",").map((n) => path.join(ROOT, n));
   const b = path.join(ROOT, after);
@@ -133,7 +140,7 @@ async function compare(before, after) {
   const pngs = (d) => readdirSync(d).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4));
   const beforeKeys = pngs(bases[0]);
   const afterKeys = new Set(pngs(b));
-  const report = { same: 0, retried: [], different: [], removed: [], added: [] };
+  const report = { same: 0, retried: [], tiny: [], different: [], removed: [], added: [] };
   const check = async (key, target, maskFile) => {
     let reason = null;
     for (const base of bases) {
@@ -161,9 +168,13 @@ async function compare(before, after) {
     }
     pending = still;
   }
-  for (const [key, target] of pending) report.different.push({ key, reason: await check(key, target, path.join(out, `${key}.png`)) });
+  for (const [key, target] of pending) {
+    const reason = await check(key, target, path.join(out, `${key}.png`));
+    (reason.startsWith("미세") ? report.tiny : report.different).push({ key, reason });
+  }
   report.added = [...afterKeys];
-  console.log(`같음 ${report.same} (다시 찍어 같아진 것 ${report.retried.length}) · 다름 ${report.different.length} · 없어짐 ${report.removed.length} · 새로 생김 ${report.added.length}`);
+  console.log(`같음 ${report.same} (다시 찍어 같아진 것 ${report.retried.length}) · 미세 ${report.tiny.length} · 다름 ${report.different.length} · 없어짐 ${report.removed.length} · 새로 생김 ${report.added.length}`);
+  for (const d of report.tiny) console.log(`  미세  ${d.key}  (${d.reason})`);
   for (const d of report.different) console.log(`  다름  ${d.key}  (${d.reason})`);
   for (const k of report.removed) console.log(`  없어짐  ${k}`);
   for (const k of report.added) console.log(`  새로 생김  ${k}`);

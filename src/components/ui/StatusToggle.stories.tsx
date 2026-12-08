@@ -33,9 +33,9 @@ const meta = {
       options: Object.values(COLORS),
       control: { type: "select", labels: Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [v, k])) },
     },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { size: "small", state: "unchecked", tight: true, disable: false, color: "var(--primary-normal)", label: "상태 바꾸기" },
+  args: { size: "small", state: "unchecked", tight: true, disable: false, color: "var(--primary-normal)", ariaLabel: "상태 바꾸기" },
 } satisfies Meta<typeof StatusToggle>;
 
 export default meta;
@@ -70,11 +70,11 @@ export const AllVariants: Story = {
           return [
             ...STATES.map(([state, name]) => (
               <VariantCell key={prefix + state} label={`${prefix}, State=${name}`}>
-                <StatusToggle size={size} tight={tight} state={state} label={name} />
+                <StatusToggle size={size} tight={tight} state={state} ariaLabel={name} />
               </VariantCell>
             )),
             <VariantCell key={prefix + "disable"} label={`${prefix}, State=Checked, Disable=True`}>
-              <StatusToggle size={size} tight={tight} state="checked" disable label="Disable" />
+              <StatusToggle size={size} tight={tight} state="checked" disable ariaLabel="Disable" />
             </VariantCell>,
           ];
         }),
@@ -82,7 +82,7 @@ export const AllVariants: Story = {
       {/* 카테고리 색 (GNB 카테고리 필터): Size=Small, Tight=True, State=Checked */}
       {Object.entries(COLORS).map(([name, color]) => (
         <VariantCell key={name} label={`Size=Small, Tight=True, State=Checked, Color=${name}`}>
-          <StatusToggle size="small" tight state="checked" color={color} label={name} />
+          <StatusToggle size="small" tight state="checked" color={color} ariaLabel={name} />
         </VariantCell>
       ))}
     </VariantGrid>

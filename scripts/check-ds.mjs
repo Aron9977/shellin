@@ -22,8 +22,6 @@ const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); r
 const files = walk(path.join(ROOT, "src")).filter((f) => /\.tsx?$/.test(f));
 
 const GROUPS = ["Components", "Compositions", "Screens", "Foundations"];
-/** 스토리 두 개 규칙의 예외: 화면, Foundations, 시안 */
-const isFreeStory = (f) => f.includes("/src/stories/") || f.includes("/components/foundations/") || f.endsWith("/Screens.stories.tsx");
 const isStoryFile = (f) => f.endsWith(".stories.tsx");
 const isNonProduct = (f) => isStoryFile(f) || f.includes("/src/stories/") || f.includes("/foundations/") || f.includes("/src/docs/") || /src\/app\/(components|ui|tokens)\//.test(f);
 const isComponent = (f) => /src\/components\/(ui\/)?[A-Z]\w+\.tsx$/.test(f) && !isStoryFile(f);

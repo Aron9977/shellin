@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
  */
 type ResizeHandleProps = {
   /** 스크린리더용: 어떤 패널의 너비인지 */
-  label: string;
+  ariaLabel: string;
   disable?: boolean;
   /** 끌기 시작 */
   onResizeStart?: () => void;
@@ -27,7 +27,7 @@ type ResizeHandleProps = {
   className?: string;
 };
 
-export function ResizeHandle({ label, disable = false, onResizeStart, onResize, onResizeEnd, onReset, onStep, className }: ResizeHandleProps) {
+export function ResizeHandle({ ariaLabel, disable = false, onResizeStart, onResize, onResizeEnd, onReset, onStep, className }: ResizeHandleProps) {
   const [dragging, setDragging] = useState(false);
   const start = (e: PointerEvent<HTMLDivElement>) => {
     if (disable || e.button !== 0) return;
@@ -61,7 +61,7 @@ export function ResizeHandle({ label, disable = false, onResizeStart, onResize, 
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={label}
+      aria-label={ariaLabel}
       aria-disabled={disable || undefined}
       tabIndex={disable ? -1 : 0}
       onPointerDown={start}

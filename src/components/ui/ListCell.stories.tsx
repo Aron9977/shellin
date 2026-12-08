@@ -99,12 +99,12 @@ const meta = {
     <div className="w-today">
       <ListCell
         {...args}
-        leadingContent={leading === "none" ? undefined : <StatusToggle label="상태" state={leading} />}
+        leadingContent={leading === "none" ? undefined : <StatusToggle ariaLabel="상태" state={leading} />}
         trailingContent={
           trailing === "value" ? (
             <Value />
           ) : trailing === "star" ? (
-            <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
+            <IconButton variant="assistive" ariaLabel="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
           ) : trailing === "number" ? (
             <NumberButton className="ml-lg">4</NumberButton>
           ) : undefined
@@ -156,7 +156,7 @@ export const AllVariants: Story = {
                       textEllipsis={textEllipsis}
                       selected={selected}
                       disable={disable}
-                      leadingContent={<StatusToggle label="상태" state="unchecked" />}
+                      leadingContent={<StatusToggle ariaLabel="상태" state="unchecked" />}
                       trailingContent={<Value />}
                     />
                   </VariantCell>

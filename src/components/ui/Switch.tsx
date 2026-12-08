@@ -25,7 +25,7 @@ type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "d
   /** 눌러서 켜고 끌 때 */
   onActiveChange?: (active: boolean) => void;
   /** 스크린리더용 이름 (옆에 보이는 글자가 없을 때) */
-  label?: string;
+  ariaLabel?: string;
 };
 
 const SIZE_CLASS: Record<SwitchSize, { track: string; thumb: string; on: string }> = {
@@ -46,7 +46,7 @@ export function Switch({
   active = false,
   disable = false,
   onActiveChange,
-  label,
+  ariaLabel,
   className,
   onClick,
   type = "button",
@@ -58,7 +58,7 @@ export function Switch({
       type={type}
       role="switch"
       aria-checked={active}
-      aria-label={label}
+      aria-label={ariaLabel}
       disabled={disable}
       onClick={(e) => {
         onClick?.(e);

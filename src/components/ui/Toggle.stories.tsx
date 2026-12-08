@@ -11,9 +11,9 @@ const meta = {
   argTypes: {
     active: { name: "Active", control: { type: "radio", labels: { true: "True", false: "False" } }, options: [true, false] },
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { active: true, icon: "calendar", label: "캘린더" },
+  args: { active: true, icon: "calendar", ariaLabel: "캘린더" },
 } satisfies Meta<typeof Toggle>;
 
 export default meta;
@@ -35,7 +35,7 @@ export const AllVariants: Story = {
     <VariantGrid columns={2}>
       {[true, false].map((active) => (
         <VariantCell key={String(active)} label={`Active=${active ? "True" : "False"}`}>
-          <Toggle active={active} icon="calendar" label="캘린더" />
+          <Toggle active={active} icon="calendar" ariaLabel="캘린더" />
         </VariantCell>
       ))}
     </VariantGrid>

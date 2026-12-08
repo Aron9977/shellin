@@ -146,7 +146,7 @@ export default function ComponentsPage() {
           <StateRow
             key={variant}
             label={figma}
-            render={(s) => <IconButton variant={variant} label={figma} icon={icon} {...stateProps(s)} />}
+            render={(s) => <IconButton variant={variant} ariaLabel={figma} icon={icon} {...stateProps(s)} />}
           />
         ))}
       </Component>
@@ -194,7 +194,7 @@ export default function ComponentsPage() {
           <StateRow
             key={state}
             label={`State=${state === "in-progress" ? "In Progress" : state[0].toUpperCase() + state.slice(1)}`}
-            render={(s) => <StatusToggle label={state} state={state} {...stateProps(s)} />}
+            render={(s) => <StatusToggle ariaLabel={state} state={state} {...stateProps(s)} />}
           />
         ))}
       </Component>
@@ -213,7 +213,7 @@ export default function ComponentsPage() {
             caption="09:30–11:00 · 홈 시안 2종 정리"
             leadingContent={
               <StatusToggle
-                label="상태 바꾸기"
+                ariaLabel="상태 바꾸기"
                 state={rowState}
                 color="var(--denotives-violet)"
                 onClick={() => setRowState(NEXT[rowState])}
@@ -227,7 +227,7 @@ export default function ComponentsPage() {
             <ListCell
               key={s}
               label={`Interaction=${s[0].toUpperCase() + s.slice(1)}`}
-              leadingContent={<StatusToggle label="상태" state="unchecked" />}
+              leadingContent={<StatusToggle ariaLabel="상태" state="unchecked" />}
               data-interaction={s}
             />
           ))}
@@ -295,7 +295,7 @@ export default function ComponentsPage() {
       >
         <div className="w-today">
           <TextField
-            label="일정 검색"
+            ariaLabel="일정 검색"
             placeholder="일정을 검색하세요"
             leadingIcon="search"
             value={query}

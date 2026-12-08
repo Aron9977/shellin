@@ -35,7 +35,7 @@ type StatusToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | 
   /** Checked·In Progress의 채움 색 (카테고리 색). 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
   color?: string;
   /** 스크린리더용 이름 */
-  label: string;
+  ariaLabel: string;
 };
 
 const PADDING = {
@@ -49,7 +49,7 @@ export function StatusToggle({
   tight = true,
   disable = false,
   color = "var(--primary-normal)",
-  label,
+  ariaLabel,
   className,
   style,
   type = "button",
@@ -64,7 +64,7 @@ export function StatusToggle({
       type={type}
       role="checkbox"
       aria-checked={state === "checked" ? true : state === "in-progress" ? "mixed" : false}
-      aria-label={label}
+      aria-label={ariaLabel}
       disabled={disable}
       style={{ ...style, ["--checkbox-color" as string]: color }}
       className={cn(

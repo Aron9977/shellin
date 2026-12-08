@@ -34,9 +34,9 @@ const meta = {
       options: Object.values(COLORS),
       control: { type: "select", labels: Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [v, k])) },
     },
-    label: { name: "label (스크린리더)" },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { size: "small", state: "unchecked", disable: false, color: "var(--primary-normal)", label: "체크" },
+  args: { size: "small", state: "unchecked", disable: false, color: "var(--primary-normal)", ariaLabel: "체크" },
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;
@@ -59,17 +59,17 @@ export const AllVariants: Story = {
         return [
           ...STATES.map(([state, name]) => (
             <VariantCell key={prefix + state} label={`${prefix}, State=${name}`}>
-              <Checkbox size={size} state={state} label={name} />
+              <Checkbox size={size} state={state} ariaLabel={name} />
             </VariantCell>
           )),
           <VariantCell key={prefix + "disable"} label={`${prefix}, State=Checked, Disable=True`}>
-            <Checkbox size={size} state="checked" disable label="Disable" />
+            <Checkbox size={size} state="checked" disable ariaLabel="Disable" />
           </VariantCell>,
         ];
       })}
       {Object.entries(COLORS).map(([name, color]) => (
         <VariantCell key={name} label={`Size=Small, State=Checked, Color=${name}`}>
-          <Checkbox size="small" state="checked" color={color} label={name} />
+          <Checkbox size="small" state="checked" color={color} ariaLabel={name} />
         </VariantCell>
       ))}
     </VariantGrid>

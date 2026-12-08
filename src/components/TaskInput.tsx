@@ -235,7 +235,7 @@ export function TaskInput({
         >
           <IconButton
             variant="assistive"
-            label="더하기"
+            ariaLabel="더하기"
             icon="plus"
             className="opacity-[var(--opacity-61)]"
             onClick={onAddClick}
@@ -249,7 +249,7 @@ export function TaskInput({
           >
             <IconButton
               variant="assistive"
-              label="시간"
+              ariaLabel="시간"
               icon="clock"
               className="opacity-[var(--opacity-61)]"
               onClick={onTimeClick}
@@ -266,7 +266,7 @@ export function TaskInput({
             "group-data-[state=expanded]:right-xs group-data-[state=expanded]:bottom-xs",
           )}
         >
-          <IconButton variant="floated" label="추가" icon="arrow-up" onClick={onSubmit} />
+          <IconButton variant="floated" ariaLabel="추가" icon="arrow-up" onClick={onSubmit} />
           {/* Highlight: 버튼 가운데. Collapsed는 버튼 위, Expanded는 버튼 뒤 */}
           <span
             aria-hidden

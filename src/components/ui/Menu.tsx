@@ -127,7 +127,7 @@ export function Menu({
           <div className="flex w-full flex-col border-b border-line-normal p-xs">
             <TextField
               leadingIcon="search"
-              label="검색"
+              ariaLabel="검색"
               placeholder="검색"
               value={query}
               onChange={(e) => {

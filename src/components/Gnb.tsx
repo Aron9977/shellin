@@ -433,7 +433,7 @@ export function Gnb({
             {/* 캘린더: 패널이 접혀 있으면 다시 연다. Active는 activeMenu로 정한다 (홈 캘린더, 설정 화면 설정) */}
             <Toggle
               active={activeMenu === "calendar"}
-              label="캘린더"
+              ariaLabel="캘린더"
               icon="calendar"
               aria-expanded={open}
               onClick={() => {
@@ -441,10 +441,10 @@ export function Gnb({
                 onMenuSelect?.("calendar");
               }}
             />
-            <Toggle active={activeMenu === "view"} label="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
+            <Toggle active={activeMenu === "view"} ariaLabel="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
             <Toggle
               active={activeMenu === "setting"}
-              label="설정"
+              ariaLabel="설정"
               icon="setting"
               onClick={() => onMenuSelect?.("setting")}
             />
@@ -455,7 +455,7 @@ export function Gnb({
           {/* Drawer: drawerDisable이면 Icon Button Disable=True (아이콘 label/disable, 누를 수 없음). 설정 화면은 패널을 접지 않는다 */}
           <IconButton
             variant="assistive"
-            label={open ? "패널 접기" : "패널 펼치기"}
+            ariaLabel={open ? "패널 접기" : "패널 펼치기"}
             aria-expanded={open}
             disabled={drawerDisable}
             onClick={() => setOpen((current) => !current)}
@@ -465,7 +465,7 @@ export function Gnb({
           />
           <IconButton
             variant="tertiary"
-            label="도움말"
+            ariaLabel="도움말"
             icon="question"
             className="opacity-[var(--opacity-52)]"
           />
@@ -510,7 +510,7 @@ export function Gnb({
         <div className={tab === "inbox" ? "contents" : "hidden"}>
         <div className="flex items-center gap-sm px-sm">
           <TextField
-            label="일정 검색"
+            ariaLabel="일정 검색"
             placeholder="일정을 검색하세요"
             leadingIcon="search"
             value={query}
@@ -875,7 +875,7 @@ function ControlPanel({
         action={
           <IconButton
             variant="assistive"
-            label="카테고리 추가"
+            ariaLabel="카테고리 추가"
             icon="plus-fill"
             className="opacity-[var(--opacity-61)]"
             onClick={onAddCategory}
@@ -950,7 +950,7 @@ function StatusList({
       }}
     >
       <header className="flex items-center gap-2xs px-xs">
-        <IconButton variant="secondary" label="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
+        <IconButton variant="secondary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
         <NumberButton selected={false} disable className="mr-xs">
           {items.length}
@@ -1049,7 +1049,7 @@ function FilterRow({
       verticalAlign="center"
       className="cursor-pointer"
       onClick={onToggle}
-      leadingContent={<Checkbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
+      leadingContent={<Checkbox ariaLabel={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
         <NumberButton selected={false} disable className="ml-lg">
           {count}

@@ -258,7 +258,7 @@ export function useInlineTitleEdit(task: Task, onDone: () => void) {
   return {
     value,
     autoFocus: true,
-    label: "제목/설명 고치기",
+    ariaLabel: "제목/설명 고치기",
     // 커서는 글 끝에
     onFocus: (e: { target: HTMLInputElement }) => e.target.setSelectionRange(e.target.value.length, e.target.value.length),
     // 줄바꿈은 넣지 않는다 (제목·설명은 한 줄 값. 길면 칸 안에서 줄바꿈되어 보인다)

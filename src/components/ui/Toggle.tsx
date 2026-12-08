@@ -23,10 +23,10 @@ type ToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Icon Button의 "Icon" — 등록된 아이콘 이름 */
   icon: IconName;
   /** 스크린리더용 이름 */
-  label: string;
+  ariaLabel: string;
 };
 
-export function Toggle({ active: activeProp, icon, label, className, onClick, ...rest }: ToggleProps) {
+export function Toggle({ active: activeProp, icon, ariaLabel, className, onClick, ...rest }: ToggleProps) {
   const [ownActive, setOwnActive] = useState(false);
   const controlled = activeProp !== undefined;
   const active = controlled ? activeProp : ownActive;
@@ -40,7 +40,7 @@ export function Toggle({ active: activeProp, icon, label, className, onClick, ..
       <IconButton
         variant="tertiary"
         icon={icon}
-        label={label}
+        ariaLabel={ariaLabel}
         aria-current={controlled && active ? "page" : undefined}
         aria-pressed={controlled ? undefined : active}
         className="relative"
