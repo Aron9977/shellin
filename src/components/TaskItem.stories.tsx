@@ -51,6 +51,8 @@ const meta = {
     },
     status: {
       name: "Status",
+      // Type=Inbox에는 Status가 없다 (체크박스가 없는 행)
+      if: { arg: "type", neq: "inbox" },
       options: ["not_started", "in_progress", "completed"],
       control: {
         type: "radio",
@@ -137,18 +139,23 @@ const INTERACTIONS = [
   ["focused", "Focused"],
 ] as const;
 
-/** 줄: Type × Status, 칸: Interaction (36개) + 카테고리 색 8개 (Today 체크박스·Timeblock 블록) */
+/** 줄: Type × Status, 칸: Interaction (Inbox는 Status가 없어 4개, Today·Timeblock 24개) + 카테고리 색 8개 (Today 체크박스·Timeblock 블록) */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
     <VariantGrid columns={INTERACTIONS.length}>
       {TYPES.flatMap(({ type, name, title, caption }) =>
-        STATUSES.flatMap(([status, statusName]) =>
+        // Inbox는 Status가 없다: Not Started 한 줄만, 라벨에도 Status를 적지 않는다
+        (type === "inbox" ? STATUSES.slice(0, 1) : STATUSES).flatMap(([status, statusName]) =>
           INTERACTIONS.map(([interaction, interactionName]) => (
             <VariantCell
               key={type + status + interaction}
-              label={`Type=${name}, Status=${statusName}, Interaction=${interactionName}`}
+              label={
+                type === "inbox"
+                  ? `Type=${name}, Interaction=${interactionName}`
+                  : `Type=${name}, Status=${statusName}, Interaction=${interactionName}`
+              }
             >
               <Frame type={type}>
                 <TaskItem

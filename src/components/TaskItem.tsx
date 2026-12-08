@@ -15,6 +15,7 @@ import { ListCell } from "./ui/ListCell";
  * variant 속성 (PRD 6장):
  *   Type = Inbox | Today | Timeblock
  *   Status = Not Started | In Progress | Completed  → DB 값 not_started | in_progress | completed
+ *     Type=Inbox에는 Status가 없다(체크박스가 없는 행). status를 넘겨도 모양이 바뀌지 않는다 (2026-12-08)
  *   Interaction = Default | Hover | Pressed | Focused
  * 컴포넌트 속성: name(title), Time(caption), Favorite, Edge
  */
@@ -68,7 +69,8 @@ function ListItem({
   ...rest
 }: TaskItemProps) {
   void _edge;
-  const completed = status === "completed";
+  // 인박스 행은 Status가 없다: 완료 모양(취소선)을 그리지 않는다
+  const completed = type !== "inbox" && status === "completed";
   const forced = interaction !== "default";
 
   // hover·focus 때 나오는 배경 (fill-alternative 52% + Shadow/Large)

@@ -316,7 +316,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | 컴포넌트 | 속성 | 값 | 이전 표기 |
 | --- | --- | --- | --- |
 | Task Item | Type | Inbox, Today, Timeblock | Form = Inbox, Checkbox, Timeblock |
-| Task Item | Status | Not Started, In Progress, Completed | Variant |
+| Task Item | Status | Not Started, In Progress, Completed (Type=Today, Timeblock만. Type=Inbox에는 Status가 없다, 2026-12-08) | Variant |
 | Task Item | Interaction | Default, Hover, Pressed, Focused | Defualt 오타 수정 |
 | Inbox Row | Variant | Default, Focused, Empty, Drop Target | Defualt 오타 수정 |
 | Today Row | Variant | Default, Empty, Drop Target | Focused → Drop Target (2026-12-08. + 아이콘이 있는 놓을 자리라 Inbox Row와 이름을 맞춤. Task Item의 Interaction=Focused와 뜻이 달라 헷갈리던 이름. Figma는 아직 Focused → 코드 먼저) |
