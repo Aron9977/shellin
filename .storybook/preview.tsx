@@ -1,7 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite";
-import { DndContext } from "@dnd-kit/core";
+import { DndContext, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { ComponentDocs } from "./ComponentDocs";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 // 앱과 같은 토큰·Tailwind CSS (atomic → scale → semantic, typography, component-values)
 import "../src/app/globals.css";
 import { SettingsProvider } from "../src/lib/settings-store";
@@ -12,6 +12,15 @@ import { TasksProvider } from "../src/lib/task-store";
  * 테마: 앱 기본과 같이 Dark. 툴바의 Theme에서 Light로 바꾼다.
  * semantic.css가 <html data-theme>에 따라 값을 바꾸므로 같은 방식으로 전환한다.
  */
+/**
+ * 드래그를 쓰는 컴포넌트를 따로 볼 때의 DndContext. 앱(src/app/page.tsx)과 같게 4px 움직여야 끌기가 시작된다.
+ * 이 설정이 없으면 누르는 순간 끌기가 시작돼, 끌 수 있는 행 안의 체크박스·별 클릭이 먹힌다.
+ */
+function StoryDndContext({ children }: { children: ReactNode }) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  return <DndContext sensors={sensors}>{children}</DndContext>;
+}
+
 const preview: Preview = {
   // 컴포넌트마다 Docs 페이지를 만든다 (설명, 스토리, 컨트롤 + 그 컴포넌트의 코드)
   tags: ["autodocs"],
@@ -45,9 +54,9 @@ const preview: Preview = {
             <TasksProvider>
               {/* 일정 클릭·우클릭 → Task Detail·Task Menu (앱과 같다) */}
               <TaskActionsProvider>
-                <DndContext>
+                <StoryDndContext>
                   <Story />
-                </DndContext>
+                </StoryDndContext>
               </TaskActionsProvider>
             </TasksProvider>
           </SettingsProvider>
