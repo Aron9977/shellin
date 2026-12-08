@@ -233,7 +233,7 @@ for (const [name, comp] of comps) {
   for (const [prop, decl] of comp.props) {
     const u = usage.get(name)?.get(prop);
     if (!u?.product.size) continue;
-    if (info.disabledControls.has(prop) && decl.values) fail("값", rel(info.story), `${name}.${prop} — 제품에서 쓰는데 Controls에서 꺼져 있다`);
+    if (info.disabledControls.has(prop) && (decl.values || /^boolean\b/.test(decl.type))) fail("값", rel(info.story), `${name}.${prop} — 제품에서 쓰는데 Controls에서 꺼져 있다`);
     const skip = allow.notInAllVariants?.[name]?.[prop];
     if (decl.values) {
       const values = u.product.has("{…}") ? decl.values : [...u.product];

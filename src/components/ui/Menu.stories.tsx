@@ -26,10 +26,11 @@ const meta = {
     value: { name: "Active (value)", control: "text" },
     onSelect: { table: { disable: true } },
     onClose: { table: { disable: true } },
-    autoFocus: { table: { disable: true } },
+    // 열리자마자 키보드로 움직일 수 있게 포커스한다 (Select·Task Menu·Avatar 메뉴가 켠다)
+    autoFocus: { name: "Auto Focus", control: "boolean" },
     ariaLabel: { table: { disable: true } },
   },
-  args: { variant: "normal", cellPadding: "8px", searchTab: true, scrollBar: false, items: ITEMS, ariaLabel: "메뉴" },
+  args: { variant: "normal", cellPadding: "8px", searchTab: true, scrollBar: false, autoFocus: false, items: ITEMS, ariaLabel: "메뉴" },
 } satisfies Meta<typeof Menu>;
 
 export default meta;
