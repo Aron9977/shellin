@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
  *   Selected=True (Active와 상관없이): primary/normal 칸 + 뒤에 빛 번짐 2겹(primary/normal 35%, 흐림),
  *     글자 Label 1/Tabular - Medium, static/white (Calendar Day Selected, 캘린더의 선택한 날짜)
  *   Disable=True: 글자만 label/alternative (Calendar Day Disable, 다른 달 날짜). 누를 수는 있다.
- *     Selected=True면 흰 글자를 그대로 둔다 (파란 칸 위에서 읽히도록)
+ *     Selected=True면 칸·빛 번짐·흰 글자를 통째로 흐리게 한다 (opacity/52)
  * 공통: 가로·세로 24×24 고정(size-number-button), 라운드 radius/md, 글자 가운데, 인터랙션 레이어
  * 누르면 Selected True ↔ False가 바뀐다 (기본 동작). selected를 넘기면 쓰는 곳이 정한다
  *   (GNB 개수·Day Label "오늘"처럼 바뀌면 안 되는 곳은 selected={false}로 고정)
@@ -45,6 +45,7 @@ export function NumberButton({
         selected || active ? "typo-label-1-tabular-medium" : "typo-label-1-tabular-regular",
         selected ? "text-static-white" : disable ? "text-label-alternative" : "text-label-normal",
         !selected && active && "bg-fill-strong",
+        selected && disable && "opacity-[var(--opacity-52)]",
         className,
       )}
       onClick={(e) => {
