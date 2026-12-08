@@ -41,17 +41,28 @@ const COLUMNS = [
   { label: "Variant=Checked, Disable=True", checked: true, disable: true },
 ];
 
+/** 글자 한 줄, 두 줄 (두 줄이면 상자는 두 줄 가운데에 온다) */
+const LINES = [
+  { name: "", text: "텍스트" },
+  { name: " (두 줄)", text: "텍스트\n두 번째 줄" },
+];
+
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
     <VariantGrid columns={COLUMNS.length}>
-      {(["medium", "small"] as const).flatMap((size) =>
-        COLUMNS.map(({ label, ...props }) => (
-          <VariantCell key={size + label} label={`Size=${size === "medium" ? "Medium" : "Small"}, ${label}`}>
-            <Checkbox size={size} label="텍스트" {...props} />
-          </VariantCell>
-        )),
+      {LINES.flatMap((lines) =>
+        (["medium", "small"] as const).flatMap((size) =>
+          COLUMNS.map(({ label, ...props }) => (
+            <VariantCell
+              key={lines.name + size + label}
+              label={`Size=${size === "medium" ? "Medium" : "Small"}, ${label}${lines.name}`}
+            >
+              <Checkbox size={size} label={lines.text} {...props} />
+            </VariantCell>
+          )),
+        ),
       )}
     </VariantGrid>
   ),

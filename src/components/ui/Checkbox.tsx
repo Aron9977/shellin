@@ -17,7 +17,7 @@ import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox"
  *     Medium (위아래 1) Label 1/Medium    Label 1/Bold
  *   Bold는 굵기만 바꾸고 크기는 같다 (2026-12-08 사용자 요청, Figma 원본 Medium·Bold는 Body 2/Bold)
  *   글자 색 label/normal, Disable이면 label/disable (Resource/Check box는 43%)
- *   글자를 눌러도 체크가 바뀐다.
+ *   글자를 눌러도 체크가 바뀐다. 글자는 저절로 줄바꿈하지 않고, 줄바꿈 문자(\n)가 있으면 두 줄 이상이 된다
  */
 export type CheckboxSize = ResourceCheckboxSize;
 
@@ -79,7 +79,7 @@ export function Checkbox({
           id={labelId}
           onClick={toggle}
           className={cn(
-            "whitespace-nowrap",
+            "whitespace-pre",
             size === "medium" && "py-1",
             LABEL_TYPO[size][bold ? "bold" : "regular"],
             disable ? "text-label-disable" : "cursor-pointer text-label-normal",
