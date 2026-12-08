@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
  * Figma 레이어
  *   Switch(트랙): 라운드 radius/full. Active=True면 primary/normal + 손잡이 오른쪽, False면 fill/strong + 손잡이 왼쪽
  *     Medium: 52×32, 안쪽 space/2xs, 손잡이 24 / Small: 39×24, 안쪽 space/3, 손잡이 18
- *   Thumb: static/white, radius/full
+ *   Thumb: static/white, radius/full, Shadow/Xsmall. Active=False면 투명도 74% (opacity/74, 2026-12-08)
  *   Interaction: 트랙 전체, label/normal (Disable=True면 없음)
  *   Disable=True: 전체 43% (opacity/43)
  */
@@ -83,9 +83,9 @@ export function Switch({
         {/* Thumb: 왼쪽 ↔ 오른쪽 끝으로 부드럽게 미끄러진다 (Figma는 justify-start / end → 코드는 translate로 움직임) */}
         <span
           className={cn(
-            "shrink-0 rounded-full bg-static-white",
-            "transition-transform duration-[var(--duration-switch)] ease-[var(--ease-switch)] motion-reduce:transition-none",
-            active ? s.on : "translate-x-0",
+            "shrink-0 rounded-full bg-static-white shadow-xsmall",
+            "transition-[translate,opacity] duration-[var(--duration-switch)] ease-[var(--ease-switch)] motion-reduce:transition-none",
+            active ? s.on : "translate-x-0 opacity-[var(--opacity-74)]",
             s.thumb,
           )}
         />
