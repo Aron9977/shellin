@@ -57,7 +57,7 @@ export function DayLabel({ state = "default", date, day, today = false, onClick,
       </span>
       {today && (
         // Number Button 인스턴스: Selected=False (칸 없음)
-        <NumberButton className="relative">
+        <NumberButton selected={false} className="relative">
           오늘
         </NumberButton>
       )}
