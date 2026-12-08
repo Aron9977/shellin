@@ -31,6 +31,8 @@ export type MenuItem = {
   label: ReactNode;
   caption?: ReactNode;
   disable?: boolean;
+  /** 지우기 같은 위험한 동작 (Resource/Content Negative=True: 제목 status/negative) */
+  negative?: boolean;
   /** 검색 탭에서 거를 때 쓰는 글자. label이 글자면 생략 */
   text?: string;
 };
@@ -159,6 +161,7 @@ export function Menu({
                   caption={item.caption}
                   active={item.value === value}
                   disable={item.disable}
+                  negative={item.negative}
                   focus={index === focusIndex}
                   onPointerMove={() => !item.disable && setFocusIndex(index)}
                   onClick={() => !item.disable && onSelect?.(item.value)}

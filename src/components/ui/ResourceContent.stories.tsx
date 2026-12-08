@@ -5,7 +5,8 @@ import { ResourceContent } from "./ResourceContent";
 /**
  * Figma: Resource/Content (362:82263). Variant=Normal의 16개 조합
  * (Vertical Padding 12px·8px × Active × Caption × Disable).
- * Focused(코드 전용): Menu에서 ↑↓로 옮긴 항목의 인터랙션 레이어
+ * Focus(코드 전용): Menu에서 ↑↓로 옮긴 항목의 인터랙션 레이어
+ * Negative(코드 먼저): 지우기 같은 위험한 동작. 제목이 status/negative (Task Menu·설정 카테고리 메뉴의 "삭제")
  * Variant=Radio·Checkbox(32개)는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다.
  */
 const meta = {
@@ -19,8 +20,9 @@ const meta = {
     disable: { name: "Disable", control: "boolean" },
     label: { name: "Label", control: "text" },
     focus: { name: "Focus (키보드 선택)", control: "boolean" },
+    negative: { name: "Negative", control: "boolean" },
   },
-  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focus: false, label: "텍스트" },
+  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focus: false, negative: false, label: "텍스트" },
 } satisfies Meta<typeof ResourceContent>;
 
 export default meta;
@@ -73,6 +75,11 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      <VariantCell label="Vertical Padding=8px, Negative=True">
+        <div className="w-[var(--size-menu-w)] px-lg">
+          <ResourceContent variant="normal" verticalPadding="8px" negative label="삭제" />
+        </div>
+      </VariantCell>
     </VariantGrid>
   ),
 };

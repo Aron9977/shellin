@@ -28,7 +28,7 @@ export function TaskMenu({ anchor, title, onSelect, onClose }: TaskMenuProps) {
         ariaLabel={title ? `${title} 메뉴` : "일정 메뉴"}
         items={[
           { value: "edit", label: "수정", text: "수정" },
-          { value: "delete", label: <span className="text-status-negative">삭제</span>, text: "삭제" },
+          { value: "delete", label: "삭제", negative: true },
         ]}
         onSelect={(value) => onSelect?.(value as TaskMenuAction)}
         onClose={onClose}

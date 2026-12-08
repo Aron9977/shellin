@@ -32,6 +32,8 @@ type ResourceContentProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   caption?: ReactNode;
   /** 키보드로 고른 항목 (Interaction=Focused 레이어, opacity/8 × 0.75) */
   focus?: boolean;
+  /** 지우기 같은 위험한 동작: 제목이 status/negative (Figma에 아직 없음 → 코드 먼저, Alert·Text Button의 Negative와 같은 뜻) */
+  negative?: boolean;
 };
 
 const PADDING_CLASS: Record<ResourceContentVerticalPadding, string> = {
@@ -48,6 +50,7 @@ export function ResourceContent({
   label,
   caption,
   focus = false,
+  negative = false,
   className,
   ...rest
 }: ResourceContentProps) {
@@ -60,7 +63,7 @@ export function ResourceContent({
       {...rest}
     >
       <ListCell
-        label={label}
+        label={negative ? <span className="text-status-negative">{label}</span> : label}
         caption={caption}
         interactive={!disable}
         data-interaction={focus && !disable ? "focused" : undefined}

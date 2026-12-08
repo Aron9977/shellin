@@ -542,7 +542,7 @@ function CategorySettings() {
                 ariaLabel={`${category.name} 더보기`}
                 items={[
                   { value: "rename", label: "이름 바꾸기" },
-                  { value: "delete", label: <span className="text-status-negative">삭제</span>, text: "삭제" },
+                  { value: "delete", label: "삭제", negative: true },
                 ]}
                 onClose={() => setMenuFor(null)}
                 onSelect={(action) => {
