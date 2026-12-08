@@ -5,7 +5,8 @@ import { NumberButton } from "./NumberButton";
 
 /**
  * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). 스토리북은 Calendar 폴더 안 Resource 아래 (2026-12-08)
- * Active=True 회색 칸(Calendar 오늘), False 칸 없음 (Day Label "오늘"·GNB 개수). Selected=True는 파란 칸 + 빛 번짐 (Calendar 선택한 날짜, Calendar Day Selected 57:95589)
+ * 디자인은 Calendar Day를 따른다 (24×24, radius/md, Label 1/Tabular 14px).
+ * Active=True 회색 칸(캘린더 오늘), Selected=True 파란 칸 + 빛 번짐(캘린더 선택한 날짜), Disable=True 흐린 글자(다른 달 날짜)
  */
 const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
 
@@ -15,10 +16,11 @@ const meta = {
   argTypes: {
     active: { name: "Active", options: [true, false], control: BOOL },
     selected: { name: "Selected", options: [true, false], control: BOOL },
+    disable: { name: "Disable", options: [true, false], control: BOOL },
     children: { name: "Text", control: "text" },
     className: { table: { disable: true } },
   },
-  args: { active: true, selected: false, children: "26" },
+  args: { active: false, selected: false, disable: false, children: "26" },
 } satisfies Meta<typeof NumberButton>;
 
 export default meta;
@@ -37,18 +39,20 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={2}>
-      {[false, true].map((selected) =>
-        [true, false].map((active) => (
-          <VariantCell
-            key={`${selected}-${active}`}
-            label={`Active=${active ? "True" : "False"}, Selected=${selected ? "True" : "False"}`}
-          >
-            <NumberButton selected={selected} active={active}>
-              22
-            </NumberButton>
-          </VariantCell>
-        )),
+    <VariantGrid columns={4}>
+      {[false, true].map((disable) =>
+        [false, true].map((selected) =>
+          [false, true].map((active) => (
+            <VariantCell
+              key={`${disable}-${selected}-${active}`}
+              label={`Active=${active ? "True" : "False"}, Selected=${selected ? "True" : "False"}, Disable=${disable ? "True" : "False"}`}
+            >
+              <NumberButton active={active} selected={selected} disable={disable}>
+                22
+              </NumberButton>
+            </VariantCell>
+          )),
+        ),
       )}
     </VariantGrid>
   ),

@@ -298,7 +298,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |
-| Calendar/Number Button (이전 Number Badge, 2026-12-08) | `NumberButton` | Active → `active` (True = fill/normal 칸, Calendar의 오늘. False = 칸 없는 숫자), Selected → `selected` (True = 파란 칸 + 빛 번짐, Calendar의 선택한 날짜, Calendar Day Selected 57:95589 모양. Active와 상관없이 같은 모양). Figma에 아직 없음 → 코드 먼저. 모두 24×24, radius/md, 인터랙션 레이어. 스토리북 `Calendar/Resource/Number Button` (Calendar 폴더 안) |
+| Calendar/Number Button (이전 Number Badge, 2026-12-08) | `NumberButton` | 디자인은 Calendar Day를 따른다(글자 Label 1/Tabular 14px). Active → `active` (True = fill/strong 칸, Medium, 캘린더의 오늘), Selected → `selected` (True = 파란 칸 + 빛 번짐, 흰 글자 Medium, 캘린더의 선택한 날짜. Active와 상관없이 같은 모양. 넘기지 않으면 누를 때마다 토글), Disable → `disable` (True = 글자 label/alternative, 다른 달 날짜. Selected면 흰 글자 유지). Figma에 아직 없음 → 코드 먼저. 모두 24×24, radius/md, 인터랙션 레이어. 스토리북 `Calendar/Resource/Number Button` (Calendar 폴더 안) |
 | Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` (XXL에서만). 코드 전용(2026-12-08): `menu`(불린, 누르면 Popover + Menu Normal 드롭다운), `menuItems`(항목은 쓰는 곳마다), `onMenuSelect` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
 | Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
