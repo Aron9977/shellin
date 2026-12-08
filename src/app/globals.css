@@ -147,6 +147,7 @@
   --spacing-text-button-gap: var(--space-text-button-gap);
   --spacing-scrollbar: var(--size-scrollbar);
   --spacing-scrollbar-thumb: var(--size-scrollbar-thumb);
+  --spacing-scrollbar-thumb-hover: var(--size-scrollbar-thumb-hover);
 
   /* Size (size-*, w-*, h-*, min-h-*) */
   --spacing-icon-xs: var(--size-icon-xs);

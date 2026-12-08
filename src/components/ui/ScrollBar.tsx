@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -16,9 +16,11 @@ import { cn } from "@/lib/cn";
  *   내용이 넘치지 않으면 그리지 않는다.
  *   사용자가 스크롤할 때만(휠·터치·키보드·누른 채 끌기) 보이고, 멈추면 SCROLLBAR_HIDE_DELAY 뒤 사라진다.
  *   코드가 옮긴 스크롤(처음 위치 맞추기, scrollTo)과 내용 크기 변화는 다시 재기만 하고 보이게 하지 않는다.
+ *   막대 (2026-12-08): 막대 자리(너비 9 × 막대 길이)에 마우스를 올리면 보이고, 막대가 1px 넓어지며(scrollbar-thumb-hover)
+ *   인터랙션 레이어가 Hover, 누르고 끄는 동안 Pressed. 막대를 위아래로 끌면 그만큼 스크롤한다.
  *
  * 쓰는 곳의 position: relative 상자 오른쪽 끝에 붙는다 (absolute inset-y-0 right-0).
- * 위아래 여백 등은 className으로 더한다.
+ * 막대 자리 말고는 누르는 것을 막지 않는다. 위아래 여백 등은 className으로 더한다.
  */
 export type ScrollBarSize = "small";
 
@@ -35,6 +37,18 @@ type ScrollBarProps = {
 export function ScrollBar({ target, className }: ScrollBarProps) {
   const [metrics, setMetrics] = useState({ percent: 100, position: 0 });
   const [visible, setVisible] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startY: number; startTop: number; ratio: number } | null>(null);
+
+  /** 보이게 하고, SCROLLBAR_HIDE_DELAY 뒤 숨긴다 */
+  const flash = useCallback(() => {
+    setVisible(true);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setVisible(false), SCROLLBAR_HIDE_DELAY);
+  }, []);
 
   useEffect(() => {
     const el = target.current;
@@ -60,13 +74,10 @@ export function ScrollBar({ target, className }: ScrollBarProps) {
       pressed = false;
     };
 
-    let hideTimer: ReturnType<typeof setTimeout> | undefined;
     const onScroll = () => {
       measure();
       if (!pressed && performance.now() - intentAt > SCROLLBAR_HIDE_DELAY) return;
-      setVisible(true);
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => setVisible(false), SCROLLBAR_HIDE_DELAY);
+      flash();
     };
 
     // 내용 크기가 바뀌면 다시 잰다 (스크롤 요소와 그 바로 아래 요소들)
@@ -89,7 +100,7 @@ export function ScrollBar({ target, className }: ScrollBarProps) {
     document.addEventListener("pointerup", onPointerUp, true);
     document.addEventListener("pointercancel", onPointerUp, true);
     return () => {
-      clearTimeout(hideTimer);
+      clearTimeout(hideTimer.current);
       resize.disconnect();
       mutation.disconnect();
       el.removeEventListener("scroll", onScroll);
@@ -100,26 +111,72 @@ export function ScrollBar({ target, className }: ScrollBarProps) {
       document.removeEventListener("pointerup", onPointerUp, true);
       document.removeEventListener("pointercancel", onPointerUp, true);
     };
-  }, [target]);
+  }, [target, flash]);
+
+  // 막대 끌기: 막대가 움직인 거리 × (스크롤 범위 / 막대가 움직일 수 있는 범위)
+  const onThumbDown = (e: PointerEvent<HTMLDivElement>) => {
+    const el = target.current;
+    const track = trackRef.current;
+    if (!el || !track || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const free = track.clientHeight * (1 - metrics.percent / 100);
+    const max = el.scrollHeight - el.clientHeight;
+    drag.current = { startY: e.clientY, startTop: el.scrollTop, ratio: free > 0 ? max / free : 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+  };
+  const onThumbMove = (e: PointerEvent<HTMLDivElement>) => {
+    const el = target.current;
+    if (!drag.current || !el) return;
+    el.scrollTop = drag.current.startTop + (e.clientY - drag.current.startY) * drag.current.ratio;
+  };
+  const onThumbUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    drag.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    setDragging(false);
+    flash();
+  };
 
   if (metrics.percent >= 100) return null;
   const height = `${metrics.percent}%`;
+  const active = hovered || dragging;
   return (
     <div
       aria-hidden
-      data-visible={visible}
+      data-visible={visible || active}
       className={cn(
-        "pointer-events-none absolute inset-y-0 right-0 flex w-scrollbar shrink-0 items-center justify-center p-3",
+        "pointer-events-none absolute inset-y-0 right-0 flex w-scrollbar shrink-0 py-3",
         "transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-        visible ? "opacity-[var(--opacity-61)]" : "opacity-0",
+        visible || active ? "opacity-[var(--opacity-61)]" : "opacity-0",
         className,
       )}
     >
-      <div className="relative h-full w-scrollbar-thumb">
-        <span
-          className="interaction absolute w-full rounded-full bg-fill-strong backdrop-blur-[var(--blur-chrome)]"
+      <div ref={trackRef} className="relative h-full w-full">
+        {/* 막대 자리: 너비 9 전체를 잡을 수 있게 하고, 보이는 막대는 가운데 */}
+        <div
+          className="pointer-events-auto absolute inset-x-0 flex touch-none justify-center"
           style={{ height, top: `calc((100% - ${height}) * ${metrics.position / 100})` }}
-        />
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => {
+            setHovered(false);
+            if (!drag.current) flash();
+          }}
+          onPointerDown={onThumbDown}
+          onPointerMove={onThumbMove}
+          onPointerUp={onThumbUp}
+          onPointerCancel={onThumbUp}
+        >
+          <span
+            data-interaction={dragging ? "pressed" : hovered ? "hover" : undefined}
+            className={cn(
+              "interaction h-full rounded-full bg-fill-strong backdrop-blur-[var(--blur-chrome)]",
+              "transition-[width] duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+              active ? "w-scrollbar-thumb-hover" : "w-scrollbar-thumb",
+            )}
+          />
+        </div>
       </div>
     </div>
   );

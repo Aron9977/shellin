@@ -140,6 +140,8 @@
   /* Scroll Bar (Figma Size=Small 고정 값) */
   --size-scrollbar: 9px;
   --size-scrollbar-thumb: 3px;
+  /* 호버·끄는 중 막대 너비: 기본보다 1px 넓게 (2026-12-08 요청) */
+  --size-scrollbar-thumb-hover: 4px;
 
   /*
    * GNB 배경 (Figma GNB > Gradient, 74%) — Variant마다 다르다
