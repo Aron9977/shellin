@@ -10,7 +10,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "chromatic": "chromatic --exit-zero-on-changes",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "check:ds": "node scripts/check-ds.mjs",
+    "shots": "node scripts/story-shots.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
