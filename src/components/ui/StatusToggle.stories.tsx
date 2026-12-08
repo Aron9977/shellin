@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { StatusToggle } from "./StatusToggle";
 
@@ -40,7 +41,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+/** 누를 때마다 State가 Unchecked(미완료) → In Progress(진행중) → Checked(완료) → Unchecked로 바뀐다 (PRD 5장 체크박스 순서) */
+const NEXT_STATE = { unchecked: "in-progress", "in-progress": "checked", checked: "unchecked" } as const;
+
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    const state = args.state ?? "unchecked";
+    return <StatusToggle {...args} onClick={() => updateArgs({ state: NEXT_STATE[state] })} />;
+  },
+};
 
 const STATES = [
   ["unchecked", "Unchecked"],
