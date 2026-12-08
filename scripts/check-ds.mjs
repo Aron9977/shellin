@@ -2,6 +2,7 @@
 //
 //   node scripts/check-ds.mjs            점검하고, 어긋난 것이 있으면 exit 1
 //   node scripts/check-ds.mjs --props    컴포넌트별 props와 쓰는 곳 표를 함께 출력한다
+//   node scripts/check-ds.mjs --nesting  컴포넌트마다 품는 컴포넌트(네스티드 지도)를 함께 출력한다
 //
 // 점검 항목
 //   [스토리]  컴포넌트마다 스토리 파일이 있고, Default와 All Variants 두 개뿐이다 (화면·Foundations·시안은 예외)
@@ -10,6 +11,8 @@
 //   [props]   제품 코드에서 쓰지 않는 prop이 없다 (Figma variant 등 남겨 둔 것은 scripts/check-ds.allow.json에 이유와 함께)
 //   [이름]    같은 뜻의 prop은 이름이 같다 (disable, ariaLabel, focus …), 값은 소문자 kebab-case
 //   [값]      제품 코드에서 쓰는 prop 값이 그 컴포넌트의 스토리(Controls, All Variants)에 있다
+//   [네스티드] 품는 관계가 코드에 그대로 있다: 리소스(…/Resource/이름)는 그 컴포넌트가 import해 쓰고,
+//             다른 컴포넌트와 같은 이름을 파일 안에서 다시 만들지 않는다
 //
 // "제품 코드" = src/app(확인 페이지 components·ui·tokens 제외)와 src/components. 스토리·시안·확인 페이지는 제품 코드가 아니다.
 import ts from "typescript";
@@ -66,6 +69,8 @@ for (const [file, sf] of sources) {
 // ───────── JSX에서 쓰는 곳 모으기 ─────────
 /** comp → prop → { product: Set(값), other: Set(값) }. 값: 글자·숫자·true/false, 그 밖의 식은 "{…}" */
 const usage = new Map();
+/** 컴포넌트 파일 → 그 파일이 JSX로 그리는 다른 컴포넌트 이름 (네스티드 지도) */
+const nesting = new Map();
 const literalsIn = (ex, sf, out) => {
   if (!ex) return out;
   if (ts.isStringLiteral(ex) || ts.isNoSubstitutionTemplateLiteral(ex)) out.add(ex.text);
@@ -83,6 +88,7 @@ for (const [file, sf] of sources) {
       const name = n.tagName.getText(sf);
       const comp = comps.get(name);
       if (comp && comp.file !== file) {
+        if (isComponent(file)) (nesting.get(file) ?? nesting.set(file, new Set()).get(file)).add(name);
         const where = isNonProduct(file) ? "other" : "product";
         const props = usage.get(name) ?? usage.set(name, new Map()).get(name);
         const note = (prop, values) => {
@@ -215,6 +221,9 @@ for (const [name, comp] of comps) {
     const m = new RegExp(`/\\*\\*([^*]|\\*(?!/))*\\*/\\s*${prop}\\??:`).exec(decl);
     if (prop === "label" && m && /스크린리더/.test(m[0])) fail("이름", rel(comp.file), `${name}.label이 스크린리더용 이름이다 → ariaLabel (label은 보이는 글자)`);
   }
+  // ariaLabel prop이 있는데 aria-label을 그대로 넘기는 곳 (품긴 컴포넌트의 prop으로 넘긴다)
+  const raw = usage.get(name)?.get("aria-label");
+  if (comp.props.has("ariaLabel") && raw?.product.size) fail("이름", rel(comp.file), `${name}에 aria-label을 직접 넘긴다 → ariaLabel prop (${[...raw.files].join(", ")})`);
   // HTML 속성을 그대로 받아 disabled로 끄는 곳
   const u = usage.get(name)?.get("disabled");
   if (u?.product.size) fail("이름", rel(comp.file), `${name}에 disabled를 직접 넘긴다 → disable prop (${[...u.files].join(", ")})`);
@@ -249,7 +258,42 @@ for (const [name, comp] of comps) {
   }
 }
 
+// ───────── [네스티드] 품는 관계가 코드에 있다 ─────────
+const fileOfTitle = new Map([...storyInfo].map(([file, info]) => [info.title, file]));
+const importsOf = (file) => {
+  const out = new Set();
+  sources.get(file).forEachChild((n) => {
+    if (ts.isImportDeclaration(n) && n.moduleSpecifier.text.startsWith(".")) out.add(path.resolve(path.dirname(file), n.moduleSpecifier.text));
+  });
+  return out;
+};
+for (const [file, info] of storyInfo) {
+  // 리소스: "Components/<컴포넌트>/Resource/<이름>" → <컴포넌트>가 이 파일을 import해 쓴다
+  const m = /^(Components\/[^/]+)\/Resource\/[^/]+$/.exec(info.title ?? "");
+  if (!m) continue;
+  const parent = fileOfTitle.get(m[1]);
+  if (!parent) { fail("네스티드", rel(info.story), `"${info.title}"의 부모 "${m[1]}" 스토리가 없다`); continue; }
+  if (!importsOf(parent).has(file.replace(/\.tsx$/, ""))) fail("네스티드", rel(parent), `"${info.title}"는 이 컴포넌트의 리소스인데 import해 쓰지 않는다 (${rel(file)})`);
+}
+for (const [file, sf] of sources) {
+  // 다른 컴포넌트와 같은 이름을 파일 안에서 다시 만든다 (다시 그린 코드)
+  if (!isComponent(file)) continue;
+  sf.forEachChild((n) => {
+    const name = ts.isFunctionDeclaration(n) ? n.name?.text : null;
+    const other = name && comps.get(name);
+    if (other && other.file !== file) fail("네스티드", rel(file), `${name}을(를) 파일 안에서 다시 만든다 → ${rel(other.file)}를 import해 쓴다`);
+  });
+}
+
 // ───────── 출력 ─────────
+if (process.argv.includes("--nesting")) {
+  console.log("\n네스티드 지도 (컴포넌트 → JSX로 품는 컴포넌트)");
+  for (const [name, comp] of [...comps].sort((a, b) => a[1].file.localeCompare(b[1].file))) {
+    const inner = [...(nesting.get(comp.file) ?? [])].sort();
+    if (path.basename(comp.file, ".tsx") === name) console.log(`  ${name} → ${inner.length ? inner.join(", ") : "(없음)"}`);
+  }
+  console.log("");
+}
 if (process.argv.includes("--props")) {
   for (const [name, comp] of [...comps].sort((a, b) => a[1].file.localeCompare(b[1].file))) {
     console.log(`\n${name}  (${rel(comp.file)})`);
@@ -262,7 +306,7 @@ if (process.argv.includes("--props")) {
   }
   console.log("");
 }
-const RULES = ["스토리", "사이드바", "토큰", "props", "이름", "값"];
+const RULES = ["스토리", "사이드바", "토큰", "props", "이름", "값", "네스티드"];
 for (const rule of RULES) {
   const list = problems.filter((p) => p.rule === rule);
   console.log(`${list.length ? "✗" : "✓"} [${rule}] ${list.length ? `${list.length}건` : "통과"}`);

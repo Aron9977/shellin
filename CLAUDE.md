@@ -106,7 +106,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `npm run lint`: ESLint
 - `npm run icons`: `src/icons/*.svg`로 아이콘 레지스트리(`src/icons/index.ts`)를 다시 만든다. 아이콘을 추가·변경한 뒤 실행한다.
 - `npm run chromatic -- --project-token=<토큰>`: Storybook을 Chromatic에 올린다. 토큰은 커밋하지 않는다.
-- `npm run check:ds`: 디자인 시스템 규칙 점검 (스토리 두 개, 사이드바 묶음, 토큰만 쓰기, 안 쓰는 prop, prop 이름·값, 제품에서 쓰는 값이 All Variants에 있는지). 남겨 둔 예외는 `scripts/check-ds.allow.json`에 이유와 함께 적는다.
+- `npm run check:ds`: 디자인 시스템 규칙 점검 (스토리 두 개, 사이드바 묶음, 토큰만 쓰기, 안 쓰는 prop, prop 이름·값, 제품에서 쓰는 값이 All Variants에 있는지, 리소스를 그 컴포넌트가 import해 쓰는지). `-- --nesting`을 붙이면 컴포넌트마다 품는 컴포넌트 목록을 보여 준다. 남겨 둔 예외는 `scripts/check-ds.allow.json`에 이유와 함께 적는다.
 - `npm run shots -- capture <이름>` / `compare <전> <후>`: 모든 스토리 스크린샷을 찍고 비교한다 (`.story-shots/`, Storybook이 켜져 있어야 한다). 컴포넌트를 정리할 때 화면이 그대로인지 확인한다.
 - `npm run storybook`: Storybook (http://localhost:6006). 앱과 같은 토큰 CSS를 쓴다. 툴바 Theme에서 Dark(기본)와 Light를 바꾼다. 사이드바 맨 아래 Foundations에서 컬러·스케일·타이포 토큰을 본다(토큰 파일을 그대로 읽어 그린다).
 
