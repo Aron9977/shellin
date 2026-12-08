@@ -9,14 +9,9 @@ const meta = {
   argTypes: {
     children: { name: "Text", control: "text" },
     filled: { name: "Fill (Day Label 안에서는 끔)", control: "boolean" },
-    radius: {
-      name: "Radius",
-      options: ["md", "day-badge"],
-      control: { type: "radio", labels: { md: "radius/md", "day-badge": "6 (Day Label Active)" } },
-    },
     className: { table: { disable: true } },
   },
-  args: { children: "26", filled: true, radius: "md" },
+  args: { children: "26", filled: true },
 } satisfies Meta<typeof NumberBadge>;
 
 export default meta;
@@ -28,12 +23,9 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={3}>
-      <VariantCell label="Fill=True, Radius=radius/md">
-        <NumberBadge filled radius="md">26</NumberBadge>
-      </VariantCell>
-      <VariantCell label="Fill=True, Radius=6 (Day Label Active)">
-        <NumberBadge filled radius="day-badge">26</NumberBadge>
+    <VariantGrid columns={2}>
+      <VariantCell label="Fill=True">
+        <NumberBadge filled>26</NumberBadge>
       </VariantCell>
       <VariantCell label="Fill=False (Day Label 안)">
         <NumberBadge filled={false}>오늘</NumberBadge>

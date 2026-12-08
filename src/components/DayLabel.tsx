@@ -56,8 +56,8 @@ export function DayLabel({ state = "default", date, day, today = false, onClick,
         <span>{day}</span>
       </span>
       {today && (
-        // Number Badge 인스턴스: 배경을 숨기고, Active에서는 라운드 6
-        <NumberBadge filled={false} radius={active ? "day-badge" : "md"} className="relative">
+        // Number Badge 인스턴스: 배경을 숨긴다
+        <NumberBadge filled={false} className="relative">
           오늘
         </NumberBadge>
       )}

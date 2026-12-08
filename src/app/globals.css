@@ -201,7 +201,6 @@
   --radius-full: var(--radius-full);
   --radius-segment: var(--radius-segment);
   --radius-task-input: var(--radius-task-input);
-  --radius-day-badge: var(--radius-day-badge);
   --radius-calendar-day: var(--radius-calendar-day);
 
   /* Shadow: Figma 효과 스타일 5개 (tokens/shadow.css) */
