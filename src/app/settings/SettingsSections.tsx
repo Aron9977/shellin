@@ -69,9 +69,7 @@ function AccountSettings() {
             <DisplayNameField />
             {/* 이메일: 읽기 전용. 로그인한 구글 계정 주소 */}
             <ListSection title="이메일">
-              <div className="px-2xs py-2xs">
-                <ListCell label={email ?? "-"} verticalAlign="center" interactive={false} />
-              </div>
+              <ListCell label={email ?? "-"} verticalAlign="center" interactive={false} />
             </ListSection>
           </div>
         </div>
