@@ -303,6 +303,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
 
 - Menu·Resource/Content의 Variant=Radio, Checkbox는 Figma에서 아직 빈 시안이라 코드에 만들지 않았다.
+- Divider Vertical=True 색은 line/alternative (2026-12-08 결정, Figma 원본은 line/normal → Figma도 바꿀 예정).
 
 **variant 속성 (코드의 props)**
 
