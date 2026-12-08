@@ -12,6 +12,10 @@ import { ListCell } from "./ui/ListCell";
 /**
  * Task Item (Figma: Task Item, 16:28898)
  * 일정 한 건. 인박스·투데이·타임블록에서 같은 컴포넌트를 type만 바꿔 쓴다.
+ * 구조 (Type=Inbox, Today): Task Item > List Cell(Leading Content = Status Toggle, Type=Today만)
+ *   + Trailing Content [Icon Button(Assistive, 더보기)][Favorite Toggle]
+ *   행 전체의 호버·포커스 배경은 Task Item이 그린다. 그래서 안의 List Cell은 인터랙션 레이어를 끈다(interactive={false})
+ * 구조 (Type=Timeblock): Task Item > 카테고리 색 블록 + 제목 + Icon(별 star-fill, 진행중 etc-fill). 버튼은 없다
  * variant 속성 (PRD 6장):
  *   Type = Inbox | Today | Timeblock
  *   Status = Not Started | In Progress | Completed  → DB 값 not_started | in_progress | completed
@@ -74,8 +78,6 @@ function ListItem({
   const completed = type !== "inbox" && status === "completed";
   const forced = interaction !== "default";
 
-  // hover·focus 때 나오는 배경 (fill-alternative 52% + Shadow/Large)
-
   // 더보기는 Hover에서만 보인다 (Figma Focused에는 없음)
   const hoverOnly =
     interaction === "hover"
@@ -98,6 +100,7 @@ function ListItem({
       )}
       {...rest}
     >
+      {/* hover·focus 때 나오는 배경 (fill-alternative 52% + Shadow/Large) */}
       <div
         aria-hidden
         className={cn(

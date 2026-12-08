@@ -6,7 +6,9 @@ import { cn } from "@/lib/cn";
 
 /**
  * Popover (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전)
- * 기준 위치(anchor) 옆이나 아래에 떠 있는 판. Task Detail, Task Menu, Period Picker, Color Picker가 이 위에 놓인다.
+ * 기준 위치(anchor) 옆이나 아래에 떠 있는 판.
+ * 이 위에 놓이는 것: Task Detail, Task Menu(Menu), Period Picker, Date Picker(Calendar_Small), Avatar 메뉴(Menu),
+ *   설정 > 카테고리의 Color Picker
  *   판: background/elevated, 라운드 radius/lg, 그림자 Shadow/Large (Menu Container와 같은 모양)
  *     surface={false}면 판을 그리지 않는다 (안에 Menu처럼 스스로 판을 가진 컴포넌트를 넣을 때)
  *   위치: placement

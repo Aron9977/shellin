@@ -25,7 +25,7 @@ import { TextField } from "./ui/TextField";
  *   Header: 맨 위 줄 Favorite Toggle(중요) 하나, 그 아래 제목 TextField(40px), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
  *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
- *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
+ *     날짜 Date Picker(디자인 시스템 Calendar_Small, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
  *     마감: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
  *   메모: TextField Variant=Wrap, 늘 열려 있다
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)

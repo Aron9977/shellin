@@ -662,14 +662,6 @@ export function Gnb({
 type FilterRow = { task: Task; state: "stay" | "enter" | "leave" };
 
 /**
- * 필터로 걸러진 목록을 화면에 그릴 행으로 바꾼다.
- *   stay: 계속 보이는 일정 (애니메이션 없음)
- *   enter: 필터가 풀려 다시 들어온 일정 (떠오르며 나타남). 방금 새로 추가한 일정은 enter가 아니라 stay
- *   leave: 필터에 걸려 빠지는 일정. 원래 자리에서 흐려지며 접히고, --duration-inbox-filter가 지나면 지운다
- *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
- * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
- */
-/**
  * 인박스 행 하나를 끌 수 있게 한다 (PRD 5장: 행을 끌어 투데이나 타임블록에 놓는다).
  * 끄는 동안 손에는 Task Item Pressed가 들리고(Home의 DragOverlay), 원래 자리는 목록이 접어 두고 놓을 자리(회색 칸)를 보여 준다.
  */
@@ -708,6 +700,14 @@ function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) 
   return <TextField variant="underline" {...field} />;
 }
 
+/**
+ * 필터로 걸러진 목록을 화면에 그릴 행으로 바꾼다.
+ *   stay: 계속 보이는 일정 (애니메이션 없음)
+ *   enter: 필터가 풀려 다시 들어온 일정 (떠오르며 나타남). 방금 새로 추가한 일정은 enter가 아니라 stay
+ *   leave: 필터에 걸려 빠지는 일정. 원래 자리에서 흐려지며 접히고, --duration-inbox-filter가 지나면 지운다
+ *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
+ * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
+ */
 function useFilterRows(inbox: Task[], visible: Task[]) {
   const [list, setList] = useState<FilterRow[]>(() => visible.map((task) => ({ task, state: "stay" })));
   const knownIds = useRef(new Set(inbox.map((task) => task.id)));
@@ -786,12 +786,12 @@ const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
  * GNB > Control (Figma 14:26499) — 헤더 아래 내용
  *   Calendar_Small
  *   Divider (28%)
- *   Menu(현황): 좌우 space/2xs, List Cell 3개 (숫자 + ┗ Chevron). 누르면 할 일은 아직 정하지 않았다 (PRD 5장)
+ *   Menu(현황): 좌우 space/2xs, List Cell 3개 (숫자 + ┗ Chevron). 누르면 패널 안이 그 목록 페이지(Status List)로 바뀐다 (PRD 5장)
  *   Divider (28%)
  *   Status Filter / Category Filter: 좌우 space/2xs, 제목과 목록 간격 space/xs
  *     Title: Label 2/Bold label/normal, 위아래 space/2xs, 왼쪽 space/xs, 오른쪽 space/md
  *       Category Filter Title 오른쪽: "카테고리 추가" Icon Button(Assistive, Plus_Fill, 61%), 이때 오른쪽 여백 space/2xs
- *     List Cell: Leading Check box + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
+ *     List Cell: Leading Checkbox(Checkbox Item의 리소스) + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
  *   숫자는 일정에서 센다 (PRD 4장): 상태·카테고리는 날짜가 있는 일정(투데이·타임블록)만
  */
 function ControlPanel({

@@ -5,7 +5,8 @@ import { Icon } from "./Icon";
 /**
  * List Cell (Figma: List Cell, 7:20369)
  * 리스트 한 줄. Leading/Trailing 자리에 체크박스, 아이콘 버튼 등을 넣는다.
- * 인터랙션: Interaction/Light (Normal 값 × 0.75), 셀 전체(Wrapper와 같은 크기), 라운드 radius/md\n * 글자: 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular
+ * 인터랙션: Interaction/Light (Normal 값 × 0.75), 셀 전체(Wrapper와 같은 크기), 라운드 radius/md
+ * 글자: 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular
  *
  * Figma variant 속성 → props (2026-12-08)
  * - Vertical Padding: Container 위아래 None 0 · 4px space/2xs · 8px space/xs · 12px space/sm · 16px space/md.

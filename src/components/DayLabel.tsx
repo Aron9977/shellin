@@ -4,6 +4,7 @@ import { NumberButton } from "./ui/NumberButton";
 /**
  * Day Label (Figma: Day Label, 16:39440)
  * 시간표 요일 헤더의 날짜·요일 표시. 오늘이면 "오늘" 배지를 붙인다.
+ * 구조: Day Label > Date · Weekday + (Today일 때) Number Button(Selected=False, Disable=True, "오늘")
  * Active(회색 박스)는 투데이 패널이 보고 있는 날짜다. 누르면(onClick) 투데이가 그 날짜로 옮겨 간다
  * variant 속성 (PRD 6장): State = Default | Active
  * 컴포넌트 속성: Today, Date, Day

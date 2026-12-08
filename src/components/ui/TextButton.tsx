@@ -4,8 +4,9 @@ import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
  * Text Button (Figma: Text Button, 7:16087)
- * variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
- * Home에서 쓰는 조합만 만든다
+ * 구조: Text Button > Icon(Leading·Trailing, 있을 때만) + 글자
+ * Figma variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
+ * 제품에서 쓰는 Variant만 만든다: Tertiary, Assistive
  *   Tertiary: 위아래 space/3xs, 간격 5, 글자 Label 1/Bold
  *   Assistive: 위아래 space/3, 간격 space/2xs, 글자 Label 2/Medium (GNB 컨트롤 "카테고리 추가")
  *   공통: 라운드 radius/md, 아이콘 14, 글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
