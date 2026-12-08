@@ -48,14 +48,12 @@ export function CalendarSmall({ selectedDate: selected, today, rangeStart, range
 
   const days = monthGrid(month);
   const weeks = Array.from({ length: 6 }, (_, i) => days.slice(i * 7, i * 7 + 7));
+  // 회색 배경 기간: rangeStart부터 rangeDays일. 기간을 주지 않으면 선택한 날짜가 든 줄 전체
   const range = new Set(
-    Array.from({ length: rangeDays }, (_, i) => addDays(rangeStart ?? days.find((d) => d === selected) ?? selected, i)),
+    rangeStart
+      ? Array.from({ length: rangeDays }, (_, i) => addDays(rangeStart, i))
+      : (weeks.find((week) => week.includes(selected)) ?? []),
   );
-  if (!rangeStart) {
-    // 기간을 주지 않으면 선택한 날짜가 든 줄 전체
-    range.clear();
-    weeks.find((week) => week.includes(selected))?.forEach((d) => range.add(d));
-  }
   const [year, monthNumber] = month.split("-").map(Number);
 
   const select = (date: string) => {

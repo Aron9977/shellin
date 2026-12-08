@@ -181,7 +181,7 @@ function UnderlineField({
   }, [rest.value]);
   return (
     <label className={cn("relative flex w-full items-start gap-2xs pt-3xs pr-3xs pb-2xs pl-xs text-label-alternative", className)}>
-      {leadingIcon && <Icon name={leadingIcon} size={16} className="relative mt-3xs" />}
+      {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE["32px"]} className="relative mt-3xs" />}
       <textarea
         ref={ref}
         aria-label={ariaLabel}

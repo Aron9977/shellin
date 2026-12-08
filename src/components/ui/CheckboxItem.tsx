@@ -59,6 +59,18 @@ export function CheckboxItem({
   const labelId = useId();
   const toggle = () => !disable && onCheckedChange?.(!checked);
   const multiline = typeof label === "string" && label.includes("\n");
+  // 리소스 Checkbox (상자). 한 줄이든 두 줄이든 같은 상자를 자리만 달리 놓는다
+  const box = (
+    <Checkbox
+      size={size}
+      state={checked ? "checked" : "unchecked"}
+      disable={disable}
+      color={color}
+      ariaLabel={typeof label === "string" ? label : (ariaLabel ?? "")}
+      aria-labelledby={label ? labelId : undefined}
+      onClick={toggle}
+    />
+  );
   return (
     <div className={cn("inline-flex", multiline ? "items-start" : "items-center", GAP[tight ? "tight" : "loose"])}>
       {/* 한 줄이면 상자와 글자를 세로 가운데, 두 줄 이상이면 상자를 첫 줄(위)에 맞춘다 */}
@@ -66,28 +78,10 @@ export function CheckboxItem({
         // 두 줄 이상: 첫 줄 높이(보이지 않는 글자 한 줄)의 가운데에 상자를 둔다. 상자는 높이 0 칸 안에서 위아래로 넘친다
         <span className={cn("flex items-center", LABEL_TYPO[size][bold ? "bold" : "regular"], size === "medium" && "py-1")}>
           <span aria-hidden>{"\u200b"}</span>
-          <span className="flex h-0 items-center">
-            <Checkbox
-              size={size}
-              state={checked ? "checked" : "unchecked"}
-              disable={disable}
-              color={color}
-              ariaLabel={typeof label === "string" ? label : ""}
-              aria-labelledby={labelId}
-              onClick={toggle}
-            />
-          </span>
+          <span className="flex h-0 items-center">{box}</span>
         </span>
       ) : (
-        <Checkbox
-          size={size}
-          state={checked ? "checked" : "unchecked"}
-          disable={disable}
-          color={color}
-          ariaLabel={typeof label === "string" ? label : (ariaLabel ?? "")}
-          aria-labelledby={label ? labelId : undefined}
-          onClick={toggle}
-        />
+        box
       )}
       {label && (
         <span

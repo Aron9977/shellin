@@ -135,8 +135,9 @@ export function TimeTable({
   const colLeft = (i: number) => `calc(100% / ${cols} * ${i})`;
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
   const todayIndex = month ? (monthOf(today) === monthOf(weekStart) ? 0 : -1) : dates.indexOf(today);
-  // 캘린더 버튼 → Period Picker
+  // 캘린더 버튼 → Period Picker. 회색 기간은 지금 보이는 기간(월 보기는 그 달 1일부터)
   const [picker, setPicker] = useState<PopoverAnchor | null>(null);
+  const rangeStart = month ? `${monthOf(weekStart)}-01` : weekStart;
   const now = useNow(fixedNow);
   const nowMinutes = gridMinutes(now);
   const colorOf = (id?: string) => {
@@ -303,8 +304,8 @@ export function TimeTable({
                 selectedDate={selectedDate ?? today}
                 today={today}
                 view={view}
-                rangeStart={month ? `${monthOf(weekStart)}-01` : weekStart}
-                rangeDays={viewDays(view, month ? `${monthOf(weekStart)}-01` : weekStart)}
+                rangeStart={rangeStart}
+                rangeDays={viewDays(view, rangeStart)}
                 onSelectDate={(date) => onPickDate?.(date)}
                 onViewChange={onViewChange}
                 onClose={() => setPicker(null)}

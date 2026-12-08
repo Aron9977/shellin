@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { ResourceActionArea } from "./ResourceActionArea";
-import { ResourceContent } from "./ResourceContent";
+import { ResourceContent, type ResourceContentVerticalPadding } from "./ResourceContent";
 import { ScrollBar } from "./ScrollBar";
 import { TextField } from "./TextField";
 
@@ -24,7 +24,8 @@ import { TextField } from "./TextField";
  * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
  */
 export type MenuVariant = "normal";
-export type MenuCellPadding = "8px";
+/** Resource/Content의 Vertical Padding 중 Menu가 쓰는 값 */
+export type MenuCellPadding = Extract<ResourceContentVerticalPadding, "8px">;
 
 export type MenuItem = {
   value: string;
