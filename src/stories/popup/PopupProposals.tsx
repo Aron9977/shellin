@@ -64,8 +64,8 @@ function ModalFrame({ modal, onClose, label, children }: { modal?: boolean; onCl
  *     가로면 사이 세로 hairline, Vertical이면 위 Main·아래 Sub, 사이 가로 hairline. 글은 줄 길이를 맞춘다(text-balance), 한국어는 단어 단위 줄바꿈
  */
 export function PopupProposalA(props: PopupProps) {
-  const { variant = "single action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
-  const double = variant === "double action";
+  const { variant = "single-action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
+  const double = variant === "double-action";
   const stacked = double && vertical;
   const action = "interaction flex h-control-xl min-w-0 items-center justify-center px-md whitespace-nowrap";
   return (
@@ -115,8 +115,8 @@ export function PopupProposalA(props: PopupProps) {
  *     Single: 버튼 하나(Main 모양, Negative면 빨강). Vertical: 위 Main, 아래 Sub
  */
 export function PopupProposalB(props: PopupProps) {
-  const { variant = "single action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
-  const double = variant === "double action";
+  const { variant = "single-action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
+  const double = variant === "double-action";
   const stacked = double && vertical;
   const button = cn(
     "interaction flex h-control-xl min-w-0 shrink-0 items-center justify-center rounded-lg px-md whitespace-nowrap",
@@ -167,8 +167,8 @@ export function PopupProposalB(props: PopupProps) {
  *     Vertical: 버튼을 위아래로 꽉 차게 (Main 위)
  */
 export function PopupProposalC(props: PopupProps) {
-  const { variant = "single action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
-  const double = variant === "double action";
+  const { variant = "single-action", negative, vertical, title, description, leadingIcon, subAction, mainAction, onSubAction, onMainAction, className } = props;
+  const double = variant === "double-action";
   const stacked = double && vertical;
   // 버튼 요소는 48 높이(누르는 영역), 인터랙션 레이어는 보이는 32 모양에만: 위아래 (48-32)/2 안쪽
   const hit =

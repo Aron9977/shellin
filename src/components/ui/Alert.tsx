@@ -24,7 +24,7 @@ import { Icon, type IconName } from "./Icon";
  *   Divider: 가로 배치면 버튼 사이 세로 1px, Vertical이면 버튼 사이 가로 1px (line/neutral)
  * 동작: modal이면 [data-alert-anchor] 영역(설정 오른쪽 패널)의 정중앙, 없으면 화면 정중앙에 띄우고 뒤 전체를 overlay/dimmer로 덮는다(body에 그린다). ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
  */
-export type AlertVariant = "single action" | "double action";
+export type AlertVariant = "single-action" | "double-action";
 
 type AlertProps = {
   variant?: AlertVariant;
@@ -50,7 +50,7 @@ const ACTION_CLASS =
   "interaction relative flex h-control-xl items-center justify-center overflow-clip bg-fill-normal px-xl typo-label-2-bold whitespace-nowrap backdrop-blur-[var(--blur-chrome)]";
 
 export function Alert({
-  variant = "single action",
+  variant = "single-action",
   negative = false,
   vertical = false,
   title,
@@ -64,7 +64,7 @@ export function Alert({
   onClose,
   className,
 }: AlertProps) {
-  const double = variant === "double action";
+  const double = variant === "double-action";
   const stacked = double && vertical;
   const rootRef = useRef<HTMLDivElement>(null);
 

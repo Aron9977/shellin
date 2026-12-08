@@ -7,8 +7,8 @@ import type { PopupProps } from "./PopupProposals";
 export const popupArgTypes = {
   variant: {
     name: "Variant",
-    options: ["single action", "double action"],
-    control: { type: "radio", labels: { "single action": "Single Action", "double action": "Double Action" } },
+    options: ["single-action", "double-action"],
+    control: { type: "radio", labels: { "single-action": "Single Action", "double-action": "Double Action" } },
   },
   negative: { name: "Negative", control: "boolean" },
   vertical: { name: "Vertical", control: "boolean" },
@@ -25,7 +25,7 @@ export const popupArgTypes = {
 
 /** 실제로 쓰는 문구 (설정 > 카테고리 삭제) */
 export const popupArgs: PopupProps = {
-  variant: "double action",
+  variant: "double-action",
   negative: true,
   vertical: false,
   title: "카테고리를 삭제할까요?",
@@ -36,12 +36,12 @@ export const popupArgs: PopupProps = {
 
 /** Variant × Negative × Vertical 6개 조합 (Alert 스토리와 같은 순서) */
 export const VARIANTS: { name: string; args: Partial<PopupProps> }[] = [
-  { name: "Variant=Single Action, Negative=False, Vertical=False", args: { variant: "single action", negative: false, title: "저장했어요", description: "설정이 바로 반영됩니다.", subAction: "확인" } },
-  { name: "Variant=Single Action, Negative=True, Vertical=False", args: { variant: "single action", negative: true, title: "저장하지 못했어요", description: "네트워크를 확인하고 다시 시도해 주세요.", subAction: "확인" } },
-  { name: "Variant=Double Action, Negative=False, Vertical=False", args: { variant: "double action", negative: false, title: "로그아웃할까요?", description: "다시 로그인하면 일정을 그대로 볼 수 있어요.", subAction: "취소", mainAction: "로그아웃" } },
-  { name: "Variant=Double Action, Negative=True, Vertical=False", args: { variant: "double action", negative: true } },
-  { name: "Variant=Double Action, Negative=False, Vertical=True", args: { variant: "double action", negative: false, vertical: true, title: "일정 3개를 어떻게 할까요?", description: "카테고리를 지우기 전에 남은 일정을 정해 주세요.", subAction: "취소", mainAction: "'기본'으로 옮기기" } },
-  { name: "Variant=Double Action, Negative=True, Vertical=True", args: { variant: "double action", negative: true, vertical: true, title: "일정 3개를 어떻게 할까요?", description: "카테고리를 지우기 전에 남은 일정을 정해 주세요.", subAction: "취소", mainAction: "일정도 모두 삭제" } },
+  { name: "Variant=Single Action, Negative=False, Vertical=False", args: { variant: "single-action", negative: false, title: "저장했어요", description: "설정이 바로 반영됩니다.", subAction: "확인" } },
+  { name: "Variant=Single Action, Negative=True, Vertical=False", args: { variant: "single-action", negative: true, title: "저장하지 못했어요", description: "네트워크를 확인하고 다시 시도해 주세요.", subAction: "확인" } },
+  { name: "Variant=Double Action, Negative=False, Vertical=False", args: { variant: "double-action", negative: false, title: "로그아웃할까요?", description: "다시 로그인하면 일정을 그대로 볼 수 있어요.", subAction: "취소", mainAction: "로그아웃" } },
+  { name: "Variant=Double Action, Negative=True, Vertical=False", args: { variant: "double-action", negative: true } },
+  { name: "Variant=Double Action, Negative=False, Vertical=True", args: { variant: "double-action", negative: false, vertical: true, title: "일정 3개를 어떻게 할까요?", description: "카테고리를 지우기 전에 남은 일정을 정해 주세요.", subAction: "취소", mainAction: "'기본'으로 옮기기" } },
+  { name: "Variant=Double Action, Negative=True, Vertical=True", args: { variant: "double-action", negative: true, vertical: true, title: "일정 3개를 어떻게 할까요?", description: "카테고리를 지우기 전에 남은 일정을 정해 주세요.", subAction: "취소", mainAction: "일정도 모두 삭제" } },
 ];
 
 /** 6개 조합을 한 화면에 (채점·비교용) */

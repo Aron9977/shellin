@@ -146,7 +146,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
       {deleting && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           negative
           title="일정을 삭제할까요?"
           description={`'${deleting.title}'을(를) 삭제하면 되돌릴 수 없어요.`}

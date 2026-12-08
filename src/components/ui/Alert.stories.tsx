@@ -13,8 +13,8 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["single action", "double action"],
-      control: { type: "radio", labels: { "single action": "Single Action", "double action": "Double Action" } },
+      options: ["single-action", "double-action"],
+      control: { type: "radio", labels: { "single-action": "Single Action", "double-action": "Double Action" } },
     },
     negative: { name: "Negative", control: "boolean" },
     vertical: { name: "Vertical", control: "boolean" },
@@ -29,7 +29,7 @@ const meta = {
     onMainAction: { table: { disable: true } },
   },
   args: {
-    variant: "single action",
+    variant: "single-action",
     negative: false,
     vertical: false,
     modal: false,
@@ -46,9 +46,9 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: "Default" };
 
 const ROWS = [
-  { label: "Variant=Single Action, Vertical=False", variant: "single action", vertical: false },
-  { label: "Variant=Double Action, Vertical=False", variant: "double action", vertical: false },
-  { label: "Variant=Double Action, Vertical=True", variant: "double action", vertical: true },
+  { label: "Variant=Single Action, Vertical=False", variant: "single-action", vertical: false },
+  { label: "Variant=Double Action, Vertical=False", variant: "double-action", vertical: false },
+  { label: "Variant=Double Action, Vertical=True", variant: "double-action", vertical: true },
 ] as const;
 
 /** 줄: Variant × Vertical, 칸: Negative (Figma 6개 조합) */

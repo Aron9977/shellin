@@ -102,7 +102,7 @@ function useCategoryEditor() {
       {deleting && deleteStep === "confirm" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           negative
           title={`'${deleting.name}' 카테고리를 삭제할까요?`}
           description={deletingCount > 0 ? `이 카테고리에 일정 ${deletingCount}개가 있어요.` : undefined}
@@ -121,7 +121,7 @@ function useCategoryEditor() {
       {deleting && deleteStep === "tasks" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           vertical
           negative
           title={`일정 ${deletingCount}개를 어떻게 할까요?`}

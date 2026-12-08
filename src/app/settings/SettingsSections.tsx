@@ -101,7 +101,7 @@ function AccountSettings() {
       {confirm === "logout" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           negative
           title="로그아웃할까요?"
           description="다시 로그인하면 일정을 이어서 볼 수 있습니다."
@@ -119,7 +119,7 @@ function AccountSettings() {
       {confirm === "delete" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           negative
           title="계정을 삭제할까요?"
           description="일정과 카테고리가 모두 지워지고 되돌릴 수 없습니다."
@@ -573,7 +573,7 @@ function CategorySettings() {
       {deleting && deleteStep === "confirm" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           negative
           title={`'${deleting.name}' 카테고리를 삭제할까요?`}
           description={deletingCount > 0 ? `이 카테고리에 일정 ${deletingCount}개가 있어요.` : undefined}
@@ -594,7 +594,7 @@ function CategorySettings() {
       {deleting && deleteStep === "tasks" && (
         <Alert
           modal
-          variant="double action"
+          variant="double-action"
           vertical
           negative
           title={`일정 ${deletingCount}개를 어떻게 할까요?`}
