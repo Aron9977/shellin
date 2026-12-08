@@ -1,1 +1,140 @@
-{ "unusedProps": {}, "spreadProps": {}, "notInAllVariants": {}, "tokens": {} }
+{
+  "_설명": "npm run check:ds의 예외 목록. unusedProps = 제품 코드에서 안 쓰지만 남겨 둔 prop과 이유, spreadProps = 객체를 펼쳐 넘겨서 점검이 못 보는 prop, notInAllVariants = All Variants에 없어도 되는 값, tokens = 토큰으로 못 바꾼 Tailwind 임의값(새 component-values가 필요해 질문으로 남김). Figma 근거는 2026-12-09에 get_metadata·get_design_context로 읽은 것.",
+  "unusedProps": {
+    "Gnb": {
+      "scrolled": "Figma variant 속성 Scrolled (GNB 29:72344). 제품은 목록 스크롤로 자동 계산하고, 스토리에서 고정해 본다",
+      "defaultCollapsed": "Figma Variant=GNB(접힌 모양)를 스토리에서 보여 주는 처음 상태. 제품은 늘 펼친 채 시작한다"
+    },
+    "TaskInput": {
+      "state": "Figma variant 속성 State = Expanded, Collapsed (84:37764). 제품은 포커스로 자동 전환하고, 스토리에서 고정해 본다",
+      "onAddClick": "질문 목록: + 아이콘(첨부) 동작. PRD 5장에서 곧 만들 기능이라 연결 자리만 있다",
+      "onTimeClick": "질문 목록: 시계 아이콘(마감기한) 동작. PRD 5장에서 곧 만들 기능이라 연결 자리만 있다"
+    },
+    "TaskList": {
+      "date": "질문 목록: 제품은 TaskActionsProvider의 날짜를 쓰고, 스토리만 직접 넘긴다",
+      "onAddClick": "질문 목록: 어디서도 넘기지 않는다(주면 Task Detail 대신 이것을 부른다). 빼도 화면은 같지만 동작 연결이라 남김"
+    },
+    "TimeCell": {
+      "state": "Figma variant 속성 State = Default, Highlighted, Guide (16:33253). 제품의 시간표는 칸을 직접 그려 Default만 쓴다",
+      "weekend": "Figma 불린 속성 Weekend (16:33253)"
+    },
+    "TodayPanel": {
+      "scroll": "Figma variant 속성 Scroll = True, False (Today Panel 24:52563). 제품은 스크롤로 자동 계산"
+    },
+    "Alert": {
+      "leadingIcon": "Figma 불린 속성 Leading Icon (360:80945)"
+    },
+    "CheckboxItem": {
+      "size": "Figma variant 속성 Size (7:24980). 제품은 Checkbox Item을 아직 쓰지 않는다(GNB 필터는 List Cell + Checkbox)",
+      "checked": "Figma variant 속성 Variant = Unchecked, Checked (7:24980)",
+      "onCheckedChange": "checked를 바꾸는 짝. Checkbox Item을 제품에서 아직 쓰지 않는다",
+      "tight": "Figma variant 속성 Tight (7:24980)",
+      "bold": "Figma variant 속성 Bold (7:24980)",
+      "disable": "Figma variant 속성 Disable (7:24980)",
+      "label": "Figma 텍스트 속성 Label (7:24980)",
+      "ariaLabel": "글자가 없을 때 스크린리더용 이름",
+      "color": "질문 목록: Figma에 없는 속성. 리소스 Checkbox의 color(카테고리 색)를 그대로 넘기는 통로"
+    },
+    "ColorPicker": {
+      "size": "질문 목록: Figma에 Color Picker가 아직 없다(코드 먼저). 값이 Small 하나뿐"
+    },
+    "FavoriteToggle": {
+      "size": "Figma variant 속성 Size = Small (42:77505). 값이 하나뿐"
+    },
+    "ListCell": {
+      "verticalPadding": "Figma variant 속성 Vertical Padding (7:20369). 제품은 기본값 4px만 쓴다",
+      "fillWidth": "Figma variant 속성 Fill Width (7:20369)",
+      "textEllipsis": "Figma variant 속성 Text Ellipsis (7:20369)"
+    },
+    "Menu": {
+      "variant": "Figma variant 속성 Variant (363:82266). 코드에는 Normal만 있다",
+      "cellPadding": "Figma variant 속성 Cell Padding = 8px (363:82266). 값이 하나뿐",
+      "actionArea": "Figma 불린 속성 Action Area (363:82266)"
+    },
+    "ResourceActionArea": {
+      "variant": "Figma variant 속성 Variant = Default (362:80801). 값이 하나뿐"
+    },
+    "ResourceContent": {
+      "variant": "Figma variant 속성 Variant (362:82263). 코드에는 Normal만 있다"
+    },
+    "ScrollBar": {
+      "size": "Figma variant 속성 Size (24:51608). 코드에는 Small만 있다"
+    },
+    "Segment": {
+      "leadingIcon": "Figma 불린 속성 Leading Icon (Resource/Button 21:48539)",
+      "divider": "질문 목록: Figma에서는 속성이 아니라 레이어. Segmented Control이 안에서 정한다",
+      "active": "Figma variant 속성 Active (21:48539). Segmented Control 안에서는 선택값으로 정해진다",
+      "variant": "Figma variant 속성 Variant (21:48539). 코드에는 Solid만 있다",
+      "size": "Figma variant 속성 Size (21:48539). 코드에는 Small만 있다"
+    },
+    "SegmentedControl": {
+      "variant": "Figma variant 속성 Variant (21:48484). 코드에는 Solid만 있다",
+      "size": "Figma variant 속성 Size (21:48484). 코드에는 Small만 있다"
+    },
+    "Select": {
+      "placeholder": "값이 없을 때(Active=False) 보이는 글자. Figma 텍스트 속성인지는 확인 못 함",
+      "focus": "Figma variant 속성 Focus (364:84142). 제품은 열림 상태로 자동, 스토리에서 고정해 본다",
+      "overflow": "Figma variant 속성 Overflow (364:84142)",
+      "heading": "Figma 불린 속성 Heading (364:84142)",
+      "required": "Figma 불린 속성 Required (364:84142)",
+      "supportingText": "Figma 불린 속성 Supporting Text (364:84142)",
+      "leadingIcon": "Figma 불린 속성 Leading Icon (364:84142)"
+    },
+    "SolidButton": {
+      "trailingIcon": "Figma 불린 속성 Trailing Icon (7:14245)"
+    },
+    "StatusToggle": {
+      "size": "Figma variant 속성 Size (7:25112). 제품은 기본값만 쓴다",
+      "disable": "Figma variant 속성 Disable (7:25112)"
+    },
+    "Switch": {
+      "disable": "Figma variant 속성 Disable (358:80778)"
+    },
+    "TextField": {
+      "maxLines": "질문 목록: Underline에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
+    },
+    "Toast": {
+      "variant": "Figma variant 속성 Variant = Toast (359:80756). 값이 하나뿐",
+      "line": "Figma variant 속성 Line = Single, Multi (359:80756). 제품은 기본값 Single만 쓴다"
+    },
+    "Avatar": {
+      "alt": "이미지 대체 글자(접근성)",
+      "menu": "질문 목록: 2026-12-08에 넣은 코드 전용 드롭다운. 제품에서 아직 켜지 않았다",
+      "menuItems": "질문 목록: menu의 항목",
+      "onMenuSelect": "질문 목록: menu에서 고른 항목"
+    }
+  },
+  "spreadProps": {
+    "ResizeHandle": [
+      "onResizeStart",
+      "onResize",
+      "onResizeEnd",
+      "onReset",
+      "onStep"
+    ]
+  },
+  "notInAllVariants": {},
+  "tokens": {
+    "src/components/Gnb.tsx": [
+      "bg-[length:100%_100%]"
+    ],
+    "src/components/TaskInput.tsx": [
+      "left-[26.1%]",
+      "h-[65%]",
+      "w-[43.6%]",
+      "top-[25%]",
+      "left-[7.4%]",
+      "h-[75%]",
+      "w-[80.9%]",
+      "top-[42.5%]",
+      "left-[50.5%]",
+      "left-[99.6%]",
+      "top-[51%]",
+      "left-[97.7%]",
+      "top-[43%]"
+    ],
+    "src/components/TaskItem.tsx": [
+      "inset-[-256.67%]"
+    ]
+  }
+}

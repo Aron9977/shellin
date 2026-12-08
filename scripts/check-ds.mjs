@@ -268,5 +268,9 @@ for (const rule of RULES) {
   console.log(`${list.length ? "✗" : "✓"} [${rule}] ${list.length ? `${list.length}건` : "통과"}`);
   for (const p of list) console.log(`    ${p.where}  ${p.message}`);
 }
+// 예외로 둔 것은 통과해도 숨기지 않는다 (기준을 채운 것이 아니라 이유를 적고 남긴 것)
+const count = (o) => Object.values(o ?? {}).reduce((n, v) => n + (Array.isArray(v) ? v.length : Object.keys(v).length), 0);
+const asked = Object.values(allow.unusedProps ?? {}).flatMap((v) => Object.values(v)).filter((r) => r.startsWith("질문 목록")).length;
+console.log(`\n예외 (scripts/check-ds.allow.json): 남겨 둔 prop ${count(allow.unusedProps)}개(그중 질문 목록 ${asked}개) · 펼쳐 넘기는 prop ${count(allow.spreadProps)}개 · 토큰으로 못 바꾼 임의값 ${count(allow.tokens)}개 · All Variants 예외 ${count(allow.notInAllVariants)}개`);
 console.log(problems.length ? `\n점검 실패: ${problems.length}건` : `\n점검 통과 (컴포넌트 ${comps.size}개, 스토리 파일 ${[...sources.keys()].filter(isStoryFile).length}개)`);
 process.exitCode = problems.length ? 1 : 0;
