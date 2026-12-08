@@ -144,7 +144,7 @@ export function TaskDetail({
         {/* Header: 중요(한 줄), 제목, 설명 */}
         <div className="flex flex-col gap-xs p-md">
           <div className="flex items-center">
-            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <TextField
             size="40px"

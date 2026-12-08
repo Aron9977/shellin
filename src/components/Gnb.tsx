@@ -520,7 +520,7 @@ export function Gnb({
             onBlur={() => setSearching(false)}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
-          <FavoriteToggle aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
+          <FavoriteToggle ariaLabel="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area (Figma 58:98625, 간격 space/xs)

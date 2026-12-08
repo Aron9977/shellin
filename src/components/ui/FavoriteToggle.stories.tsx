@@ -15,6 +15,7 @@ const meta = {
     // Size는 Small 하나뿐이라, onActiveChange는 Active로 대신 보여서 컨트롤에서 숨긴다
     size: { table: { disable: true } },
     onActiveChange: { table: { disable: true } },
+    ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
   args: { active: false, size: "small" },
 } satisfies Meta<typeof FavoriteToggle>;

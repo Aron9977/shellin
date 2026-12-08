@@ -17,12 +17,14 @@ import { IconButton } from "./IconButton";
  */
 export type FavoriteToggleSize = "small";
 
-type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
+type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled" | "aria-label"> & {
   /** Figma "Active". 주면 바깥에서 정한다 */
   active?: boolean;
   /** 눌러서 바뀐 다음 상태 */
   onActiveChange?: (active: boolean) => void;
   size?: FavoriteToggleSize;
+  /** 스크린리더 이름 (Icon Button의 ariaLabel로 그대로 넘긴다). 주지 않으면 "중요 표시" / "중요 표시 해제" */
+  ariaLabel?: string;
 };
 
 export function FavoriteToggle({
@@ -30,6 +32,7 @@ export function FavoriteToggle({
   onActiveChange,
   onClick,
   size: _size,
+  ariaLabel,
   className,
   ...rest
 }: FavoriteToggleProps) {
@@ -48,7 +51,7 @@ export function FavoriteToggle({
   return (
     <IconButton
       variant="assistive"
-      ariaLabel={active ? "중요 표시 해제" : "중요 표시"}
+      ariaLabel={ariaLabel ?? (active ? "중요 표시 해제" : "중요 표시")}
       aria-pressed={active}
       icon={active ? "star-fill" : "star"}
       iconClassName={active ? "text-denotives-yellow" : "text-label-neutral"}

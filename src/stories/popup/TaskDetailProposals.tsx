@@ -361,7 +361,7 @@ export function TaskDetailProposalA(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-xs px-md pt-md pb-sm">
           <div className="flex items-center">
-            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <PlainInput
             label="제목"
@@ -447,7 +447,7 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-xs px-md pt-md pb-sm">
           <div className="flex items-center">
-            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           {/* 제목·설명: 따로 된 입력 두 줄. 칸 없이 아래 줄(1px)만 — 열자마자 고칠 수 있게 보이고 제목에 커서 */}
           <UnderlineInput
@@ -525,7 +525,7 @@ export function TaskDetailProposalC(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-2xs px-md pt-md pb-sm">
           <div className="flex items-center pb-2xs">
-            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <PlainInput
             label="제목"
