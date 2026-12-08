@@ -63,7 +63,7 @@ const preview: Preview = {
     // Storybook이 이 함수를 문자열로 옮겨 실행하므로 바깥 변수를 쓰지 않는다
     options: {
       storySort: (a, b) => {
-        const top = ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "Guides", "Code", "Foundations", "Home"];
+        const top = ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Guides", "Code", "Foundations", "Home"];
         const foundations = ["Color", "Scale", "Typography", "Shadow", "Icons"];
         // 타입 표기를 쓰면 문자열로 옮긴 뒤 문법 오류가 난다. e의 타입은 a, b에서 추론한다
         const [ka, kb] = [a, b].map((e) => {
