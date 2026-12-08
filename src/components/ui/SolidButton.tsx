@@ -7,14 +7,15 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * variant 속성: Variant, Size, Disable
  * 쓰는 조합만 만든다:
  * - Variant=Assistive, Size=Small (Home): 높이 32, 좌우 space/sm, 라운드 radius/lg, 테두리 line/neutral,
- *   배경 흐림 64 (Disable=False만), 글자 Body 2/Medium, 아이콘 14, 사이 간격 space/2xs.
+ *   배경 흐림 64 (Disable=False만), 글자 Label 2/Regular, 아이콘 14, 사이 간격 space/2xs.
  *   글자·아이콘 색 label/neutral, Disable=True면 label/disable
  * - Variant=Tertiary, Size=Large (로그인 Google 버튼): 높이 48, 좌우 space/xl, 라운드 radius/lg, 테두리 없음,
- *   배경 fill/normal + 배경 흐림 (Disable=False만), 글자 Body 2/Bold label/neutral, 아이콘 16, 사이 간격 space/6.
+ *   배경 fill/normal + 배경 흐림 (Disable=False만), 글자 Body 2/Medium label/neutral, 아이콘 16, 사이 간격 space/6.
  *   Disable=True면 배경 fill/disable, 글자 label/disable
  *
- * 글자: Figma는 모든 조합이 Body 2/Bold(15px)다. 코드에서는 Variant=Assistive와 Size=Small을
- * Figma와 다르게 Body 2/Medium으로 둔다 (2026-12-08 결정). 그 밖은 Figma 그대로 Body 2/Bold.
+ * 글자: Figma는 모든 조합이 Body 2/Bold(15px)지만 Figma가 잘못돼 있어 코드는 이렇게 둔다 (2026-12-08 사용자 결정):
+ *   크기 = Size: Small → Label 2, Large → Body 2
+ *   굵기 = Variant: Assistive → Regular, Tertiary → Medium
  *
  * leadingIcon은 등록된 아이콘 이름(IconName) 또는 ReactElement를 받는다.
  * Figma의 Icon/Color/… (예: Icon/Color/Google)는 여러 색이라 currentColor 단색 레지스트리(src/icons)에 넣을 수 없어
@@ -42,9 +43,13 @@ const SIZE_CLASS: Record<SolidButtonSize, string> = {
   large: "h-control-xl px-xl gap-6",
 };
 
-/** 글자: Figma Body 2/Bold. Assistive와 Small은 Body 2/Medium (Figma와 다름, 2026-12-08) */
+/** 글자: 크기는 Size(Small Label 2, Large Body 2), 굵기는 Variant(Assistive Regular, Tertiary Medium) (2026-12-08, Figma와 다름) */
+const TEXT_CLASS: Record<SolidButtonSize, Record<SolidButtonVariant, string>> = {
+  small: { assistive: "typo-label-2-regular", tertiary: "typo-label-2-medium" },
+  large: { assistive: "typo-body-2-regular", tertiary: "typo-body-2-medium" },
+};
 function textClass(variant: SolidButtonVariant, size: SolidButtonSize) {
-  return variant === "assistive" || size === "small" ? "typo-body-2-medium" : "typo-body-2-bold";
+  return TEXT_CLASS[size][variant];
 }
 
 /** Variant별 테두리·배경·글자색 (Disable 여부에 따라) */
