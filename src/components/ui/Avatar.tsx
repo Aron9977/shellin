@@ -69,7 +69,7 @@ export function Avatar({
           ? {
               type: "button" as const,
               "aria-label": alt || "프로필 메뉴",
-              "aria-haspopup": "menu" as const,
+              "aria-haspopup": "listbox" as const, // Menu는 listbox·option 역할이다
               "aria-expanded": menuAnchor !== null,
               onPointerDown: () => {
                 openAtPress.current = menuAnchor !== null;
