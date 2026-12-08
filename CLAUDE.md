@@ -42,7 +42,7 @@
 - **한 번에 컴포넌트 하나, 기능 하나만** 작업한다. 요청 범위를 넘는 수정은 하지 않는다.
 - **컴포넌트를 만들 때마다 스토리도 같이 만든다.** 컴포넌트 옆에 `이름.stories.tsx`를 둔다.
   - 제품 코드에서 쓰는 prop 값(사이즈·상태·색·Disable 등)은 모두 스토리에 보여야 한다. 코드에서 새 값을 쓰기 시작하면 그 스토리에도 넣는다.
-  - 스토리 제목(`title`)은 Figma 컴포넌트 이름과 같게 한다. 예: `Icon Button`, `List Cell`, `Checkbox`, `Resource/Check box`
+  - 스토리 제목(`title`)은 Figma 컴포넌트 이름과 같게 한다. 예: `Icon Button`, `List Cell`, `Checkbox Item`, `Status Toggle`
   - 한 컴포넌트 안에서만 쓰는 리소스 컴포넌트("○○를 △△의 리소스로 넣어줘")는 사이드바에서 그 컴포넌트 폴더 안에 넣는다: `title: "<컴포넌트>/Resource/<이름>"` (예: `Calendar_Small/Resource/Number Button`). 컴포넌트는 제자리에서 폴더로 보이고(`.storybook/manager.ts` showRoots false), 리소스는 그 컴포넌트의 Docs·Default·All Variants 아래 맨 밑에 온다(`preview.tsx` storySort) (2026-12-08)
   - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
   - 컴포넌트 스토리는 두 개만 둔다 — `Default`(Controls로 값을 바꿔 본다)와 `All Variants`(모양이 바뀌는 prop 조합을 한 화면에 격자로 펼친다, 칸마다 `Variant=…, Size=…` 라벨). 동작 데모 스토리는 만들지 않는다. 화면(Home, Settings), Foundations, 시안(Proposals) 스토리는 예외.
@@ -107,7 +107,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/styles/tokens/`: 디자인 토큰 3개 파일과 typography, shadow (아래 "토큰" 장)
 - `src/styles/component-values.css`: Figma 변수·스타일이 아닌 값 (컴포넌트에 직접 넣은 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
-- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberButton, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection, Popover, ColorPicker, ResizeHandle, ToggleButton). Figma Home에서 쓰는 variant만 만든다.
+- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, CheckboxItem(글자 있는 체크박스), Checkbox(Checkbox Item 리소스, 완료·미완료만), StatusToggle(진행중 있는 체크박스), ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberButton, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection, Popover, ColorPicker, ResizeHandle, ToggleButton). Figma Home에서 쓰는 variant만 만든다.
 - `src/app/login/page.tsx`: 로그인 페이지 (Figma Login 402:101862, 그림은 `public/assets/login`). 로그인하지 않으면 모든 화면이 여기로 온다 (`settings-store`의 `SettingsProvider`).
 - `src/app/privacy/page.tsx`: 개인정보처리방침 (임시, 구글 앱 게시용). 로그인 없이 볼 수 있다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`

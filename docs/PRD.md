@@ -177,7 +177,7 @@ Home
 | --- | --- | --- |
 | 계정 | 프로필(Avatar XXL + 연필 배지), 닉네임, 이메일(읽기 전용) / Divider / 로그아웃·계정 삭제(각각 확인 창, Figma 385:93500). Figma Setting/Account 379:89661 | Avatar, List Section, List Cell, TextField(40px), Text Button, Toast, Solid Button (Assistive, 계정 삭제 글자 status/negative), Alert (Negative=True) |
 | 화면 | 처음 표시할 탭(인박스/컨트롤), 시간 표기 방식(12/24시간), 한 주의 시작 요일(일/월), 기본 캘린더 뷰(3일/5일/주/월, 2026-12-04 연결), 기본 일정 길이(Select, 15분~2시간, 기본 1시간), 타임블록 표시 시간 범위(Select). Figma Setting/Display 377:80955 | List Cell, Segmented Control, Select |
-| 카테고리 | 목록과 색(Color Picker), 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 이름 바꾸기는 그 자리 TextField. 삭제는 확인 창 뒤, 그 카테고리에 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제. Esc·바깥 클릭은 삭제 취소 (2026-12-04 동작 연결, categories 저장) | List Cell, Resource/Check box, Color Picker, TextField, Text Button, Menu (Normal), Alert (Negative=True) |
+| 카테고리 | 목록과 색(Color Picker), 카테고리 추가, 더보기(이름 바꾸기·삭제), 삭제 확인. 이름 바꾸기는 그 자리 TextField. 삭제는 확인 창 뒤, 그 카테고리에 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제. Esc·바깥 클릭은 삭제 취소 (2026-12-04 동작 연결, categories 저장) | List Cell, Status Toggle, Color Picker, TextField, Text Button, Menu (Normal), Alert (Negative=True) |
 | 일정 | 진행중 일정 다음 날 이월, 완료 일정 맨 아래로, 마감 임박 기준(Select 1·2·3·5·7일, 기본 3일), Option(Alt) 드래그로 복사, 옮긴 인박스 일정 인박스에 남기기. 스위치 줄은 줄 전체를 눌러 켜고 끈다. Figma Setting/Rules 377:81950 | List Cell(Interaction), Switch, Select |
 
 #### 닉네임 (계정, 2026-12-03)
@@ -294,6 +294,9 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Resource/Content | `ResourceContent` | Variant(Normal) → `variant`, Vertical Padding(12px, 8px) → `verticalPadding`, Active → `active`, Caption → `caption`, Disable → `disable` |
 | Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
 | Resource/Outline | `ResourceOutline` | Focus → `focus` |
+| Status Toggle (이전 Resource/Check box, 2026-12-08) | `StatusToggle` | 진행중이 있는 체크박스(일정 상태). Size(Small, Medium) → `size`, State(Unchecked, Checked, In Progress) → `state`, Tight → `tight`, Disable → `disable`, 채움 색 → `color`. Task Item·GNB 필터·설정 카테고리·List Cell Leading Content에서 쓴다. Figma 이름은 아직 Resource/Check box |
+| Checkbox Item (이전 Checkbox, 2026-12-08) | `CheckboxItem` | 글자 있는 체크박스 = 리소스 Checkbox + Label. Size(Small, Medium) → `size`, Variant(Checked) → `checked`, Tight → `tight`(상자–글자 간격 True space/xs, False space/10), Bold → `bold`(굵기만), Disable → `disable`, Label → `label`(줄바꿈 문자로 두 줄, 두 줄이면 상자는 첫 줄에) |
+| Checkbox Item/Checkbox (이전 Check Box, 2026-12-08, Figma에 아직 없음 → 코드 먼저) | `Checkbox` | Checkbox Item의 리소스. 완료·미완료만 있는 체크박스 = Status Toggle에서 State=In Progress만 뺀 것(모양·코드 같음, Status Toggle을 그린다). Size(Small, Medium) → `size`, State(Unchecked, Checked) → `state`, Disable → `disable`. Tight는 없다(글자가 있는 Checkbox Item의 Tight가 상자–글자 간격을 정한다: True space/xs, False space/10). 진행중이 있는 체크박스(Task Item 등)는 Status Toggle. 스토리북 `Checkbox Item/Resource/Checkbox` |
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |

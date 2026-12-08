@@ -6,8 +6,8 @@ import { Icon } from "./Icon";
 import { InListCellContext } from "./ListCell";
 
 /**
- * Resource/Check box (Figma: Resource/Check box, 7:25112)
- * 글자 없는 네모 체크박스. List Cell의 Leading Content, Checkbox(글자 포함) 안에서 쓴다.
+ * Status Toggle (Figma: Status Toggle, 7:25112, 이전 이름 Resource/Check box, 2026-12-08)
+ * 진행중이 있는 글자 없는 네모 체크박스(일정 상태). Task Item, GNB 필터, 설정 카테고리, List Cell의 Leading Content에서 쓴다. 완료·미완료만 있는 체크박스는 Checkbox(Checkbox Item 리소스).
  * variant 속성: Size = Small | Medium, State = Unchecked | Checked | In Progress, Tight = True | False, Disable = True | False
  *
  *                Small            Medium
@@ -24,12 +24,12 @@ import { InListCellContext } from "./ListCell";
  *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
  *     List Cell 안(Leading Content)에 있으면 셀의 인터랙션 레이어만 쓰고 체크박스 자체 레이어는 없다
  */
-export type ResourceCheckboxState = "unchecked" | "checked" | "in-progress";
-export type ResourceCheckboxSize = "small" | "medium";
+export type StatusToggleState = "unchecked" | "checked" | "in-progress";
+export type StatusToggleSize = "small" | "medium";
 
-type ResourceCheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | "aria-checked"> & {
-  size?: ResourceCheckboxSize;
-  state?: ResourceCheckboxState;
+type StatusToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | "aria-checked"> & {
+  size?: StatusToggleSize;
+  state?: StatusToggleState;
   tight?: boolean;
   disable?: boolean;
   /** Checked·In Progress의 채움 색 (카테고리 색). 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
@@ -43,7 +43,7 @@ const PADDING = {
   medium: { tight: "px-1 py-3", loose: "p-3" },
 } as const;
 
-export function ResourceCheckbox({
+export function StatusToggle({
   size = "small",
   state = "unchecked",
   tight = true,
@@ -54,7 +54,7 @@ export function ResourceCheckbox({
   style,
   type = "button",
   ...rest
-}: ResourceCheckboxProps) {
+}: StatusToggleProps) {
   const small = size === "small";
   const inListCell = useContext(InListCellContext);
   const iconSize = small ? 14 : 16;

@@ -1,69 +1,77 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
-import { useArgs } from "storybook/preview-api";
 import { Checkbox } from "./Checkbox";
 
-/** Figma: Checkbox (7:24980). Resource/Check box + Label. 상자나 글자를 누르면 체크가 바뀐다 */
+/**
+ * Checkbox: Checkbox Item의 리소스 (이전 이름 Check Box). 완료·미완료만 있는 체크박스 (Status Toggle에서 In Progress만 뺐다)
+ * Size · State(Unchecked, Checked) · Disable. Tight는 글자가 있는 Checkbox Item에서 정한다
+ */
+/** Checked 채움 색: 카테고리 색 8개 (Status Toggle과 같다) */
+const COLORS = {
+  "denotives/violet": "var(--denotives-violet)",
+  "primary/normal": "var(--primary-normal)",
+  "denotives/skyblue": "var(--denotives-skyblue)",
+  "status/positive": "var(--status-positive)",
+  "denotives/yellow": "var(--denotives-yellow)",
+  "denotives/orange": "var(--denotives-orange)",
+  "status/negative": "var(--status-negative)",
+  "denotives/light brown": "var(--denotives-light-brown)",
+};
+
 const meta = {
-  title: "Checkbox",
+  title: "Checkbox Item/Resource/Checkbox",
   component: Checkbox,
   argTypes: {
     size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },
-    checked: { name: "Variant (Checked)", control: "boolean" },
-    tight: { name: "Tight", control: "boolean" },
-    bold: { name: "Bold", control: "boolean" },
+    state: {
+      name: "State",
+      options: ["unchecked", "checked"],
+      control: { type: "radio", labels: { unchecked: "Unchecked", checked: "Checked" } },
+    },
     disable: { name: "Disable", control: "boolean" },
-    label: { name: "┗ Label", control: "text" },
-    ariaLabel: { table: { disable: true } },
-    color: { table: { disable: true } },
-    onCheckedChange: { table: { disable: true } },
-    className: { table: { disable: true } },
+    color: {
+      name: "Color (Checked 채움, 시맨틱 컬러)",
+      options: Object.values(COLORS),
+      control: { type: "select", labels: Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [v, k])) },
+    },
+    label: { name: "label (스크린리더)" },
   },
-  args: { size: "medium", checked: false, tight: false, bold: false, disable: false, label: "텍스트" },
+  args: { size: "small", state: "unchecked", disable: false, color: "var(--primary-normal)", label: "체크" },
 } satisfies Meta<typeof Checkbox>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  name: "Default",
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<typeof args>();
-    return <Checkbox {...args} onCheckedChange={(checked) => updateArgs({ checked })} />;
-  },
-};
+export const Default: Story = { name: "Default" };
 
-const COLUMNS = [
-  { label: "Variant=Unchecked", checked: false },
-  { label: "Variant=Checked", checked: true },
-  { label: "Variant=Checked, Bold=True", checked: true, bold: true },
-  { label: "Variant=Checked, Tight=True", checked: true, tight: true },
-  { label: "Variant=Checked, Disable=True", checked: true, disable: true },
-];
-
-/** 글자 한 줄, 두 줄 (두 줄이면 상자는 첫 줄에 맞춰 위에 온다) */
-const LINES = [
-  { name: "", text: "텍스트" },
-  { name: " (두 줄)", text: "텍스트\n두 번째 줄" },
-];
+const STATES = [
+  ["unchecked", "Unchecked"],
+  ["checked", "Checked"],
+] as const;
 
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={COLUMNS.length}>
-      {LINES.flatMap((lines) =>
-        (["medium", "small"] as const).flatMap((size) =>
-          COLUMNS.map(({ label, ...props }) => (
-            <VariantCell
-              key={lines.name + size + label}
-              label={`Size=${size === "medium" ? "Medium" : "Small"}, ${label}${lines.name}`}
-            >
-              <Checkbox size={size} label={lines.text} {...props} />
+    <VariantGrid columns={3}>
+      {(["small", "medium"] as const).flatMap((size) => {
+        const prefix = `Size=${size === "small" ? "Small" : "Medium"}`;
+        return [
+          ...STATES.map(([state, name]) => (
+            <VariantCell key={prefix + state} label={`${prefix}, State=${name}`}>
+              <Checkbox size={size} state={state} label={name} />
             </VariantCell>
           )),
-        ),
-      )}
+          <VariantCell key={prefix + "disable"} label={`${prefix}, State=Checked, Disable=True`}>
+            <Checkbox size={size} state="checked" disable label="Disable" />
+          </VariantCell>,
+        ];
+      })}
+      {Object.entries(COLORS).map(([name, color]) => (
+        <VariantCell key={name} label={`Size=Small, State=Checked, Color=${name}`}>
+          <Checkbox size="small" state="checked" color={color} label={name} />
+        </VariantCell>
+      ))}
     </VariantGrid>
   ),
 };

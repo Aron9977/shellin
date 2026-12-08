@@ -7,7 +7,7 @@ import { Icon } from "./Icon";
  * 리스트 한 줄. Leading/Trailing 자리에 체크박스, 아이콘 버튼 등을 넣는다.
  * 인터랙션: Interaction/Light (Normal 값 × 0.75), 셀 전체(Wrapper와 같은 크기), 라운드 radius/md\n * 글자: 제목 Label 1/Medium, 보조 문구 Caption 1/Tabular - Regular
  */
-/** List Cell 안에 들어간 보조 컴포넌트가 알 수 있게 한다. 예: Resource/Check box는 자기 인터랙션 레이어를 끈다 */
+/** List Cell 안에 들어간 보조 컴포넌트가 알 수 있게 한다. 예: Status Toggle은 자기 인터랙션 레이어를 끈다 */
 export const InListCellContext = createContext(false);
 
 type ListCellProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {

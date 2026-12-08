@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
-import { ResourceCheckbox, type ResourceCheckboxState } from "./ResourceCheckbox";
+import { StatusToggle, type StatusToggleState } from "./StatusToggle";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
 import { NumberButton } from "./NumberButton";
@@ -12,7 +12,7 @@ import { NumberButton } from "./NumberButton";
  * Leading/Trailing 콘텐츠는 Figma의 Instance Swap 자리라 보기용 컨트롤로 둔다.
  */
 type Args = React.ComponentProps<typeof ListCell> & {
-  leading: "none" | ResourceCheckboxState;
+  leading: "none" | StatusToggleState;
   trailing: "none" | "star" | "number";
 };
 
@@ -63,7 +63,7 @@ const meta = {
     <div className="w-today">
       <ListCell
         {...args}
-        leadingContent={leading === "none" ? undefined : <ResourceCheckbox label="상태" state={leading} />}
+        leadingContent={leading === "none" ? undefined : <StatusToggle label="상태" state={leading} />}
         trailingContent={
           trailing === "star" ? (
             <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
@@ -92,7 +92,7 @@ export const AllVariants: Story = {
             label="서비스 홈 화면 시안 정리"
             caption="09:30–11:00 · 홈 시안 2종 정리"
             interactive
-            leadingContent={<ResourceCheckbox label="상태" state="unchecked" />}
+            leadingContent={<StatusToggle label="상태" state="unchecked" />}
           />
         </div>
       </VariantCell>
@@ -102,7 +102,7 @@ export const AllVariants: Story = {
             label="서비스 홈 화면 시안 정리"
             caption="09:30–11:00 · 홈 시안 2종 정리"
             interactive
-            leadingContent={<ResourceCheckbox label="상태" state="in-progress" />}
+            leadingContent={<StatusToggle label="상태" state="in-progress" />}
             trailingContent={<IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />}
           />
         </div>

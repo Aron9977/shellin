@@ -34,9 +34,9 @@ const STATUSES: MenuItem[] = (
 ).map(([value, label]) => ({ value, label, text: label }));
 
 /**
- * 상태 표시: 투두리스트 체크박스(Resource/Check box Small)와 같은 모양을 글자 앞에 그린다
+ * 상태 표시: 투두리스트 체크박스(Status Toggle Small)와 같은 모양을 글자 앞에 그린다
  *   미완료 = 테두리 line/normal, 진행중 = 카테고리 색 52% + 점 세 개, 완료 = 카테고리 색 + 체크 (아이콘 14, static/white)
- *   Select 버튼 안에 들어가므로 버튼(ResourceCheckbox)이 아니라 같은 모양의 span으로 그린다 (버튼 안 버튼 금지)
+ *   Select 버튼 안에 들어가므로 버튼(StatusToggle)이 아니라 같은 모양의 span으로 그린다 (버튼 안 버튼 금지)
  */
 function StatusMark({ status, color }: { status: TaskStatus; color: string }) {
   return (

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
-import { ResourceCheckbox } from "./ResourceCheckbox";
+import { StatusToggle } from "./StatusToggle";
 
-/** Figma: Resource/Check box (7:25112). Size · State · Tight · Disable */
+/** Figma: Status Toggle (7:25112, 이전 이름 Resource/Check box). Size · State · Tight · Disable */
 /** Checked 채움 색: 카테고리 색 8개 (src/lib/tasks.ts CATEGORY_COLORS 순서, GNB 카테고리 필터·Task Item) */
 const COLORS = {
   "denotives/violet": "var(--denotives-violet)",
@@ -16,8 +16,8 @@ const COLORS = {
 };
 
 const meta = {
-  title: "Resource/Check box",
-  component: ResourceCheckbox,
+  title: "Status Toggle",
+  component: StatusToggle,
   argTypes: {
     size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },
     state: {
@@ -35,7 +35,7 @@ const meta = {
     label: { name: "label (스크린리더)" },
   },
   args: { size: "small", state: "unchecked", tight: true, disable: false, color: "var(--primary-normal)", label: "상태 바꾸기" },
-} satisfies Meta<typeof ResourceCheckbox>;
+} satisfies Meta<typeof StatusToggle>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -59,11 +59,11 @@ export const AllVariants: Story = {
           return [
             ...STATES.map(([state, name]) => (
               <VariantCell key={prefix + state} label={`${prefix}, State=${name}`}>
-                <ResourceCheckbox size={size} tight={tight} state={state} label={name} />
+                <StatusToggle size={size} tight={tight} state={state} label={name} />
               </VariantCell>
             )),
             <VariantCell key={prefix + "disable"} label={`${prefix}, State=Checked, Disable=True`}>
-              <ResourceCheckbox size={size} tight={tight} state="checked" disable label="Disable" />
+              <StatusToggle size={size} tight={tight} state="checked" disable label="Disable" />
             </VariantCell>,
           ];
         }),
@@ -71,7 +71,7 @@ export const AllVariants: Story = {
       {/* 카테고리 색 (GNB 카테고리 필터): Size=Small, Tight=True, State=Checked */}
       {Object.entries(COLORS).map(([name, color]) => (
         <VariantCell key={name} label={`Size=Small, Tight=True, State=Checked, Color=${name}`}>
-          <ResourceCheckbox size="small" tight state="checked" color={color} label={name} />
+          <StatusToggle size="small" tight state="checked" color={color} label={name} />
         </VariantCell>
       ))}
     </VariantGrid>

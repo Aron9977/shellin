@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { ResourceCheckbox, type ResourceCheckboxState } from "@/components/ui/ResourceCheckbox";
+import { StatusToggle, type StatusToggleState } from "@/components/ui/StatusToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
 import { FavoriteButton } from "@/components/ui/FavoriteButton";
@@ -91,7 +91,7 @@ const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: IconName 
   { variant: "assistive", figma: "Variant=Assistive", icon: "drawer" },
 ];
 
-const NEXT: Record<ResourceCheckboxState, ResourceCheckboxState> = {
+const NEXT: Record<StatusToggleState, StatusToggleState> = {
   unchecked: "in-progress",
   "in-progress": "checked",
   checked: "unchecked",
@@ -118,7 +118,7 @@ function ScrollBarDemo() {
 
 export default function ComponentsPage() {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
-  const [rowState, setRowState] = useState<ResourceCheckboxState>("unchecked");
+  const [rowState, setRowState] = useState<StatusToggleState>("unchecked");
   const [favorite, setFavorite] = useState(true);
   const [query, setQuery] = useState("");
 
@@ -181,8 +181,8 @@ export default function ComponentsPage() {
       </Component>
 
       <Component
-        name="Resource/Check box"
-        figma="Resource/Check box (7:25112) · Size=Small, Tight=True, Disable=False"
+        name="Status Toggle"
+        figma="Status Toggle (7:25112) · Size=Small, Tight=True, Disable=False"
         spec={[
           "16×20, 상자 16 radius/sm",
           "Unchecked 테두리 1.5 line/normal · Checked primary/normal(카테고리 색) · In Progress primary/normal 52%",
@@ -194,7 +194,7 @@ export default function ComponentsPage() {
           <StateRow
             key={state}
             label={`State=${state === "in-progress" ? "In Progress" : state[0].toUpperCase() + state.slice(1)}`}
-            render={(s) => <ResourceCheckbox label={state} state={state} {...stateProps(s)} />}
+            render={(s) => <StatusToggle label={state} state={state} {...stateProps(s)} />}
           />
         ))}
       </Component>
@@ -212,7 +212,7 @@ export default function ComponentsPage() {
             label="서비스 홈 화면 시안 정리"
             caption="09:30–11:00 · 홈 시안 2종 정리"
             leadingContent={
-              <ResourceCheckbox
+              <StatusToggle
                 label="상태 바꾸기"
                 state={rowState}
                 color="var(--denotives-violet)"
@@ -227,7 +227,7 @@ export default function ComponentsPage() {
             <ListCell
               key={s}
               label={`Interaction=${s[0].toUpperCase() + s.slice(1)}`}
-              leadingContent={<ResourceCheckbox label="상태" state="unchecked" />}
+              leadingContent={<StatusToggle label="상태" state="unchecked" />}
               data-interaction={s}
             />
           ))}
