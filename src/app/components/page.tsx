@@ -321,7 +321,7 @@ export default function ComponentsPage() {
         ]}
       >
         <div className="flex items-center gap-md">
-          <NumberButton selected>26</NumberButton>
+          <NumberButton active>26</NumberButton>
           <NumberButton>오늘</NumberButton>
         </div>
       </Component>
