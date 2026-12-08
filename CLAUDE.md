@@ -43,6 +43,7 @@
 - **컴포넌트를 만들 때마다 스토리도 같이 만든다.** 컴포넌트 옆에 `이름.stories.tsx`를 둔다.
   - 제품 코드에서 쓰는 prop 값(사이즈·상태·색·Disable 등)은 모두 스토리에 보여야 한다. 코드에서 새 값을 쓰기 시작하면 그 스토리에도 넣는다.
   - 스토리 제목(`title`)은 Figma 컴포넌트 이름과 같게 한다. 예: `Icon Button`, `List Cell`, `Checkbox`, `Resource/Check box`
+  - 한 컴포넌트 안에서만 쓰는 리소스 컴포넌트("○○를 △△의 리소스로 넣어줘")는 사이드바에서 그 컴포넌트 폴더 안에 넣는다: `title: "<컴포넌트>/Resource/<이름>"` (예: `Calendar/Resource/Number Button`). 컴포넌트는 제자리에서 폴더로 보이고(`.storybook/manager.ts` showRoots false), 리소스는 그 컴포넌트의 Docs·Default·All Variants 아래 맨 밑에 온다(`preview.tsx` storySort) (2026-12-08)
   - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
   - 컴포넌트 스토리는 두 개만 둔다 — `Default`(Controls로 값을 바꿔 본다)와 `All Variants`(모양이 바뀌는 prop 조합을 한 화면에 격자로 펼친다, 칸마다 `Variant=…, Size=…` 라벨). 동작 데모 스토리는 만들지 않는다. 화면(Home, Settings), Foundations, 시안(Proposals) 스토리는 예외.
     - All Variants는 공용 헬퍼 `src/stories/VariantGrid.tsx`(`VariantGrid`, `VariantCell`, 조합이 많으면 `VariantSection`, Popover 위 컴포넌트는 `AnchoredCell`)로 만들고 `parameters: ALL_VARIANTS_PARAMETERS`로 컨트롤을 끈다. 조합이 많으면 줄과 칸에 prop을 하나씩 나누고 Figma에 없는 조합은 뺀다.
