@@ -59,11 +59,11 @@ const preview: Preview = {
     // 앱은 App Router라 next/navigation(useRouter·usePathname)을 쓴다. 로그인 확인(SettingsProvider)이 모든 스토리에서 쓰므로 전역으로 켠다
     nextjs: { appDirectory: true },
     docs: { page: ComponentDocs },
-    // 사이드바: Solid Button → Icon Button → Text Button → Scroll Bar → Divider → Switch → Avatar → Toggle Button → Calendar를 맨 위에, 그다음 Guides → Code → Foundations(Color·Scale·Typography·Shadow·Icons) → Home → 나머지는 파일 순서.
+    // 사이드바: Solid Button → Icon Button → Text Button → Scroll Bar → Divider → Switch → Avatar → Toggle Button → Calendar_Small를 맨 위에, 그다음 Guides → Code → Foundations(Color·Scale·Typography·Shadow·Icons) → Home → 나머지는 파일 순서.
     // Storybook이 이 함수를 문자열로 옮겨 실행하므로 바깥 변수를 쓰지 않는다
     options: {
       storySort: (a, b) => {
-        const top = ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Avatar", "Toggle Button", "Calendar", "Guides", "Code", "Foundations", "Home"];
+        const top = ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Avatar", "Toggle Button", "Calendar_Small", "Guides", "Code", "Foundations", "Home"];
         const foundations = ["Color", "Scale", "Typography", "Shadow", "Icons"];
         // 타입 표기를 쓰면 문자열로 옮긴 뒤 문법 오류가 난다. e의 타입은 a, b에서 추론한다
         const [ka, kb] = [a, b].map((e) => {
@@ -72,7 +72,7 @@ const preview: Preview = {
           return [
             rank === -1 ? top.length : rank,
             root === "Foundations" ? foundations.indexOf(child) : 0,
-            // 한 컴포넌트 안에서만 쓰는 리소스(예: Calendar/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
+            // 한 컴포넌트 안에서만 쓰는 리소스(예: Calendar_Small/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
             child === "Resource" ? 1 : 0,
             e.importPath.endsWith(".mdx") ? 0 : 1,
             e.importPath,

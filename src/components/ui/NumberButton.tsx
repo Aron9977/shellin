@@ -5,13 +5,13 @@ import { cn } from "@/lib/cn";
 
 /**
  * Number Button (Figma: 7:24372, 이전 이름 Number Badge, 2026-12-08)
- * 디자인은 Calendar Day(21:43373)를 따른다. 크기만 24×24, 라운드 radius/md(8) (2026-12-08 결정)
+ * 이전 Calendar Day(21:43373) 디자인을 이어받았다(Calendar Day는 지움). 크기만 24×24, 라운드 radius/md(8) (2026-12-08 결정)
  * variant 속성 (PRD 6장): Active, Selected, Disable = True | False
- *   기본: 칸 없음, 글자 Label 1/Tabular - Regular, label/normal (Calendar Day Default)
- *   Active=True: fill/strong 칸, 글자 Label 1/Tabular - Medium, label/normal (Calendar Day Focus, 캘린더의 오늘)
+ *   기본: 칸 없음, 글자 Label 1/Tabular - Regular, label/normal
+ *   Active=True: fill/strong 칸, 글자 Label 1/Tabular - Medium, label/normal (캘린더의 오늘)
  *   Selected=True (Active와 상관없이): primary/normal 칸 + 뒤에 빛 번짐 2겹(primary/normal 35%, 흐림),
- *     글자 Label 1/Tabular - Medium, static/white (Calendar Day Selected, 캘린더의 선택한 날짜)
- *   Disable=True: 글자만 label/alternative (Calendar Day Disable, 다른 달 날짜). 누를 수는 있다.
+ *     글자 Label 1/Tabular - Medium, static/white (캘린더의 선택한 날짜)
+ *   Disable=True: 글자만 label/alternative (캘린더의 다른 달 날짜). 누를 수는 있다.
  *     Selected=True면 칸·빛 번짐·흰 글자를 통째로 흐리게 한다 (opacity/52)
  * 공통: 가로·세로 24×24 고정(size-number-button), 라운드 radius/md, 글자 가운데, 인터랙션 레이어
  * 누르면 Selected True ↔ False가 바뀐다 (기본 동작). selected를 넘기면 쓰는 곳이 정한다
@@ -56,7 +56,7 @@ export function NumberButton({
     >
       {selected && (
         <span aria-hidden className="pointer-events-none absolute inset-0">
-          {/* Gradient 2겹: 배경 뒤 빛 번짐 (Calendar Day Selected와 같은 값) */}
+          {/* Gradient 2겹: 배경 뒤 빛 번짐 */}
           {[0, 1].map((layer) => (
             <span
               key={layer}

@@ -27,7 +27,7 @@ import {
   type TaskDraft,
 } from "@/lib/tasks";
 import type { TaskStatus } from "@/types/task";
-import { Calendar } from "./Calendar";
+import { CalendarSmall } from "./CalendarSmall";
 import { ToggleButton } from "./ui/ToggleButton";
 import { InboxRow } from "./InboxRow";
 import { TodayRow } from "./TodayRow";
@@ -52,7 +52,7 @@ import { TextField } from "./ui/TextField";
  *   너비: Inbox 368(w-gnb), Control 281(w-gnb-control). 탭을 바꾸면 --duration-gnb-width 동안 너비가 바뀐다
  *     인박스 너비는 홈에서 오른쪽 끝(Resize Handle)을 끌어 넓힐 수 있다: --layout-gnb-width를 덮어쓴다 (설정 inboxWidth, 2026-12-04).
  *     컨트롤 탭은 늘 281 고정, 인박스로 돌아오면 넓힌 너비로
- * 컨트롤 탭 (Figma Control): Calendar · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
+ * 컨트롤 탭 (Figma Control): Calendar_Small · Divider · Menu(현황) · Divider · Status Filter · Category Filter, 간격 space/md
  *   인박스 탭으로 돌아와도 검색어·스크롤이 남도록 인박스 내용은 숨기기만 한다
  *   Tab 키로 두 탭을 오간다. 인박스로 오면 Task Input에 포커스한다 (PRD 5장)
  * 패널 접기 (Figma Variant=GNB 29:73960): 아이콘 메뉴 아래 Trailing Menu의 Drawer 버튼으로 접고 편다. 접히면 아이콘 메뉴(48)만 남고 오른쪽 세로 선은 보이지 않는다.
@@ -785,7 +785,7 @@ const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
 
 /**
  * GNB > Control (Figma 14:26499) — 헤더 아래 내용
- *   Calendar
+ *   Calendar_Small
  *   Divider (28%)
  *   Menu(현황): 좌우 space/2xs, List Cell 3개 (숫자 + ┗ Chevron). 누르면 할 일은 아직 정하지 않았다 (PRD 5장)
  *   Divider (28%)
@@ -832,7 +832,7 @@ function ControlPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-      <Calendar selected={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
+      <CalendarSmall selected={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
       <Divider className="opacity-[var(--opacity-28)]" />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">

@@ -171,7 +171,7 @@ Home
 - 테마(다크/라이트)는 다크 MVP라 이번에는 넣지 않는다.
 - 저장 (2026-12-03 결정): Supabase 로그인 사용자의 `user_metadata`에 둔다(`settings`, `display_name`). 테이블은 `tasks`·`categories` 두 개 그대로. 로그인은 구글(OAuth). 로그인하지 않았으면 기본값으로 동작하고 바꾼 값은 새로고침 전까지만 남는다. 코드: `src/lib/settings-store.tsx`, `src/lib/supabase.ts`
 - 동작 연결 (2026-12-03): 처음 표시할 탭, 시간 표기 방식(12시간은 `2:30 PM`, 시간표 라벨 `2 PM`), 기본 일정 길이, 타임블록 표시 시간 범위(첫 라벨 위·마지막 라벨 아래 한 칸씩 더), 진행중 이월, 완료 일정 맨 아래로, 마감 임박 기준, Option(Alt) 복사. 기본값은 지금 동작과 같다(처음 탭은 인박스).
-- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 Calendar.tsx 수정 필요), 계정 삭제(서버 키가 필요). 기본 캘린더 뷰와 카테고리 설정은 2026-12-04 연결.
+- 아직 연결하지 않음: 한 주의 시작 요일(미니 캘린더 CalendarSmall.tsx 수정 필요), 계정 삭제(서버 키가 필요). 기본 캘린더 뷰와 카테고리 설정은 2026-12-04 연결.
 
 | 메뉴 | 항목 | 컴포넌트 |
 | --- | --- | --- |
@@ -202,7 +202,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 ### 일정 수정·삭제와 상세 (2026-12-04 추가)
 
-- **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜·마감기한(Date Picker: 디자인 시스템 Calendar), 시작·종료 시간(15분 단위), 메모를 고치고 `저장`한다. 중요(별)는 제목 위 한 줄에 따로, 상태는 Select(드롭다운), 마감은 값이 없으면 `+`만 보이고 눌러야 Date Picker가 열리며, 옆 X로 마감을 지운다. 메모는 늘 열려 있다 (2026-12-05). `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
+- **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜·마감기한(Date Picker: 디자인 시스템 Calendar_Small), 시작·종료 시간(15분 단위), 메모를 고치고 `저장`한다. 중요(별)는 제목 위 한 줄에 따로, 상태는 Select(드롭다운), 마감은 값이 없으면 `+`만 보이고 눌러야 Date Picker가 열리며, 옆 X로 마감을 지운다. 메모는 늘 열려 있다 (2026-12-05). `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
 - **우클릭**: **Task Menu**(Menu Normal: 수정, 삭제). 수정은 Task Detail을 연다.
 - Task Detail·Task Menu가 떠 있는 동안 그 일정(투두리스트 행, 인박스 행, 타임블록, 월 뷰 일정)은 Focused로 보인다. Task Item Interaction=Focused, Inbox Row Variant=Focused, 월 뷰는 fill/alternative 배경 (2026-12-04)
 - **더블클릭**: 투두리스트·인박스 행이 그 자리에서 TextField(Variant=Underline, Size=32px, Figma 21:47547)가 되고 `제목/설명`이 함께 나온다(설명이 없으면 제목만). 첫 `/`로 나눠 둘 다 고친다. 글이 길면 줄바꿈되어 늘고 세 줄을 넘으면 칸 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소. 타임블록은 더블클릭해도 Task Detail. (2026-12-04)
@@ -215,7 +215,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 - 헤더 오른쪽 **보기 Select**(Small): 3일, 5일, 주(7일), 월. 처음 보기는 설정 > 화면 > 기본 캘린더 뷰.
 - 3일·5일은 투데이 날짜부터, 주는 그 날짜가 든 주의 월요일부터, 월은 그 달 전체(**Month Grid**). 이전·다음은 보기 길이만큼(월은 한 달) 옮긴다.
-- **캘린더 버튼**: **Period Picker** 팝업(미니 Calendar + 보기 Segmented Control). 날짜를 누르면 투데이 날짜와 타임블록 기간이 그 날짜로 옮겨진다. 회색 배경이 지금 보이는 기간이다.
+- **캘린더 버튼**: **Period Picker** 팝업(미니 Calendar_Small + 보기 Segmented Control). 날짜를 누르면 투데이 날짜와 타임블록 기간이 그 날짜로 옮겨진다. 회색 배경이 지금 보이는 기간이다.
 - 월 뷰: 날짜 칸마다 일정(카테고리 색 점 + 시간 + 제목)을 보여 주고 넘치면 `+n`. 날짜를 누르면 투데이가 그 날짜로. 일정을 끌어 다른 날짜 칸에 놓으면 날짜만 바뀐다(시간 유지).
 
 ### 드래그 규칙
@@ -255,8 +255,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | --- | --- | --- | --- |
 | GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
 | Toggle Button | `ToggleButton` | GNB Menu (2026-12-08), GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (26×26 radius/md 틀 안에 Icon Button Tertiary, 그 위에 선택 배경. 인터랙션 32px 원이 틀에 잘린다. Figma 이름은 아직 GNB Menu). 공용 `ui/ToggleButton` |
-| Calendar | `Calendar` | (변경 없음) | GNB 컨트롤 탭의 미니 캘린더 |
-| Calendar Day | `CalendarDay` | Component 25 | 미니 캘린더의 날짜 한 칸 |
+| Calendar_Small | `CalendarSmall` | Calendar (2026-12-08) | GNB 컨트롤 탭의 미니 캘린더. Period Picker·Date Picker도 같은 컴포넌트. 날짜 칸은 리소스 Number Button |
 | Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
 | Inbox Row | `InboxRow` | CheckBox | 인박스 목록의 한 행 (Task Item + 중요 버튼) |
 | Today Row | `TodayRow` | CheckBox | 투데이 목록의 한 행 |
@@ -274,10 +273,10 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | --- | --- | --- | --- |
 | Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Date Picker·Icon Button(+)·Favorite Button·Resource/Action Area |
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
-| Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar + Segmented Control(3일·5일·주·월) |
+| Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar_Small + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
-| Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar(미니 캘린더와 같은 디자인 시스템), 지우기·오늘. Task Detail의 날짜·마감 |
+| Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Small) → `size` | 공용: 카테고리 색 견본 8개 중 하나를 고른다 |
 | TextField (추가) | `TextField` | Variant에 Wrap → `variant="wrap"` (여러 줄, Size=40px) | 메모 |
@@ -298,7 +297,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |
-| Calendar/Number Button (이전 Number Badge, 2026-12-08) | `NumberButton` | 디자인은 Calendar Day를 따른다(글자 Label 1/Tabular 14px). Active → `active` (True = fill/strong 칸, Medium, 캘린더의 오늘), Selected → `selected` (True = 파란 칸 + 빛 번짐, 흰 글자 Medium, 캘린더의 선택한 날짜. Active와 상관없이 같은 모양. 넘기지 않으면 누를 때마다 토글), Disable → `disable` (True = 글자 label/alternative, 다른 달 날짜. Selected면 칸·빛 번짐·글자를 통째로 opacity/52). Figma에 아직 없음 → 코드 먼저. 모두 24×24, radius/md, 인터랙션 레이어. 스토리북 `Calendar/Resource/Number Button` (Calendar 폴더 안) |
+| Calendar_Small/Number Button (이전 Number Badge, 2026-12-08) | `NumberButton` | 이전 Calendar Day 디자인을 이어받았다(Calendar Day는 2026-12-08 지움, 날짜 칸은 Number Button)(글자 Label 1/Tabular 14px). Active → `active` (True = fill/strong 칸, Medium, 캘린더의 오늘), Selected → `selected` (True = 파란 칸 + 빛 번짐, 흰 글자 Medium, 캘린더의 선택한 날짜. Active와 상관없이 같은 모양. 넘기지 않으면 누를 때마다 토글), Disable → `disable` (True = 글자 label/alternative, 다른 달 날짜. Selected면 칸·빛 번짐·글자를 통째로 opacity/52). Figma에 아직 없음 → 코드 먼저. 모두 24×24, radius/md, 인터랙션 레이어. 스토리북 `Calendar_Small/Resource/Number Button` (Calendar_Small 폴더 안) |
 | Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` (XXL에서만). 코드 전용(2026-12-08): `menu`(불린, 누르면 Popover + Menu Normal 드롭다운), `menuItems`(항목은 쓰는 곳마다), `onMenuSelect` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
 | Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
@@ -323,8 +322,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | GNB (코드 전용) | onPanelChange | `inbox`, `control`, `collapsed` | 패널 상태가 바뀔 때 알린다. 홈이 인박스일 때만 너비 손잡이를 켠다 (2026-12-04) |
 | GNB (코드 전용) | drawerDisable | true, false | 패널 접기 버튼을 Icon Button Disable=True로. 설정 화면은 true (2026-12-03) |
 | GNB (코드 전용) | enterTab | `control`, `inbox` | 화면에 들어오면 바꿀 탭. 직전 페이지의 탭에서 시작해 너비가 부드럽게 바뀐다. 설정 화면은 `control` (2026-12-03) |
-| Calendar | Variant | Default | 속성 1 = 기본 |
-| Calendar Day | State | Default, Selected, Disable, Focus(오늘) | variant = Defualt, Selected, Disable |
+| Calendar_Small | Variant | Default | 속성 1 = 기본 (이전 이름 Calendar) |
 
 **주요 내부 레이어**
 

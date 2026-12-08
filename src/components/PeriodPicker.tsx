@@ -1,7 +1,7 @@
 "use client";
 
 import { TIMELINE_VIEWS, type TimelineView } from "@/lib/schedule";
-import { Calendar } from "./Calendar";
+import { CalendarSmall } from "./CalendarSmall";
 import { Popover, type PopoverAnchor } from "./ui/Popover";
 import { ResourceButton } from "./ui/ResourceButton";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -10,7 +10,7 @@ import { SegmentedControl } from "./ui/SegmentedControl";
  * Period Picker (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전)
  * 타임블록 헤더의 캘린더 버튼을 누르면 버튼 아래에 뜬다. 타임블록이 보여 줄 기간을 고른다.
  *   위: Segmented Control(Solid/Small) 보기 — 3일, 5일, 주, 월. 안쪽 space/sm
- *   아래: Calendar(미니 캘린더, GNB 컨트롤 탭과 같은 컴포넌트). 파란 날짜 = 투데이 날짜, 회색 배경 = 지금 보이는 기간
+ *   아래: Calendar_Small(미니 캘린더, GNB 컨트롤 탭과 같은 컴포넌트). 파란 날짜 = 투데이 날짜, 회색 배경 = 지금 보이는 기간
  *   판: Popover (너비 --size-period-picker-w)
  * 날짜를 누르면 onSelect(그 날짜) → 투데이 날짜와 타임블록 기간이 그 날짜로 옮겨진다. 판은 열린 채로 둔다
  */
@@ -39,7 +39,7 @@ export function PeriodPicker({ anchor, selected, today, view, rangeStart, rangeD
             ))}
           </SegmentedControl>
         </div>
-        <Calendar selected={selected} today={today} rangeStart={rangeStart} rangeDays={rangeDays} onSelect={onSelect} />
+        <CalendarSmall selected={selected} today={today} rangeStart={rangeStart} rangeDays={rangeDays} onSelect={onSelect} />
       </div>
     </Popover>
   );

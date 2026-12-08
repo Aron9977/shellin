@@ -261,8 +261,7 @@
   --ease-gnb-width: cubic-bezier(0.22, 1, 0.36, 1);
   /* List Cell ┗ Chevron (Figma Chevron Variant=Right, Size=Small): 8×16 */
   --size-chevron-width: 8px;
-  /* Calendar Day State=Selected (Figma 21:43371): 20×20 배경 라운드 6, 뒤에 18px 빛 번짐(primary/normal 35%, 레이어 흐림 11 → 5.5px) 2겹 */
-  --radius-calendar-day: 6px;
+  /* Number Button Selected=True (이전 Calendar Day Selected, Figma 21:43371): 뒤에 18px 빛 번짐(primary/normal 35%, 레이어 흐림 11 → 5.5px) 2겹 */
   --blur-calendar-day-glow: 5.5px;
   /*
    * GNB Input Area > Background: 인박스 목록 아래 64px를 덮는 페이드.

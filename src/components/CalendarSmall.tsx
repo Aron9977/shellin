@@ -3,21 +3,22 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { addDays, addMonths, monthGrid, monthOf } from "@/lib/schedule";
-import { CalendarDay } from "./CalendarDay";
+import { NumberButton } from "./ui/NumberButton";
 import { IconButton } from "./ui/IconButton";
 
 /**
- * Calendar (Figma: Calendar, 57:95669) — GNB 컨트롤 탭의 미니 캘린더
+ * Calendar_Small (Figma: Calendar_Small, 57:95669, 이전 이름 Calendar) — GNB 컨트롤 탭의 미니 캘린더
  * variant 속성: Variant = Default (하나뿐이라 prop 없음)
  * Figma 레이어
- *   Calendar: 왼쪽 space/xs, 오른쪽 space/2xs, 아래 0 (GNB Control의 인스턴스 값. 원본 컴포넌트는 좌우·아래 space/xs)
+ *   Calendar_Small: 왼쪽 space/xs, 오른쪽 space/2xs, 아래 0 (GNB Control의 인스턴스 값. 원본 컴포넌트는 좌우·아래 space/xs)
  *   Header: 사방 space/xs (원본은 좌우 space/2xs, 인스턴스는 왼쪽 space/2xs → 사용자 요청으로 왼쪽도 space/xs)
- *     → 글자는 Calendar 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("2026년 10월", 모두 label/normal, Label 1/Tabular - Regular. 2026-12-08 사용자 요청)
+ *     → 글자는 Calendar_Small 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("2026년 10월", 모두 label/normal, Label 1/Tabular - Regular. 2026-12-08 사용자 요청)
  *           Controller: Icon Button Assistive 위·아래 화살표 2개, 간격 space/sm, 74%
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
- *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day
- *     선택(파란색, Calendar Day Selected) = 투데이가 보는 날짜
- *     오늘(Calendar Day Focus) = 항상 표시. 오늘을 선택하면 Selected가 우선
+ *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Number Button (Calendar_Small/Resource/Number Button)
+ *     선택(파란색, Number Button Selected=True) = 투데이가 보는 날짜
+ *     오늘(Number Button Active=True) = 항상 표시. 오늘을 선택하면 Selected가 우선
+ *     다른 달 날짜 = Number Button Disable=True (선택한 날짜·오늘이면 Disable을 끈다)
  *     Background(fill/alternative, radius/md) = 타임블록이 보여 주는 기간. 기간이 7일이 아니면(3·5일) 그 칸만큼만 덮고,
  *     줄을 넘으면 줄마다 나눠 그린다. 둘은 따로 움직일 수 있다 (기본은 기간이 선택한 날짜를 따라간다)
  * 동작 (PRD 5장): 날짜를 누르면 onSelect → 투데이의 날짜와 타임블록의 주가 그 날짜로 옮겨진다.
@@ -25,10 +26,10 @@ import { IconButton } from "./ui/IconButton";
  */
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
-type CalendarProps = {
+type CalendarSmallProps = {
   /** 선택한 날짜 "2026-10-22" (투데이 날짜) */
   selected: string;
-  /** 오늘 날짜. Calendar Day Focus로 늘 표시한다 */
+  /** 오늘 날짜. Number Button Active=True로 늘 표시한다 */
   today?: string;
   /** 회색 배경으로 보여 줄 기간의 시작일 (타임블록). 없으면 선택한 날짜가 든 주 */
   rangeStart?: string;
@@ -38,7 +39,7 @@ type CalendarProps = {
   className?: string;
 };
 
-export function Calendar({ selected, today, rangeStart, rangeDays = 7, onSelect, className }: CalendarProps) {
+export function CalendarSmall({ selected, today, rangeStart, rangeDays = 7, onSelect, className }: CalendarSmallProps) {
   const [month, setMonth] = useState(monthOf(selected));
   // 바깥에서 선택한 날짜가 다른 달로 바뀌면 그 달을 보여 준다
   const [shownFor, setShownFor] = useState(selected);
@@ -103,21 +104,25 @@ export function Calendar({ selected, today, rangeStart, rangeDays = 7, onSelect,
           })()}
           {week.map((date) => (
             <div key={date} className="flex flex-1 justify-center">
-              <CalendarDay
-                day={Number(date.slice(8))}
-                state={
-                  date === selected
-                    ? "selected"
-                    : date === today
-                      ? "focus"
-                      : monthOf(date) === month
-                        ? "default"
-                        : "disable"
-                }
+              <NumberButton
+                selected={date === selected}
+                active={date === today}
+                disable={monthOf(date) !== month && date !== selected && date !== today}
+                role="button"
+                tabIndex={0}
+                aria-pressed={date === selected}
                 aria-current={date === today ? "date" : undefined}
                 aria-label={date}
                 onClick={() => select(date)}
-              />
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    select(date);
+                  }
+                }}
+              >
+                {Number(date.slice(8))}
+              </NumberButton>
             </div>
           ))}
         </div>
