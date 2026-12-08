@@ -8,7 +8,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * Segment (Figma: Resource/Button, 21:48539. 이전 코드 이름 ResourceButton, 2026-12-08에 Segment로 바꿈)
  * Segmented Control 안의 Segment 하나. Segmented Control의 Segment 1, 2 … 레이어가 이 컴포넌트의 인스턴스다.
  * Figma 속성 → props
- *   Label → label, ┗ Leading Icon → leadingIcon (주면 보임), Divider → divider, Active → active
+ *   Label → label, ┗ Leading Icon → leadingIcon (주면 Label 왼쪽에 보임. Segment마다 따로 정한다), Divider → divider, Active → active
  *   Variant = Solid | Outlined, Size = Small | Medium | Large → Home에서 쓰는 Solid/Small만 만든다
  * Figma 레이어
  *   Active: Background(background/elevated + 그림자) + 위 하이라이트(static/white 16%), Content(Label/Normal)
@@ -99,8 +99,9 @@ export function Segment({
           active ? "text-label-normal" : "text-label-alternative opacity-[var(--opacity-88)]",
         )}
       >
-        {label}
+        {/* Leading Icon: Label 왼쪽 */}
         {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} />}
+        {label}
       </span>
     </button>
   );
