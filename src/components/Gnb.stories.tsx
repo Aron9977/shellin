@@ -7,7 +7,10 @@ import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { ALL_STATUSES, allCategories, createInboxTask, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import { DragHarness } from "../../.storybook/DragHarness";
 import type { Task } from "@/data/sample";
+import { SETTINGS_SECTIONS } from "@/app/settings/sections";
 import { Gnb } from "./Gnb";
+import { Divider } from "./ui/Divider";
+import { ListCell } from "./ui/ListCell";
 
 /**
  * Figma: GNB (Variant=Inbox). 아이콘 메뉴(GNB Menu) + 인박스 패널. 컨트롤 탭은 6단계에서 만든다.
@@ -20,6 +23,8 @@ import { Gnb } from "./Gnb";
  *   - 헤더 오른쪽 Drawer 버튼으로 패널 접기, 캘린더 메뉴나 Tab 키로 다시 열기
  *   - 인박스 행을 끌어 순서 바꾸기: 놓을 자리는 회색 칸(Inbox Row Empty), 다른 행은 미끄러져 비켜 준다
  *     (끄는 동안 손에는 Task Item Inbox Pressed. 4px 움직여야 시작해 별은 그대로 눌린다)
+ * 설정 화면의 GNB (All Variants 마지막 칸): activeMenu="setting", drawerDisable(Drawer Disable=True),
+ *   enterTab="control", controlPanel = Divider → 설정 항목 메뉴 (SettingsShell의 SettingsMenu와 같은 모양, 계정 선택)
  */
 const inbox = SAMPLE_TASKS.filter((t) => !t.date);
 const FOCUS_DURATION = 600;
@@ -38,6 +43,16 @@ const meta = {
       control: { type: "radio", labels: { inbox: "Inbox", control: "Control" } },
     },
     defaultCollapsed: { name: "Variant=GNB (접힘)", control: "boolean" },
+    activeMenu: {
+      name: "Active 메뉴",
+      options: ["calendar", "setting"],
+      control: { type: "radio", labels: { calendar: "Calendar (홈)", setting: "Setting (설정 화면)" } },
+    },
+    drawerDisable: { name: "Drawer Disable", control: "boolean" },
+    controlPanel: { table: { disable: true } },
+    enterTab: { table: { disable: true } },
+    onMenuSelect: { table: { disable: true } },
+    onPanelChange: { table: { disable: true } },
     scrolled: {
       name: "Scrolled",
       options: [undefined, false, true],
@@ -56,7 +71,7 @@ const meta = {
       },
     },
   },
-  args: { inbox, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+  args: { inbox, activeMenu: "calendar", drawerDisable: false, focusedIds: inbox[0] ? [inbox[0].id] : [] },
 } satisfies Meta<typeof Gnb>;
 
 export default meta;
@@ -124,18 +139,40 @@ const STATIC_CONTROL = {
   onCategoryFilterChange: () => {},
 };
 
+/** 설정 화면 컨트롤 탭 내용: SettingsShell.tsx의 SettingsMenu 모양 (계정 선택, 움직임 없이) */
+const SETTINGS_PANEL = (
+  <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
+    <Divider className="opacity-[var(--opacity-28)]" />
+    <nav aria-label="설정 항목" className="flex flex-col gap-2xs px-xs">
+      {SETTINGS_SECTIONS.map((s, i) => (
+        <div key={s.id} className={i === 0 ? "rounded-md bg-fill-alternative" : "rounded-md"}>
+          <ListCell
+            label={s.label}
+            verticalAlign="center"
+            labelClassName={i === 0 ? "typo-label-1-medium text-label-strong" : "typo-label-1-medium text-label-normal"}
+          />
+        </div>
+      ))}
+    </nav>
+  </div>
+);
+
 const CELLS = [
   { label: "Variant=Inbox, Scrolled=False", props: { scrolled: false } },
   { label: "Variant=Inbox, Scrolled=True", props: { scrolled: true } },
   { label: "Variant=Control, Scrolled=False", props: { defaultTab: "control" } },
   { label: "Variant=GNB (접힘), Scrolled=False", props: { defaultCollapsed: true } },
+  {
+    label: "Variant=Control, 설정 화면 (Active=Setting, Drawer Disable=True)",
+    props: { activeMenu: "setting", drawerDisable: true, enterTab: "control", controlPanel: SETTINGS_PANEL },
+  },
 ] as const;
 
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={4}>
+    <VariantGrid columns={5}>
       {CELLS.map(({ label, props }) => (
         <VariantCell key={label} label={label}>
           <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">

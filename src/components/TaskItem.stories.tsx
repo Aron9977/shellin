@@ -15,12 +15,16 @@ const NEXT: Record<TaskStatus, TaskStatus> = {
   completed: "not_started",
 };
 
+/** 카테고리 색 8개 (src/lib/tasks.ts CATEGORY_COLORS 순서) */
 const CATEGORY_COLORS = {
-  "primary/normal": "var(--primary-normal)",
   "denotives/violet": "var(--denotives-violet)",
+  "primary/normal": "var(--primary-normal)",
   "denotives/skyblue": "var(--denotives-skyblue)",
+  "status/positive": "var(--status-positive)",
   "denotives/yellow": "var(--denotives-yellow)",
   "denotives/orange": "var(--denotives-orange)",
+  "status/negative": "var(--status-negative)",
+  "denotives/light brown": "var(--denotives-light-brown)",
 };
 
 const meta = {
@@ -119,7 +123,7 @@ const INTERACTIONS = [
   ["focused", "Focused"],
 ] as const;
 
-/** 줄: Type × Status, 칸: Interaction (36개) */
+/** 줄: Type × Status, 칸: Interaction (36개) + 카테고리 색 8개 (Today 체크박스·Timeblock 블록) */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
@@ -145,6 +149,18 @@ export const AllVariants: Story = {
             </VariantCell>
           )),
         ),
+      )}
+      {(["today", "timeblock"] as const).flatMap((type) =>
+        Object.entries(CATEGORY_COLORS).map(([name, color]) => {
+          const t = TYPES.find((x) => x.type === type)!;
+          return (
+            <VariantCell key={type + name} label={`Type=${t.name}, Status=In Progress, Color=${name}`}>
+              <Frame type={type}>
+                <TaskItem type={type} status="in_progress" interaction="default" title={t.title} caption={t.caption} color={color} />
+              </Frame>
+            </VariantCell>
+          );
+        }),
       )}
     </VariantGrid>
   ),

@@ -69,9 +69,9 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={2}>
+    <VariantGrid columns={3}>
       {(["collapsed", "expanded"] as const).map((state) => (
-        <VariantCell key={state} label={`State=${state === "collapsed" ? "Collapsed" : "Expanded"}`}>
+        <VariantCell key={state} label={`State=${state === "collapsed" ? "Collapsed" : "Expanded"}, Favorite=False`}>
           <div className="flex h-[calc(var(--size-control-xl)*3)] w-gnb flex-col justify-end">
             <TaskInput
               state={state}
@@ -83,6 +83,19 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      {/* 입력창 별을 켠 채 적기 (GNB 인박스): 추가하면 중요 표시 */}
+      <VariantCell label="State=Expanded, Favorite=True">
+        <div className="flex h-[calc(var(--size-control-xl)*3)] w-gnb flex-col justify-end">
+          <TaskInput
+            state="expanded"
+            placeholder="마음껏 쏟아내세요"
+            value="DS 2차 기획안 제출/ 프론트팀 민성님"
+            favorite
+            onValueChange={() => {}}
+            onSubmit={() => {}}
+          />
+        </div>
+      </VariantCell>
     </VariantGrid>
   ),
 };

@@ -3,7 +3,10 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { iconNames } from "@/icons";
 import { Alert } from "./Alert";
 
-/** Figma: Alert (360:80945). Variant × Negative × Vertical = 6개 조합 */
+/**
+ * Figma: Alert (360:80945). Variant × Negative × Vertical = 6개 조합
+ * Modal(코드 전용): 설정 화면의 확인 창처럼 뒤를 overlay/dimmer로 덮고 가운데 띄운다. 카드 모양은 같아 Default 컨트롤로만 본다
+ */
 const meta = {
   title: "Alert",
   component: Alert,
@@ -20,7 +23,7 @@ const meta = {
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     subAction: { name: "Sub Action", control: "text" },
     mainAction: { name: "Main Action", control: "text" },
-    modal: { table: { disable: true } },
+    modal: { name: "Modal (뒤를 덮고 가운데)", control: "boolean" },
     onClose: { table: { disable: true } },
     onSubAction: { table: { disable: true } },
     onMainAction: { table: { disable: true } },
@@ -29,6 +32,7 @@ const meta = {
     variant: "single action",
     negative: false,
     vertical: false,
+    modal: false,
     title: "Title",
     description: "Here’s an alert description that uses Auto Layout!",
     subAction: "Text",

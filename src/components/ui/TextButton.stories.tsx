@@ -3,7 +3,10 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { iconNames } from "@/icons";
 import { TextButton } from "./TextButton";
 
-/** Figma: Text Button (7:16087). Home에서 쓰는 Variant=Tertiary, Assistive (Disable=False)만. */
+/**
+ * Figma: Text Button (7:16087). 쓰는 조합: Variant=Tertiary, Assistive.
+ * Disable=True: 설정 > 계정 닉네임 "저장" (Assistive, 글자 label/disable, 누를 수 없음)
+ */
 type Args = React.ComponentProps<typeof TextButton>;
 
 const meta = {
@@ -18,10 +21,19 @@ const meta = {
     children: { name: "Text", control: "text" },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     trailingIcon: { name: "Trailing Icon", options: [undefined, ...iconNames], control: { type: "select" } },
+    disabled: { name: "Disable", control: "boolean" },
     iconClassName: { table: { disable: true } },
   },
   // Home 카테고리 헤더: Plus_Fill, 아이콘 투명도 52%
-  args: { variant: "tertiary", children: "업무", trailingIcon: "plus-fill", iconClassName: "opacity-[var(--opacity-52)]" },
+  args: {
+    variant: "tertiary",
+    children: "업무",
+    trailingIcon: "plus-fill",
+    iconClassName: "opacity-[var(--opacity-52)]",
+    disabled: false,
+    // Disable=True일 때 글자 label/disable (설정 > 계정 닉네임 저장과 같다)
+    className: "disabled:cursor-not-allowed disabled:text-label-disable",
+  },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -44,6 +56,12 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Assistive, Disable=False">
         <TextButton variant="assistive" leadingIcon="plus">
           카테고리 추가
+        </TextButton>
+      </VariantCell>
+      {/* 설정 > 계정 닉네임 "저장": 바뀐 값이 없거나 오류면 Disable */}
+      <VariantCell label="Variant=Assistive, Disable=True">
+        <TextButton variant="assistive" disabled className="disabled:cursor-not-allowed disabled:text-label-disable">
+          저장
         </TextButton>
       </VariantCell>
     </VariantGrid>

@@ -8,6 +8,7 @@ import { TextButton } from "./TextButton";
 /**
  * Figma: Menu (363:82266). Variant=Normal, Cell Padding=8px.
  * Variant=Radio·Checkbox는 Figma에서 아직 빈 시안(10% 투명, 라디오·체크박스 없음)이라 만들지 않았다.
+ * 항목 Caption: 설정 Select 옵션의 "기본" 같은 보조 글자 (Resource/Content Caption)
  * 항목을 누르거나 ↑↓·Enter로 고르면 Active(파란 글자 + 체크)가 바뀐다. 검색 탭에 입력하면 거른다.
  */
 const ITEMS = Array.from({ length: 10 }, (_, i) => ({ value: `item${i}`, label: "텍스트", text: `텍스트 ${i + 1}` }));
@@ -50,6 +51,20 @@ const CELLS = [
   {
     label: "Search Tab=True, Action Area=True",
     props: { actionArea: { leadingContent: <TextButton>Text</TextButton>, trailingContent: <SolidButton>Text</SolidButton> } },
+  },
+  /** 설정 Select 옵션: 기본값 옆 Caption "기본" (기본 일정 길이 등) */
+  {
+    label: "Search Tab=False, Caption 항목 (설정 Select)",
+    props: {
+      searchTab: false,
+      value: "60",
+      items: [
+        { value: "15", label: "15분" },
+        { value: "30", label: "30분" },
+        { value: "60", label: "1시간", caption: "기본" },
+        { value: "120", label: "2시간" },
+      ],
+    },
   },
   /** 설정 화면 카테고리 행의 더보기 메뉴 */
   {

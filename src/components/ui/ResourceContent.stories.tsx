@@ -5,6 +5,7 @@ import { ResourceContent } from "./ResourceContent";
 /**
  * Figma: Resource/Content (362:82263). Variant=Normal의 16개 조합
  * (Vertical Padding 12px·8px × Active × Caption × Disable).
+ * Focused(코드 전용): Menu에서 ↑↓로 옮긴 항목의 인터랙션 레이어
  * Variant=Radio·Checkbox(32개)는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다.
  */
 const meta = {
@@ -17,9 +18,9 @@ const meta = {
     caption: { name: "Caption", control: "text" },
     disable: { name: "Disable", control: "boolean" },
     label: { name: "Label", control: "text" },
-    focused: { table: { disable: true } },
+    focused: { name: "Focused (키보드 선택)", control: "boolean" },
   },
-  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, label: "텍스트" },
+  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focused: false, label: "텍스트" },
 } satisfies Meta<typeof ResourceContent>;
 
 export default meta;
@@ -36,7 +37,7 @@ export const Default: Story = {
 
 const bool = (v: boolean) => (v ? "True" : "False");
 
-/** 줄: Vertical Padding × Caption, 칸: Active × Disable (16개) */
+/** 줄: Vertical Padding × Caption, 칸: Active × Disable (16개) + Menu 키보드 선택(Focused) */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
@@ -65,6 +66,13 @@ export const AllVariants: Story = {
           ),
         ),
       )}
+      {[false, true].map((active) => (
+        <VariantCell key={`focused${active}`} label={`Vertical Padding=8px, Active=${bool(active)}, Focused=True`}>
+          <div className="w-[var(--size-menu-w)] px-lg">
+            <ResourceContent variant="normal" verticalPadding="8px" active={active} focused label="텍스트" />
+          </div>
+        </VariantCell>
+      ))}
     </VariantGrid>
   ),
 };

@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { iconNames } from "@/icons";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
+import { TextButton } from "./TextButton";
 import { TextField } from "./TextField";
 
 /**
  * Figma: TextField (21:43878)
  *   Variant=Truncate, Size=32px: Home 검색창. Input(값 있음)·Active(포커스)는 실제 입력 상태가 정한다 (Default에서 눌러 본다)
  *   Variant=Wrap (2026-12-04): 여러 줄 입력. Size=40px와 같은 배경·테두리. Task Detail의 메모
+ *   Size=40px (설정 > 계정 닉네임, Task Detail 제목): Error(status/negative), Trailing Content 1(Text Button Assistive "저장")
  *   Variant=Underline (Figma 21:47547): 밑줄만. 줄바꿈되어 늘고 세 줄 넘으면 안에서 스크롤. 더블클릭 제목/설명 고치기
  */
 type Args = React.ComponentProps<typeof TextField>;
@@ -25,6 +27,20 @@ const meta = {
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     maxLines: { name: "최대 줄 수 (Underline)", control: { type: "number", min: 1, max: 6 } },
     rows: { name: "Rows (Wrap)", control: { type: "number", min: 2, max: 10 } },
+    error: { name: "Error", control: "boolean" },
+    trailingContent: {
+      name: "Trailing Content 1",
+      options: ["none", "textButton"],
+      mapping: {
+        none: undefined,
+        textButton: (
+          <TextButton variant="assistive" className="disabled:cursor-not-allowed disabled:text-label-disable">
+            저장
+          </TextButton>
+        ),
+      },
+      control: { type: "radio", labels: { none: "False", textButton: "Text Button" } },
+    },
     label: { name: "label (스크린리더)" },
   },
   args: {
@@ -33,6 +49,7 @@ const meta = {
     placeholder: "일정을 검색하세요",
     leadingIcon: "search",
     label: "일정 검색",
+    error: false,
   },
   render: (args) => (
     <div className="w-today">
@@ -59,6 +76,37 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Truncate, Size=32px, Input=True">
         <div className="w-today">
           <TextField variant="truncate" size="32px" leadingIcon="search" defaultValue="회의 자료" label="일정 검색" />
+        </div>
+      </VariantCell>
+      <VariantCell label="Variant=Truncate, Size=40px, Error=False, Trailing Content 1=True">
+        <div className="w-today">
+          <TextField
+            size="40px"
+            label="닉네임"
+            placeholder="닉네임을 입력해 주세요"
+            defaultValue="민규"
+            trailingContent={<TextButton variant="assistive">저장</TextButton>}
+          />
+        </div>
+      </VariantCell>
+      <VariantCell label="Variant=Truncate, Size=40px, Error=True, Trailing Content 1=True">
+        <div className="w-today">
+          <TextField
+            size="40px"
+            label="닉네임"
+            placeholder="닉네임을 입력해 주세요"
+            error
+            trailingContent={
+              <TextButton variant="assistive" disabled className="disabled:cursor-not-allowed disabled:text-label-disable">
+                저장
+              </TextButton>
+            }
+          />
+        </div>
+      </VariantCell>
+      <VariantCell label="Variant=Truncate, Size=40px, Error=True (Task Detail 제목)">
+        <div className="w-[var(--size-task-detail-w)]">
+          <TextField size="40px" label="제목" placeholder="제목" error />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Wrap, Size=40px, Input=False">

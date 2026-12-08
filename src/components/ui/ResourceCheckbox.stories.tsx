@@ -3,12 +3,16 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { ResourceCheckbox } from "./ResourceCheckbox";
 
 /** Figma: Resource/Check box (7:25112). Size · State · Tight · Disable */
+/** Checked 채움 색: 카테고리 색 8개 (src/lib/tasks.ts CATEGORY_COLORS 순서, GNB 카테고리 필터·Task Item) */
 const COLORS = {
-  "primary/normal": "var(--primary-normal)",
   "denotives/violet": "var(--denotives-violet)",
+  "primary/normal": "var(--primary-normal)",
   "denotives/skyblue": "var(--denotives-skyblue)",
+  "status/positive": "var(--status-positive)",
   "denotives/yellow": "var(--denotives-yellow)",
+  "denotives/orange": "var(--denotives-orange)",
   "status/negative": "var(--status-negative)",
+  "denotives/light brown": "var(--denotives-light-brown)",
 };
 
 const meta = {
@@ -64,6 +68,12 @@ export const AllVariants: Story = {
           ];
         }),
       )}
+      {/* 카테고리 색 (GNB 카테고리 필터): Size=Small, Tight=True, State=Checked */}
+      {Object.entries(COLORS).map(([name, color]) => (
+        <VariantCell key={name} label={`Size=Small, Tight=True, State=Checked, Color=${name}`}>
+          <ResourceCheckbox size="small" tight state="checked" color={color} label={name} />
+        </VariantCell>
+      ))}
     </VariantGrid>
   ),
 };

@@ -6,6 +6,7 @@ import { pointAnchor } from "./ui/Popover";
 
 /**
  * Task Detail (2026-12-04, Figma에 아직 없음). 일정 상세 팝업. Mode = Edit | Create
+ * Placement(코드 전용): Side(일정을 눌렀을 때 옆) | Below(우클릭 메뉴 "수정"으로 열 때 그 자리 아래)
  * 제목·설명·중요·상태·카테고리·날짜·시간(15분)·마감·메모를 고치고 저장한다. 앱에서는 일정을 누르면 그 옆에 뜬다
  */
 const meta = {
@@ -16,13 +17,14 @@ const meta = {
     task: { table: { disable: true } },
     categories: { table: { disable: true } },
     anchor: { table: { disable: true } },
-    placement: { table: { disable: true } },
+    placement: { name: "Placement", options: ["side", "below"], control: { type: "radio", labels: { side: "Side", below: "Below" } } },
     onSave: { table: { disable: true } },
     onDelete: { table: { disable: true } },
     onClose: { table: { disable: true } },
   },
   args: {
     mode: "edit",
+    placement: "side",
     anchor: pointAnchor(40, 40),
     categories: CATEGORIES,
     onDelete: () => {},
@@ -52,16 +54,21 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={2}>
-      {(["edit", "create"] as const).map((mode) => (
+    <VariantGrid columns={3}>
+      {([
+        ["edit", "side"],
+        ["create", "side"],
+        ["edit", "below"],
+      ] as const).map(([mode, placement]) => (
         <AnchoredCell
-          key={mode}
-          label={`Mode=${mode === "edit" ? "Edit" : "Create"}`}
+          key={mode + placement}
+          label={`Mode=${mode === "edit" ? "Edit" : "Create"}, Placement=${placement === "side" ? "Side" : "Below"}`}
           className="h-[calc(var(--size-menu-max-h)*1.5)] w-[var(--size-task-detail-w)]"
         >
           {(anchor) => (
             <TaskDetail
               mode={mode}
+              placement={placement}
               anchor={anchor}
               categories={CATEGORIES}
               task={mode === "edit" ? meta.args.task : CREATE_TASK}
