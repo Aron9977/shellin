@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -61,9 +60,6 @@ type TaskInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onSubmi
 /** 입력창이 늘어나는 최대 줄 수. 넘으면 입력 안에서 스크롤한다 */
 const MAX_LINES = 18;
 
-/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이·타임블록과 같다 */
-const SCROLLBAR_HIDE_DELAY = 800;
-
 /** 모든 위치·크기 전환에 같은 속도와 곡선을 쓴다 */
 const MOTION = "duration-[var(--duration-task-input)] ease-[var(--ease-task-input)] motion-reduce:transition-none";
 
@@ -89,23 +85,6 @@ export function TaskInput({
   // 글 높이: 줄이 넘치면 줄을 바꿔(wrap) 세로로 늘어난다. 내용 높이를 재서 입력과 Field 높이에 쓴다
   const [textHeight, setTextHeight] = useState<number | null>(null);
   const [overflowing, setOverflowing] = useState(false);
-  // 18줄을 넘어 안에서 스크롤할 때: 오른쪽 끝에 Scroll Bar (스크롤하는 동안만 61%, 다른 목록과 같다)
-  const [scroll, setScroll] = useState({ percent: 100, position: 0 });
-  const [scrolling, setScrolling] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
-  const handleScroll = () => {
-    const el = ownInputRef.current;
-    if (!el) return;
-    const max = el.scrollHeight - el.clientHeight;
-    setScroll({
-      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
-      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
-    });
-    setScrolling(true);
-    clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
-  };
   useLayoutEffect(() => {
     const el = ownInputRef.current;
     if (!el) return;
@@ -222,7 +201,6 @@ export function TaskInput({
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          onScroll={handleScroll}
           placeholder={placeholder}
           aria-label="일정 입력"
           style={{ height: textSize }}
@@ -241,15 +219,8 @@ export function TaskInput({
 
         {/* Scroll Bar: 글이 18줄을 넘어 안에서 스크롤할 때만, Field 오른쪽 끝에서 글 높이만큼 */}
         {overflowing && (
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute top-sm right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-              scrolling ? "opacity-[var(--opacity-61)]" : "opacity-0",
-            )}
-            style={{ height: textSize }}
-          >
-            <ScrollBar percent={scroll.percent} position={scroll.position} />
+          <div aria-hidden className="pointer-events-none absolute top-sm right-0" style={{ height: textSize }}>
+            <ScrollBar target={ownInputRef} />
           </div>
         )}
 

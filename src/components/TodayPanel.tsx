@@ -45,9 +45,6 @@ type TodayPanelProps = {
   className?: string;
 };
 
-/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB와 같다 */
-const SCROLLBAR_HIDE_DELAY = 800;
-
 /** Scroll 상태가 바뀔 때 Shadow·헤더 선이 바뀌는 속도 */
 const FADE = "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none";
 
@@ -68,9 +65,7 @@ export function TodayPanel({
   const isToday = date === today;
 
   const listRef = useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0 });
-  const [scrolling, setScrolling] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [scroll, setScroll] = useState({ atStart: true, atEnd: true, glow: 0 });
 
   const measure = useCallback(() => {
     const el = listRef.current;
@@ -81,21 +76,12 @@ export function TodayPanel({
     const padTop = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
     const glow = glowLevel(el.scrollTop, padTop);
     setScroll({
-      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
-      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
       atEnd: max <= 1 || el.scrollTop >= max - 1,
       glow,
     });
   }, []);
 
-  const handleScroll = () => {
-    measure();
-    setScrolling(true);
-    clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
-  };
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
   useEffect(() => {
     measure();
     const el = listRef.current;
@@ -108,7 +94,6 @@ export function TodayPanel({
 
   // Figma Scroll: 목록이 헤더 밑으로 올라가 있으면 True
   const scrolled = scrollProp ?? !scroll.atStart;
-  const showScrollBar = scroll.percent < 100 && (scrolling || scrollProp === true);
 
   return (
     <section
@@ -187,7 +172,7 @@ export function TodayPanel({
       />
 
       <div className="relative min-h-0 flex-1">
-        <div ref={listRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
+        <div ref={listRef} onScroll={measure} className="h-full overflow-y-auto [scrollbar-width:none]">
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
           <TaskList key={date} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
         </div>
@@ -201,16 +186,7 @@ export function TodayPanel({
           )}
         />
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
-        {scroll.percent < 100 && (
-          <ScrollBar
-            percent={scroll.percent}
-            position={scroll.position}
-            className={cn(
-              "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-              showScrollBar ? "opacity-[var(--opacity-61)]" : "opacity-0",
-            )}
-          />
-        )}
+        <ScrollBar target={listRef} />
       </div>
     </section>
   );

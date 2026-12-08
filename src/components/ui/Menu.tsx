@@ -79,7 +79,6 @@ export function Menu({
     return items.filter((item) => (item.text ?? String(item.label)).toLowerCase().includes(q));
   }, [items, query]);
   const [focusIndex, setFocusIndex] = useState(() => items.findIndex((i) => i.value === value));
-  const [scroll, setScroll] = useState({ percent: 100, position: 0 });
 
   useEffect(() => {
     if (autoFocus) listRef.current?.focus();
@@ -90,15 +89,6 @@ export function Menu({
     const el = listRef.current?.querySelector<HTMLElement>(`[data-index="${focusIndex}"]`);
     el?.scrollIntoView({ block: "nearest" });
   }, [focusIndex]);
-
-  const measure = () => {
-    const el = listRef.current;
-    if (!el) return;
-    const percent = Math.min(100, (el.clientHeight / el.scrollHeight) * 100);
-    const max = el.scrollHeight - el.clientHeight;
-    setScroll({ percent, position: max > 0 ? (el.scrollTop / max) * 100 : 0 });
-  };
-  useEffect(measure, [shown.length]);
 
   const move = (delta: number) => {
     if (shown.length === 0) return;
@@ -155,7 +145,6 @@ export function Menu({
             aria-label={ariaLabel}
             aria-activedescendant={shown[focusIndex] ? `${id}-${focusIndex}` : undefined}
             tabIndex={-1}
-            onScroll={measure}
             className="flex min-h-0 flex-1 flex-col overflow-y-auto px-sm py-xs outline-none [scrollbar-width:none]"
           >
             <div className="flex w-full flex-col gap-2xs">
@@ -177,13 +166,7 @@ export function Menu({
               ))}
             </div>
           </div>
-          {scrollBar && scroll.percent < 100 && (
-            <ScrollBar
-              percent={scroll.percent}
-              position={scroll.position}
-              className="pointer-events-none absolute inset-y-0 right-0 py-xs"
-            />
-          )}
+          {scrollBar && <ScrollBar target={listRef} className="py-xs" />}
         </div>
       </div>
       {actionArea && (

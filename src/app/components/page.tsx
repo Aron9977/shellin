@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ResourceCheckbox, type ResourceCheckboxState } from "@/components/ui/ResourceCheckbox";
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
@@ -96,6 +96,25 @@ const NEXT: Record<ResourceCheckboxState, ResourceCheckboxState> = {
   "in-progress": "checked",
   checked: "unchecked",
 };
+
+/** Scroll Bar 확인용: 내용이 두 배인 상자. 스크롤하면 막대가 보인다 */
+function ScrollBarDemo() {
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <div className="relative h-[calc(var(--layout-hour-height)*3)] w-today overflow-clip rounded-lg bg-background-elevated">
+      <div ref={ref} className="h-full overflow-y-auto [scrollbar-width:none]">
+        <div className="flex h-[calc(var(--layout-hour-height)*6)] flex-col justify-between p-md">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} className="typo-label-1-regular text-label-alternative">
+              {i + 1}번째 줄
+            </span>
+          ))}
+        </div>
+      </div>
+      <ScrollBar target={ref} />
+    </div>
+  );
+}
 
 export default function ComponentsPage() {
   const [tab, setTab] = useState<"control" | "inbox">("inbox");
@@ -309,17 +328,13 @@ export default function ComponentsPage() {
 
       <Component
         name="Scroll Bar"
-        figma="Scroll Bar (24:51608) · Size=Small, Position=Center"
-        spec={["너비 9(안쪽 3), 막대 3, radius/full, fill/strong, 배경 흐림 64", "Home 인스턴스는 투명도 61%"]}
+        figma="Scroll Bar (24:51608) · Size=Small"
+        spec={[
+          "너비 9(안쪽 3), 막대 3, radius/full, fill/strong, 배경 흐림 64, 보일 때 61%",
+          "막대 길이·위치는 스크롤 요소(target)로 계산. 상자를 스크롤하는 동안만 보인다",
+        ]}
       >
-        <div className="flex h-[calc(var(--layout-hour-height)*3)] items-stretch gap-xl">
-          {(["75%", "50%"] as const).map((p) => (
-            <div key={p} className="flex items-stretch gap-xs">
-              <ScrollBar percent={p} />
-              <span className="self-center typo-caption-1-tabular-regular text-label-assistive">Percent={p}</span>
-            </div>
-          ))}
-        </div>
+        <ScrollBarDemo />
       </Component>
     </main>
   );

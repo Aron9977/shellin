@@ -62,7 +62,7 @@ import { TextField } from "./ui/TextField";
  * variant 속성: Scrolled = True | False (Figma 58:97144, 251:89009)
  *   인박스 목록을 맨 아래까지 내렸으면(또는 넘치지 않으면) True, 아래에 더 있으면 False.
  *   False: 스크롤 바(61%)가 실제 스크롤 위치를 따라 움직인다. True: 스크롤 바를 숨긴다.
- *   스크롤 바는 스크롤하는 동안에만 나타나고, 멈추고 잠시 뒤(SCROLLBAR_HIDE_DELAY) 사라진다.
+ *   스크롤 바는 ScrollBar가 목록 스크롤로 스스로 재고, 사용자가 스크롤하는 동안에만 나타난다.
  *   scrolled를 주면 그 상태로 고정한다(스토리용).
  * Figma 레이어 (아래 → 위)
  *   Gradient(74%): Variant마다 다르다 (값은 component-values.css의 GNB 배경·테두리)
@@ -75,9 +75,6 @@ import { TextField } from "./ui/TextField";
  */
 /** Variant가 바뀔 때 배경·테두리 레이어가 흐려지며 바뀌는 속도 (너비와 같게) */
 const GNB_FADE = "transition-opacity duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none";
-
-/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) */
-const SCROLLBAR_HIDE_DELAY = 800;
 
 type GnbProps = {
   /** 인박스 일정 (date가 없는 일정). 새로 추가한 일정이 맨 위 */
@@ -277,19 +274,14 @@ export function Gnb({
       setDraggingId(null);
     },
   });
-  // 목록 스크롤: 보이는 비율, 위치, 맨 위·맨 아래 도착 여부
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, atStart: true, atEnd: true, glow: 0, fade: 0 });
-  // 스크롤하는 동안만 true
-  const [scrolling, setScrolling] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // 목록 스크롤: 맨 위·맨 아래 도착 여부, 위 빛·그림자 세기 (스크롤 바는 ScrollBar가 스스로 잰다)
+  const [scroll, setScroll] = useState({ atStart: true, atEnd: true, glow: 0, fade: 0 });
 
   const measure = useCallback(() => {
     const el = listRef.current;
     if (!el) return;
     const max = el.scrollHeight - el.clientHeight;
     setScroll({
-      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
-      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       atStart: el.scrollTop <= 1,
       atEnd: max <= 1 || el.scrollTop >= max - 1,
       // 목록 위 여백(pt-xs)만큼 올라가면 첫 일정이 Divider에 닿는다
@@ -299,13 +291,6 @@ export function Gnb({
     });
   }, []);
 
-  const handleScroll = () => {
-    measure();
-    setScrolling(true);
-    clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
-  };
-  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   useEffect(() => {
     measure();
@@ -573,7 +558,7 @@ export function Gnb({
                 listRef.current = el;
                 setListDropRef(el);
               }}
-              onScroll={handleScroll}
+              onScroll={measure}
               className="flex h-full flex-col overflow-y-auto pt-xs pr-2xs pl-xs pb-5xl [scrollbar-width:none]"
             >
               {(() => {
@@ -646,17 +631,16 @@ export function Gnb({
               <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
               <div className="absolute inset-0 bg-[image:var(--gnb-fade-gradient)]" />
             </div>
-            {/* 스크롤 바 (61%): Scrolled=False이고 스크롤하는 중일 때만 나타난다 */}
-            {scroll.percent < 100 && (
-              <ScrollBar
-                percent={scroll.percent}
-                position={scroll.position}
-                className={[
-                  "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-                  !scrolled && (scrolling || scrolledProp === false) ? "opacity-[var(--opacity-61)]" : "opacity-0",
-                ].join(" ")}
-              />
-            )}
+            {/* 스크롤 바 (61%): 사용자가 스크롤하는 동안만. Scrolled=True(맨 아래)면 숨긴다 */}
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
+                scrolled && "opacity-0",
+              )}
+            >
+              <ScrollBar target={listRef} />
+            </div>
           </div>
 
           <div className="flex flex-col justify-end px-xs pt-xs pb-xl">

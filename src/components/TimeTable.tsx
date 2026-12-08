@@ -55,8 +55,6 @@ import { SolidButton } from "./ui/SolidButton";
  *   헤더 오른쪽: 보기 Select(Small, 너비 --size-view-select) + 캘린더 버튼(누르면 Period Picker)
  *   블록: 클릭·더블클릭 Task Detail, 우클릭 Task Menu (lib/task-actions)
  */
-/** 스크롤을 멈춘 뒤 스크롤 바를 숨기기까지 (ms) — GNB·투데이와 같다 */
-const SCROLLBAR_HIDE_DELAY = 800;
 /** 스크롤을 멈춘 뒤 헤더 그림자·빛이 돌아가기 시작하기까지 (ms). 멈추자마자 돌아오게 짧게 */
 const SCROLL_FX_HIDE_DELAY = 150;
 
@@ -149,9 +147,7 @@ export function TimeTable({
 
   // 처음 열 때 스크롤 위치: Figma Home 프레임과 같게 06:26 (05:00에서 86분)이 맨 위에 오도록
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [scroll, setScroll] = useState({ percent: 100, position: 0, shadow: 0, atEnd: true });
-  const [scrolling, setScrolling] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [scroll, setScroll] = useState({ shadow: 0, atEnd: true });
   const [fxOn, setFxOn] = useState(false);
   const fxTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const measure = useCallback(() => {
@@ -159,8 +155,6 @@ export function TimeTable({
     if (!el) return;
     const max = el.scrollHeight - el.clientHeight;
     setScroll({
-      percent: el.scrollHeight ? (el.clientHeight / el.scrollHeight) * 100 : 100,
-      position: max > 0 ? (el.scrollTop / max) * 100 : 0,
       // 헤더 아래 Shadow: 맨 위면 0, 내용이 헤더 밑으로 올라간 만큼 점점 진해진다 (GNB 위 그림자와 같다)
       shadow: fadeAmount(el.scrollTop),
       atEnd: max <= 1 || el.scrollTop >= max - 1,
@@ -168,20 +162,11 @@ export function TimeTable({
   }, []);
   const handleScroll = () => {
     measure();
-    setScrolling(true);
-    clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setScrolling(false), SCROLLBAR_HIDE_DELAY);
     setFxOn(true);
     clearTimeout(fxTimer.current);
     fxTimer.current = setTimeout(() => setFxOn(false), SCROLL_FX_HIDE_DELAY);
   };
-  useEffect(
-    () => () => {
-      clearTimeout(hideTimer.current);
-      clearTimeout(fxTimer.current);
-    },
-    [],
-  );
+  useEffect(() => () => clearTimeout(fxTimer.current), []);
   // 헤더 그림자·빛: 스크롤하는 동안만 위치에 맞는 세기로 보이고, 멈추면 곧바로(SCROLL_FX_HIDE_DELAY 뒤) 사라진다
   const scrollFx = fxOn ? scroll.shadow : 0;
   useEffect(() => {
@@ -538,16 +523,7 @@ export function TimeTable({
           )}
         />
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
-        {scroll.percent < 100 && (
-          <ScrollBar
-            percent={scroll.percent}
-            position={scroll.position}
-            className={cn(
-              "pointer-events-none absolute inset-y-0 right-0 transition-opacity duration-[var(--duration-scrollbar)] motion-reduce:transition-none",
-              scrolling ? "opacity-[var(--opacity-61)]" : "opacity-0",
-            )}
-          />
-        )}
+        <ScrollBar target={scrollRef} />
       </div>
       )}
 

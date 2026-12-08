@@ -198,6 +198,8 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 - Color Picker(카테고리 색): Figma에 아직 없어 디자인 시스템 컬러로 만들었다 (2026-12-04). 고를 수 있는 색은 categories.color에 저장하는 시맨틱 토큰 8개. 마감 임박 일수는 Select로 정했다 (2026-12-03).
 - "저장됨" 알림(Toast)은 Storybook에서만 보여 준다.
 
+**스크롤 바 (2026-12-08)**: 모든 스크롤 목록(GNB 인박스, 투두리스트, 타임블록, Task Input, Menu)의 스크롤 바는 사용자가 스크롤할 때만 보이고 멈추면 사라진다. 막대 길이는 보이는 높이/전체 높이, 위치는 스크롤 위치로 계산한다(Figma Percent·Position 값을 쓰지 않는다).
+
 ### 일정 수정·삭제와 상세 (2026-12-04 추가)
 
 - **클릭**: 투두리스트·타임블록·인박스·월 뷰의 일정을 누르면 그 옆에 **Task Detail** 팝업이 뜬다. 제목, 설명, 중요, 상태, 카테고리, 날짜·마감기한(Date Picker: 디자인 시스템 Calendar), 시작·종료 시간(15분 단위), 메모를 고치고 `저장`한다. 중요(별)는 제목 위 한 줄에 따로, 상태는 Select(드롭다운), 마감은 값이 없으면 `+`만 보이고 눌러야 Date Picker가 열리며, 옆 X로 마감을 지운다. 메모는 늘 열려 있다 (2026-12-05). `삭제`는 확인 창(Alert Negative)을 거친다. 바깥 클릭·Esc는 저장하지 않고 닫는다.
@@ -298,6 +300,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |
 | Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
+| Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
 
 - Menu·Resource/Content의 Variant=Radio, Checkbox는 Figma에서 아직 빈 시안이라 코드에 만들지 않았다.
 
