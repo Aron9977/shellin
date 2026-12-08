@@ -53,6 +53,7 @@
   - 스크롤 바는 `ScrollBar`만 쓰고, 스크롤하는 요소를 `target`(ref)으로 넘긴다. 쓰는 곳에서 막대 길이·위치·보이기를 따로 계산하지 않는다.
   - 막대 길이는 스크롤 깊이(보이는 높이 / 전체 높이), 위치는 스크롤 위치로 `ScrollBar`가 계산한다. 내용이 넘치지 않으면 그리지 않는다.
   - 사용자가 스크롤할 때만 보이고(61%), 멈추면 잠시 뒤 사라진다. 코드가 옮긴 스크롤이나 내용 크기 변화로는 보이지 않는다.
+  - 막대에 호버하면 보이고 1px 넓어지며(`w-scrollbar-thumb-hover`) 인터랙션 레이어가 Hover, 누르고 끄는 동안 Pressed다. 막대를 위아래로 끌어 스크롤한다.
   - Scroll Bar의 Figma `Percent`·`Position`은 Figma 시안용이라 코드 props로 두지 않는다 (Figma variant = props 이름 규칙의 예외).
 - **아이콘 규칙**
   - 아이콘은 src/icons에 등록된 것만 쓴다. 이름은 Figma의 Icon/Normal 이름을 kebab-case로 바꾼 것이다.
