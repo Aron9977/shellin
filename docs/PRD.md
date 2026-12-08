@@ -298,7 +298,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 슬롯에 List Cell |
-| Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` |
+| Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` (XXL에서만). 코드 전용(2026-12-08): `menu`(불린, 누르면 Popover + Menu Normal 드롭다운), `menuItems`(항목은 쓰는 곳마다), `onMenuSelect` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
 | Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
 
