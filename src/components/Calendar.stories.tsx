@@ -6,7 +6,13 @@ import { Calendar } from "./Calendar";
 
 /**
  * Figma: Calendar (57:95669). Variant = Default
- * 날짜를 누르면 선택(파란색, 투데이 날짜)이 옮겨 가고, 위·아래 화살표로 달을 넘긴다. 다른 달 날짜를 누르면 그 달로 넘어간다.
+ *
+ * 날짜 칸은 리소스 Number Button(Calendar/Resource/Number Button)의 이름으로 말한다:
+ * - 선택한 날짜(투데이 날짜) = Number Button **Selected=True** (파란 칸 + 빛 번짐)
+ * - 오늘 = Number Button **Active=True** (회색 칸). 오늘을 선택하면 Selected=True가 우선
+ * - 그 밖의 날짜 = Number Button **Active=False** (칸 없음). 다른 달 날짜는 글자만 label/alternative
+ *
+ * 날짜를 누르면 선택(Selected=True)이 옮겨 가고, 위·아래 화살표로 달을 넘긴다. 다른 달 날짜를 누르면 그 달로 넘어간다.
  * 회색 배경은 타임블록이 보여 주는 기간. 시작일·일수를 바꿔 3·5일·월 기간도 볼 수 있다.
  * 기간 0일: Date Picker(날짜 하나 고르기)처럼 회색 배경 없이 고른 날짜만
  */
@@ -14,8 +20,8 @@ const meta = {
   title: "Calendar",
   component: Calendar,
   argTypes: {
-    selected: { name: "선택한 날짜 (투데이)", control: "text" },
-    today: { name: "오늘 (Focus)", control: "text" },
+    selected: { name: "선택한 날짜 (Number Button Selected=True)", control: "text" },
+    today: { name: "오늘 (Number Button Active=True)", control: "text" },
     rangeStart: { name: "기간 시작일 (타임블록)", control: "text" },
     rangeDays: {
       name: "기간 일수",

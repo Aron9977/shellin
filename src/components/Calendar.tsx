@@ -12,7 +12,7 @@ import { IconButton } from "./ui/IconButton";
  * Figma 레이어
  *   Calendar: 왼쪽 space/xs, 오른쪽 space/2xs, 아래 0 (GNB Control의 인스턴스 값. 원본 컴포넌트는 좌우·아래 space/xs)
  *   Header: 사방 space/xs (원본은 좌우 space/2xs, 인스턴스는 왼쪽 space/2xs → 사용자 요청으로 왼쪽도 space/xs)
- *     → 글자는 Calendar 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("10월" label/normal + "2026" label/alternative, Label 1/Tabular - Bold, 간격 space/2xs)
+ *     → 글자는 Calendar 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("2026년 10월", 모두 label/normal, Label 1/Tabular - Regular. 2026-12-08 사용자 요청)
  *           Controller: Icon Button Assistive 위·아래 화살표 2개, 간격 space/sm, 74%
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
  *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Calendar Day
@@ -67,9 +67,10 @@ export function Calendar({ selected, today, rangeStart, rangeDays = 7, onSelect,
   return (
     <div className={cn("flex flex-col pr-2xs pl-xs", className)}>
       <div className="flex items-center justify-between p-xs">
-        <p className="flex items-center gap-2xs typo-label-1-tabular-bold" aria-live="polite">
-          <span className="text-label-normal">{monthNumber}월</span>
-          <span className="text-label-alternative">{year}</span>
+        <p className="flex items-center typo-label-1-tabular-regular" aria-live="polite">
+          <span className="text-label-normal">
+            {year}년 {monthNumber}월
+          </span>
         </p>
         <div className="flex items-center gap-sm opacity-[var(--opacity-74)]">
           <IconButton variant="assistive" label="이전 달" icon="arrows-up" onClick={() => setMonth(addMonths(month, -1))} />
