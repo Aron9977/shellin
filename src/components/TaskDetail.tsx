@@ -5,7 +5,7 @@ import type { Category, Task } from "@/data/sample";
 import { fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
 import { DatePicker } from "./DatePicker";
-import { FavoriteButton } from "./ui/FavoriteButton";
+import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import type { MenuItem } from "./ui/Menu";
 import { Popover, type PopoverAnchor, type PopoverPlacement } from "./ui/Popover";
@@ -22,7 +22,7 @@ import { TextField } from "./ui/TextField";
  *   Edit: 있는 일정을 고친다. 아래 왼쪽 "삭제"
  *   Create: 카테고리 그룹의 + 로 새 일정을 만든다 (날짜·카테고리가 미리 채워짐). 버튼 글자 "추가"
  * 구성 (디자인 시스템 부품만, 판은 Popover)
- *   Header: 맨 위 줄 Favorite Button(중요) 하나, 그 아래 제목 TextField(40px), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
+ *   Header: 맨 위 줄 Favorite Toggle(중요) 하나, 그 아래 제목 TextField(40px), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
  *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
  *     날짜 Date Picker(디자인 시스템 Calendar, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
@@ -144,7 +144,7 @@ export function TaskDetail({
         {/* Header: 중요(한 줄), 제목, 설명 */}
         <div className="flex flex-col gap-xs p-md">
           <div className="flex items-center">
-            <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <TextField
             size="40px"

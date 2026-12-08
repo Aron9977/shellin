@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, t
 import { DatePicker, dateLabel } from "@/components/DatePicker";
 import { TaskDetail, type TaskDetailValues } from "@/components/TaskDetail";
 import { Divider } from "@/components/ui/Divider";
-import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import { FavoriteToggle } from "@/components/ui/FavoriteToggle";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import type { MenuItem } from "@/components/ui/Menu";
@@ -361,7 +361,7 @@ export function TaskDetailProposalA(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-xs px-md pt-md pb-sm">
           <div className="flex items-center">
-            <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <PlainInput
             label="제목"
@@ -447,7 +447,7 @@ export function TaskDetailProposalB(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-xs px-md pt-md pb-sm">
           <div className="flex items-center">
-            <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           {/* 제목·설명: 따로 된 입력 두 줄. 칸 없이 아래 줄(1px)만 — 열자마자 고칠 수 있게 보이고 제목에 커서 */}
           <UnderlineInput
@@ -525,7 +525,7 @@ export function TaskDetailProposalC(props: TaskDetailProposalProps) {
       <div onKeyDown={saveKey(form)} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-2xs px-md pt-md pb-sm">
           <div className="flex items-center pb-2xs">
-            <FavoriteButton aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
+            <FavoriteToggle aria-label="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
           </div>
           <PlainInput
             label="제목"

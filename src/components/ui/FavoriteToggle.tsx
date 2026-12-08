@@ -5,7 +5,8 @@ import { cn } from "@/lib/cn";
 import { IconButton } from "./IconButton";
 
 /**
- * Favorite Button (Figma: Favorite Button, 42:77505)
+ * Favorite Toggle (Figma: Favorite Toggle, 42:77505, 이전 이름 Favorite Button, 2026-12-08)
+ * 구조: Favorite Toggle > Icon Button(Assistive) > Icon (별). 아이콘은 공용 Icon 컴포넌트를 그대로 쓴다
  * variant 속성: Active = True | False, Size = Small
  *   Icon Button(Assistive) 안에 별 아이콘 18
  *   Active=True: Icon/Normal/Star_Fill (star-fill), denotives/yellow, 투명도 100%
@@ -14,19 +15,19 @@ import { IconButton } from "./IconButton";
  *   active를 주지 않으면 버튼이 스스로 상태를 기억한다 (처음 값은 defaultActive).
  *   active를 주면 바깥에서 정한 값을 따른다 (예: 일정의 is_starred). 이때는 onActiveChange로 바꾼다.
  */
-export type FavoriteButtonSize = "small";
+export type FavoriteToggleSize = "small";
 
-type FavoriteButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Figma "Active". 주면 바깥에서 정한다 */
   active?: boolean;
   /** active를 주지 않을 때 처음 상태 */
   defaultActive?: boolean;
   /** 눌러서 바뀐 다음 상태 */
   onActiveChange?: (active: boolean) => void;
-  size?: FavoriteButtonSize;
+  size?: FavoriteToggleSize;
 };
 
-export function FavoriteButton({
+export function FavoriteToggle({
   active: activeProp,
   defaultActive = false,
   onActiveChange,
@@ -34,7 +35,7 @@ export function FavoriteButton({
   size: _size,
   className,
   ...rest
-}: FavoriteButtonProps) {
+}: FavoriteToggleProps) {
   void _size;
   const [ownActive, setOwnActive] = useState(defaultActive);
   const active = activeProp ?? ownActive;

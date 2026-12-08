@@ -36,7 +36,7 @@ import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
 import { Checkbox } from "./ui/Checkbox";
 import { Divider } from "./ui/Divider";
-import { FavoriteButton } from "./ui/FavoriteButton";
+import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 import { NumberButton } from "./ui/NumberButton";
@@ -521,7 +521,7 @@ export function Gnb({
             onBlur={() => setSearching(false)}
           />
           {/* 중요 일정만 보기. 켜면 아래 목록에 별 표시한 일정만 남는다 (꺼짐 61%, 켜짐 100%는 컴포넌트가 정한다) */}
-          <FavoriteButton aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
+          <FavoriteToggle aria-label="중요 일정만 보기" active={starredOnly} onActiveChange={setStarredOnly} />
         </div>
 
         {/* Trailing Content: Divider · Inbox List · Input Area (Figma 58:98625, 간격 space/xs)

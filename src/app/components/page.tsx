@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { StatusToggle, type StatusToggleState } from "@/components/ui/StatusToggle";
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
-import { FavoriteButton } from "@/components/ui/FavoriteButton";
+import { FavoriteToggle } from "@/components/ui/FavoriteToggle";
 import { NumberButton } from "@/components/ui/NumberButton";
 import { ScrollBar } from "@/components/ui/ScrollBar";
 import { TextField } from "@/components/ui/TextField";
@@ -272,15 +272,15 @@ export default function ComponentsPage() {
       </Component>
 
       <Component
-        name="Favorite Button"
-        figma="Favorite Button (42:77505) · Size=Small"
+        name="Favorite Toggle"
+        figma="Favorite Toggle (42:77505) · Size=Small"
         spec={["Icon Button(Assistive) + 별 18", "Active=True: Star_Fill denotives/yellow · Active=False: Star label/alternative"]}
       >
         <StateHeader />
-        <StateRow label="Active=True" render={(s) => <FavoriteButton active {...stateProps(s)} />} />
-        <StateRow label="Active=False" render={(s) => <FavoriteButton {...stateProps(s)} />} />
+        <StateRow label="Active=True" render={(s) => <FavoriteToggle active {...stateProps(s)} />} />
+        <StateRow label="Active=False" render={(s) => <FavoriteToggle {...stateProps(s)} />} />
         <div className="flex items-center gap-xs">
-          <FavoriteButton active={favorite} onActiveChange={setFavorite} />
+          <FavoriteToggle active={favorite} onActiveChange={setFavorite} />
           <span className="typo-caption-1-tabular-regular text-label-assistive">눌러서 바꾸기</span>
         </div>
       </Component>

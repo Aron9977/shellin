@@ -11,7 +11,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/cn";
-import { FavoriteButton } from "./ui/FavoriteButton";
+import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 
@@ -51,7 +51,7 @@ type TaskInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onSubmi
   onSubmit: () => void;
   onAddClick?: () => void;
   onTimeClick?: () => void;
-  /** 별(Favorite Button): 켜고 적으면 새 일정에 중요 표시를 한다. 주지 않으면 버튼이 스스로 상태를 기억한다 */
+  /** 별(Favorite Toggle): 켜고 적으면 새 일정에 중요 표시를 한다. 주지 않으면 버튼이 스스로 상태를 기억한다 */
   favorite?: boolean;
   onFavoriteChange?: (favorite: boolean) => void;
   inputRef?: Ref<HTMLTextAreaElement>;
@@ -254,7 +254,7 @@ export function TaskInput({
               className="opacity-[var(--opacity-61)]"
               onClick={onTimeClick}
             />
-            <FavoriteButton active={favorite} onActiveChange={onFavoriteChange} />
+            <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />
           </div>
         </div>
 

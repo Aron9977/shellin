@@ -13,7 +13,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
   variant?: IconButtonVariant;
   /** Figma "Icon" — 등록된 아이콘 이름 (필수). 크기와 색은 variant가 정하고, 아이콘은 버튼 글자색을 상속한다 */
   icon: IconName;
-  /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Button의 text-denotives-yellow) */
+  /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Toggle의 text-denotives-yellow) */
   iconClassName?: string;
   /** 스크린리더용 이름 (아이콘만 있으므로 필수) */
   label: string;

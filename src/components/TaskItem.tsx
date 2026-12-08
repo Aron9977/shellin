@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { StatusToggle, type StatusToggleState } from "./ui/StatusToggle";
 import { Icon } from "./ui/Icon";
-import { FavoriteButton } from "./ui/FavoriteButton";
+import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 
@@ -139,7 +139,7 @@ function ListItem({
           />
         </span>
         <span className={favorite ? "flex" : hoverOnly}>
-          <FavoriteButton active={favorite} onClick={onFavoriteToggle} />
+          <FavoriteToggle active={favorite} onClick={onFavoriteToggle} />
         </span>
       </div>
     </div>

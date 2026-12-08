@@ -271,7 +271,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 | Figma 이름 | 코드 이름 | variant 속성 → props | 역할 |
 | --- | --- | --- | --- |
-| Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Date Picker·Icon Button(+)·Favorite Button·Resource/Action Area |
+| Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Date Picker·Icon Button(+)·Favorite Toggle·Resource/Action Area |
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar_Small + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
@@ -295,6 +295,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
 | Resource/Outline | `ResourceOutline` | Focus → `focus` |
 | Status Toggle (이전 Resource/Check box, 2026-12-08) | `StatusToggle` | 진행중이 있는 체크박스(일정 상태). Size(Small, Medium) → `size`, State(Unchecked, Checked, In Progress) → `state`, Tight → `tight`, Disable → `disable`, 채움 색 → `color`. Task Item·List Cell Leading Content에서 쓴다. Figma 이름은 아직 Resource/Check box |
+| Favorite Toggle (이전 Favorite Button, 2026-12-08) | `FavoriteToggle` | 중요(별) 켜고 끄기. Active → `active`, Size(Small) → `size`. 안에 Icon Button(Assistive) > Icon(star / star-fill) |
 | Checkbox Item (이전 Checkbox, 2026-12-08) | `CheckboxItem` | 글자 있는 체크박스 = 리소스 Checkbox + Label. Size(Small, Medium) → `size`, Variant(Checked) → `checked`, Tight → `tight`(상자–글자 간격 True space/xs, False space/10), Bold → `bold`(굵기만), Disable → `disable`, Label → `label`(줄바꿈 문자로 두 줄, 두 줄이면 상자는 첫 줄에) |
 | Checkbox Item/Checkbox (이전 Check Box, 2026-12-08, Figma에 아직 없음 → 코드 먼저) | `Checkbox` | Checkbox Item의 리소스. GNB 상태·카테고리 필터, 설정 카테고리 목록도 이걸 쓴다(2026-12-08). 완료·미완료만 있는 체크박스 = Status Toggle에서 State=In Progress만 뺀 것(모양·코드 같음, Status Toggle을 그린다). Size(Small, Medium) → `size`, State(Unchecked, Checked) → `state`, Disable → `disable`. Tight는 없다(글자가 있는 Checkbox Item의 Tight가 상자–글자 간격을 정한다: True space/xs, False space/10). 진행중이 있는 체크박스(Task Item 등)는 Status Toggle. 스토리북 `Checkbox Item/Resource/Checkbox` |
 | Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
