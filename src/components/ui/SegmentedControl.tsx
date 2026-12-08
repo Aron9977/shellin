@@ -55,8 +55,13 @@ export function SegmentedControl<T extends string>({
       <div
         role="tablist"
         aria-label={ariaLabel}
+        /*
+          너비: 기본은 내용에 맞춰 줄어들고(inline-grid), className으로 고정 너비(w-…)를 주면 그 너비를 쓴다.
+          활성 배경 너비가 (안쪽 너비 / Segment 수)라 Segment 너비가 모두 같아야 한다:
+          auto-cols-fr + grid-flow-col로 Segment를 한 줄에 놓고, 가장 넓은 Segment에 맞춰 모두 같게 한다.
+        */
         className={cn(
-          "relative flex h-control-sm items-center rounded-segment bg-fill-normal p-3xs",
+          "relative inline-grid h-control-sm auto-cols-fr grid-flow-col items-center rounded-segment bg-fill-normal p-3xs",
           className,
         )}
       >
