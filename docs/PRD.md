@@ -254,7 +254,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Figma 이름 | 코드 이름 | 이전 Figma 이름 | 역할 |
 | --- | --- | --- | --- |
 | GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
-| Toggle Button | `ToggleButton` | GNB Menu (2026-12-08), GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (Icon Button Tertiary + 선택 배경, 인터랙션 26×26 radius/lg). 공용 `ui/ToggleButton` |
+| Toggle Button | `ToggleButton` | GNB Menu (2026-12-08), GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (26×26 radius/md 틀 안에 Icon Button Tertiary, 그 위에 선택 배경. 인터랙션 32px 원이 틀에 잘린다. Figma 이름은 아직 GNB Menu). 공용 `ui/ToggleButton` |
 | Calendar | `Calendar` | (변경 없음) | GNB 컨트롤 탭의 미니 캘린더 |
 | Calendar Day | `CalendarDay` | Component 25 | 미니 캘린더의 날짜 한 칸 |
 | Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
