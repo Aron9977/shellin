@@ -24,7 +24,7 @@ type AvatarProps = {
   src?: string;
   /** 사진 설명 (스크린리더) */
   alt?: string;
-  /** Figma "Icon Badge" — 오른쪽 아래 연필 배지 (사진 바꾸기 등) */
+  /** Figma "Icon Badge" — 오른쪽 아래 연필 배지 (사진 바꾸기 등). Size=XXL에서만 보인다 (Medium엔 Figma에 배지가 없다) */
   iconBadge?: boolean;
   className?: string;
 };
@@ -71,7 +71,8 @@ export function Avatar({ size = "medium", src, alt = "", iconBadge = false, clas
           />
         )}
       </span>
-      {iconBadge && (
+      {/* Figma: Medium에는 Icon Badge가 없다. 배지 크기(28)는 XXL 기준이라 XXL에서만 그린다 */}
+      {iconBadge && size === "xxl" && (
         <span
           aria-hidden
           className="absolute -right-3xs -bottom-3xs flex size-control-sm items-center justify-center overflow-clip rounded-full border border-line-normal bg-background-alternative text-label-normal"
