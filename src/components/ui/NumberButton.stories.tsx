@@ -1,0 +1,47 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
+import { NumberButton } from "./NumberButton";
+
+/**
+ * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). 스토리북은 Resource 아래 (2026-12-08)
+ * Selected=True 회색 칸, False 칸 없음 (Day Label "오늘"·GNB 개수). Active=True는 파란 칸 + 빛 번짐 (Calendar Day Selected 57:95589)
+ */
+const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
+
+const meta = {
+  title: "Resource/Calendar/Number Button",
+  component: NumberButton,
+  argTypes: {
+    selected: { name: "Selected", options: [true, false], control: BOOL },
+    active: { name: "Active", options: [true, false], control: BOOL },
+    children: { name: "Text", control: "text" },
+    className: { table: { disable: true } },
+  },
+  args: { selected: true, active: false, children: "26" },
+} satisfies Meta<typeof NumberButton>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { name: "Default" };
+
+export const AllVariants: Story = {
+  name: "All Variants",
+  parameters: ALL_VARIANTS_PARAMETERS,
+  render: () => (
+    <VariantGrid columns={2}>
+      {[false, true].map((active) =>
+        [true, false].map((selected) => (
+          <VariantCell
+            key={`${active}-${selected}`}
+            label={`Selected=${selected ? "True" : "False"}, Active=${active ? "True" : "False"}`}
+          >
+            <NumberButton selected={selected} active={active}>
+              22
+            </NumberButton>
+          </VariantCell>
+        )),
+      )}
+    </VariantGrid>
+  ),
+};

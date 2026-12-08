@@ -3,7 +3,7 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { ResourceCheckbox, type ResourceCheckboxState } from "./ResourceCheckbox";
 import { IconButton } from "./IconButton";
 import { ListCell } from "./ListCell";
-import { NumberBadge } from "./NumberBadge";
+import { NumberButton } from "./NumberButton";
 
 /**
  * Figma: List Cell (7:20369)
@@ -38,7 +38,7 @@ const meta = {
     trailing: {
       name: "Trailing Content",
       options: ["none", "star", "number"],
-      control: { type: "select", labels: { none: "없음", star: "Icon Button (Star)", number: "Number Badge" } },
+      control: { type: "select", labels: { none: "없음", star: "Icon Button (Star)", number: "Number Button" } },
     },
     chevron: { name: "┗ Chevron", control: "boolean" },
     verticalAlign: {
@@ -68,7 +68,7 @@ const meta = {
           trailing === "star" ? (
             <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
           ) : trailing === "number" ? (
-            <NumberBadge variant="tertiary" className="ml-lg">4</NumberBadge>
+            <NumberButton className="ml-lg">4</NumberButton>
           ) : undefined
         }
       />
@@ -115,7 +115,7 @@ export const AllVariants: Story = {
             verticalAlign="center"
             interactive
             chevron
-            trailingContent={<NumberBadge variant="tertiary" className="ml-lg">4</NumberBadge>}
+            trailingContent={<NumberButton className="ml-lg">4</NumberButton>}
           />
         </div>
       </VariantCell>

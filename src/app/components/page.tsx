@@ -5,7 +5,7 @@ import { ResourceCheckbox, type ResourceCheckboxState } from "@/components/ui/Re
 import { Avatar } from "@/components/ui/Avatar";
 import { Divider } from "@/components/ui/Divider";
 import { FavoriteButton } from "@/components/ui/FavoriteButton";
-import { NumberBadge } from "@/components/ui/NumberBadge";
+import { NumberButton } from "@/components/ui/NumberButton";
 import { ScrollBar } from "@/components/ui/ScrollBar";
 import { TextField } from "@/components/ui/TextField";
 import type { IconName } from "@/components/ui/Icon";
@@ -313,16 +313,16 @@ export default function ComponentsPage() {
       </Component>
 
       <Component
-        name="Number Badge"
-        figma="Number Badge (7:24372)"
+        name="Number Button"
+        figma="Number Button (7:24372, 이전 Number Badge)"
         spec={[
           "배경 fill/normal, radius/md, 글자 Caption 1/Tabular - Regular label/alternative, 안쪽 space/3xs",
           "Day Label 안에서는 배경을 숨긴다 (Home 인스턴스)",
         ]}
       >
         <div className="flex items-center gap-md">
-          <NumberBadge variant="secondary">26</NumberBadge>
-          <NumberBadge variant="tertiary">오늘</NumberBadge>
+          <NumberButton selected>26</NumberButton>
+          <NumberButton>오늘</NumberButton>
         </div>
       </Component>
 

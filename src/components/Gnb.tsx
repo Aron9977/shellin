@@ -39,7 +39,7 @@ import { Divider } from "./ui/Divider";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
-import { NumberBadge } from "./ui/NumberBadge";
+import { NumberButton } from "./ui/NumberButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { ResourceButton } from "./ui/ResourceButton";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -825,9 +825,9 @@ function ControlPanel({
     );
   }
   const count = (n: number) => (
-    <NumberBadge variant="tertiary" className="ml-lg">
+    <NumberButton className="ml-lg">
       {n}
-    </NumberBadge>
+    </NumberButton>
   );
 
   return (
@@ -908,7 +908,7 @@ const SUMMARY_MENUS: { kind: SummaryKind; label: string; empty: string }[] = [
 
 /**
  * Status List (GNB 컨트롤 패널 안 현황 목록 페이지, 2026-12-04 결정. PRD 5장 "현황 메뉴")
- *   Header: 뒤로가기(Icon Button Secondary, Arrows Left) + 제목(Body 1/Bold label/normal) + 개수(Number Badge), 왼쪽 space/xs
+ *   Header: 뒤로가기(Icon Button Secondary, Arrows Left) + 제목(Body 1/Bold label/normal) + 개수(Number Button), 왼쪽 space/xs
  *   Divider (28%)
  *   목록: Task Item(Today) 행. 보조 문구 = 날짜 · 시간 (마감기한 임박은 D-day 먼저, 날짜 없으면 "인박스"), 색 = 카테고리
  *     체크박스로 상태, 별로 중요, 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions)
@@ -952,9 +952,9 @@ function StatusList({
       <header className="flex items-center gap-2xs px-xs">
         <IconButton variant="secondary" label="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <NumberBadge variant="tertiary" className="mr-xs">
+        <NumberButton className="mr-xs">
           {items.length}
-        </NumberBadge>
+        </NumberButton>
       </header>
       <Divider className="opacity-[var(--opacity-28)]" />
       {items.length === 0 ? (
@@ -1051,9 +1051,9 @@ function FilterRow({
       onClick={onToggle}
       leadingContent={<ResourceCheckbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
-        <NumberBadge variant="tertiary" className="ml-lg">
+        <NumberButton className="ml-lg">
           {count}
-        </NumberBadge>
+        </NumberButton>
       }
     />
   );

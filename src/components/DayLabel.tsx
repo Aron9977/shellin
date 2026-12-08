@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { NumberBadge } from "./ui/NumberBadge";
+import { NumberButton } from "./ui/NumberButton";
 
 /**
  * Day Label (Figma: Day Label, 16:39440)
@@ -56,10 +56,10 @@ export function DayLabel({ state = "default", date, day, today = false, onClick,
         <span>{day}</span>
       </span>
       {today && (
-        // Number Badge 인스턴스: 배경을 숨긴다
-        <NumberBadge variant="tertiary" className="relative">
+        // Number Button 인스턴스: Selected=False (칸 없음)
+        <NumberButton className="relative">
           오늘
-        </NumberBadge>
+        </NumberButton>
       )}
     </button>
   );
