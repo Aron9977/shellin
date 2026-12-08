@@ -1,17 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
-import { NumberBadge } from "./NumberBadge";
+import { NumberBadge, type NumberBadgeVariant } from "./NumberBadge";
 
-/** Figma: Number Badge (7:24372). variant 속성 없음. Day Label 안의 "오늘"은 배경을 숨긴다 (Fill=False) */
+/** Figma: Number Badge (7:24372). Primary는 Calendar Day Selected(57:95589)의 파란 칸. Day Label "오늘"·GNB 개수는 Tertiary */
+const VARIANTS: NumberBadgeVariant[] = ["primary", "secondary", "tertiary"];
+const LABEL: Record<NumberBadgeVariant, string> = { primary: "Primary", secondary: "Secondary", tertiary: "Tertiary" };
+
 const meta = {
   title: "Number Badge",
   component: NumberBadge,
   argTypes: {
+    variant: { name: "Variant", options: VARIANTS, control: { type: "radio", labels: LABEL } },
     children: { name: "Text", control: "text" },
-    filled: { name: "Fill (Day Label 안에서는 끔)", control: "boolean" },
     className: { table: { disable: true } },
   },
-  args: { children: "26", filled: true },
+  args: { variant: "secondary", children: "26" },
 } satisfies Meta<typeof NumberBadge>;
 
 export default meta;
@@ -23,13 +26,12 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={2}>
-      <VariantCell label="Fill=True">
-        <NumberBadge filled>26</NumberBadge>
-      </VariantCell>
-      <VariantCell label="Fill=False (Day Label 안)">
-        <NumberBadge filled={false}>오늘</NumberBadge>
-      </VariantCell>
+    <VariantGrid columns={3}>
+      {VARIANTS.map((variant) => (
+        <VariantCell key={variant} label={`Variant=${LABEL[variant]}`}>
+          <NumberBadge variant={variant}>{variant === "tertiary" ? "오늘" : "22"}</NumberBadge>
+        </VariantCell>
+      ))}
     </VariantGrid>
   ),
 };

@@ -321,8 +321,8 @@ export default function ComponentsPage() {
         ]}
       >
         <div className="flex items-center gap-md">
-          <NumberBadge>26</NumberBadge>
-          <NumberBadge filled={false}>오늘</NumberBadge>
+          <NumberBadge variant="secondary">26</NumberBadge>
+          <NumberBadge variant="tertiary">오늘</NumberBadge>
         </div>
       </Component>
 

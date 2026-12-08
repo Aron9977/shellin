@@ -57,7 +57,7 @@ export function DayLabel({ state = "default", date, day, today = false, onClick,
       </span>
       {today && (
         // Number Badge 인스턴스: 배경을 숨긴다
-        <NumberBadge filled={false} className="relative">
+        <NumberBadge variant="tertiary" className="relative">
           오늘
         </NumberBadge>
       )}

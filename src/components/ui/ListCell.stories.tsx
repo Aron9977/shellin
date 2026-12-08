@@ -68,7 +68,7 @@ const meta = {
           trailing === "star" ? (
             <IconButton variant="assistive" label="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
           ) : trailing === "number" ? (
-            <NumberBadge filled={false} className="pl-lg">4</NumberBadge>
+            <NumberBadge variant="tertiary" className="ml-lg">4</NumberBadge>
           ) : undefined
         }
       />
@@ -115,7 +115,7 @@ export const AllVariants: Story = {
             verticalAlign="center"
             interactive
             chevron
-            trailingContent={<NumberBadge filled={false} className="pl-lg">4</NumberBadge>}
+            trailingContent={<NumberBadge variant="tertiary" className="ml-lg">4</NumberBadge>}
           />
         </div>
       </VariantCell>
