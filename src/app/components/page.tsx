@@ -84,11 +84,11 @@ function StateHeader() {
 }
 
 const ICON_BUTTONS: { variant: IconButtonVariant; figma: string; icon: IconName }[] = [
-  { variant: "primary", figma: "Variant=Primary", icon: "calendar" },
-  { variant: "assistive", figma: "Variant=Assistive", icon: "drawer" },
-  { variant: "tertiary", figma: "Variant=Tertiary", icon: "calendar" },
-  { variant: "secondary", figma: "Variant=Secondary", icon: "arrows-left" },
   { variant: "floated", figma: "Variant=Floated", icon: "arrow-up" },
+  { variant: "primary", figma: "Variant=Primary", icon: "calendar" },
+  { variant: "secondary", figma: "Variant=Secondary", icon: "arrows-left" },
+  { variant: "tertiary", figma: "Variant=Tertiary", icon: "calendar" },
+  { variant: "assistive", figma: "Variant=Assistive", icon: "drawer" },
 ];
 
 const NEXT: Record<ResourceCheckboxState, ResourceCheckboxState> = {

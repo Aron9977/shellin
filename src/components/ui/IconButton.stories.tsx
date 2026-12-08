@@ -10,10 +10,10 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["primary", "assistive", "tertiary", "secondary", "floated"],
+      options: ["floated", "primary", "secondary", "tertiary", "assistive"],
       control: {
         type: "radio",
-        labels: { primary: "Primary", assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary", floated: "Floated" },
+        labels: { floated: "Floated", primary: "Primary", secondary: "Secondary", tertiary: "Tertiary", assistive: "Assistive" },
       },
     },
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
@@ -29,11 +29,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: "Default" };
 
 const VARIANTS = [
-  ["primary", "Primary", "calendar"],
-  ["assistive", "Assistive", "drawer"],
-  ["tertiary", "Tertiary", "calendar"],
-  ["secondary", "Secondary", "arrows-left"],
   ["floated", "Floated", "arrow-up"],
+  ["primary", "Primary", "calendar"],
+  ["secondary", "Secondary", "arrows-left"],
+  ["tertiary", "Tertiary", "calendar"],
+  ["assistive", "Assistive", "drawer"],
 ] as const;
 
 export const AllVariants: Story = {
