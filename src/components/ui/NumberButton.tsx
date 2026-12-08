@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
  *   Active=False: 칸 없음, 글자 Caption 1/Tabular - Regular, label/alternative (Day Label "오늘", GNB 개수)
  *   Selected=True (Active와 상관없이): primary/normal 칸 + 뒤에 빛 번짐 2겹(primary/normal 35%, 흐림),
  *     글자 Caption 1/Tabular - Medium, static/white (Figma Calendar Day Selected 57:95589의 파란 칸). Calendar의 선택한 날짜
- * 공통: 가로·세로 22×22 고정(size-number-button), 라운드 radius/md, 글자 가운데, 인터랙션 레이어
+ * 공통: 가로·세로 24×24 고정(size-number-button), 라운드 radius/md, 글자 가운데, 인터랙션 레이어
  */
 type NumberButtonProps = HTMLAttributes<HTMLSpanElement> & {
   /** Figma "Active": 회색 칸을 그린다 */

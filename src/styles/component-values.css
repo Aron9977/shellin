@@ -133,8 +133,8 @@
 
   /* Day Label */
   --size-day-label: 20px;
-  /* Number Button (이전 Number Badge): 가로·세로 22×22 고정 (2026-12-08 결정, Figma 원본 21×21). 글자가 넓으면 칸 밖으로 넘쳐 가운데 정렬된다 */
-  --size-number-button: 22px;
+  /* Number Button (이전 Number Badge): 가로·세로 24×24 고정 (2026-12-08 결정, Figma 원본 21×21). 글자가 넓으면 칸 밖으로 넘쳐 가운데 정렬된다 */
+  --size-number-button: 24px;
   --space-day-label-active-inset: -1px -3px -3px -5px;
   --blur-day-label-active: 12px;
 
