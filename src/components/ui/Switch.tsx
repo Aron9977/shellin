@@ -28,9 +28,17 @@ type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "d
   label?: string;
 };
 
-const SIZE_CLASS: Record<SwitchSize, { track: string; thumb: string }> = {
-  medium: { track: "h-control-md w-[var(--size-switch-medium-w)] p-2xs", thumb: "size-icon-xl" },
-  small: { track: "h-icon-xl w-[var(--size-switch-small-w)] p-3", thumb: "size-icon-md" },
+const SIZE_CLASS: Record<SwitchSize, { track: string; thumb: string; on: string }> = {
+  medium: {
+    track: "h-control-md w-[var(--size-switch-medium-w)] p-2xs",
+    thumb: "size-icon-xl",
+    on: "translate-x-[var(--space-switch-medium-travel)]",
+  },
+  small: {
+    track: "h-icon-xl w-[var(--size-switch-small-w)] p-3",
+    thumb: "size-icon-md",
+    on: "translate-x-[var(--space-switch-small-travel)]",
+  },
 };
 
 export function Switch({
@@ -65,17 +73,19 @@ export function Switch({
     >
       <span
         className={cn(
-          "flex items-center overflow-clip rounded-full transition-colors duration-200",
+          "flex items-center overflow-clip rounded-full",
+          "transition-colors duration-[var(--duration-switch)] ease-[var(--ease-switch)] motion-reduce:transition-none",
           !disable && "interaction",
           active ? "bg-primary-normal" : "bg-fill-strong",
           s.track,
         )}
       >
-        {/* Thumb: 왼쪽 ↔ 오른쪽 끝으로 미끄러진다 (Figma는 justify-start / end) */}
+        {/* Thumb: 왼쪽 ↔ 오른쪽 끝으로 부드럽게 미끄러진다 (Figma는 justify-start / end → 코드는 translate로 움직임) */}
         <span
           className={cn(
-            "shrink-0 rounded-full bg-static-white transition-[margin] duration-200",
-            active ? "ml-auto" : "ml-0",
+            "shrink-0 rounded-full bg-static-white",
+            "transition-transform duration-[var(--duration-switch)] ease-[var(--ease-switch)] motion-reduce:transition-none",
+            active ? s.on : "translate-x-0",
             s.thumb,
           )}
         />

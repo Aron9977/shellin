@@ -323,6 +323,12 @@
   /* Switch (Figma 358:80778): 트랙 너비 Medium 52 · Small 39. 높이·손잡이는 기존 크기(control-md 32, icon-xl 24, icon-md 18)와 같다 */
   --size-switch-medium-w: 52px;
   --size-switch-small-w: 39px;
+  /* Switch 손잡이가 켜질 때 오른쪽으로 가는 거리 = 트랙 너비 − 안쪽 여백 × 2 − 손잡이 (Medium 20 · Small 15) */
+  --space-switch-medium-travel: calc(var(--size-switch-medium-w) - var(--space-2xs) * 2 - var(--size-icon-xl));
+  --space-switch-small-travel: calc(var(--size-switch-small-w) - var(--space-3) * 2 - var(--size-icon-md));
+  /* Switch 켜고 끌 때 손잡이·트랙 색이 바뀌는 시간과 곡선 (Figma 값 없음, 코드에서 정함, 2026-12-08) */
+  --duration-switch: 240ms;
+  --ease-switch: cubic-bezier(0.22, 1, 0.36, 1);
   /* Menu (Figma 363:82266): 기본 너비 320, 최소 140, 목록 상자 최대 높이 400 */
   --size-menu-w: 320px;
   --size-menu-min-w: 140px;
