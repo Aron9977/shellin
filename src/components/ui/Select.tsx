@@ -55,7 +55,6 @@ type SelectProps = {
   searchTab?: boolean;
   /** 스크린리더용 이름 (heading이 없을 때) */
   ariaLabel?: string;
-  className?: string;
 };
 
 const SIZE_CLASS: Record<SelectSize, { box: string; content: string; text: string; icon: string; iconSize: IconSize }> = {
@@ -80,7 +79,6 @@ export function Select({
   leadingIcon,
   searchTab = false,
   ariaLabel,
-  className,
 }: SelectProps) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -115,7 +113,7 @@ export function Select({
   };
 
   return (
-    <div ref={rootRef} className={cn("relative flex flex-col items-start gap-xs", !tiny && "w-full", className)}>
+    <div ref={rootRef} className={cn("relative flex flex-col items-start gap-xs", !tiny && "w-full")}>
       {heading && (
         <label htmlFor={id} className="flex items-center gap-2xs typo-label-1-medium text-label-neutral">
           {heading}

@@ -24,10 +24,9 @@ type ResizeHandleProps = {
   onReset?: () => void;
   /** 키보드로 한 번에 움직일 거리 (px) */
   onStep?: (dx: number) => void;
-  className?: string;
 };
 
-export function ResizeHandle({ ariaLabel, disable = false, onResizeStart, onResize, onResizeEnd, onReset, onStep, className }: ResizeHandleProps) {
+export function ResizeHandle({ ariaLabel, disable = false, onResizeStart, onResize, onResizeEnd, onReset, onStep }: ResizeHandleProps) {
   const [dragging, setDragging] = useState(false);
   const start = (e: PointerEvent<HTMLDivElement>) => {
     if (disable || e.button !== 0) return;
@@ -70,7 +69,6 @@ export function ResizeHandle({ ariaLabel, disable = false, onResizeStart, onResi
       className={cn(
         "group relative z-10 -mx-panel-gap flex w-panel-gap shrink-0 justify-center self-stretch outline-none",
         disable ? "pointer-events-none" : "cursor-col-resize",
-        className,
       )}
     >
       <span

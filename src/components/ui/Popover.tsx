@@ -31,7 +31,6 @@ type PopoverProps = {
   role?: string;
   ariaLabel?: string;
   children: ReactNode;
-  className?: string;
 };
 
 /** 점(x, y)을 기준 영역으로 */
@@ -58,7 +57,6 @@ export function Popover({
   role = "dialog",
   ariaLabel,
   children: childrenNode,
-  className,
 }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const parent = useContext(NestedPopovers);
@@ -146,7 +144,6 @@ export function Popover({
         surface && "rounded-lg bg-background-elevated shadow-large",
         // 자리를 재기 전에는 숨긴다 (왼쪽 위에서 한 번 깜박이지 않게)
         !pos && "invisible",
-        className,
       )}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0 }}
       onContextMenu={(e) => e.preventDefault()}

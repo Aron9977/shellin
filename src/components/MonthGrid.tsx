@@ -33,10 +33,9 @@ type MonthGridProps = {
   tasks: Task[];
   categories: Category[];
   onSelectDate?: (date: string) => void;
-  className?: string;
 };
 
-export function MonthGrid({ month: monthProp, today, selectedDate, tasks, categories, onSelectDate, className }: MonthGridProps) {
+export function MonthGrid({ month: monthProp, today, selectedDate, tasks, categories, onSelectDate }: MonthGridProps) {
   const month = monthOf(monthProp);
   const days = monthGrid(month);
   const colorOf = (id?: string) => {
@@ -49,7 +48,7 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
       .sort((a, b) => (a.startTime ?? "99") .localeCompare(b.startTime ?? "99"));
 
   return (
-    <div className={cn("flex h-full min-h-0 flex-col", className)}>
+    <div className="flex h-full min-h-0 flex-col">
       <div className="grid grid-cols-7">
         {WEEKDAYS.map((d) => (
           <span key={d} className="py-xs text-center typo-caption-2-regular text-label-alternative">

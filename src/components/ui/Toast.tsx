@@ -22,20 +22,16 @@ type ToastProps = {
   children: ReactNode;
   /** Figma에 아직 없음(코드 먼저): 오른쪽 버튼. 주면 글자는 왼쪽 정렬 */
   trailingContent?: ReactNode;
-  className?: string;
 };
 
-export function Toast({ variant: _variant, line = "single", children, trailingContent, className }: ToastProps) {
+export function Toast({ variant: _variant, line = "single", children, trailingContent }: ToastProps) {
   void _variant;
   const multi = line === "multi";
   return (
     <div
       role="status"
       aria-live="polite"
-      className={cn(
-        "flex w-[var(--size-toast-min-w)] max-w-[var(--size-toast-max-w)] min-w-[var(--size-toast-min-w)] items-start",
-        className,
-      )}
+      className="flex w-[var(--size-toast-min-w)] max-w-[var(--size-toast-max-w)] min-w-[var(--size-toast-min-w)] items-start"
     >
       <div
         className={cn(

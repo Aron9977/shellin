@@ -20,7 +20,6 @@ const meta = {
     },
     title: { name: "Task Item name", control: "text" },
     children: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: { variant: "default", title: "DS 2차 기획안 제출" },
   render: ({ title, ...args }) => (

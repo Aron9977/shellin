@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
 import { Icon } from "./ui/Icon";
 
 /**
@@ -15,18 +14,14 @@ export type TodayRowVariant = "default" | "empty" | "drop-target";
 type TodayRowProps = {
   variant?: TodayRowVariant;
   children?: ReactNode;
-  className?: string;
 };
 
-export function TodayRow({ variant = "default", children, className }: TodayRowProps) {
+export function TodayRow({ variant = "default", children }: TodayRowProps) {
   if (variant === "empty") {
     return (
       <div
         aria-hidden
-        className={cn(
-          "h-control-md w-full overflow-clip rounded-md bg-fill-alternative opacity-[var(--opacity-74)]",
-          className,
-        )}
+        className="h-control-md w-full overflow-clip rounded-md bg-fill-alternative opacity-[var(--opacity-74)]"
       />
     );
   }
@@ -34,10 +29,7 @@ export function TodayRow({ variant = "default", children, className }: TodayRowP
   if (variant === "drop-target") {
     return (
       <div
-        className={cn(
-          "flex w-full items-center justify-center overflow-clip rounded-md bg-fill-alternative py-10",
-          className,
-        )}
+        className="flex w-full items-center justify-center overflow-clip rounded-md bg-fill-alternative py-10"
       >
         <Icon name="plus-fill" size={12} className="text-label-assistive" />
       </div>
@@ -45,7 +37,7 @@ export function TodayRow({ variant = "default", children, className }: TodayRowP
   }
 
   return (
-    <div className={cn("relative flex w-full items-start overflow-clip rounded-md", className)}>
+    <div className={"relative flex w-full items-start overflow-clip rounded-md"}>
       {children}
     </div>
   );

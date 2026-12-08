@@ -23,7 +23,6 @@ const meta = {
     onMenuSelect: { table: { disable: true } },
     src: { name: "Picture (사진 주소, 비우면 Default)", control: "text" },
     alt: { name: "alt" },
-    className: { table: { disable: true } },
   },
   args: { size: "medium", iconBadge: false, menu: false, menuItems: EXAMPLE_MENU_ITEMS },
 } satisfies Meta<typeof Avatar>;

@@ -11,7 +11,6 @@ const meta = {
   argTypes: {
     size: { name: "Size", options: ["small"], control: { type: "radio", labels: { small: "Small" } } },
     value: { name: "Value", options: [...CATEGORY_COLORS], control: { type: "select" } },
-    colors: { table: { disable: true } },
     onChange: { table: { disable: true } },
   },
   args: { size: "small", value: "denotives-violet" },

@@ -14,13 +14,11 @@ const meta = {
   argTypes: {
     value: { name: "Value (YYYY-MM-DD)", control: "text" },
     placeholder: { name: "Placeholder", control: "text" },
-    clearable: { name: "지우기 버튼", control: "boolean" },
     today: { table: { disable: true } },
     ariaLabel: { table: { disable: true } },
     onChange: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
-  args: { value: TODAY, today: TODAY, placeholder: "날짜 없음", clearable: true, ariaLabel: "날짜" },
+  args: { value: TODAY, today: TODAY, placeholder: "날짜 없음", ariaLabel: "날짜" },
 } satisfies Meta<typeof DatePicker>;
 
 export default meta;
@@ -46,7 +44,7 @@ export const AllVariants: Story = {
       {[TODAY, undefined].map((value) => (
         <VariantCell key={String(value)} label={value ? "Value=있음" : "Value=없음 (Placeholder)"}>
           <div className="w-[var(--size-task-detail-field)]">
-            <DatePicker value={value} today={TODAY} placeholder="날짜 없음" clearable ariaLabel="날짜" onChange={() => {}} />
+            <DatePicker value={value} today={TODAY} placeholder="날짜 없음" ariaLabel="날짜" onChange={() => {}} />
           </div>
         </VariantCell>
       ))}

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
 
 /**
  * List Section (Figma: List Section, 381:80754)
@@ -15,12 +14,11 @@ import { cn } from "@/lib/cn";
 type ListSectionProps = {
   title?: ReactNode;
   children: ReactNode;
-  className?: string;
 };
 
-export function ListSection({ title, children, className }: ListSectionProps) {
+export function ListSection({ title, children }: ListSectionProps) {
   return (
-    <section className={cn("flex w-full flex-col items-start gap-xs", className)}>
+    <section className="flex w-full flex-col items-start gap-xs">
       {title && (
         <div className="flex items-center pl-2xs">
           <h3 className="typo-label-2-medium text-label-normal">{title}</h3>

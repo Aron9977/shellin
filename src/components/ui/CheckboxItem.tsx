@@ -35,7 +35,6 @@ type CheckboxItemProps = {
   ariaLabel?: string;
   /** Checked 채움 색 (시맨틱 컬러 변수) */
   color?: string;
-  className?: string;
 };
 
 /** Tight는 상자와 글자 사이 간격만 정한다 (상자는 늘 같은 여백) */
@@ -56,13 +55,12 @@ export function CheckboxItem({
   label,
   ariaLabel,
   color,
-  className,
 }: CheckboxItemProps) {
   const labelId = useId();
   const toggle = () => !disable && onCheckedChange?.(!checked);
   const multiline = typeof label === "string" && label.includes("\n");
   return (
-    <div className={cn("inline-flex", multiline ? "items-start" : "items-center", GAP[tight ? "tight" : "loose"], className)}>
+    <div className={cn("inline-flex", multiline ? "items-start" : "items-center", GAP[tight ? "tight" : "loose"])}>
       {/* 한 줄이면 상자와 글자를 세로 가운데, 두 줄 이상이면 상자를 첫 줄(위)에 맞춘다 */}
       {multiline ? (
         // 두 줄 이상: 첫 줄 높이(보이지 않는 글자 한 줄)의 가운데에 상자를 둔다. 상자는 높이 0 칸 안에서 위아래로 넘친다

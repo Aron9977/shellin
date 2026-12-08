@@ -36,7 +36,6 @@ type AvatarProps = {
   menuItems?: MenuItem[];
   /** 메뉴 항목을 골랐을 때 (항목 value) */
   onMenuSelect?: (value: string) => void;
-  className?: string;
 };
 
 const SIZE_CLASS: Record<AvatarSize, string> = {
@@ -52,7 +51,6 @@ export function Avatar({
   menu = false,
   menuItems = [],
   onMenuSelect,
-  className,
 }: AvatarProps) {
   const s = SIZE_CLASS[size];
   const [menuAnchor, setMenuAnchor] = useState<PopoverAnchor | null>(null);
@@ -63,7 +61,7 @@ export function Avatar({
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
   return (
-    <span className={cn("relative inline-flex shrink-0", s, className)}>
+    <span className={cn("relative inline-flex shrink-0", s)}>
       <Circle
         {...(menu
           ? {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/lib/cn";
 import { addDays, addMonths, monthGrid, monthOf } from "@/lib/schedule";
 import { NumberButton } from "./ui/NumberButton";
 import { IconButton } from "./ui/IconButton";
@@ -36,10 +35,9 @@ type CalendarSmallProps = {
   /** 기간 일수. 기본 7 */
   rangeDays?: number;
   onSelectDate?: (date: string) => void;
-  className?: string;
 };
 
-export function CalendarSmall({ selectedDate: selected, today, rangeStart, rangeDays = 7, onSelectDate, className }: CalendarSmallProps) {
+export function CalendarSmall({ selectedDate: selected, today, rangeStart, rangeDays = 7, onSelectDate }: CalendarSmallProps) {
   const [month, setMonth] = useState(monthOf(selected));
   // 바깥에서 선택한 날짜가 다른 달로 바뀌면 그 달을 보여 준다
   const [shownFor, setShownFor] = useState(selected);
@@ -66,7 +64,7 @@ export function CalendarSmall({ selectedDate: selected, today, rangeStart, range
   };
 
   return (
-    <div className={cn("flex flex-col pr-2xs pl-xs", className)}>
+    <div className="flex flex-col pr-2xs pl-xs">
       <div className="flex items-center justify-between p-xs">
         <p className="flex items-center typo-label-1-tabular-regular" aria-live="polite">
           <span className="text-label-normal">

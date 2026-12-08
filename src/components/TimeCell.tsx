@@ -24,7 +24,6 @@ type TimeCellProps = {
   edges?: "all" | "end" | "none";
   /** Figma Interaction/Normal: 칸 전체에 hover 5%·pressed 12% (label/normal) */
   interactive?: boolean;
-  className?: string;
 };
 
 const EDGES = {
@@ -41,7 +40,6 @@ export function TimeCell({
   size = "hour",
   edges = "all",
   interactive = false,
-  className,
 }: TimeCellProps) {
   const guide = state === "guide";
 
@@ -54,7 +52,6 @@ export function TimeCell({
         interactive && "interaction",
         size === "hour" ? "h-hour" : "h-control-md",
         guide ? "border-line-strong" : "border-timecell-border",
-        className,
       )}
     >
       {size === "hour" &&

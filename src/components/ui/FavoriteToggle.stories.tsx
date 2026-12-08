@@ -12,9 +12,8 @@ const meta = {
   component: FavoriteToggle,
   argTypes: {
     active: { name: "Active", control: "boolean" },
-    // Size는 Small 하나뿐이라, defaultActive·onActiveChange는 Active로 대신 보여서 컨트롤에서 숨긴다
+    // Size는 Small 하나뿐이라, onActiveChange는 Active로 대신 보여서 컨트롤에서 숨긴다
     size: { table: { disable: true } },
-    defaultActive: { table: { disable: true } },
     onActiveChange: { table: { disable: true } },
   },
   args: { active: false, size: "small" },

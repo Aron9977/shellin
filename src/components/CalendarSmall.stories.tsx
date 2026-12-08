@@ -29,7 +29,6 @@ const meta = {
       control: { type: "radio", labels: { 0: "0 (Date Picker)", 3: "3일", 5: "5일", 7: "주", 31: "월 (10월)" } },
     },
     onSelectDate: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: { selectedDate: "2026-10-24", today: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
 } satisfies Meta<typeof CalendarSmall>;

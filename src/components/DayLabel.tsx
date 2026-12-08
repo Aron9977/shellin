@@ -19,10 +19,9 @@ type DayLabelProps = {
   today?: boolean;
   /** 누르면 투데이 패널을 이 날짜로 옮긴다 */
   onClick?: () => void;
-  className?: string;
 };
 
-export function DayLabel({ state = "default", date, day, today = false, onClick, className }: DayLabelProps) {
+export function DayLabel({ state = "default", date, day, today = false, onClick }: DayLabelProps) {
   const active = state === "active";
 
   return (
@@ -33,7 +32,6 @@ export function DayLabel({ state = "default", date, day, today = false, onClick,
       className={cn(
         "interaction flex h-day-label items-center gap-1 pl-1",
         "[--interaction-inset:calc(-1*var(--space-3xs))] [--interaction-radius:var(--radius-md)]",
-        className,
       )}
     >
       {active && (

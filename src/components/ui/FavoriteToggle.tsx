@@ -12,7 +12,7 @@ import { IconButton } from "./IconButton";
  *   Active=True: Icon/Normal/Star_Fill (star-fill), denotives/yellow, 투명도 100%
  *   Active=False: Icon/Normal/Star (star), label/neutral, 컴포넌트 투명도 61% (opacity/61)
  * 누를 때마다 Active가 True ↔ False로 바뀌고 그 상태로 남는다.
- *   active를 주지 않으면 버튼이 스스로 상태를 기억한다 (처음 값은 defaultActive).
+ *   active를 주지 않으면 버튼이 스스로 상태를 기억한다 (처음은 꺼짐).
  *   active를 주면 바깥에서 정한 값을 따른다 (예: 일정의 is_starred). 이때는 onActiveChange로 바꾼다.
  */
 export type FavoriteToggleSize = "small";
@@ -20,8 +20,6 @@ export type FavoriteToggleSize = "small";
 type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
   /** Figma "Active". 주면 바깥에서 정한다 */
   active?: boolean;
-  /** active를 주지 않을 때 처음 상태 */
-  defaultActive?: boolean;
   /** 눌러서 바뀐 다음 상태 */
   onActiveChange?: (active: boolean) => void;
   size?: FavoriteToggleSize;
@@ -29,7 +27,6 @@ type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "childr
 
 export function FavoriteToggle({
   active: activeProp,
-  defaultActive = false,
   onActiveChange,
   onClick,
   size: _size,
@@ -37,7 +34,7 @@ export function FavoriteToggle({
   ...rest
 }: FavoriteToggleProps) {
   void _size;
-  const [ownActive, setOwnActive] = useState(defaultActive);
+  const [ownActive, setOwnActive] = useState(false);
   const active = activeProp ?? ownActive;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {

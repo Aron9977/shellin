@@ -15,18 +15,14 @@ export type InboxRowVariant = "default" | "focused" | "empty" | "drop-target";
 type InboxRowProps = {
   variant?: InboxRowVariant;
   children?: ReactNode;
-  className?: string;
 };
 
-export function InboxRow({ variant = "default", children, className }: InboxRowProps) {
+export function InboxRow({ variant = "default", children }: InboxRowProps) {
   if (variant === "empty") {
     return (
       <div
         aria-hidden
-        className={cn(
-          "h-control-md w-full rounded-md bg-fill-alternative opacity-[var(--opacity-74)]",
-          className,
-        )}
+        className="h-control-md w-full rounded-md bg-fill-alternative opacity-[var(--opacity-74)]"
       />
     );
   }
@@ -34,10 +30,7 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
   if (variant === "drop-target") {
     return (
       <div
-        className={cn(
-          "flex w-full items-center justify-center rounded-md bg-fill-alternative py-10",
-          className,
-        )}
+        className="flex w-full items-center justify-center rounded-md bg-fill-alternative py-10"
       >
         <Icon name="plus-fill" size={12} className="text-label-assistive" />
       </div>
@@ -49,7 +42,6 @@ export function InboxRow({ variant = "default", children, className }: InboxRowP
       className={cn(
         "relative flex w-full items-start",
         variant === "focused" ? "rounded-lg" : "rounded-md",
-        className,
       )}
     >
       {/* Focused 배경: 행 너비 그대로 (목록 여백 왼쪽 space/xs, 오른쪽 space/2xs 안쪽).

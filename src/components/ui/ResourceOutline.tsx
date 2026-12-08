@@ -1,4 +1,3 @@
-import { cn } from "@/lib/cn";
 
 /**
  * Resource/Outline (Figma: Resource/Outline, 364:80764)
@@ -10,12 +9,11 @@ import { cn } from "@/lib/cn";
  */
 type ResourceOutlineProps = {
   focus?: boolean;
-  className?: string;
 };
 
-export function ResourceOutline({ focus = false, className }: ResourceOutlineProps) {
+export function ResourceOutline({ focus = false }: ResourceOutlineProps) {
   return (
-    <span aria-hidden data-focus={focus || undefined} className={cn("pointer-events-none absolute inset-0 rounded-[inherit]", className)}>
+    <span aria-hidden data-focus={focus || undefined} className="pointer-events-none absolute inset-0 rounded-[inherit]">
       <span className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-line-neutral" />
       <span className="absolute inset-0 rounded-[inherit] shadow-xsmall" />
     </span>

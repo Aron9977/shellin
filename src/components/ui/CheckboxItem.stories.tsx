@@ -17,7 +17,6 @@ const meta = {
     ariaLabel: { table: { disable: true } },
     color: { table: { disable: true } },
     onCheckedChange: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: { size: "medium", checked: false, tight: false, bold: false, disable: false, label: "텍스트" },
 } satisfies Meta<typeof CheckboxItem>;

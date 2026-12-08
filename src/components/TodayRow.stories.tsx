@@ -17,7 +17,6 @@ const meta = {
     },
     title: { name: "Task Item name", control: "text" },
     children: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: { variant: "default", title: "팀 주간 디자인 리뷰 준비" },
   render: ({ title, ...args }) => (

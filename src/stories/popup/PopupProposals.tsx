@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
  *   leadingIcon, subAction, mainAction, onSubAction, onMainAction, modal, onClose, className
  * 토큰만 쓴다 (시맨틱 색, space/radius scale, typo-*, shadow-*, component-values의 size-*)
  */
-export type PopupProps = ComponentProps<typeof Alert>;
+export type PopupProps = ComponentProps<typeof Alert> & { className?: string };
 
 /* ───────────── 공통: modal로 띄우기 (Alert와 같은 동작: 화면 가운데, overlay/dimmer, Esc·바깥 클릭, 포커스 가두기) ───────────── */
 function ModalFrame({ modal, onClose, label, children }: { modal?: boolean; onClose?: () => void; label: string; children: ReactNode }) {

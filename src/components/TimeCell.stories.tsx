@@ -24,7 +24,6 @@ const meta = {
       options: ["hour", "all-day"],
       control: { type: "radio", labels: { hour: "1시간", "all-day": "종일" } },
     },
-    className: { table: { disable: true } },
   },
   args: { state: "default", weekend: false, size: "hour" },
   render: (args) => (

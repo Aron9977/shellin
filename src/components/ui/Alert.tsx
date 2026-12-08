@@ -43,7 +43,6 @@ type AlertProps = {
   /** 화면을 덮는 창으로 띄운다. ESC·바깥 클릭 → onClose */
   modal?: boolean;
   onClose?: () => void;
-  className?: string;
 };
 
 const ACTION_CLASS =
@@ -62,7 +61,6 @@ export function Alert({
   onMainAction,
   modal = false,
   onClose,
-  className,
 }: AlertProps) {
   const double = variant === "double-action";
   const stacked = double && vertical;
@@ -118,10 +116,7 @@ export function Alert({
       aria-modal={modal || undefined}
       aria-label={title}
       onKeyDown={handleKeyDown}
-      className={cn(
-        "flex max-w-[var(--size-alert-max-w)] flex-col items-start overflow-clip rounded-md bg-background-elevated shadow-xlarge",
-        className,
-      )}
+      className="flex max-w-[var(--size-alert-max-w)] flex-col items-start overflow-clip rounded-md bg-background-elevated shadow-xlarge"
     >
       <div className="flex w-[var(--size-alert-w)] flex-col items-center gap-2xs px-lg pt-md pb-lg">
         <div className="flex w-full items-center justify-center gap-2xs">

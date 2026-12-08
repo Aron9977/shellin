@@ -18,7 +18,6 @@ const meta = {
     tasks: { table: { disable: true } },
     categories: { table: { disable: true } },
     onSelectDate: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: {
     month: TODAY.slice(0, 7),

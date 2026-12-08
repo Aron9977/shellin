@@ -19,7 +19,6 @@ const meta = {
     date: { name: "Date", control: "text" },
     day: { name: "Day", control: "text" },
     onClick: { table: { disable: true } },
-    className: { table: { disable: true } },
   },
   args: { state: "default", today: false, date: "12", day: "화" },
 } satisfies Meta<typeof DayLabel>;

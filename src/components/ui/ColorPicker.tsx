@@ -17,8 +17,6 @@ type ColorPickerProps = {
   size?: ColorPickerSize;
   value?: string;
   onChange?: (color: string) => void;
-  /** 고를 수 있는 색 (기본: CATEGORY_COLORS 8개) */
-  colors?: readonly string[];
   ariaLabel?: string;
   className?: string;
 };
@@ -35,11 +33,11 @@ const COLOR_NAMES: Record<string, string> = {
   "denotives-light-brown": "갈색",
 };
 
-export function ColorPicker({ size: _size, value, onChange, colors = CATEGORY_COLORS, ariaLabel = "색", className }: ColorPickerProps) {
+export function ColorPicker({ size: _size, value, onChange, ariaLabel = "색", className }: ColorPickerProps) {
   void _size;
   return (
     <div role="radiogroup" aria-label={ariaLabel} className={cn("flex flex-wrap items-center gap-xs p-3xs", className)}>
-      {colors.map((color) => {
+      {CATEGORY_COLORS.map((color) => {
         const active = color === value;
         return (
           <button
