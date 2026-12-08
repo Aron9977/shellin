@@ -11,7 +11,7 @@ import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox"
  * 컴포넌트 속성: Label(보이기) → label이 있으면 보인다, ┗ Label(문구) → label
  *
  *   간격: Small·Tight space/6, Medium·Tight space/10, Tight=False space/xs
- *   상자와 글자는 세로 가운데 정렬 (2026-12-08 사용자 요청)
+ *   상자는 글자 첫 줄의 세로 가운데: 한 줄이면 글자와 가운데, 두 줄 이상이면 위(첫 줄)에 맞춘다 (2026-12-08 사용자 요청)
  *   Label 글자          Bold=False        Bold=True
  *     Small            Label 1/Regular   Label 1/Bold
  *     Medium (위아래 1) Label 1/Medium    Label 1/Bold
@@ -62,18 +62,39 @@ export function Checkbox({
 }: CheckboxProps) {
   const labelId = useId();
   const toggle = () => !disable && onCheckedChange?.(!checked);
+  const multiline = typeof label === "string" && label.includes("\n");
   return (
-    <div className={cn("inline-flex items-center", GAP[size][tight ? "tight" : "loose"], className)}>
-      <ResourceCheckbox
-        size={size}
-        state={checked ? "checked" : "unchecked"}
-        tight={tight}
-        disable={disable}
-        color={color}
-        label={typeof label === "string" ? label : (ariaLabel ?? "")}
-        aria-labelledby={label ? labelId : undefined}
-        onClick={toggle}
-      />
+    <div className={cn("inline-flex", multiline ? "items-start" : "items-center", GAP[size][tight ? "tight" : "loose"], className)}>
+      {/* 한 줄이면 상자와 글자를 세로 가운데, 두 줄 이상이면 상자를 첫 줄(위)에 맞춘다 */}
+      {multiline ? (
+        // 두 줄 이상: 첫 줄 높이(보이지 않는 글자 한 줄)의 가운데에 상자를 둔다. 상자는 높이 0 칸 안에서 위아래로 넘친다
+        <span className={cn("flex items-center", LABEL_TYPO[size][bold ? "bold" : "regular"], size === "medium" && "py-1")}>
+          <span aria-hidden>{"\u200b"}</span>
+          <span className="flex h-0 items-center">
+            <ResourceCheckbox
+              size={size}
+              state={checked ? "checked" : "unchecked"}
+              tight={tight}
+              disable={disable}
+              color={color}
+              label={typeof label === "string" ? label : ""}
+              aria-labelledby={labelId}
+              onClick={toggle}
+            />
+          </span>
+        </span>
+      ) : (
+        <ResourceCheckbox
+          size={size}
+          state={checked ? "checked" : "unchecked"}
+          tight={tight}
+          disable={disable}
+          color={color}
+          label={typeof label === "string" ? label : (ariaLabel ?? "")}
+          aria-labelledby={label ? labelId : undefined}
+          onClick={toggle}
+        />
+      )}
       {label && (
         <span
           id={labelId}

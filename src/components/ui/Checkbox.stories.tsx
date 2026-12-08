@@ -41,7 +41,7 @@ const COLUMNS = [
   { label: "Variant=Checked, Disable=True", checked: true, disable: true },
 ];
 
-/** 글자 한 줄, 두 줄 (두 줄이면 상자는 두 줄 가운데에 온다) */
+/** 글자 한 줄, 두 줄 (두 줄이면 상자는 첫 줄에 맞춰 위에 온다) */
 const LINES = [
   { name: "", text: "텍스트" },
   { name: " (두 줄)", text: "텍스트\n두 번째 줄" },
