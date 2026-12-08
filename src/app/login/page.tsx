@@ -74,7 +74,7 @@ export default function LoginPage() {
             className="w-full"
             onClick={() => void signIn()}
           >
-            <span className="typo-body-2-bold">Google로 계속하기</span>
+            Google로 계속하기
           </SolidButton>
           <p className="w-full text-center typo-caption-1-tabular-regular leading-[var(--leading-login-legal)] text-label-alternative">
             로그인하면 <span className="text-label-neutral">이용약관</span>에 동의하고

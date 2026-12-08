@@ -52,7 +52,7 @@ export const AllVariants: Story = {
           Google로 계속하기
         </SolidButton>
       </VariantCell>
-      {/* 로그인 페이지 (Figma Login 402:101902): Icon/Color/Google, 글자 Body 2/Bold, 너비 290 */}
+      {/* 로그인 페이지 (Figma Login 402:101902): Icon/Color/Google, 너비 290 */}
       <VariantCell label="Variant=Tertiary, Size=Large, Leading Icon=Icon/Color/Google (로그인)">
         <SolidButton
           variant="tertiary"
@@ -60,7 +60,7 @@ export const AllVariants: Story = {
           leadingIcon={<img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />}
           className="w-[var(--login-action-w)]"
         >
-          <span className="typo-body-2-bold">Google로 계속하기</span>
+          Google로 계속하기
         </SolidButton>
       </VariantCell>
     </VariantGrid>
