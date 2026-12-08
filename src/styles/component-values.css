@@ -249,8 +249,8 @@
   --size-half-hairline: 0.5px;
   --size-now-today-line: 1.3px;
   --size-now-dot: 7px;
-  /* GNB Menu (Figma 271:89724): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
-  --size-gnb-menu: 26px;
+  /* Toggle Button (Figma 271:89724, 이전 GNB Menu): 버튼 하나 26×26. 안의 Icon Button Tertiary(20)보다 사방 3px 큰 선택 배경 */
+  --size-toggle-button: 26px;
   /* GNB Variant=Control (Figma 29:72343): 너비 281 (Inbox 368). 탭을 바꾸면 이 너비로 바뀐다 */
   --layout-gnb-control-width: 281px;
   /* GNB Variant=GNB (Figma 29:73960): 패널을 접으면 아이콘 메뉴(48)만 남는다. 오른쪽 세로 선(Divider)은 잘려 보이지 않는다 */

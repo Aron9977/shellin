@@ -28,7 +28,7 @@ import {
 } from "@/lib/tasks";
 import type { TaskStatus } from "@/types/task";
 import { Calendar } from "./Calendar";
-import { GnbMenu } from "./GnbMenu";
+import { ToggleButton } from "./ui/ToggleButton";
 import { InboxRow } from "./InboxRow";
 import { TodayRow } from "./TodayRow";
 import { TaskInput } from "./TaskInput";
@@ -99,7 +99,7 @@ type GnbProps = {
   drawerDisable?: boolean;
   /** 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴(계정·화면·카테고리…)를 넣는다 */
   controlPanel?: ReactNode;
-  /** 아이콘 메뉴 중 Active(GNB Menu Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
+  /** 아이콘 메뉴 중 Active(Toggle Button Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
   onMenuSelect?: (menu: GnbMenuName) => void;
@@ -428,10 +428,10 @@ export function Gnb({
         <div className="flex flex-col items-center gap-5xl">
           {/* 로그인하면 구글 프로필 사진, 없으면 기본 모양 */}
           <Avatar src={avatarUrl ?? undefined} />
-          {/* GNB Menu 3개, 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
+          {/* Toggle Button 3개, 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
           <div className="flex flex-col items-center gap-xl">
             {/* 캘린더: 패널이 접혀 있으면 다시 연다. Active는 activeMenu로 정한다 (홈 캘린더, 설정 화면 설정) */}
-            <GnbMenu
+            <ToggleButton
               active={activeMenu === "calendar"}
               label="캘린더"
               icon="calendar"
@@ -441,8 +441,8 @@ export function Gnb({
                 onMenuSelect?.("calendar");
               }}
             />
-            <GnbMenu active={activeMenu === "view"} label="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
-            <GnbMenu
+            <ToggleButton active={activeMenu === "view"} label="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
+            <ToggleButton
               active={activeMenu === "setting"}
               label="설정"
               icon="setting"
