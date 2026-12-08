@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
- * Resource/Button (Figma: Resource/Button, 21:48539)
+ * Segment (Figma: Resource/Button, 21:48539. 이전 코드 이름 ResourceButton, 2026-12-08에 Segment로 바꿈)
  * Segmented Control 안의 Segment 하나. Segmented Control의 Segment 1, 2 … 레이어가 이 컴포넌트의 인스턴스다.
  * Figma 속성 → props
  *   Label → label, ┗ Leading Icon → leadingIcon (주면 보임), Divider → divider, Active → active
@@ -16,20 +16,20 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Interaction: 버튼 전체, label/normal, 라운드 radius/md (Active·Inactive 같음)
  * Segmented Control 안에서는 활성 배경을 Segmented Control이 하나로 그려 탭 사이로 미끄러뜨린다.
  */
-export type ResourceButtonVariant = "solid";
-export type ResourceButtonSize = "small";
+export type SegmentVariant = "solid";
+export type SegmentSize = "small";
 
-/** Segmented Control이 안쪽 Resource/Button에 넘기는 값 */
+/** Segmented Control이 안쪽 Segment에 넘기는 값 */
 export const SegmentedContext = createContext<{
   value: string;
   onChange: (value: string) => void;
-  size: ResourceButtonSize;
+  size: SegmentSize;
 } | null>(null);
 
 /** Size별 Leading Icon 크기. Figma Solid/Small은 13px이지만 크기 토큰이 없어 14로 맞췄다 */
-const ICON_SIZE: Record<ResourceButtonSize, IconSize> = { small: 14 };
+const ICON_SIZE: Record<SegmentSize, IconSize> = { small: 14 };
 
-type ResourceButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value"> & {
+type SegmentProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value"> & {
   /** Segmented Control에서 이 Segment를 가리키는 값 */
   value: string;
   /** Figma "Label" */
@@ -40,11 +40,11 @@ type ResourceButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value"
   divider?: boolean;
   /** Figma "Active". Segmented Control 안에서는 선택된 값으로 정해져서 줄 필요가 없다 */
   active?: boolean;
-  variant?: ResourceButtonVariant;
-  size?: ResourceButtonSize;
+  variant?: SegmentVariant;
+  size?: SegmentSize;
 };
 
-export function ResourceButton({
+export function Segment({
   value,
   label,
   leadingIcon,
@@ -56,7 +56,7 @@ export function ResourceButton({
   onClick,
   type = "button",
   ...rest
-}: ResourceButtonProps) {
+}: SegmentProps) {
   void _variant;
   const segmented = useContext(SegmentedContext);
   const active = segmented ? segmented.value === value : activeProp;

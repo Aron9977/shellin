@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { iconNames } from "@/icons";
-import { ResourceButton } from "./ResourceButton";
+import { Segment } from "./Segment";
 
-/** Figma: Resource/Button (21:48539). Segmented Control의 Segment. Home에서 쓰는 Variant=Solid, Size=Small만. */
+/** Segment (Figma: Resource/Button, 21:48539. 이전 이름 Resource/Button, 2026-12-08). Segmented Control 안에서만 쓰는 리소스. Home에서 쓰는 Variant=Solid, Size=Small만. */
 const meta = {
-  title: "Resource/Button",
-  component: ResourceButton,
+  title: "Segmented Control/Resource/Segment",
+  component: Segment,
   argTypes: {
     active: { name: "Active", control: "boolean" },
     variant: { name: "Variant", options: ["solid"], control: { type: "radio", labels: { solid: "Solid" } } },
@@ -19,10 +19,10 @@ const meta = {
   args: { value: "segment", variant: "solid", size: "small", label: "인박스", active: true, divider: false },
   render: (args) => (
     <div className="flex w-[calc(var(--size-control-md)*2)] rounded-segment bg-fill-normal p-3xs">
-      <ResourceButton {...args} />
+      <Segment {...args} />
     </div>
   ),
-} satisfies Meta<typeof ResourceButton>;
+} satisfies Meta<typeof Segment>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -37,7 +37,7 @@ export const AllVariants: Story = {
       {[true, false].map((active) => (
         <VariantCell key={String(active)} label={`Active=${active ? "True" : "False"}, Variant=Solid, Size=Small`}>
           <div className="flex w-[calc(var(--size-control-md)*2)] rounded-segment bg-fill-normal p-3xs">
-            <ResourceButton value="segment" variant="solid" size="small" active={active} label={active ? "인박스" : "컨트롤"} />
+            <Segment value="segment" variant="solid" size="small" active={active} label={active ? "인박스" : "컨트롤"} />
           </div>
         </VariantCell>
       ))}

@@ -9,7 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
 import { Menu } from "@/components/ui/Menu";
-import { ResourceButton } from "@/components/ui/ResourceButton";
+import { Segment } from "@/components/ui/Segment";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
@@ -397,7 +397,7 @@ function SegmentRow<T extends string>({
             onChange={onChange}
           >
             {options.map(([v, l]) => (
-              <ResourceButton key={v} value={v} label={l} />
+              <Segment key={v} value={v} label={l} />
             ))}
           </SegmentedControl>
         }

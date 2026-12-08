@@ -41,7 +41,7 @@ import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 import { NumberButton } from "./ui/NumberButton";
 import { ScrollBar } from "./ui/ScrollBar";
-import { ResourceButton } from "./ui/ResourceButton";
+import { Segment } from "./ui/Segment";
 import { SegmentedControl } from "./ui/SegmentedControl";
 import { TextField } from "./ui/TextField";
 
@@ -493,8 +493,8 @@ export function Gnb({
               setTab(next);
             }}
           >
-            <ResourceButton value="control" label="컨트롤" />
-            <ResourceButton value="inbox" label="인박스" />
+            <Segment value="control" label="컨트롤" />
+            <Segment value="inbox" label="인박스" />
           </SegmentedControl>
         </header>
 

@@ -3,7 +3,7 @@
 import { TIMELINE_VIEWS, type TimelineView } from "@/lib/schedule";
 import { CalendarSmall } from "./CalendarSmall";
 import { Popover, type PopoverAnchor } from "./ui/Popover";
-import { ResourceButton } from "./ui/ResourceButton";
+import { Segment } from "./ui/Segment";
 import { SegmentedControl } from "./ui/SegmentedControl";
 
 /**
@@ -35,7 +35,7 @@ export function PeriodPicker({ anchor, selected, today, view, rangeStart, rangeD
         <div className="px-sm">
           <SegmentedControl ariaLabel="보기" value={view} onChange={(v) => onViewChange?.(v)} className="w-full">
             {TIMELINE_VIEWS.map(([v, l]) => (
-              <ResourceButton key={v} value={v} label={l} />
+              <Segment key={v} value={v} label={l} />
             ))}
           </SegmentedControl>
         </div>
