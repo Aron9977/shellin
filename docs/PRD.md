@@ -318,7 +318,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Item | Type | Inbox, Today, Timeblock | Form = Inbox, Checkbox, Timeblock |
 | Task Item | Status | Not Started, In Progress, Completed | Variant |
 | Task Item | Interaction | Default, Hover, Pressed, Focused | Defualt 오타 수정 |
-| Inbox Row, Today Row | Variant | Default, Focused, Empty (Inbox Row는 Drop Target 추가) | Defualt 오타 수정 |
+| Inbox Row | Variant | Default, Focused, Empty, Drop Target | Defualt 오타 수정 |
+| Today Row | Variant | Default, Empty, Drop Target | Focused → Drop Target (2026-12-08. + 아이콘이 있는 놓을 자리라 Inbox Row와 이름을 맞춤. Task Item의 Interaction=Focused와 뜻이 달라 헷갈리던 이름. Figma는 아직 Focused → 코드 먼저) |
 | Task Input | State | Expanded, Collapsed | Active = 기본, 베리언트2 |
 | Time Cell | State | Default, Highlighted, Guide | 속성 1 = Frame 2147224576, 베리언트3, Frame 2147224577 |
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
@@ -356,7 +357,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 **확정한 이름과 그대로 둔 것**
 
 - Time Cell의 State 값(Default, Highlighted, Guide)과 Task Input의 State 값(Expanded, Collapsed)은 현재 이름으로 확정했습니다.
-- Inbox Row에 두 개였던 `Variant=Focused` 중, 사용처가 없고 `+` 아이콘만 있는 빈 행을 `Variant=Drop Target`으로 바꿨습니다. 드래그 중 놓을 자리를 표시하는 행입니다.
+- Inbox Row에 두 개였던 `Variant=Focused` 중, 사용처가 없고 `+` 아이콘만 있는 빈 행을 `Variant=Drop Target`으로 바꿨습니다. 드래그 중 놓을 자리를 표시하는 행입니다. Today Row의 `Variant=Focused`도 같은 모양이라 2026-12-08에 `Variant=Drop Target`으로 바꿨습니다(코드 먼저, Figma는 나중에).
 - 홈 화면 프레임 이름은 `Home`으로 확정했습니다.
 - GNB의 `Variant=Variant4`, `Variant5`(인박스 그리드형 1차 시안), Time Table의 `Variants=Variants5`, 슬롯 이름 `Checkboxes`는 그대로 둡니다.
 

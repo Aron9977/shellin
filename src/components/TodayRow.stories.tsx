@@ -3,7 +3,7 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { TaskItem } from "./TaskItem";
 import { TodayRow } from "./TodayRow";
 
-/** Figma: Today Row (42:79644). Variant = Default | Focused | Empty (Focused는 Figma에서 놓을 자리 모양) */
+/** Figma: Today Row (42:79644). Variant = Default | Empty | Drop Target (Drop Target은 이전 Focused. Figma는 아직 Focused → 코드 먼저, 2026-12-08) */
 type Args = React.ComponentProps<typeof TodayRow> & { title: string };
 
 const meta = {
@@ -12,8 +12,8 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["default", "focused", "empty"],
-      control: { type: "radio", labels: { default: "Default", focused: "Focused", empty: "Empty" } },
+      options: ["default", "empty", "drop-target"],
+      control: { type: "radio", labels: { default: "Default", empty: "Empty", "drop-target": "Drop Target" } },
     },
     title: { name: "Task Item name", control: "text" },
     children: { table: { disable: true } },
@@ -36,8 +36,8 @@ export const Default: Story = { name: "Default" };
 
 const VARIANTS = [
   ["default", "Default"],
-  ["focused", "Focused"],
   ["empty", "Empty"],
+  ["drop-target", "Drop Target"],
 ] as const;
 
 export const AllVariants: Story = {

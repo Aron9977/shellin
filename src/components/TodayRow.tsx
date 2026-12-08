@@ -5,11 +5,12 @@ import { Icon } from "./ui/Icon";
 /**
  * Today Row (Figma: Today Row, 42:79644)
  * 투데이 목록의 한 행. Task Item(type="today")을 children으로 받는다.
- * variant 속성 (PRD 6장): Variant = Default | Focused | Empty
+ * variant 속성 (PRD 6장): Variant = Default | Empty | Drop Target
  *   Empty: 빈 자리 (32px, fill-alternative 74%)
- *   Focused: Figma에서는 + 아이콘이 있는 놓을 자리 모양이다 (Inbox Row의 Drop Target과 같은 모양)
+ *   Drop Target: + 아이콘이 있는 놓을 자리 (Inbox Row의 Drop Target과 같은 모양).
+ *     이전 이름 Focused (2026-12-08에 바꿈. Figma는 아직 Focused → 코드 먼저)
  */
-export type TodayRowVariant = "default" | "focused" | "empty";
+export type TodayRowVariant = "default" | "empty" | "drop-target";
 
 type TodayRowProps = {
   variant?: TodayRowVariant;
@@ -30,7 +31,7 @@ export function TodayRow({ variant = "default", children, className }: TodayRowP
     );
   }
 
-  if (variant === "focused") {
+  if (variant === "drop-target") {
     return (
       <div
         className={cn(

@@ -69,7 +69,7 @@ export default function ProductUiPage() {
             <TaskItem type="today" title="Variant=Default" />
           </TodayRow>
           <TodayRow variant="empty" />
-          <TodayRow variant="focused" />
+          <TodayRow variant="drop-target" />
         </div>
       </Section>
 
