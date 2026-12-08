@@ -17,8 +17,9 @@ const meta = {
     value: { table: { disable: true } },
   },
   args: { value: "segment", variant: "solid", size: "small", label: "인박스", active: true, divider: false },
+  // 배경(fill/normal)·안쪽 여백은 Segmented Control이 그린다. 여기서는 flex-1인 Segment에 너비만 준다
   render: (args) => (
-    <div className="flex w-[calc(var(--size-control-md)*2)] rounded-segment bg-fill-normal p-3xs">
+    <div className="flex w-[calc(var(--size-control-md)*2)]">
       <Segment {...args} />
     </div>
   ),
@@ -36,7 +37,7 @@ export const AllVariants: Story = {
     <VariantGrid columns={2}>
       {[true, false].map((active) => (
         <VariantCell key={String(active)} label={`Active=${active ? "True" : "False"}, Variant=Solid, Size=Small`}>
-          <div className="flex w-[calc(var(--size-control-md)*2)] rounded-segment bg-fill-normal p-3xs">
+          <div className="flex w-[calc(var(--size-control-md)*2)]">
             <Segment value="segment" variant="solid" size="small" active={active} label={active ? "인박스" : "컨트롤"} />
           </div>
         </VariantCell>
