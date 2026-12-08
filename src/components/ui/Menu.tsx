@@ -159,7 +159,7 @@ export function Menu({
                   caption={item.caption}
                   active={item.value === value}
                   disable={item.disable}
-                  focused={index === focusIndex}
+                  focus={index === focusIndex}
                   onPointerMove={() => !item.disable && setFocusIndex(index)}
                   onClick={() => !item.disable && onSelect?.(item.value)}
                 />

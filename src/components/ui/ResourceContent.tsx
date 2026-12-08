@@ -2,7 +2,6 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Icon } from "./Icon";
 import { ListCell } from "./ListCell";
 
 /**
@@ -17,6 +16,7 @@ import { ListCell } from "./ListCell";
  *   Label: Label 1/Medium, label/normal. Active=True면 primary/normal + 오른쪽 체크(Icon/Normal/Check 24, 왼쪽 space/xs)
  *   Caption: Caption 1/Tabular - Regular, label/alternative, 아래 space/2xs
  *   Disable=True: Container 43%, Label label/alternative
+ * Active·Disable 모양은 List Cell의 Selected·Disable을 그대로 쓴다 (여기서 다시 그리지 않는다).
  * ListCell은 좌우 space/xs·위아래 space/2xs를 갖고 있다 → 바깥을 -space/xs 당기고,
  *   위아래 부족분은 바깥 padding으로 채우며 인터랙션 레이어를 --interaction-inset으로 그만큼 늘린다.
  */
@@ -31,7 +31,7 @@ type ResourceContentProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   label: ReactNode;
   caption?: ReactNode;
   /** 키보드로 고른 항목 (Interaction=Focused 레이어, opacity/8 × 0.75) */
-  focused?: boolean;
+  focus?: boolean;
 };
 
 const PADDING_CLASS: Record<ResourceContentVerticalPadding, string> = {
@@ -47,7 +47,7 @@ export function ResourceContent({
   disable = false,
   label,
   caption,
-  focused = false,
+  focus = false,
   className,
   ...rest
 }: ResourceContentProps) {
@@ -63,19 +63,11 @@ export function ResourceContent({
         label={label}
         caption={caption}
         interactive={!disable}
-        data-interaction={focused && !disable ? "focused" : undefined}
-        className={cn("cursor-pointer", disable && "cursor-not-allowed opacity-[var(--opacity-43)]")}
-        labelClassName={cn(
-          "typo-label-1-medium",
-          disable ? "text-label-alternative" : active ? "text-primary-normal" : "text-label-normal",
-        )}
-        trailingContent={
-          active ? (
-            <span className="flex flex-col items-end pl-xs text-primary-normal">
-              <Icon name="check" size={24} />
-            </span>
-          ) : undefined
-        }
+        data-interaction={focus && !disable ? "focused" : undefined}
+        className={disable ? "cursor-not-allowed" : "cursor-pointer"}
+        // Active=True는 List Cell의 Selected(제목 primary/normal + 오른쪽 체크), Disable은 List Cell의 Disable 그대로다
+        selected={active}
+        disable={disable}
       />
     </div>
   );

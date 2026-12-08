@@ -18,9 +18,9 @@ const meta = {
     caption: { name: "Caption", control: "text" },
     disable: { name: "Disable", control: "boolean" },
     label: { name: "Label", control: "text" },
-    focused: { name: "Focused (키보드 선택)", control: "boolean" },
+    focus: { name: "Focus (키보드 선택)", control: "boolean" },
   },
-  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focused: false, label: "텍스트" },
+  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focus: false, label: "텍스트" },
 } satisfies Meta<typeof ResourceContent>;
 
 export default meta;
@@ -67,9 +67,9 @@ export const AllVariants: Story = {
         ),
       )}
       {[false, true].map((active) => (
-        <VariantCell key={`focused${active}`} label={`Vertical Padding=8px, Active=${bool(active)}, Focused=True`}>
+        <VariantCell key={`focused${active}`} label={`Vertical Padding=8px, Active=${bool(active)}, Focus=True`}>
           <div className="w-[var(--size-menu-w)] px-lg">
-            <ResourceContent variant="normal" verticalPadding="8px" active={active} focused label="텍스트" />
+            <ResourceContent variant="normal" verticalPadding="8px" active={active} focus label="텍스트" />
           </div>
         </VariantCell>
       ))}
