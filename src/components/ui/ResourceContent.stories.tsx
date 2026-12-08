@@ -9,7 +9,7 @@ import { ResourceContent } from "./ResourceContent";
  * Variant=Radio·Checkbox(32개)는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다.
  */
 const meta = {
-  title: "Resource/Content",
+  title: "Components/Resource/Content",
   component: ResourceContent,
   argTypes: {
     variant: { name: "Variant", options: ["normal"], control: { type: "radio", labels: { normal: "Normal" } } },

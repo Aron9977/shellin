@@ -9,7 +9,7 @@ import { DatePicker } from "./DatePicker";
  * 누르면 아래에 미니 캘린더, 날짜를 고르면 닫힌다. "지우기"로 비우고 "오늘"로 오늘
  */
 const meta = {
-  title: "Date Picker",
+  title: "Components/Date Picker",
   component: DatePicker,
   argTypes: {
     value: { name: "Value (YYYY-MM-DD)", control: "text" },

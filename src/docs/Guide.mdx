@@ -1,6 +1,6 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Guides/디자인 시스템 점검" />
+<Meta title="Foundations/Guides/디자인 시스템 점검" />
 
 # Shellin 디자인 시스템 점검
 
@@ -13,11 +13,10 @@ import { Meta } from "@storybook/addon-docs/blocks";
 <table>
   <thead><tr><th>묶음</th><th>내용</th></tr></thead>
   <tbody>
-    <tr><td>Guides</td><td>이 페이지</td></tr>
-    <tr><td>Code</td><td>규칙과 계산(<code>src/lib</code>)과 가짜 데이터의 실제 코드</td></tr>
-    <tr><td>Foundations</td><td>토큰 견본. 토큰 파일을 그대로 읽어 그리므로 파일을 고치면 바로 바뀝니다</td></tr>
-    <tr><td>Home</td><td>실제 홈 화면(<code>src/app/page.tsx</code>)을 그대로 그린 화면. 모든 동작이 들어 있습니다</td></tr>
-    <tr><td>그 밖</td><td>컴포넌트마다 하나. 맨 위 <strong>Docs</strong>에 설명·스토리·컨트롤과 그 컴포넌트의 실제 코드가 있습니다. 스토리 하나가 Figma variant 하나이고, 컨트롤 이름·값도 Figma 속성 이름과 같습니다</td></tr>
+    <tr><td>Components</td><td>기본 컴포넌트. 컴포넌트마다 하나이고, 맨 위 <strong>Docs</strong>에 설명·스토리·컨트롤과 실제 코드가 있습니다. 스토리는 <strong>Default</strong>(Controls로 값을 바꿔 봄)와 <strong>All Variants</strong>(Figma variant 조합을 한 화면에) 두 개이고, 컨트롤 이름·값은 Figma 속성 이름과 같습니다. 한 컴포넌트 안에서만 쓰는 리소스는 그 컴포넌트 폴더의 <strong>Resource</strong> 안에 있습니다</td></tr>
+    <tr><td>Compositions</td><td>화면 단위 컴포넌트. 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것 (GNB, Today Panel, Task List, Time Table, Month Grid, Task Detail, Task Menu, Period Picker)</td></tr>
+    <tr><td>Screens</td><td>화면. Home은 실제 홈 화면(<code>src/app/page.tsx</code>)을 그대로 그린 화면이고 모든 동작이 들어 있습니다. Settings는 설정 화면, Proposals는 시안입니다</td></tr>
+    <tr><td>Foundations</td><td>토큰 견본(Color, Scale, Typography, Shadow, Icons). 토큰 파일을 그대로 읽어 그리므로 파일을 고치면 바로 바뀝니다. 그 아래 Guides(이 페이지)와 Code(규칙과 계산 <code>src/lib</code>, 가짜 데이터의 실제 코드)가 있습니다</td></tr>
   </tbody>
 </table>
 
@@ -62,7 +61,7 @@ Segmented Control, Divider, Avatar, TextField, Scroll Bar, Number Button, Favori
     <tr><td>Calendar_Small · Number Button(리소스)</td><td><code>CalendarSmall</code>, <code>NumberButton</code></td><td>날짜 칸 = Number Button Active(오늘), Selected(선택한 날짜), Disable(다른 달)</td></tr>
     <tr><td>Task Item</td><td><code>TaskItem</code></td><td>Type = Inbox, Today, Timeblock · Status = Not Started, In Progress, Completed · Interaction = Default, Hover, Pressed, Focused</td></tr>
     <tr><td>Inbox Row</td><td><code>InboxRow</code></td><td>Variant = Default, Focused, Empty, Drop Target</td></tr>
-    <tr><td>Today Row</td><td><code>TodayRow</code></td><td>Variant = Default, Focused, Empty</td></tr>
+    <tr><td>Today Row</td><td><code>TodayRow</code></td><td>Variant = Default, Empty, Drop Target</td></tr>
     <tr><td>Task Input</td><td><code>TaskInput</code></td><td>State = Expanded, Collapsed</td></tr>
     <tr><td>Today Panel · Task List</td><td><code>TodayPanel</code>, <code>TaskList</code></td><td>Scroll</td></tr>
     <tr><td>Time Table</td><td><code>TimeTable</code></td><td>Variants = 7Days</td></tr>

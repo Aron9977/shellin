@@ -6,7 +6,7 @@ import { Toggle } from "./Toggle";
 
 /** Figma: Toggle (271:89724, 이전 Toggle Button, GNB Menu). Icon은 Icon Button의 아이콘 (등록된 아이콘 이름) */
 const meta = {
-  title: "Toggle",
+  title: "Components/Toggle",
   component: Toggle,
   argTypes: {
     active: { name: "Active", control: { type: "radio", labels: { true: "True", false: "False" } }, options: [true, false] },

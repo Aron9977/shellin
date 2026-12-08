@@ -19,7 +19,7 @@ const COLORS = {
 };
 
 const meta = {
-  title: "Checkbox Item/Resource/Checkbox",
+  title: "Components/Checkbox Item/Resource/Checkbox",
   component: Checkbox,
   argTypes: {
     size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },

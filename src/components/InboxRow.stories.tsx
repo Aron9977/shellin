@@ -7,7 +7,7 @@ import { TaskItem } from "./TaskItem";
 type Args = React.ComponentProps<typeof InboxRow> & { title: string };
 
 const meta = {
-  title: "Inbox Row",
+  title: "Components/Inbox Row",
   component: InboxRow,
   argTypes: {
     variant: {

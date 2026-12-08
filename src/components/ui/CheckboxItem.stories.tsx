@@ -5,7 +5,7 @@ import { CheckboxItem } from "./CheckboxItem";
 
 /** Figma: Checkbox Item (7:24980, 이전 이름 Checkbox). Checkbox(리소스 Checkbox Item/Checkbox) + Label. 상자나 글자를 누르면 체크가 바뀐다 */
 const meta = {
-  title: "Checkbox Item",
+  title: "Components/Checkbox Item",
   component: CheckboxItem,
   argTypes: {
     size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },

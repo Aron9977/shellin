@@ -14,7 +14,7 @@ import { TextField } from "./TextField";
 type Args = React.ComponentProps<typeof TextField>;
 
 const meta = {
-  title: "TextField",
+  title: "Components/TextField",
   component: TextField,
   argTypes: {
     variant: {

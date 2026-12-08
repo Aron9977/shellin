@@ -5,7 +5,7 @@ import { Segment } from "./Segment";
 
 /** Segment (Figma: Resource/Button, 21:48539. 이전 이름 Resource/Button, 2026-12-08). Segmented Control 안에서만 쓰는 리소스. Home에서 쓰는 Variant=Solid, Size=Small만. */
 const meta = {
-  title: "Segmented Control/Resource/Segment",
+  title: "Components/Segmented Control/Resource/Segment",
   component: Segment,
   argTypes: {
     active: { name: "Active", control: "boolean" },

@@ -5,7 +5,7 @@ import { TaskList } from "./TaskList";
 
 /** Figma: Task List (Today Panel 안의 카테고리별 목록). variant 속성 없음. 동작은 Today Panel Default에서 본다 */
 const meta = {
-  title: "Task List",
+  title: "Compositions/Task List",
   component: TaskList,
   argTypes: {
     date: { name: "날짜", control: "text" },

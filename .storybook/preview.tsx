@@ -59,20 +59,30 @@ const preview: Preview = {
     // 앱은 App Router라 next/navigation(useRouter·usePathname)을 쓴다. 로그인 확인(SettingsProvider)이 모든 스토리에서 쓰므로 전역으로 켠다
     nextjs: { appDirectory: true },
     docs: { page: ComponentDocs },
-    // 사이드바: Solid Button → Icon Button → Text Button → Scroll Bar → Divider → Switch → Checkbox Item → Avatar → Toggle → Favorite Toggle → Status Toggle → Calendar_Small → Segmented Control를 맨 위에, 그다음 Guides → Code → Foundations(Color·Scale·Typography·Shadow·Icons) → Home → 나머지는 파일 순서.
+    // 사이드바는 네 묶음이다: Components(기본 컴포넌트) → Compositions(화면 단위 컴포넌트) → Screens(화면) → Foundations(토큰·문서, 맨 아래).
+    // 스토리 제목(title)의 첫 단계가 묶음 이름이다. 예: "Components/Icon Button", "Compositions/GNB", "Screens/Home".
+    // 묶음 안 순서는 아래 order에 적은 순서, 적지 않은 것은 그 뒤에 이름순.
     // Storybook이 이 함수를 문자열로 옮겨 실행하므로 바깥 변수를 쓰지 않는다
     options: {
       storySort: (a, b) => {
-        const top = ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row", "Guides", "Code", "Foundations", "Home"];
-        const foundations = ["Color", "Scale", "Typography", "Shadow", "Icons"];
+        const groups = ["Components", "Compositions", "Screens", "Foundations"];
+        const order = {
+          Components: ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row"],
+          Compositions: ["GNB", "Today Panel", "Task List", "Time Table", "Month Grid", "Task Detail", "Task Menu", "Period Picker"],
+          Screens: ["Home", "Settings", "Proposals"],
+          Foundations: ["Color", "Scale", "Typography", "Shadow", "Icons", "Guides", "Code"],
+        };
         // 타입 표기를 쓰면 문자열로 옮긴 뒤 문법 오류가 난다. e의 타입은 a, b에서 추론한다
         const [ka, kb] = [a, b].map((e) => {
-          const [root, child] = e.title.split("/");
-          const rank = top.indexOf(root);
+          const [group, name, child] = e.title.split("/");
+          const list = order[group] || [];
+          const groupRank = groups.indexOf(group);
+          const rank = list.indexOf(name);
           return [
-            rank === -1 ? top.length : rank,
-            root === "Foundations" ? foundations.indexOf(child) : 0,
-            // 한 컴포넌트 안에서만 쓰는 리소스(예: Calendar_Small/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
+            groupRank === -1 ? groups.length : groupRank,
+            rank === -1 ? list.length : rank,
+            name || "",
+            // 한 컴포넌트 안에서만 쓰는 리소스(예: Components/Calendar_Small/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
             child === "Resource" ? 1 : 0,
             e.importPath.endsWith(".mdx") ? 0 : 1,
             e.importPath,

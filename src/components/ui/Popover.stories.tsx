@@ -8,7 +8,7 @@ import { Popover, pointAnchor } from "./Popover";
  * All Variants: 회색 상자가 기준(anchor)이다
  */
 const meta = {
-  title: "Popover",
+  title: "Components/Popover",
   component: Popover,
   argTypes: {
     placement: { name: "Placement", options: ["below", "side"], control: { type: "radio", labels: { below: "Below", side: "Side" } } },

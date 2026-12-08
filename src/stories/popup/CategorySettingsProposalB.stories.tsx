@@ -4,7 +4,7 @@ import { SettingsWith } from "./categoryShared";
 
 /** 설정 > 카테고리 디자인 시안 B — 설명은 CategorySettingsProposals.tsx, 채점은 docs/popup-proposals.md */
 const meta = {
-  title: "Proposals/Category Settings/B",
+  title: "Screens/Proposals/Category Settings/B",
   parameters: { layout: "fullscreen", nextjs: { appDirectory: true } },
 } satisfies Meta;
 

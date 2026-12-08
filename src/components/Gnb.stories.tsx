@@ -30,7 +30,7 @@ const inbox = SAMPLE_TASKS.filter((t) => !t.date);
 const FOCUS_DURATION = 600;
 
 const meta = {
-  title: "GNB",
+  title: "Compositions/GNB",
   component: Gnb,
   argTypes: {
     inbox: { table: { disable: true } },

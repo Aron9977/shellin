@@ -12,7 +12,7 @@ import { Icon, type IconSize } from "./Icon";
 const SIZES: IconSize[] = [12, 14, 16, 18, 20, 24];
 
 const meta = {
-  title: "Icon",
+  title: "Components/Icon",
   component: Icon,
   argTypes: {
     name: { name: "Name", options: iconNames, control: { type: "select" } },

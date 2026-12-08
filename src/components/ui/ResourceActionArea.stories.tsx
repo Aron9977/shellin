@@ -9,7 +9,7 @@ import { TextButton } from "./TextButton";
  * Figma 안 버튼은 Text Button·Solid Button(Primary). 코드에는 Solid Button Assistive만 있어 그걸 넣었다.
  */
 const meta = {
-  title: "Resource/Action Area",
+  title: "Components/Resource/Action Area",
   component: ResourceActionArea,
   argTypes: {
     variant: { name: "Variant", options: ["default"], control: { type: "radio", labels: { default: "Default" } } },

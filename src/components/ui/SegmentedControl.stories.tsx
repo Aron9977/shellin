@@ -42,7 +42,7 @@ const SEGMENT_LABELS: Record<SegmentValue, string> = {
 };
 
 const meta = {
-  title: "Segmented Control",
+  title: "Components/Segmented Control",
   argTypes: {
     variant: { name: "Variant", options: ["solid"], control: { type: "radio", labels: { solid: "Solid" } } },
     size: { name: "Size", options: ["small"], control: { type: "radio", labels: { small: "Small" } } },

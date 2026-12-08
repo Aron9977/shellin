@@ -24,7 +24,7 @@ const Open = (Story: ComponentType) => (
 );
 
 const meta = {
-  title: "Select",
+  title: "Components/Select",
   component: Select,
   argTypes: {
     size: {

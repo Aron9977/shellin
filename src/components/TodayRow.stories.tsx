@@ -7,7 +7,7 @@ import { TodayRow } from "./TodayRow";
 type Args = React.ComponentProps<typeof TodayRow> & { title: string };
 
 const meta = {
-  title: "Today Row",
+  title: "Components/Today Row",
   component: TodayRow,
   argTypes: {
     variant: {

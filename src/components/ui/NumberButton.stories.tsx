@@ -11,7 +11,7 @@ import { NumberButton } from "./NumberButton";
 const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
 
 const meta = {
-  title: "Calendar_Small/Resource/Number Button",
+  title: "Components/Calendar_Small/Resource/Number Button",
   component: NumberButton,
   argTypes: {
     active: { name: "Active", options: [true, false], control: BOOL },

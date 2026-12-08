@@ -7,7 +7,7 @@ import { DayLabel } from "./DayLabel";
  * Active(회색 박스) = 투데이가 보는 날짜, Today = "오늘" 배지. 시간표에서는 누르면 투데이가 그 날짜로 옮겨 간다
  */
 const meta = {
-  title: "Day Label",
+  title: "Components/Day Label",
   component: DayLabel,
   argTypes: {
     state: {

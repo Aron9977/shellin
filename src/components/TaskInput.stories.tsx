@@ -12,7 +12,7 @@ import { TaskInput } from "./TaskInput";
 type Args = Pick<React.ComponentProps<typeof TaskInput>, "state" | "placeholder">;
 
 const meta = {
-  title: "Task Input",
+  title: "Components/Task Input",
   argTypes: {
     state: {
       name: "State",

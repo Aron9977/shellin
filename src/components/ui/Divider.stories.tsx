@@ -4,7 +4,7 @@ import { Divider } from "./Divider";
 
 /** Figma: Divider/Divider (21:48395). Variant=Normal, Vertical=True | False. */
 const meta = {
-  title: "Divider",
+  title: "Components/Divider",
   component: Divider,
   argTypes: {
     vertical: { name: "Vertical", control: "boolean" },

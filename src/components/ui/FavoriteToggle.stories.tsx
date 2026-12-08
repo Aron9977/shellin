@@ -8,7 +8,7 @@ import { FavoriteToggle } from "./FavoriteToggle";
  * 누를 때마다 Active가 True ↔ False로 바뀌고 그대로 남는다 (컨트롤의 Active도 같이 바뀐다).
  */
 const meta = {
-  title: "Favorite Toggle",
+  title: "Components/Favorite Toggle",
   component: FavoriteToggle,
   argTypes: {
     active: { name: "Active", control: "boolean" },

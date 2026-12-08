@@ -8,7 +8,7 @@ import { Alert } from "./Alert";
  * Modal(코드 전용): 설정 화면의 확인 창처럼 뒤를 overlay/dimmer로 덮고 가운데 띄운다. 카드 모양은 같아 Default 컨트롤로만 본다
  */
 const meta = {
-  title: "Alert",
+  title: "Components/Alert",
   component: Alert,
   argTypes: {
     variant: {

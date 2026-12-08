@@ -8,7 +8,7 @@ import { IconButton } from "./IconButton";
  * Disable=True: 설정 화면 GNB의 Drawer(Assistive, 아이콘 label/disable, 누를 수 없음)
  */
 const meta = {
-  title: "Icon Button",
+  title: "Components/Icon Button",
   component: IconButton,
   argTypes: {
     variant: {

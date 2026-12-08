@@ -4,7 +4,7 @@ import { TimeCell } from "./TimeCell";
 
 /** Figma: Time Cell (16:33253). State = Default | Highlighted | Guide, Weekend */
 const meta = {
-  title: "Time Cell",
+  title: "Components/Time Cell",
   component: TimeCell,
   argTypes: {
     interactive: { name: "Interaction", control: "boolean" },

@@ -41,7 +41,7 @@ const CATEGORY_COLORS = {
 };
 
 const meta = {
-  title: "Task Item",
+  title: "Components/Task Item",
   component: TaskItem,
   argTypes: {
     type: {

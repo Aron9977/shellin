@@ -35,7 +35,7 @@ const tf = (v: boolean) => (v ? "True" : "False");
 const Value = () => <span className="typo-body-1-regular whitespace-nowrap text-label-alternative">값</span>;
 
 const meta = {
-  title: "List Cell",
+  title: "Components/List Cell",
   component: ListCell,
   argTypes: {
     label: { name: "Label", control: "text" },

@@ -12,7 +12,7 @@ import { SETTINGS_SECTIONS, type SettingsSectionId } from "@/app/settings/sectio
  * "저장됨" Toast는 화면에 넣지 않고 Toast 스토리("설정: 저장됨")에서만 보여준다.
  */
 const meta = {
-  title: "Settings",
+  title: "Screens/Settings",
   parameters: { layout: "fullscreen", nextjs: { appDirectory: true } },
 } satisfies Meta;
 

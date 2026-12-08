@@ -10,7 +10,7 @@ import { pointAnchor } from "./ui/Popover";
  * 제목·설명·중요·상태·카테고리·날짜·시간(15분)·마감·메모를 고치고 저장한다. 앱에서는 일정을 누르면 그 옆에 뜬다
  */
 const meta = {
-  title: "Task Detail",
+  title: "Compositions/Task Detail",
   component: TaskDetail,
   argTypes: {
     mode: { name: "Mode", options: ["edit", "create"], control: { type: "radio", labels: { edit: "Edit", create: "Create" } } },

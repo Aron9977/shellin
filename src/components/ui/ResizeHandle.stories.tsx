@@ -8,7 +8,7 @@ import { ResizeHandle } from "./ResizeHandle";
  * 호버하거나 끄는 동안 세로선이 보인다. 더블클릭하면 처음 너비, ←→ 키로 16씩
  */
 const meta = {
-  title: "Resize Handle",
+  title: "Components/Resize Handle",
   component: ResizeHandle,
   argTypes: {
     disable: { name: "Disable", control: "boolean" },

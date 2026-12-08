@@ -4,7 +4,7 @@ import { CompareDetails, CURRENT, detailArgs } from "./taskDetailShared";
 
 /** 지금 Task Detail과 시안 A·B·C를 같은 일정으로 나란히 (채점용) */
 const meta = {
-  title: "Proposals/Task Detail/Compare",
+  title: "Screens/Proposals/Task Detail/Compare",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 export default meta;

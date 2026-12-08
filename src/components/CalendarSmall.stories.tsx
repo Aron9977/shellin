@@ -17,7 +17,7 @@ import { CalendarSmall } from "./CalendarSmall";
  * 기간 0일: Date Picker(날짜 하나 고르기)처럼 회색 배경 없이 고른 날짜만
  */
 const meta = {
-  title: "Calendar_Small",
+  title: "Components/Calendar_Small",
   component: CalendarSmall,
   argTypes: {
     selectedDate: { name: "선택한 날짜 (Number Button Selected=True)", control: "text" },

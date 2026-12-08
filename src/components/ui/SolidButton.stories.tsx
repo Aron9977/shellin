@@ -6,7 +6,7 @@ import { SolidButton } from "./SolidButton";
 /* eslint-disable @next/next/no-img-element -- Figma Icon/Color/Google은 여러 색 그림이라 <img>로 넘긴다 */
 /** Figma: Solid Button (7:14245). 쓰는 조합만: Variant=Assistive, Size=Small (Home) / Variant=Tertiary, Size=Large (로그인). */
 const meta = {
-  title: "Solid Button",
+  title: "Components/Solid Button",
   component: SolidButton,
   argTypes: {
     variant: {

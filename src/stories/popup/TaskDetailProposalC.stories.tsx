@@ -4,7 +4,7 @@ import { createArgs, detailArgs, InHome } from "./taskDetailShared";
 
 /** Task Detail(일정 상세 팝업) 디자인 시안 C — 설명은 TaskDetailProposals.tsx, 채점은 docs/popup-proposals.md */
 const meta = {
-  title: "Proposals/Task Detail/C",
+  title: "Screens/Proposals/Task Detail/C",
   component: TaskDetailProposalC,
   args: detailArgs,
   argTypes: { mode: { name: "Mode", options: ["edit", "create"], control: { type: "radio", labels: { edit: "Edit", create: "Create" } } } },

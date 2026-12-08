@@ -13,7 +13,7 @@ const EXAMPLE_MENU_ITEMS = [
   { value: "logout", label: "로그아웃", text: "로그아웃" },
 ];
 const meta = {
-  title: "Avatar",
+  title: "Components/Avatar",
   component: Avatar,
   argTypes: {
     size: { name: "Size", options: ["medium", "xxl"], control: { type: "radio", labels: { medium: "Medium", xxl: "XXL" } } },

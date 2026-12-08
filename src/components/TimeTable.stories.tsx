@@ -22,7 +22,7 @@ import { TimeTable } from "./TimeTable";
  *   - 블록 아래 끝을 끌어 길이 조절 (15분 단위, 최소 15분). 그동안 그 날짜 열만 15분 구분선
  */
 const meta = {
-  title: "Time Table",
+  title: "Compositions/Time Table",
   component: TimeTable,
   argTypes: {
     view: {

@@ -30,7 +30,7 @@ function ScrollBox({ size, pages }: { size?: ScrollBarSize; pages: number }) {
 }
 
 const meta = {
-  title: "Scroll Bar",
+  title: "Components/Scroll Bar",
   component: ScrollBox,
   argTypes: {
     size: { name: "Size", options: ["small"], control: { type: "radio", labels: { small: "Small" } } },

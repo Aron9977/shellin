@@ -20,7 +20,7 @@ import { TodayPanel } from "./TodayPanel";
  *   - 목록을 내리면 Scroll=True: 헤더 아래 Shadow, 헤더 선 그라데이션, 헤더 빛(16→52%), 스크롤 바. 아래에 더 있으면 아래 페이드
  */
 const meta = {
-  title: "Today Panel",
+  title: "Compositions/Today Panel",
   component: TodayPanel,
   argTypes: {
     date: { name: "보고 있는 날짜", control: "text" },

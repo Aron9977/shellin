@@ -14,7 +14,7 @@ import { TextButton } from "./TextButton";
 const ITEMS = Array.from({ length: 10 }, (_, i) => ({ value: `item${i}`, label: "텍스트", text: `텍스트 ${i + 1}` }));
 
 const meta = {
-  title: "Menu",
+  title: "Components/Menu",
   component: Menu,
   argTypes: {
     variant: { name: "Variant", options: ["normal"], control: { type: "radio", labels: { normal: "Normal" } } },

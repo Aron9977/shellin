@@ -17,7 +17,7 @@ const COLORS = {
 };
 
 const meta = {
-  title: "Status Toggle",
+  title: "Components/Status Toggle",
   component: StatusToggle,
   argTypes: {
     size: { name: "Size", options: ["small", "medium"], control: { type: "radio", labels: { small: "Small", medium: "Medium" } } },

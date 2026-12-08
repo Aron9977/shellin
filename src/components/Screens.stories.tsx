@@ -10,11 +10,11 @@ import HomePage from "@/app/page";
  *   - 드래그: 인박스 ↔ 투데이 ↔ 타임블록 모두 (타임블록 → 투데이는 시간 비움), 각 목록 안 순서 바꾸기,
  *     Option/Alt를 누른 채 놓으면 복사(투두리스트·타임블록), 타임블록 길이 조절
  *   - 날짜가 지난 진행중 일정은 오늘로 이월(시간 비움)
- * 규칙 전체는 사이드바 맨 위 "Guides / 디자인 시스템 점검"에 정리했다.
+ * 규칙 전체는 사이드바 Foundations의 "Guides / 디자인 시스템 점검"에 정리했다.
  * Figma Home 크기(1594×960)로 보여 준다.
  */
 const meta = {
-  title: "Home",
+  title: "Screens/Home",
   parameters: { layout: "fullscreen", controls: { disable: true } },
 } satisfies Meta;
 

@@ -5,7 +5,7 @@ import { Switch } from "./Switch";
 
 /** Figma: Switch (358:80778). Size × Active × Disable = 8개 조합. 누르면 켜고 끈다 */
 const meta = {
-  title: "Switch",
+  title: "Components/Switch",
   component: Switch,
   argTypes: {
     size: { name: "Size", options: ["medium", "small"], control: { type: "radio", labels: { medium: "Medium", small: "Small" } } },

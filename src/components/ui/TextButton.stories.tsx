@@ -10,7 +10,7 @@ import { TextButton } from "./TextButton";
 type Args = React.ComponentProps<typeof TextButton>;
 
 const meta = {
-  title: "Text Button",
+  title: "Components/Text Button",
   component: TextButton,
   argTypes: {
     variant: {

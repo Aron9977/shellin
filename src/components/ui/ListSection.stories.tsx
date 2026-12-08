@@ -21,7 +21,7 @@ const cells = (
 );
 
 const meta = {
-  title: "List Section",
+  title: "Components/List Section",
   component: ListSection,
   argTypes: { title: { name: "┗ Title", control: "text" }, children: { table: { disable: true } } },
   args: { title: "Title", children: null },

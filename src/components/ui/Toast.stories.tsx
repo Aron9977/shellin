@@ -4,7 +4,7 @@ import { Toast, ToastAction } from "./Toast";
 
 /** Figma: Toast (359:80756). Variant=Toast × Line = Single | Multi */
 const meta = {
-  title: "Toast",
+  title: "Components/Toast",
   component: Toast,
   argTypes: {
     variant: { name: "Variant", options: ["toast"], control: { type: "radio", labels: { toast: "Toast" } } },

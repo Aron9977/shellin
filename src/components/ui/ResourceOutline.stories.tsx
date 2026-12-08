@@ -4,7 +4,7 @@ import { ResourceOutline } from "./ResourceOutline";
 
 /** Figma: Resource/Outline (364:80764). Select 입력 상자의 테두리. 64×64 상자에 깔아 보여준다 */
 const meta = {
-  title: "Resource/Outline",
+  title: "Components/Resource/Outline",
   component: ResourceOutline,
   argTypes: { focus: { name: "Focus", control: "boolean" } },
   args: { focus: false },
