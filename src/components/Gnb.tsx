@@ -825,7 +825,7 @@ function ControlPanel({
     );
   }
   const count = (n: number) => (
-    <NumberBadge filled={false} className="pl-lg">
+    <NumberBadge filled={false} className="ml-lg">
       {n}
     </NumberBadge>
   );
@@ -952,7 +952,7 @@ function StatusList({
       <header className="flex items-center gap-2xs px-xs">
         <IconButton variant="secondary" label="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <NumberBadge filled={false} className="pr-xs">
+        <NumberBadge filled={false} className="mr-xs">
           {items.length}
         </NumberBadge>
       </header>
@@ -1051,7 +1051,7 @@ function FilterRow({
       onClick={onToggle}
       leadingContent={<ResourceCheckbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
-        <NumberBadge filled={false} className="pl-lg">
+        <NumberBadge filled={false} className="ml-lg">
           {count}
         </NumberBadge>
       }
