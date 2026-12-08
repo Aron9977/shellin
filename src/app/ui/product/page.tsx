@@ -57,7 +57,7 @@ export default function ProductUiPage() {
               type="today"
               title="중요 표시 (눌러서 끄고 켜기)"
               favorite={favorite}
-              onFavoriteToggle={() => setFavorite(!favorite)}
+              onFavoriteChange={() => setFavorite(!favorite)}
             />
           </TodayRow>
         </div>

@@ -20,7 +20,7 @@ const meta = {
   title: "Calendar_Small",
   component: CalendarSmall,
   argTypes: {
-    selected: { name: "선택한 날짜 (Number Button Selected=True)", control: "text" },
+    selectedDate: { name: "선택한 날짜 (Number Button Selected=True)", control: "text" },
     today: { name: "오늘 (Number Button Active=True)", control: "text" },
     rangeStart: { name: "기간 시작일 (타임블록)", control: "text" },
     rangeDays: {
@@ -28,10 +28,10 @@ const meta = {
       options: [0, 3, 5, 7, 31],
       control: { type: "radio", labels: { 0: "0 (Date Picker)", 3: "3일", 5: "5일", 7: "주", 31: "월 (10월)" } },
     },
-    onSelect: { table: { disable: true } },
+    onSelectDate: { table: { disable: true } },
     className: { table: { disable: true } },
   },
-  args: { selected: "2026-10-24", today: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
+  args: { selectedDate: "2026-10-24", today: TODAY, rangeStart: "2026-10-19", rangeDays: 7 },
 } satisfies Meta<typeof CalendarSmall>;
 
 export default meta;
@@ -43,7 +43,7 @@ export const Default: Story = {
     const [, updateArgs] = useArgs<typeof args>();
     return (
       <div className="w-gnb-control">
-        <CalendarSmall {...args} onSelect={(date) => updateArgs({ selected: date })} />
+        <CalendarSmall {...args} onSelectDate={(date) => updateArgs({ selectedDate: date })} />
       </div>
     );
   },
@@ -66,7 +66,7 @@ export const AllVariants: Story = {
       {RANGES.map(({ label, ...range }) => (
         <VariantCell key={label} label={label}>
           <div className="w-gnb-control">
-            <CalendarSmall selected="2026-10-24" today={TODAY} {...range} onSelect={() => {}} />
+            <CalendarSmall selectedDate="2026-10-24" today={TODAY} {...range} onSelectDate={() => {}} />
           </div>
         </VariantCell>
       ))}

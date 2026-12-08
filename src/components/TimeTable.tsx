@@ -300,12 +300,12 @@ export function TimeTable({
             {picker && (
               <PeriodPicker
                 anchor={picker}
-                selected={selectedDate ?? today}
+                selectedDate={selectedDate ?? today}
                 today={today}
                 view={view}
                 rangeStart={month ? `${monthOf(weekStart)}-01` : weekStart}
                 rangeDays={viewDays(view, month ? `${monthOf(weekStart)}-01` : weekStart)}
-                onSelect={(date) => onPickDate?.(date)}
+                onSelectDate={(date) => onPickDate?.(date)}
                 onViewChange={onViewChange}
                 onClose={() => setPicker(null)}
               />

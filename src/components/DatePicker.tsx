@@ -85,7 +85,7 @@ export function DatePicker({ value, onChange, today, placeholder = "날짜 없�
         <Popover anchor={anchor} placement="below" onClose={() => setAnchor(null)} ariaLabel={ariaLabel}>
           <div className="flex w-[var(--size-date-picker-w)] flex-col pt-2xs">
             {/* 기간 배경 없이 고른 날짜만: rangeStart = 고른 날짜, 0일 */}
-            <CalendarSmall selected={value ?? today} today={today} rangeStart={value ?? today} rangeDays={0} onSelect={(date) => pick(date)} />
+            <CalendarSmall selectedDate={value ?? today} today={today} rangeStart={value ?? today} rangeDays={0} onSelectDate={(date) => pick(date)} />
             <ResourceActionArea
               className="mt-xs rounded-b-lg"
               leadingContent={

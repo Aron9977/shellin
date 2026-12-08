@@ -40,7 +40,8 @@ type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   color?: string;
   /** 체크박스를 눌렀을 때. 다음 상태는 부모가 정한다 (PRD 5장 "구현 전에 정할 것"). */
   onStatusClick?: () => void;
-  onFavoriteToggle?: () => void;
+  /** 별을 눌렀을 때 (다음 값). Task Input의 onFavoriteChange와 같은 이름 */
+  onFavoriteChange?: (favorite: boolean) => void;
 };
 
 const CHECKBOX_STATE: Record<TaskStatus, StatusToggleState> = {
@@ -63,7 +64,7 @@ function ListItem({
   favorite = false,
   color = "var(--primary-normal)",
   onStatusClick,
-  onFavoriteToggle,
+  onFavoriteChange,
   edge: _edge,
   className,
   ...rest
@@ -141,7 +142,7 @@ function ListItem({
           />
         </span>
         <span className={favorite ? "flex" : hoverOnly}>
-          <FavoriteToggle active={favorite} onClick={onFavoriteToggle} />
+          <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />
         </span>
       </div>
     </div>
@@ -159,14 +160,14 @@ function TimeblockItem({
   color = "var(--primary-normal)",
   type: _type,
   onStatusClick: _onStatusClick,
-  onFavoriteToggle: _onFavoriteToggle,
+  onFavoriteChange: _onFavoriteChange,
   className,
   style,
   ...rest
 }: TaskItemProps) {
   void _type;
   void _onStatusClick;
-  void _onFavoriteToggle;
+  void _onFavoriteChange;
   const completed = status === "completed";
 
   // 제목은 블록 높이에 들어가는 줄 수까지만 보이고, 넘치면 끝을 …으로 줄인다

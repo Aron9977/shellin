@@ -21,25 +21,25 @@ import { IconButton } from "./ui/IconButton";
  *     다른 달 날짜 = Number Button Disable=True (선택한 날짜·오늘이면 Disable을 끈다)
  *     Background(fill/alternative, radius/md) = 타임블록이 보여 주는 기간. 기간이 7일이 아니면(3·5일) 그 칸만큼만 덮고,
  *     줄을 넘으면 줄마다 나눠 그린다. 둘은 따로 움직일 수 있다 (기본은 기간이 선택한 날짜를 따라간다)
- * 동작 (PRD 5장): 날짜를 누르면 onSelect → 투데이의 날짜와 타임블록의 주가 그 날짜로 옮겨진다.
+ * 동작 (PRD 5장): 날짜를 누르면 onSelectDate → 투데이의 날짜와 타임블록의 주가 그 날짜로 옮겨진다.
  *   위·아래 화살표는 보는 달만 앞뒤로 옮긴다. 다른 달 날짜(Disable)를 누르면 그 달로 넘어가며 선택된다.
  */
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
 type CalendarSmallProps = {
   /** 선택한 날짜 "2026-10-22" (투데이 날짜) */
-  selected: string;
+  selectedDate: string;
   /** 오늘 날짜. Number Button Active=True로 늘 표시한다 */
   today?: string;
   /** 회색 배경으로 보여 줄 기간의 시작일 (타임블록). 없으면 선택한 날짜가 든 주 */
   rangeStart?: string;
   /** 기간 일수. 기본 7 */
   rangeDays?: number;
-  onSelect?: (date: string) => void;
+  onSelectDate?: (date: string) => void;
   className?: string;
 };
 
-export function CalendarSmall({ selected, today, rangeStart, rangeDays = 7, onSelect, className }: CalendarSmallProps) {
+export function CalendarSmall({ selectedDate: selected, today, rangeStart, rangeDays = 7, onSelectDate, className }: CalendarSmallProps) {
   const [month, setMonth] = useState(monthOf(selected));
   // 바깥에서 선택한 날짜가 다른 달로 바뀌면 그 달을 보여 준다
   const [shownFor, setShownFor] = useState(selected);
@@ -62,7 +62,7 @@ export function CalendarSmall({ selected, today, rangeStart, rangeDays = 7, onSe
 
   const select = (date: string) => {
     if (monthOf(date) !== month) setMonth(monthOf(date));
-    onSelect?.(date);
+    onSelectDate?.(date);
   };
 
   return (

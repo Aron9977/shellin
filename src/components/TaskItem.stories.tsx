@@ -81,7 +81,7 @@ const meta = {
       },
     },
     onStatusClick: { table: { disable: true } },
-    onFavoriteToggle: { table: { disable: true } },
+    onFavoriteChange: { table: { disable: true } },
   },
   args: {
     type: "today",
@@ -115,7 +115,7 @@ export const Default: Story = {
       <TaskItem
         {...args}
         onStatusClick={() => updateArgs({ status: NEXT[status as TaskStatus] })}
-        onFavoriteToggle={() => updateArgs({ favorite: !favorite })}
+        onFavoriteChange={() => updateArgs({ favorite: !favorite })}
       />
     );
     return <Frame type={args.type ?? "today"}>{item}</Frame>;

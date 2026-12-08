@@ -213,7 +213,7 @@ export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, o
                     favorite={task.isStarred}
                     color={category.color && `var(--${category.color})`}
                     onStatusClick={() => onStatusClick?.(task.id)}
-                    onFavoriteToggle={() => onToggleStar?.(task.id)}
+                    onFavoriteChange={() => onToggleStar?.(task.id)}
                   />
                 </DraggableTodayRow>
               </TaskRowPointer>

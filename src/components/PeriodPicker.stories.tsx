@@ -19,16 +19,16 @@ const meta = {
       options: ["3day", "5day", "week", "month"],
       control: { type: "radio", labels: { "3day": "3 Days", "5day": "5 Days", week: "Week", month: "Month" } },
     },
-    selected: { name: "투데이 날짜", control: "text" },
+    selectedDate: { name: "투데이 날짜", control: "text" },
     anchor: { table: { disable: true } },
     today: { table: { disable: true } },
     rangeStart: { table: { disable: true } },
     rangeDays: { table: { disable: true } },
-    onSelect: { table: { disable: true } },
+    onSelectDate: { table: { disable: true } },
     onViewChange: { table: { disable: true } },
     onClose: { table: { disable: true } },
   },
-  args: { anchor: pointAnchor(40, 40), selected: TODAY, today: TODAY, view: "week", rangeStart: TODAY, rangeDays: 7 },
+  args: { anchor: pointAnchor(40, 40), selectedDate: TODAY, today: TODAY, view: "week", rangeStart: TODAY, rangeDays: 7 },
 } satisfies Meta<typeof PeriodPicker>;
 
 export default meta;
@@ -39,13 +39,13 @@ export const Default: Story = {
   render: function Render(args) {
     const [, update] = useArgs();
     const view = args.view as TimelineView;
-    const start = viewStart(view, args.selected);
+    const start = viewStart(view, args.selectedDate);
     return (
       <PeriodPicker
         {...args}
         rangeStart={start}
         rangeDays={viewDays(view, start)}
-        onSelect={(selected) => update({ selected })}
+        onSelectDate={(selectedDate) => update({ selectedDate })}
         onViewChange={(v) => update({ view: v })}
       />
     );
@@ -71,12 +71,12 @@ export const AllVariants: Story = {
             {(anchor) => (
               <PeriodPicker
                 anchor={anchor}
-                selected={TODAY}
+                selectedDate={TODAY}
                 today={TODAY}
                 view={view}
                 rangeStart={start}
                 rangeDays={viewDays(view, start)}
-                onSelect={() => {}}
+                onSelectDate={() => {}}
                 onViewChange={() => {}}
                 onClose={() => {}}
               />

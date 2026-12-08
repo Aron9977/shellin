@@ -592,7 +592,7 @@ export function Gnb({
                           title={highlight(task.title, matches(task.title), searching)}
                           caption={task.description && highlight(task.description, matches(task.description), searching)}
                           favorite={task.isStarred}
-                          onFavoriteToggle={() => onToggleStar?.(task.id)}
+                          onFavoriteChange={() => onToggleStar?.(task.id)}
                         />
                       </DraggableInboxRow>
                     </InboxRowPointer>
@@ -831,7 +831,7 @@ function ControlPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-      <CalendarSmall selected={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelect={onSelectDate} />
+      <CalendarSmall selectedDate={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelectDate={onSelectDate} />
       <Divider className="opacity-[var(--opacity-28)]" />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">
@@ -1008,7 +1008,7 @@ function StatusListRow({
           favorite={task.isStarred}
           color={color}
           onStatusClick={onStatusClick}
-          onFavoriteToggle={onFavoriteToggle}
+          onFavoriteChange={onFavoriteToggle}
         />
       </TodayRow>
     </div>
