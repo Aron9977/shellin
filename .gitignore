@@ -42,3 +42,6 @@ next-env.d.ts
 
 *storybook.log
 storybook-static
+
+# 스토리 스크린샷 (scripts/story-shots.mjs)
+/.story-shots/
