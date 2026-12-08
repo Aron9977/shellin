@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useState } from "react";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { InboxRow } from "./InboxRow";
 import { TaskItem } from "./TaskItem";
@@ -34,7 +35,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+/** 안에 품은 Task Item은 앱처럼 동작한다: 호버하면 배경, 별을 누르면 켜지고 꺼진다 */
+export const Default: Story = {
+  name: "Default",
+  render: function Render({ title, ...args }) {
+    const [favorite, setFavorite] = useState(false);
+    return (
+      <div className="w-today">
+        <InboxRow {...args}>
+          <TaskItem type="inbox" title={title} favorite={favorite} onFavoriteChange={setFavorite} />
+        </InboxRow>
+      </div>
+    );
+  },
+};
 
 const VARIANTS = [
   ["default", "Default"],

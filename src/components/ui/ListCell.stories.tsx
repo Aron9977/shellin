@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import {
   ALL_VARIANTS_PARAMETERS,
   VariantCell,
@@ -29,6 +30,7 @@ const PADDING_LABEL: Record<ListCellVerticalPadding, string> = {
   "12px": "12px",
   "16px": "16px",
 };
+const NEXT_LEADING = { unchecked: "in-progress", "in-progress": "checked", checked: "unchecked" } as const;
 const tf = (v: boolean) => (v ? "True" : "False");
 
 /** Figma 기본 Trailing Content: "값" (Body 1/Regular, label/alternative) */
@@ -95,23 +97,31 @@ const meta = {
     interactive: true,
     chevron: false,
   },
-  render: ({ leading, trailing, ...args }) => (
-    <div className="w-today">
-      <ListCell
-        {...args}
-        leadingContent={leading === "none" ? undefined : <StatusToggle ariaLabel="상태" state={leading} />}
-        trailingContent={
-          trailing === "value" ? (
-            <Value />
-          ) : trailing === "star" ? (
-            <IconButton variant="assistive" ariaLabel="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
-          ) : trailing === "number" ? (
-            <NumberButton className="ml-lg">4</NumberButton>
-          ) : undefined
-        }
-      />
-    </div>
-  ),
+  // Leading 체크박스는 Status Toggle 그대로다: 누를 때마다 Unchecked → In Progress → Checked (컨트롤 값도 같이 바뀐다)
+  render: function Render({ leading, trailing, ...args }) {
+    const [, updateArgs] = useArgs<Args>();
+    return (
+      <div className="w-today">
+        <ListCell
+          {...args}
+          leadingContent={
+            leading === "none" ? undefined : (
+              <StatusToggle ariaLabel="상태" state={leading} onClick={() => updateArgs({ leading: NEXT_LEADING[leading] })} />
+            )
+          }
+          trailingContent={
+            trailing === "value" ? (
+              <Value />
+            ) : trailing === "star" ? (
+              <IconButton variant="assistive" ariaLabel="중요" icon="star-fill" iconClassName="text-denotives-yellow" />
+            ) : trailing === "number" ? (
+              <NumberButton className="ml-lg">4</NumberButton>
+            ) : undefined
+          }
+        />
+      </div>
+    );
+  },
 } satisfies Meta<Args>;
 
 export default meta;

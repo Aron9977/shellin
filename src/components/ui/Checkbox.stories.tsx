@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { Checkbox } from "./Checkbox";
 
@@ -42,7 +43,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+/** 누를 때마다 State가 Unchecked ↔ Checked로 바뀐다 */
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <Checkbox {...args} onClick={() => updateArgs({ state: args.state === "checked" ? "unchecked" : "checked" })} />;
+  },
+};
 
 const STATES = [
   ["unchecked", "Unchecked"],
