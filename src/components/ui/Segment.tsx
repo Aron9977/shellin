@@ -99,8 +99,12 @@ export function Segment({
           active ? "text-label-normal" : "text-label-alternative opacity-[var(--opacity-88)]",
         )}
       >
-        {/* Leading Icon: Label 왼쪽 */}
-        {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} />}
+        {/*
+          Leading Icon: Label 왼쪽.
+          아이콘은 16 틀 안에 1.4 정도 투명한 여백을 두고 그려져(14로 그리면 약 1.2px) 왼쪽 여백이 오른쪽(글자 끝)보다 넓어 보인다.
+          그만큼 왼쪽으로 당겨(space/1) 눈에 보이는 좌우 여백을 맞춘다.
+        */}
+        {leadingIcon && <Icon name={leadingIcon} size={ICON_SIZE[size]} className="-ml-1" />}
         {label}
       </span>
     </button>
