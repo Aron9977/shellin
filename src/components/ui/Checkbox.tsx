@@ -10,7 +10,7 @@ import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox"
  * variant 속성: Size = Small | Medium, Variant = Unchecked | Checked, Tight = True | False, Bold = True | False, Disable = True | False
  * 컴포넌트 속성: Label(보이기) → label이 있으면 보인다, ┗ Label(문구) → label
  *
- *   간격: Small·Tight space/6, Medium·Tight space/10, Tight=False space/xs
+ *   간격: 모두 space/xs. Tight도 같다 (2026-12-08 사용자 요청, Figma 원본 Small·Tight space/6, Medium·Tight space/10)
  *   상자는 글자 첫 줄의 세로 가운데: 한 줄이면 글자와 가운데, 두 줄 이상이면 위(첫 줄)에 맞춘다 (2026-12-08 사용자 요청)
  *   Label 글자          Bold=False        Bold=True
  *     Small            Label 1/Regular   Label 1/Bold
@@ -39,8 +39,8 @@ type CheckboxProps = {
 };
 
 const GAP = {
-  small: { tight: "gap-6", loose: "gap-xs" },
-  medium: { tight: "gap-10", loose: "gap-xs" },
+  small: { tight: "gap-xs", loose: "gap-xs" },
+  medium: { tight: "gap-xs", loose: "gap-xs" },
 } as const;
 
 const LABEL_TYPO = {
