@@ -14,7 +14,8 @@ import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox"
  *   상자와 글자는 세로 가운데 정렬 (2026-12-08 사용자 요청)
  *   Label 글자          Bold=False        Bold=True
  *     Small            Label 1/Regular   Label 1/Bold
- *     Medium (위아래 1) Label 1/Medium    Body 2/Bold
+ *     Medium (위아래 1) Label 1/Medium    Label 1/Bold
+ *   Bold는 굵기만 바꾸고 크기는 같다 (2026-12-08 사용자 요청, Figma 원본 Medium·Bold는 Body 2/Bold)
  *   글자 색 label/normal, Disable이면 label/disable (Resource/Check box는 43%)
  *   글자를 눌러도 체크가 바뀐다.
  */
@@ -44,7 +45,7 @@ const GAP = {
 
 const LABEL_TYPO = {
   small: { regular: "typo-label-1-regular", bold: "typo-label-1-bold" },
-  medium: { regular: "typo-label-1-medium", bold: "typo-body-2-bold" },
+  medium: { regular: "typo-label-1-medium", bold: "typo-label-1-bold" },
 } as const;
 
 export function Checkbox({
