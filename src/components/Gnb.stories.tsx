@@ -50,7 +50,12 @@ const meta = {
     },
     drawerDisable: { name: "Drawer Disable", control: "boolean" },
     controlPanel: { table: { disable: true } },
-    enterTab: { table: { disable: true } },
+    // 화면에 들어오면 바꿀 탭 (설정 화면은 Control). 바꾸면 그 탭으로 너비가 부드럽게 옮겨 간다
+    enterTab: {
+      name: "Enter Tab",
+      options: [undefined, "inbox", "control"],
+      control: { type: "radio", labels: { undefined: "없음", inbox: "Inbox", control: "Control" } },
+    },
     onMenuSelect: { table: { disable: true } },
     onPanelChange: { table: { disable: true } },
     scrolled: {
@@ -99,7 +104,7 @@ export const Default: Story = {
             // 앱(page.tsx)의 FOCUS_DURATION과 같게 0.6초 뒤 강조를 끈다
             setTimeout(() => updateArgs({ focusedIds: [] }), FOCUS_DURATION);
           }}
-          key={`${args.defaultTab}-${args.defaultCollapsed}`}
+          key={`${args.defaultTab}-${args.defaultCollapsed}-${args.enterTab}`}
           control={{
             today: TODAY,
             selectedDate,
