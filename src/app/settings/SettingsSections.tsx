@@ -10,7 +10,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
 import { Menu } from "@/components/ui/Menu";
 import { ResourceButton } from "@/components/ui/ResourceButton";
-import { StatusToggle } from "@/components/ui/StatusToggle";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { SolidButton } from "@/components/ui/SolidButton";
@@ -513,7 +513,7 @@ function CategorySettings() {
               category.name
             )
           }
-          leading={<StatusToggle label={category.name} state="checked" color={`var(--${category.color})`} />}
+          leading={<Checkbox label={category.name} state="checked" color={`var(--${category.color})`} />}
         >
           {/* 색: 지금 색 견본. 누르면 Color Picker */}
           <button

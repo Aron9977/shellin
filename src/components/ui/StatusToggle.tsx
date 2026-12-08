@@ -7,7 +7,7 @@ import { InListCellContext } from "./ListCell";
 
 /**
  * Status Toggle (Figma: Status Toggle, 7:25112, 이전 이름 Resource/Check box, 2026-12-08)
- * 진행중이 있는 글자 없는 네모 체크박스(일정 상태). Task Item, GNB 필터, 설정 카테고리, List Cell의 Leading Content에서 쓴다. 완료·미완료만 있는 체크박스는 Checkbox(Checkbox Item 리소스).
+ * 진행중이 있는 글자 없는 네모 체크박스(일정 상태). Task Item, List Cell의 Leading Content에서 쓴다. 완료·미완료만 있는 체크박스는 Checkbox(Checkbox Item 리소스, GNB 필터·설정 카테고리).
  * variant 속성: Size = Small | Medium, State = Unchecked | Checked | In Progress, Tight = True | False, Disable = True | False
  *
  *                Small            Medium

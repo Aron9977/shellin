@@ -34,7 +34,7 @@ import { TodayRow } from "./TodayRow";
 import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
-import { StatusToggle } from "./ui/StatusToggle";
+import { Checkbox } from "./ui/Checkbox";
 import { Divider } from "./ui/Divider";
 import { FavoriteButton } from "./ui/FavoriteButton";
 import { IconButton } from "./ui/IconButton";
@@ -1049,7 +1049,7 @@ function FilterRow({
       verticalAlign="center"
       className="cursor-pointer"
       onClick={onToggle}
-      leadingContent={<StatusToggle label={label} state={checked ? "checked" : "unchecked"} color={color} />}
+      leadingContent={<Checkbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
         <NumberButton selected={false} disable className="ml-lg">
           {count}
