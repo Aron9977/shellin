@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { NumberButton } from "./NumberButton";
 
@@ -23,7 +24,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+/** 누르면 Selected True ↔ False (Controls의 Selected도 같이 바뀐다) */
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <NumberButton {...args} onClick={() => updateArgs({ selected: !args.selected })} />;
+  },
+};
 
 export const AllVariants: Story = {
   name: "All Variants",

@@ -825,7 +825,7 @@ function ControlPanel({
     );
   }
   const count = (n: number) => (
-    <NumberButton className="ml-lg">
+    <NumberButton selected={false} className="ml-lg">
       {n}
     </NumberButton>
   );
@@ -952,7 +952,7 @@ function StatusList({
       <header className="flex items-center gap-2xs px-xs">
         <IconButton variant="secondary" label="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <NumberButton className="mr-xs">
+        <NumberButton selected={false} className="mr-xs">
           {items.length}
         </NumberButton>
       </header>
@@ -1051,7 +1051,7 @@ function FilterRow({
       onClick={onToggle}
       leadingContent={<ResourceCheckbox label={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
-        <NumberButton className="ml-lg">
+        <NumberButton selected={false} className="ml-lg">
           {count}
         </NumberButton>
       }
