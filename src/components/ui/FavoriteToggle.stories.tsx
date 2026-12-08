@@ -12,7 +12,10 @@ const meta = {
   component: FavoriteToggle,
   argTypes: {
     active: { name: "Active", control: "boolean" },
-    size: { name: "Size", options: ["small"], control: { type: "radio", labels: { small: "Small" } } },
+    // Size는 Small 하나뿐이라, defaultActive·onActiveChange는 Active로 대신 보여서 컨트롤에서 숨긴다
+    size: { table: { disable: true } },
+    defaultActive: { table: { disable: true } },
+    onActiveChange: { table: { disable: true } },
   },
   args: { active: false, size: "small" },
 } satisfies Meta<typeof FavoriteToggle>;
