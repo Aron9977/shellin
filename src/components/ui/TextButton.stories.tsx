@@ -21,7 +21,8 @@ const meta = {
     children: { name: "Text", control: "text" },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     trailingIcon: { name: "Trailing Icon", options: [undefined, ...iconNames], control: { type: "select" } },
-    disabled: { name: "Disable", control: "boolean" },
+    disable: { name: "Disable", control: "boolean" },
+    negative: { name: "Negative", control: "boolean" },
     iconClassName: { table: { disable: true } },
   },
   // Home 카테고리 헤더: Plus_Fill, 아이콘 투명도 52%
@@ -30,9 +31,8 @@ const meta = {
     children: "업무",
     trailingIcon: "plus-fill",
     iconClassName: "opacity-[var(--opacity-52)]",
-    disabled: false,
-    // Disable=True일 때 글자 label/disable (설정 > 계정 닉네임 저장과 같다)
-    className: "disabled:cursor-not-allowed disabled:text-label-disable",
+    disable: false,
+    negative: false,
   },
 } satisfies Meta<Args>;
 
@@ -60,8 +60,14 @@ export const AllVariants: Story = {
       </VariantCell>
       {/* 설정 > 계정 닉네임 "저장": 바뀐 값이 없거나 오류면 Disable */}
       <VariantCell label="Variant=Assistive, Disable=True">
-        <TextButton variant="assistive" disabled className="disabled:cursor-not-allowed disabled:text-label-disable">
+        <TextButton variant="assistive" disable>
           저장
+        </TextButton>
+      </VariantCell>
+      {/* Task Detail "삭제" */}
+      <VariantCell label="Variant=Assistive, Negative=True">
+        <TextButton variant="assistive" negative>
+          삭제
         </TextButton>
       </VariantCell>
     </VariantGrid>

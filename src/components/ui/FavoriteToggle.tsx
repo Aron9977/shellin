@@ -17,7 +17,7 @@ import { IconButton } from "./IconButton";
  */
 export type FavoriteToggleSize = "small";
 
-type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
   /** Figma "Active". 주면 바깥에서 정한다 */
   active?: boolean;
   /** active를 주지 않을 때 처음 상태 */

@@ -34,7 +34,7 @@ const meta = {
       mapping: {
         none: undefined,
         textButton: (
-          <TextButton variant="assistive" className="disabled:cursor-not-allowed disabled:text-label-disable">
+          <TextButton variant="assistive">
             저장
           </TextButton>
         ),
@@ -97,7 +97,7 @@ export const AllVariants: Story = {
             placeholder="닉네임을 입력해 주세요"
             error
             trailingContent={
-              <TextButton variant="assistive" disabled className="disabled:cursor-not-allowed disabled:text-label-disable">
+              <TextButton variant="assistive" disable>
                 저장
               </TextButton>
             }

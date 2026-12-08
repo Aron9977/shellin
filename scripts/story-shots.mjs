@@ -3,11 +3,13 @@
 //   node scripts/story-shots.mjs capture <이름> [걸러낼 글자]   돌고 있는 Storybook(6006)의 모든 스토리를 .story-shots/<이름>/ 에 찍는다
 //   node scripts/story-shots.mjs compare <전>[,<전2>…] <후>     두 묶음을 픽셀 단위로 비교한다. 다른 것은 <후>를 다시 찍어 확인하고, 그래도 다르면 .story-shots/diff-<전>-<후>/ 에 차이 그림을 남긴다
 //
+//   node scripts/story-shots.mjs accept <전>[,…] <후> <키> "이유"  의도한 변화를 받아들여 기준을 바꾸고 .story-shots/accepted.log에 적는다
+//
 // 파일 이름은 "스토리 파일 경로--export 이름"이다. 사이드바 제목(title)을 바꿔도 같은 파일로 비교된다.
 // 스토리 파일을 옮기거나 export 이름을 바꿨으면 scripts/story-shots.renames.json 에 { "옛 키": "새 키" } 로 적는다.
 import { chromium } from "playwright";
 import sharp from "sharp";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const ORIGIN = process.env.STORYBOOK_URL ?? "http://localhost:6006";
@@ -183,9 +185,17 @@ async function compare(before, after) {
   if (report.different.length || report.removed.length) process.exitCode = 1;
 }
 
-const [cmd, x, y] = process.argv.slice(2);
+/** 의도한 변화를 받아들인다: <후>의 그림을 기준(<전>들)에 덮어쓰고, 이유를 .story-shots/accepted.log에 남긴다 */
+function accept(before, after, key, reason) {
+  for (const base of before.split(",")) copyFileSync(path.join(ROOT, after, `${key}.png`), path.join(ROOT, base, `${key}.png`));
+  appendFileSync(path.join(ROOT, "accepted.log"), `${key}\t${reason ?? ""}\n`);
+  console.log(`기준을 바꿈: ${key}`);
+}
+
+const [cmd, x, y, z, w] = process.argv.slice(2);
 if (cmd === "capture" && x) await capture(x, y);
 else if (cmd === "compare" && x && y) await compare(x, y);
+else if (cmd === "accept" && x && y && z) accept(x, y, z, w);
 else {
   console.log("사용법:\n  node scripts/story-shots.mjs capture <이름> [걸러낼 글자]\n  node scripts/story-shots.mjs compare <전> <후>");
   process.exitCode = 1;

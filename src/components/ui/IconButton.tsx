@@ -5,12 +5,15 @@ import { Icon, type IconName, type IconSize } from "./Icon";
 /**
  * Icon Button (Figma: Icon Button, 7:13410)
  * variant 속성: Variant = Floated | Primary | Secondary | Tertiary | Assistive, Disable = True | False
- * 만든 조합: Assistive, Tertiary, Secondary, Floated (Home에서 씀), Primary (모두 Disable=False)
+ * 만든 조합: Assistive, Tertiary, Secondary, Floated (Home에서 씀), Primary
+ *   Disable=True: 아이콘 label/disable, 누를 수 없음 (설정 화면 GNB의 Drawer)
  */
 export type IconButtonVariant = "primary" | "assistive" | "tertiary" | "secondary" | "floated";
 
-type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
   variant?: IconButtonVariant;
+  /** Figma "Disable" — 아이콘 label/disable, 누를 수 없음 */
+  disable?: boolean;
   /** Figma "Icon" — 등록된 아이콘 이름 (필수). 크기와 색은 variant가 정하고, 아이콘은 버튼 글자색을 상속한다 */
   icon: IconName;
   /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Toggle의 text-denotives-yellow) */
@@ -64,6 +67,7 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
 
 export function IconButton({
   variant = "secondary",
+  disable = false,
   icon,
   iconClassName,
   ariaLabel,
@@ -76,7 +80,13 @@ export function IconButton({
     <button
       type={type}
       aria-label={ariaLabel}
-      className={cn("interaction inline-flex shrink-0 items-center justify-center", v.className, v.color, className)}
+      disabled={disable}
+      className={cn(
+        "interaction inline-flex shrink-0 items-center justify-center",
+        v.className,
+        disable ? "cursor-not-allowed text-label-disable" : v.color,
+        className,
+      )}
       {...rest}
     >
       {variant === "floated" && (

@@ -5,15 +5,21 @@ import { Icon, type IconName, type IconSize } from "./Icon";
 /**
  * Text Button (Figma: Text Button, 7:16087)
  * variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
- * Home에서 쓰는 조합만 만든다 (Disable=False)
+ * Home에서 쓰는 조합만 만든다
  *   Tertiary: 위아래 space/3xs, 간격 5, 글자 Label 1/Bold
  *   Assistive: 위아래 space/3, 간격 space/2xs, 글자 Label 2/Medium (GNB 컨트롤 "카테고리 추가")
  *   공통: 라운드 radius/md, 아이콘 14, 글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
+ *   Disable=True: 글자 label/disable, 누를 수 없음 (설정 > 계정 닉네임 "저장")
+ *   Negative (Figma에 아직 없음 → 코드 먼저, Alert의 Negative와 같은 뜻): 글자 status/negative (Task Detail "삭제")
  */
 export type TextButtonVariant = "tertiary" | "assistive";
 
-type TextButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type TextButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
   variant?: TextButtonVariant;
+  /** Figma "Disable" — 글자 label/disable, 누를 수 없음 */
+  disable?: boolean;
+  /** 글자 status/negative (삭제처럼 되돌릴 수 없는 일) */
+  negative?: boolean;
   /** Figma "Leading Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
   leadingIcon?: IconName;
   /** Figma "Trailing Icon" — 등록된 아이콘 이름. 주면 보이고, 안 주면 없다 */
@@ -38,14 +44,18 @@ export function TextButton({
   children,
   type = "button",
   variant = "tertiary",
+  disable = false,
+  negative = false,
   ...rest
 }: TextButtonProps) {
   const iconSize = ICON_SIZE[variant];
   return (
     <button
       type={type}
+      disabled={disable}
       className={cn(
-        "interaction inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md text-label-neutral",
+        "interaction inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md",
+        disable ? "cursor-not-allowed text-label-disable" : negative ? "text-status-negative" : "text-label-neutral",
         VARIANT_CLASS[variant],
         "[--interaction-inset:0_calc(-1*var(--space-text-button-interaction-x))]",
         className,

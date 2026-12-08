@@ -241,9 +241,8 @@ function DisplayNameField() {
               <TextButton
                 variant="assistive"
                 onClick={() => void save()}
-                disabled={!saveEnabled}
+                disable={!saveEnabled}
                 aria-busy={saving || undefined}
-                className="disabled:cursor-not-allowed disabled:text-label-disable"
               >
                 {saving ? "저장 중…" : "저장"}
               </TextButton>

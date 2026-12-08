@@ -457,11 +457,10 @@ export function Gnb({
             variant="assistive"
             ariaLabel={open ? "패널 접기" : "패널 펼치기"}
             aria-expanded={open}
-            disabled={drawerDisable}
+            disable={drawerDisable}
             onClick={() => setOpen((current) => !current)}
             icon="drawer"
-            className={drawerDisable ? "cursor-not-allowed" : "opacity-[var(--opacity-61)]"}
-            iconClassName={drawerDisable ? "text-label-disable" : undefined}
+            className={drawerDisable ? undefined : "opacity-[var(--opacity-61)]"}
           />
           <IconButton
             variant="tertiary"

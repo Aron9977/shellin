@@ -20,27 +20,17 @@ const meta = {
       },
     },
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
-    disabled: { name: "Disable", control: "boolean" },
+    disable: { name: "Disable", control: "boolean" },
     iconClassName: { table: { disable: true } },
     ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { variant: "assistive", icon: "drawer", ariaLabel: "아이콘 버튼", disabled: false },
+  args: { variant: "assistive", icon: "drawer", ariaLabel: "아이콘 버튼", disable: false },
 } satisfies Meta<typeof IconButton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Disable=True면 GNB Drawer처럼 아이콘을 label/disable로 */
-export const Default: Story = {
-  name: "Default",
-  render: (args) => (
-    <IconButton
-      {...args}
-      className={args.disabled ? "cursor-not-allowed" : undefined}
-      iconClassName={args.disabled ? "text-label-disable" : undefined}
-    />
-  ),
-};
+export const Default: Story = { name: "Default" };
 
 const VARIANTS = [
   ["floated", "Floated", "arrow-up"],
@@ -62,7 +52,7 @@ export const AllVariants: Story = {
       ))}
       {/* 설정 화면 GNB의 Drawer (패널 접기 막힘) */}
       <VariantCell label="Variant=Assistive, Disable=True">
-        <IconButton variant="assistive" icon="drawer" ariaLabel="패널 접기" disabled className="cursor-not-allowed" iconClassName="text-label-disable" />
+        <IconButton variant="assistive" icon="drawer" ariaLabel="패널 접기" disable />
       </VariantCell>
     </VariantGrid>
   ),

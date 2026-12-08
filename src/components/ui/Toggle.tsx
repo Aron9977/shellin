@@ -17,7 +17,7 @@ import { IconButton } from "./IconButton";
  * 누르면 Active True ↔ False가 바뀐다 (기본 동작, 2026-12-08).
  *   active를 넘기지 않으면 스스로 바꾸고, 넘기면 쓰는 곳이 정한다 (GNB는 activeMenu로 하나만 Active)
  */
-type ToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+type ToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> & {
   /** Figma "Active". 넘기지 않으면 누를 때마다 스스로 True ↔ False */
   active?: boolean;
   /** Icon Button의 "Icon" — 등록된 아이콘 이름 */

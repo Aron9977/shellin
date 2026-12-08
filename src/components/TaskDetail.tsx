@@ -253,7 +253,7 @@ export function TaskDetail({
           className="rounded-b-lg"
           leadingContent={
             mode === "edit" && onDelete ? (
-              <TextButton variant="assistive" className="!text-status-negative" onClick={onDelete}>
+              <TextButton variant="assistive" negative onClick={onDelete}>
                 삭제
               </TextButton>
             ) : undefined
