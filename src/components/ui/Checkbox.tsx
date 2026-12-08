@@ -11,6 +11,7 @@ import { ResourceCheckbox, type ResourceCheckboxSize } from "./ResourceCheckbox"
  * 컴포넌트 속성: Label(보이기) → label이 있으면 보인다, ┗ Label(문구) → label
  *
  *   간격: Small·Tight space/6, Medium·Tight space/10, Tight=False space/xs
+ *   상자와 글자는 세로 가운데 정렬 (2026-12-08 사용자 요청)
  *   Label 글자          Bold=False        Bold=True
  *     Small            Label 1/Regular   Label 1/Bold
  *     Medium (위아래 1) Label 1/Medium    Body 2/Bold
@@ -61,7 +62,7 @@ export function Checkbox({
   const labelId = useId();
   const toggle = () => !disable && onCheckedChange?.(!checked);
   return (
-    <div className={cn("inline-flex items-start", GAP[size][tight ? "tight" : "loose"], className)}>
+    <div className={cn("inline-flex items-center", GAP[size][tight ? "tight" : "loose"], className)}>
       <ResourceCheckbox
         size={size}
         state={checked ? "checked" : "unchecked"}
