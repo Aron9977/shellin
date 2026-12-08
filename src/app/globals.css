@@ -174,7 +174,7 @@
   --spacing-timeblock-glow: var(--size-timeblock-glow);
   --spacing-icon-2xs: var(--size-icon-2xs);
   --spacing-day-label: var(--size-day-label);
-  --spacing-toggle-button: var(--size-toggle-button);
+  --spacing-toggle: var(--size-toggle);
   --spacing-number-button: var(--size-number-button);
   --spacing-gnb-control: var(--layout-gnb-control-width);
   --spacing-gnb-collapsed: var(--layout-gnb-collapsed-width);

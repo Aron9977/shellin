@@ -254,7 +254,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Figma 이름 | 코드 이름 | 이전 Figma 이름 | 역할 |
 | --- | --- | --- | --- |
 | GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
-| Toggle Button | `ToggleButton` | GNB Menu (2026-12-08), GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (26×26 radius/md 틀 안에 Icon Button Tertiary, 그 위에 선택 배경. 인터랙션 32px 원이 틀에 잘린다. Figma 이름은 아직 GNB Menu). 공용 `ui/ToggleButton` |
+| Toggle | `Toggle` | Toggle Button (2026-12-08), GNB Menu, GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (26×26 radius/md 틀 안에 Icon Button Tertiary, 그 위에 선택 배경. 인터랙션 32px 원이 틀에 잘린다. Figma 이름은 아직 GNB Menu). 공용 `ui/Toggle` |
 | Calendar_Small | `CalendarSmall` | Calendar (2026-12-08) | GNB 컨트롤 탭의 미니 캘린더. Period Picker·Date Picker도 같은 컴포넌트. 날짜 칸은 리소스 Number Button |
 | Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
 | Inbox Row | `InboxRow` | CheckBox | 인박스 목록의 한 행 (Task Item + 중요 버튼) |
@@ -320,7 +320,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Input | State | Expanded, Collapsed | Active = 기본, 베리언트2 |
 | Time Cell | State | Default, Highlighted, Guide | 속성 1 = Frame 2147224576, 베리언트3, Frame 2147224577 |
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
-| Toggle Button | Active | True, False | (GNB Menu에서 이름만 변경, 2026-12-08) |
+| Toggle | Active | True, False | (GNB Menu → Toggle Button → Toggle, 이름만 변경, 2026-12-08) |
 | GNB (코드 전용) | activeMenu, onMenuSelect | `calendar`, `view`, `setting` | 어느 아이콘 메뉴가 Active인지와 눌렀을 때 동작. Figma variant가 아니라 화면 상태라 코드에만 둔다 (2026-12-03) |
 | GNB (코드 전용) | controlPanel | 내용 | 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴 (2026-12-03) |
 | GNB (코드 전용) | onPanelChange | `inbox`, `control`, `collapsed` | 패널 상태가 바뀔 때 알린다. 홈이 인박스일 때만 너비 손잡이를 켠다 (2026-12-04) |
