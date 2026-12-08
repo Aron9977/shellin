@@ -76,15 +76,21 @@ const meta = {
   },
   render: function Render({ value, ariaLabel, segment1, segment2, showSegment3, segment3, segment1Icon, segment2Icon, segment3Icon }) {
     const [, updateArgs] = useArgs<Args>();
+    const hasIcon = Boolean(segment1Icon || segment2Icon || (showSegment3 && segment3Icon));
     return (
       <SegmentedControl
         ariaLabel={ariaLabel}
         value={value}
         onChange={(next) => updateArgs({ value: next })}
         className={
+          // Leading Icon을 넣으면 그만큼 넓혀 Label이 잘리지 않게 한다
           showSegment3
-            ? "w-[calc(var(--size-control-md)*6-var(--space-2xs))]"
-            : "w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
+            ? hasIcon
+              ? "w-[calc(var(--size-control-md)*8-var(--space-2xs))]"
+              : "w-[calc(var(--size-control-md)*6-var(--space-2xs))]"
+            : hasIcon
+              ? "w-[calc(var(--size-control-md)*5-var(--space-2xs))]"
+              : "w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
         }
       >
         <Segment value="segment-1" label={segment1} leadingIcon={segment1Icon} />
