@@ -9,6 +9,7 @@ import { SegmentedControl } from "./SegmentedControl";
  * Figma: Segmented Control (21:48484). Home에서 쓰는 Variant=Solid, Size=Small만.
  * Segment 1, 2, 3은 Segment(이전 이름 Resource/Button)이고, Label과 Leading Icon은 각 Segment에서 따로 정한다 (Figma 중첩 인스턴스 속성).
  * Segment 3은 보이기를 켜면 나온다 (컴포넌트는 넣은 Segment 수만큼 그린다).
+ * Default는 너비를 주지 않아 내용에 맞춰 줄어들고, All Variants는 className으로 고정 너비를 줘 그 너비를 쓰는 모습을 본다.
  */
 type SegmentValue = "segment-1" | "segment-2" | "segment-3";
 
@@ -76,23 +77,9 @@ const meta = {
   },
   render: function Render({ value, ariaLabel, segment1, segment2, showSegment3, segment3, segment1Icon, segment2Icon, segment3Icon }) {
     const [, updateArgs] = useArgs<Args>();
-    const hasIcon = Boolean(segment1Icon || segment2Icon || (showSegment3 && segment3Icon));
     return (
-      <SegmentedControl
-        ariaLabel={ariaLabel}
-        value={value}
-        onChange={(next) => updateArgs({ value: next })}
-        className={
-          // Leading Icon을 넣으면 그만큼 넓혀 Label이 잘리지 않게 한다
-          showSegment3
-            ? hasIcon
-              ? "w-[calc(var(--size-control-md)*8-var(--space-2xs))]"
-              : "w-[calc(var(--size-control-md)*6-var(--space-2xs))]"
-            : hasIcon
-              ? "w-[calc(var(--size-control-md)*5-var(--space-2xs))]"
-              : "w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
-        }
-      >
+      // 너비를 주지 않아 내용에 맞춰 줄어든다 (고정 너비는 All Variants에서 본다)
+      <SegmentedControl ariaLabel={ariaLabel} value={value} onChange={(next) => updateArgs({ value: next })}>
         <Segment value="segment-1" label={segment1} leadingIcon={segment1Icon} />
         <Segment value="segment-2" label={segment2} leadingIcon={segment2Icon} />
         {showSegment3 && <Segment value="segment-3" label={segment3} leadingIcon={segment3Icon} />}
