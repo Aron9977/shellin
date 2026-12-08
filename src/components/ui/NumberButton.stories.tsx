@@ -3,13 +3,13 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { NumberButton } from "./NumberButton";
 
 /**
- * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). 스토리북은 Resource 아래 (2026-12-08)
+ * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). 스토리북은 Calendar 폴더 안 Resource 아래 (2026-12-08)
  * Selected=True 회색 칸, False 칸 없음 (Day Label "오늘"·GNB 개수). Active=True는 파란 칸 + 빛 번짐 (Calendar Day Selected 57:95589)
  */
 const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
 
 const meta = {
-  title: "Resource/Calendar/Number Button",
+  title: "Calendar/Resource/Number Button",
   component: NumberButton,
   argTypes: {
     selected: { name: "Selected", options: [true, false], control: BOOL },

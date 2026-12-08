@@ -72,6 +72,8 @@ const preview: Preview = {
           return [
             rank === -1 ? top.length : rank,
             root === "Foundations" ? foundations.indexOf(child) : 0,
+            // 한 컴포넌트 안에서만 쓰는 리소스(예: Calendar/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
+            child === "Resource" ? 1 : 0,
             e.importPath.endsWith(".mdx") ? 0 : 1,
             e.importPath,
           ];
