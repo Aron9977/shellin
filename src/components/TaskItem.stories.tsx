@@ -8,7 +8,20 @@ import { TaskItem } from "./TaskItem";
  * Figma: Task Item (16:28898)
  * variant 속성: Type, Status, Interaction / 컴포넌트 속성: name, Time, Favorite, Edge
  * 체크박스를 누르면 Status가 미완료 → 진행중 → 완료로 바뀐다 (스토리에서 보기용. 실제 순서는 PRD에서 정할 것)
+ *
+ * Interaction이 실제 화면에서 나오는 때 (투데이·GNB 인박스·타임블록 모두 같다)
+ *   Default: 평소
+ *   Hover: 마우스를 올렸을 때 (실제 마우스 상태를 따른다. 더보기와 빈 별이 나타난다)
+ *   Pressed: 끌고 있을 때 마우스를 따라다니는 일정 (DragOverlay)
+ *   Focused: 끄는 동안 제자리에 남은 원래 일정, Task Detail·Task Menu가 떠 있는 일정
+ * Task Item 상태가 아닌 것
+ *   더블클릭 제목 고치기: Task Item 대신 TextField(Underline)가 그 자리에 나온다
+ *   놓을 자리 표시: Inbox Row Drop Target, 빈 자리는 Today Row·Inbox Row Empty
+ *   누르기만 하고 끌기 전: 따로 정한 모양 없음
  */
+const INTERACTION_DESCRIPTION =
+  "Default: 평소 · Hover: 마우스를 올렸을 때 · Pressed: 끌고 있을 때 마우스를 따라다니는 일정 · Focused: 끄는 동안 제자리에 남은 원래 일정, Task Detail·Task Menu가 떠 있는 일정";
+
 const NEXT: Record<TaskStatus, TaskStatus> = {
   not_started: "in_progress",
   in_progress: "completed",
@@ -46,6 +59,7 @@ const meta = {
     },
     interaction: {
       name: "Interaction",
+      description: INTERACTION_DESCRIPTION,
       options: ["default", "hover", "pressed", "focused"],
       control: {
         type: "radio",
