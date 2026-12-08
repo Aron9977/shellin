@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { iconNames } from "@/icons";
 import { ToggleButton } from "./ToggleButton";
@@ -18,7 +19,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+/** 누르면 Active True ↔ False (Controls의 Active도 같이 바뀐다) */
+export const Default: Story = {
+  name: "Default",
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<typeof args>();
+    return <ToggleButton {...args} onClick={() => updateArgs({ active: !args.active })} />;
+  },
+};
 
 export const AllVariants: Story = {
   name: "All Variants",

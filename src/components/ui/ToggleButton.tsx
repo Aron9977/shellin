@@ -1,4 +1,6 @@
-import type { ButtonHTMLAttributes } from "react";
+"use client";
+
+import { useState, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import type { IconName } from "@/icons";
 import { IconButton } from "./IconButton";
@@ -12,9 +14,11 @@ import { IconButton } from "./IconButton";
  *   Icon Button (Variant=Tertiary): 20, 아이콘 label/normal.
  *     Interaction: 32px 원(radius/full, label/neutral). 틀(26, radius/md)에 잘려 보인다
  *   Background: 26×26, radius/md, Active=True면 fill/strong (False는 채우기 없음). Icon Button 위에 덮인다
+ * 누르면 Active True ↔ False가 바뀐다 (기본 동작, 2026-12-08).
+ *   active를 넘기지 않으면 스스로 바꾸고, 넘기면 쓰는 곳이 정한다 (GNB는 activeMenu로 하나만 Active)
  */
 type ToggleButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  /** Figma "Active" */
+  /** Figma "Active". 넘기지 않으면 누를 때마다 스스로 True ↔ False */
   active?: boolean;
   /** Icon Button의 "Icon" — 등록된 아이콘 이름 */
   icon: IconName;
@@ -22,7 +26,10 @@ type ToggleButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children
   label: string;
 };
 
-export function ToggleButton({ active = false, icon, label, className, ...rest }: ToggleButtonProps) {
+export function ToggleButton({ active: activeProp, icon, label, className, onClick, ...rest }: ToggleButtonProps) {
+  const [ownActive, setOwnActive] = useState(false);
+  const controlled = activeProp !== undefined;
+  const active = controlled ? activeProp : ownActive;
   return (
     <div
       className={cn(
@@ -34,8 +41,13 @@ export function ToggleButton({ active = false, icon, label, className, ...rest }
         variant="tertiary"
         icon={icon}
         label={label}
-        aria-current={active ? "page" : undefined}
+        aria-current={controlled && active ? "page" : undefined}
+        aria-pressed={controlled ? undefined : active}
         className="relative"
+        onClick={(e) => {
+          if (!controlled) setOwnActive((v) => !v);
+          onClick?.(e);
+        }}
         {...rest}
       />
       {/* Background: Figma에서 Icon Button 위 레이어. 누르는 것은 막지 않는다 */}
