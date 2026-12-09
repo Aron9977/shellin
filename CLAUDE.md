@@ -115,7 +115,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/styles/tokens/`: 디자인 토큰 3개 파일과 typography, shadow (아래 "토큰" 장)
 - `src/styles/component-values.css`: Figma 변수·스타일이 아닌 값 (컴포넌트에 직접 넣은 그림자, 컴포넌트 고정 크기, 레이아웃 치수). 새 값을 넣기 전에 먼저 묻는다.
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
-- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, CheckboxItem(글자 있는 체크박스), Checkbox(Checkbox Item 리소스, 완료·미완료만), StatusToggle(진행중 있는 체크박스), ListCell, SegmentedControl, Segment(Segmented Control 리소스, 이전 ResourceButton), Divider, Avatar, TextField, ScrollBar, NumberButton, FavoriteToggle, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection, Popover, ColorPicker, ResizeHandle, Toggle). Figma Home에서 쓰는 variant만 만든다.
+- `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, CheckboxItem(글자 있는 체크박스), Checkbox(Checkbox Item 리소스, 완료·미완료만), StatusToggle(진행중 있는 체크박스), ListCell, SegmentedControl, Segment(Segmented Control 리소스, 이전 ResourceButton), Divider, Avatar, TextField, ScrollBar, NumberButton, NumberBadge(누를 수 없는 개수 표시), FavoriteToggle, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection, Popover, ColorPicker, ResizeHandle, Toggle). Figma Home에서 쓰는 variant만 만든다.
 - `src/app/login/page.tsx`: 로그인 페이지 (Figma Login 402:101862, 그림은 `public/assets/login`). 로그인하지 않으면 모든 화면이 여기로 온다 (`settings-store`의 `SettingsProvider`).
 - `src/app/privacy/page.tsx`: 개인정보처리방침 (임시, 구글 앱 게시용). 로그인 없이 볼 수 있다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`
@@ -159,4 +159,5 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - 크기: `size-icon-sm`, `size-control-md`, `w-today` 등 (`component-values.css`). 필요한 크기가 없으면 먼저 묻는다.
 - 아이콘: `<Icon name="star-fill" size={16} />`. name은 등록된 이름만, size는 12·14·16·18·20·24만 받는다. 색은 부모 글자색(`text-*`)을 따른다. 컴포넌트에는 `icon="star-fill"`처럼 이름을 넘긴다.
   - 등록 순서: Figma icon 페이지에서 SVG를 받아 `src/icons/<이름>.svg`로 저장하고, 색을 `currentColor`로 바꾼 뒤 `npm run icons`
+- Divider·Icon Button·Text Button의 투명도는 `opacity` prop으로 준다 (`<Divider opacity={28} />`). `className`으로 투명도를 주지 않는다 (2026-12-09).
 - 클릭할 수 있는 요소에는 `interaction` 클래스를 붙인다 (hover `opacity/5`, focus `opacity/8`, pressed `opacity/12`).

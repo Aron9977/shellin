@@ -299,11 +299,11 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Figma 이름 | 코드 이름 | variant 속성 → props |
 | --- | --- | --- |
 | Solid Button | `SolidButton` | Variant(Assistive, Tertiary) → `variant`, Size(Small, Large) → `size`, Disable → `disable`, Leading Icon (IconName 또는 Icon/Color 요소) → `leadingIcon` (2026-12-07) |
-| Icon Button (추가) | `IconButton` | Disable → `disable` (2026-12-09) |
-| Text Button (추가) | `TextButton` | Disable → `disable`, Negative(Figma에 아직 없음 → 코드 먼저, 글자 status/negative) → `negative` (2026-12-09) |
+| Icon Button (추가) | `IconButton` | Disable → `disable` (2026-12-09), 코드 전용 `opacity`(61·52·28, 2026-12-09) |
+| Text Button (추가) | `TextButton` | Disable → `disable`, Negative(Figma에 아직 없음 → 코드 먼저, 글자 status/negative) → `negative` (2026-12-09), 코드 전용 `opacity`(74, 2026-12-09) |
 | Switch | `Switch` | Size(Medium, Small) → `size`, Active → `active`, Disable → `disable` |
 | Select | `Select` | Size(Large, Medium, Small, Tiny) → `size`, Active(값 있음) → `value`, Focus → `focus`, Disable → `disable`, Overflow → `overflow` |
-| Menu | `Menu` | Variant(Normal) → `variant`, Cell Padding(8px) → `cellPadding`, Search Tab·Scroll Bar·Action Area → `searchTab`·`scrollBar`·`actionArea` |
+| Menu | `Menu` | Variant(Normal) → `variant`, Cell Padding(8px) → `cellPadding`, Search Tab·Scroll Bar·Action Area → `searchTab`·`scrollBar`·`actionArea`. 코드 전용(2026-12-09): `width`(Default 320, Min 140. 짧은 메뉴는 Min: Task Menu·Avatar 메뉴·설정 카테고리 더보기), `flush`(바깥 위아래 여백 없음. Popover가 위치를 잡는 Task Menu·Avatar 메뉴) |
 | Resource/Content | `ResourceContent` | Variant(Normal) → `variant`, Vertical Padding(12px, 8px) → `verticalPadding`, Active → `active`, Caption → `caption`, Disable → `disable`, Focus → `focus`, Negative(Figma에 아직 없음 → 코드 먼저, 삭제 항목의 빨간 글자) → `negative` (2026-12-09). 안에 List Cell(Selected·Disable을 그대로 쓴다) |
 | Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
 | Resource/Outline | `ResourceOutline` | Focus → `focus` |
@@ -317,12 +317,14 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | List Cell | `ListCell` | Vertical Padding(None, 4px, 8px, 12px, 16px) → `verticalPadding`(기본 4px), Vertical Align(Top, Center) → `verticalAlign`, Fill Width → `fillWidth`(True = 좌우 space/sm, 인터랙션 레이어도 space/sm 안쪽), Text Ellipsis → `textEllipsis`(제목·보조 문구 한 줄 말줄임), Selected → `selected`(제목 primary/normal + 오른쪽 체크 24), Disable → `disable`(내용 opacity/43, 제목 label/alternative, 인터랙션 꺼짐). None에는 인터랙션 레이어가 없다. Leading·Trailing Content → `leadingContent`·`trailingContent`, ┗ Chevron → `chevron`. Fill Width=False의 좌우는 기존 화면 그대로 space/xs (Figma는 인터랙션이 글자 밖 12) (2026-12-08) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 안은 슬롯(children)에 List Cell. 슬롯은 안쪽 여백 0, 넣은 것은 모두 Fill, 바깥을 잘라 인터랙션이 튀어나오지 않는다. Divider는 자동으로 넣지 않고, List Cell 사이에 쓰는 곳에서 Divider(가로)를 넣는다 (2026-12-08) |
 | Calendar_Small/Number Button (이전 Number Badge, 2026-12-08) | `NumberButton` | 이전 Calendar Day 디자인을 이어받았다(Calendar Day는 2026-12-08 지움, 날짜 칸은 Number Button)(글자 Label 1/Tabular 14px). Active → `active` (True = fill/strong 칸, Medium, 캘린더의 오늘), Selected → `selected` (True = 파란 칸 + 빛 번짐, 흰 글자 Medium, 캘린더의 선택한 날짜. Active와 상관없이 같은 모양. 넘기지 않으면 누를 때마다 토글), Disable → `disable` (True = 글자 label/alternative, 다른 달 날짜. Selected면 칸·빛 번짐·글자를 통째로 opacity/52). Figma에 아직 없음 → 코드 먼저. 모두 24×24, radius/md, 인터랙션 레이어. 스토리북 `Calendar_Small/Resource/Number Button` (Calendar_Small 폴더 안) |
+| Number Badge (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `NumberBadge` | (없음). 누를 수 없는 개수 표시: GNB 컨트롤 탭의 현황 메뉴 숫자, 현황 목록 제목 옆 숫자, 카테고리 필터 숫자. 24×24, 글자 Label 1/Tabular - Regular, label/alternative, 칸·인터랙션 레이어 없음. 이전에는 Number Button을 Selected=False, Disable=True로 꺼서 썼다. 누르는 숫자(날짜)는 Number Button |
 | Avatar (추가) | `Avatar` | Size에 XXL → `size="xxl"`, Icon Badge → `iconBadge` (XXL에서만). 코드 전용(2026-12-08): `menu`(불린, 누르면 Popover + Menu Normal 드롭다운), `menuItems`(항목은 쓰는 곳마다), `onMenuSelect` |
 | TextField (추가) | `TextField` | Size에 40px → `size="40px"`, Error → `error`, Trailing Content 1 → `trailingContent` |
 | Scroll Bar | `ScrollBar` | Size(Small) → `size`. Percent·Position은 props가 아니다: 스크롤 요소 `target`(ref)을 받아 막대 길이(clientHeight/scrollHeight)·위치(scrollTop)를 계산한다 (2026-12-08) |
 
 - Menu·Resource/Content의 Variant=Radio, Checkbox는 Figma에서 아직 빈 시안이라 코드에 만들지 않았다.
 - Divider Vertical=True 색은 line/alternative (2026-12-08 결정, Figma 원본은 line/normal → Figma도 바꿀 예정).
+- Divider 코드 전용 `opacity`(28, 35, 2026-12-09): Figma 인스턴스에서 선의 투명도만 낮춘 곳. 28 = GNB·설정·시간표 헤더, 35 = GNB 인박스 검색창 아래.
 
 **variant 속성 (코드의 props)**
 
@@ -364,6 +366,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 **prop 이름 규칙 (2026-12-09, 스토리북 정리에서 통일. `npm run check:ds`가 점검한다)**
 
 - 끄기는 `disable`, 키보드 포커스 모양은 `focus`, 빨간(삭제) 글자는 `negative`.
+- Figma 인스턴스에서 투명도만 낮춘 모양은 `opacity` (Divider, Icon Button, Text Button). 값은 scale 토큰 `opacity/*`의 숫자(28, 35, 52, 61, 74)이고 쓰는 곳에서 `className`으로 투명도를 주지 않는다 (`src/lib/opacity.ts`).
 - 보이는 글자는 `label`, 보이지 않는 스크린리더 이름은 `ariaLabel` (Icon Button, Status Toggle, Switch, Toggle, Resize Handle, TextField, Favorite Toggle).
 - 날짜를 고르는 컴포넌트는 `selectedDate`·`onSelectDate` (Calendar_Small, Period Picker, Month Grid, Time Table). 불린 `selected`는 Number Button·List Cell처럼 "선택됨" 모양에만 쓴다.
 - 값 X를 바꾸는 콜백은 `onXChange` (예: Task Item `favorite` ↔ `onFavoriteChange`, Favorite Toggle `active` ↔ `onActiveChange`).

@@ -340,5 +340,7 @@ Figma에는 있고 코드에 없는 variant(Solid Button Primary·Secondary·Neg
 | 3 애매한 prop | Task List `onAddClick` 제거. Avatar 메뉴, Task Input `onAddClick`·`onTimeClick`, Task List `date`, TextField `maxLines`, Color Picker `size`, Segment `divider`, Checkbox Item `color`는 유지. GNB 필터는 List Cell + Checkbox 그대로 |
 | 5 PRD | 3장·6장에 반영 (Timeblock Panel, prop 이름 규칙) |
 | 7 Icon | Components와 Foundations 둘 다 유지 |
-| 4·9 | 구조 변경 뒤에 따로 정한다 (아직 안 함) |
+| 4 `className`으로 만든 모양 | 투명도 → 공통 prop `opacity`(Divider 28·35, Icon Button 61·52·28, Text Button 74). GNB 개수 표시 → 새 컴포넌트 **Number Badge**. Menu 너비·여백 → `width`(Default, Min)·`flush`. 화면 그대로(기존 스토리 같음, 칸을 더한 All Variants 4개만 바뀜) |
+| 4 그대로 둔 것 | Solid Button 안 굵고 빨간 글자(설정 > 계정), List Cell 인터랙션 영역 덮어쓰기(설정 2곳), Resource/Action Area 아래 모서리·위 여백, Color Picker 안쪽 여백, Calendar_Small 요일 줄 74%, 설정 카테고리 색 견본 버튼, 홈 패널 최소 너비·전환 끄기, Select가 Menu를 자기 너비로 채우는 `!w-full`, Text Button 아이콘 52%(`iconClassName`) |
+| 9 애매한 8건 | Task Item 체크박스는 행 배경 호버만(그대로). 더보기 버튼은 글자가 아니라 표시(`data-task-more`)로 찾게 고침. 나머지 5건(Calendar_Small의 Number Button 감싸기, Resource/Outline Focus, 품은 컴포넌트 크기 덮어쓰기 4곳, TextField와 Resource/Outline, Toggle·Favorite Toggle Disable 없음)은 그대로 |
 | 6·8 | Guide 문서는 사이드바·컴포넌트 표만 맞춤. 로그인한 실제 앱은 아직 확인 못 함 |
