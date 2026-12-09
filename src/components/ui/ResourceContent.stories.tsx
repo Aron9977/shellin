@@ -3,6 +3,7 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { ResourceContent } from "./ResourceContent";
 
 /**
+ * Menu의 리소스 (2026-12-09, 이전 사이드바 자리 Components/Resource/Content): Menu의 항목 한 칸.
  * Figma: Resource/Content (362:82263). Variant=Normal의 16개 조합
  * (Vertical Padding 12px·8px × Active × Caption × Disable).
  * Focus(코드 전용): Menu에서 ↑↓로 옮긴 항목의 인터랙션 레이어
@@ -10,7 +11,7 @@ import { ResourceContent } from "./ResourceContent";
  * Variant=Radio·Checkbox(32개)는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다.
  */
 const meta = {
-  title: "Components/Resource/Content",
+  title: "Components/Menu/Resource/Content",
   component: ResourceContent,
   argTypes: {
     variant: { name: "Variant", options: ["normal"], control: { type: "radio", labels: { normal: "Normal" } } },

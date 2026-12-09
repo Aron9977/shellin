@@ -12,7 +12,7 @@ import { TextField } from "./TextField";
  * 선택할 수 있는 항목을 늘어놓는 목록. Select를 열었을 때 아래에 나오는 목록이기도 하다.
  * variant 속성 → props
  *   Variant = Normal → variant (Radio·Checkbox는 Figma에서 아직 빈 시안이라 만들지 않았다)
- *   Cell Padding = 8px → cellPadding (Resource/Content의 Vertical Padding)
+ *   Cell Padding = 8px | 12px → cellPadding (리소스 Content의 Vertical Padding. 12px는 2026-12-09 추가, Figma Menu에는 8px만)
  *   Search Tab · Scroll Bar · Action Area → searchTab · scrollBar · actionArea
  * Figma 레이어
  *   바깥: 너비 320(최소 140), 위아래 space/xs
@@ -24,8 +24,8 @@ import { TextField } from "./TextField";
  * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
  */
 export type MenuVariant = "normal";
-/** Resource/Content의 Vertical Padding 중 Menu가 쓰는 값 */
-export type MenuCellPadding = Extract<ResourceContentVerticalPadding, "8px">;
+/** 항목 한 칸의 위아래 여백 = 리소스 Content의 Vertical Padding */
+export type MenuCellPadding = ResourceContentVerticalPadding;
 
 export type MenuItem = {
   value: string;
