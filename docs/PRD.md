@@ -285,6 +285,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제(Negative). 스토리북에서는 Task Item의 리소스 (2026-12-09) |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar_Small + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정. Timeblock Panel이 View=Month일 때 품는다. 칸 묶음의 바깥 모서리 radius/lg. 날짜 숫자는 Number Button(오늘 Active, 투데이 날짜 Selected, 다른 달 Disable. 미니 캘린더와 같은 규칙) (2026-12-09) |
+| Month Grid/Month Cell (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthCell` | Variant(Default, Drop Target) → `variant`, Active(오늘) → `active`, Selected(투데이 날짜) → `selected`, Disable(다른 달) → `disable`, Label(날짜 숫자) → `label`. 코드 전용: `onSelect`(날짜 숫자·빈 곳을 눌렀을 때), 슬롯(children)에 Month Chip | Month Grid의 리소스. 월 뷰의 날짜 한 칸: Number Button + 그 날 일정. 칸 사이 선은 Month Grid가 그린다 |
+| Month Grid/Month Chip (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthChip` | Status(Not Started, In Progress, Completed) → `status`, Interaction(Default, Focused, Pressed) → `interaction`, Title → `title`, Time(시작 시각) → `time`, 카테고리 색 → `color` | Month Grid의 리소스. 날짜 칸 안의 일정 한 줄: 색 점 + 시작 시각 + 제목. Completed는 취소선, Focused는 Task Detail·Task Menu가 떠 있을 때, Pressed는 끄는 동안 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |

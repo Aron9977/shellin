@@ -7,17 +7,18 @@ import { cn } from "@/lib/cn";
 import { DAY_DROP_PREFIX, dragId, type DragData, type DropData } from "@/lib/drag";
 import { dateParts, formatTime, monthGrid, monthOf } from "@/lib/schedule";
 import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
-import { NumberButton } from "./ui/NumberButton";
+import { MonthCell } from "./MonthCell";
+import { MonthChip } from "./MonthChip";
 
 /**
  * Month Grid (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전) — 타임블록 월 뷰
  *   Weekday: 월~일, Caption 2/Regular label/alternative, 가운데, 위아래 space/xs
- *   날짜 칸 6줄 × 7칸: 테두리 Time Cell과 같은 0.5px(timecell-border), 안쪽 space/2xs
+ *   날짜 칸 6줄 × 7칸: 리소스 Month Cell. 테두리 Time Cell과 같은 0.5px(timecell-border), 안쪽 space/2xs
  *     칸 묶음의 바깥 모서리는 radius/lg(12) (2026-12-09). 바깥 테두리는 묶음이, 칸 사이 선은 칸의 오른쪽·아래 테두리가 그린다
  *     날짜: Number Button (2026-12-09, 미니 캘린더 Calendar_Small과 같은 컴포넌트·같은 뜻).
  *       오늘 Active(회색 칸), 투데이 날짜(선택) Selected(파란 칸 + 빛 번짐), 다른 달 Disable(흐린 글자)
  *     투데이 날짜(선택)는 칸 배경도 fill/alternative
- *     일정 줄(높이 --size-month-chip-h): 카테고리 색 점(size-icon-2xs) + 시작 시각 + 제목, Caption 1/Tabular - Regular.
+ *     일정 줄: 리소스 Month Chip (높이 --size-month-chip-h): 카테고리 색 점(size-icon-2xs) + 시작 시각 + 제목, Caption 1/Tabular - Regular.
  *       시간 있는 일정이 위(시작 순), 완료 일정은 label/assistive + 취소선. 넘치면 "+n" (label/alternative)
  *   동작: 날짜 칸을 누르면 onSelectDate(투데이 날짜). 일정을 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions).
  *     일정을 끌어 다른 날짜 칸에 놓으면 날짜만 바뀐다(시간 유지, drop kind "day")
@@ -63,7 +64,7 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
         {days.map((date, index) => {
           const items = tasksOn(date);
           return (
-            <DayCell
+            <DroppableCell
               key={date}
               date={date}
               outside={monthOf(date) !== month}
@@ -74,12 +75,12 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
               onSelect={() => onSelectDate?.(date)}
             >
               {items.slice(0, MAX_CHIPS).map((task) => (
-                <MonthChip key={task.id} task={task} color={colorOf(task.categoryId)} />
+                <DraggableChip key={task.id} task={task} color={colorOf(task.categoryId)} />
               ))}
               {items.length > MAX_CHIPS && (
                 <span className="px-2xs typo-caption-1-tabular-regular text-label-alternative">+{items.length - MAX_CHIPS}</span>
               )}
-            </DayCell>
+            </DroppableCell>
           );
         })}
       </div>
@@ -87,8 +88,8 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
   );
 }
 
-/** 날짜 칸: 누르면 그 날짜를 고르고, 일정을 놓을 수 있다 */
-function DayCell({
+/** 날짜 칸(Month Cell)에 놓을 자리를 연결한다. 칸 사이 선도 여기서 정한다 */
+function DroppableCell({
   date,
   outside,
   today,
@@ -113,37 +114,27 @@ function DayCell({
     data: { kind: "day", date } satisfies DropData,
   });
   return (
-    <div
+    <MonthCell
       ref={setNodeRef}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onSelect();
-      }}
+      label={dateParts(date).date}
+      variant={isOver ? "drop-target" : "default"}
+      active={today}
+      selected={selected}
+      disable={outside}
+      onSelect={onSelect}
       className={cn(
-        "relative flex min-h-0 cursor-pointer flex-col gap-3xs overflow-clip border-solid border-timecell-border p-2xs",
+        "border-solid border-timecell-border",
         !lastColumn && "border-r-[length:var(--size-timecell-border)]",
         !lastRow && "border-b-[length:var(--size-timecell-border)]",
-        selected && "bg-fill-alternative",
-        isOver && "outline-1 -outline-offset-1 outline-line-strong outline-solid",
       )}
     >
-      {/* 미니 캘린더와 같은 규칙: 고른 날짜·오늘은 다른 달이어도 흐리게 하지 않는다 */}
-      <NumberButton
-        selected={selected}
-        active={today}
-        disable={outside && !selected && !today}
-        aria-current={today ? "date" : undefined}
-        onClick={onSelect}
-        className="self-start"
-      >
-        {dateParts(date).date}
-      </NumberButton>
       {children}
-    </div>
+    </MonthCell>
   );
 }
 
-/** 칸 안 일정 한 줄. 끌어서 다른 날짜로, 누르면 Task Detail, 우클릭 Task Menu */
-function MonthChip({ task, color }: { task: Task; color: string }) {
+/** 일정 줄(Month Chip)에 끌기·누르기를 연결한다. 끌어서 다른 날짜로, 누르면 Task Detail, 우클릭 Task Menu */
+function DraggableChip({ task, color }: { task: Task; color: string }) {
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: dragId("month", task.id),
     data: { task, from: "month" } satisfies DragData,
@@ -151,9 +142,8 @@ function MonthChip({ task, color }: { task: Task; color: string }) {
   const pointer = useTaskPointer(task.id);
   // Task Detail·Task Menu가 떠 있으면 Focused 배경 (fill/alternative)
   const active = useTaskActive(task.id);
-  const done = task.status === "completed";
   return (
-    <div
+    <MonthChip
       ref={setNodeRef}
       {...attributes}
       {...listeners}
@@ -164,24 +154,12 @@ function MonthChip({ task, color }: { task: Task; color: string }) {
         pointer.onPointerDown(e);
         listeners?.onPointerDown?.(e);
       }}
-      className={cn(
-        "interaction flex h-[var(--size-month-chip-h)] min-w-0 shrink-0 cursor-grab touch-none items-center gap-2xs rounded-xs px-2xs outline-none",
-        isDragging && "opacity-[var(--opacity-52)]",
-        active && "bg-fill-alternative",
-      )}
-    >
-      <span aria-hidden className="size-icon-2xs shrink-0 rounded-full" style={{ backgroundColor: color }} />
-      {task.startTime && (
-        <span className="shrink-0 typo-caption-1-tabular-regular text-label-alternative">{formatTime(task.startTime)}</span>
-      )}
-      <span
-        className={cn(
-          "min-w-0 flex-1 truncate typo-caption-1-tabular-regular",
-          done ? "text-label-assistive line-through" : "text-label-normal",
-        )}
-      >
-        {task.title}
-      </span>
-    </div>
+      title={task.title}
+      time={task.startTime ? formatTime(task.startTime) : undefined}
+      color={color}
+      status={task.status}
+      interaction={isDragging ? "pressed" : active ? "focused" : "default"}
+      className="cursor-grab touch-none"
+    />
   );
 }
