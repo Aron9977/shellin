@@ -119,7 +119,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/app/login/page.tsx`: 로그인 페이지 (Figma Login 402:101862, 그림은 `public/assets/login`). 로그인하지 않으면 모든 화면이 여기로 온다 (`settings-store`의 `SettingsProvider`).
 - `src/app/privacy/page.tsx`: 개인정보처리방침 (임시, 구글 앱 게시용). 로그인 없이 볼 수 있다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`
-- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeTable(리소스 TimeCell, DayLabel), MonthGrid(리소스 MonthCell, MonthChip))와 화면 패널 (Gnb, TodayPanel(리소스 TaskList), TimeblockPanel = 헤더 + TimeTable 또는 MonthGrid)
+- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeTable(리소스 TimeCell, DayLabel), MonthGrid(리소스 MonthCell. 칸 안의 일정 줄은 TaskItem type="month"))와 화면 패널 (Gnb, TodayPanel(리소스 TaskList), TimeblockPanel = 헤더 + TimeTable 또는 MonthGrid)
 - 일정 수정·보기 (2026-12-04): `TaskDetail`(상세 팝업), `TaskMenu`(우클릭), `PeriodPicker`(타임블록 기간), `MonthGrid`(월 뷰), 공용 `ui/Popover`·`ui/ColorPicker`. 연결은 `src/lib/task-actions.tsx`(`TaskActionsProvider`, `useTaskPointer`, `useInlineTitleEdit`)
 - `src/data/sample.ts`: 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 로그인하지 않았을 때(데모)만 쓴다.
 - `supabase/schema.sql`: tasks·categories 테이블과 보안 규칙(RLS). Supabase SQL Editor에서 실행한다.

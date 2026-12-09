@@ -265,7 +265,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | GNB | `Gnb` | (변경 없음) | 아이콘 메뉴와 인박스·컨트롤 패널 |
 | Toggle | `Toggle` | Toggle Button (2026-12-08), GNB Menu, GNB_Menu | 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다 (26×26 radius/md 틀 안에 Icon Button Tertiary, 그 위에 선택 배경. 인터랙션 32px 원이 틀에 잘린다. Figma 이름은 아직 GNB Menu). 공용 `ui/Toggle` |
 | Calendar_Small | `CalendarSmall` | Calendar (2026-12-08) | GNB 컨트롤 탭의 미니 캘린더. Period Picker·Date Picker도 같은 컴포넌트. 날짜 칸은 Number Button |
-| Task Item | `TaskItem` | Checklist | 일정 한 건. 세 영역에서 같은 컴포넌트를 Type만 바꿔 사용 |
+| Task Item | `TaskItem` | Checklist | 일정 한 건. 인박스·투데이·타임블록·월 뷰에서 같은 컴포넌트를 Type만 바꿔 사용 |
 | Inbox Row | `InboxRow` | CheckBox | 인박스 목록의 한 행 (Task Item + 중요 버튼) |
 | Today Row | `TodayRow` | CheckBox | 투데이 목록의 한 행 |
 | Task Input | `TaskInput` | Textfield | 인박스 하단 빠른 입력창 |
@@ -285,8 +285,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제(Negative). 스토리북에서는 Task Item의 리소스 (2026-12-09) |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar_Small + Segmented Control(3일·5일·주·월) |
 | Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정. Timeblock Panel이 View=Month일 때 품는다. 칸 묶음의 바깥 모서리 radius/lg. 날짜 숫자는 Number Button(오늘 Active, 투데이 날짜 Selected, 다른 달 Disable. 미니 캘린더와 같은 규칙) (2026-12-09) |
-| Month Grid/Month Cell (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthCell` | Variant(Default, Drop Target) → `variant`, Active(오늘) → `active`, Selected(투데이 날짜) → `selected`, Disable(다른 달) → `disable`, Label(날짜 숫자) → `label`. 코드 전용: `onSelect`(날짜 숫자·빈 곳을 눌렀을 때), 슬롯(children)에 Month Chip | Month Grid의 리소스. 월 뷰의 날짜 한 칸: Number Button + 그 날 일정. 칸 사이 선은 Month Grid가 그린다 |
-| Month Grid/Month Chip (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthChip` | Status(Not Started, In Progress, Completed) → `status`, Interaction(Default, Focused, Pressed) → `interaction`, Title → `title`, Time(시작 시각) → `time`, 카테고리 색 → `color` | Month Grid의 리소스. 날짜 칸 안의 일정 한 줄: 색 점 + 시작 시각 + 제목. Completed는 취소선, Focused는 Task Detail·Task Menu가 떠 있을 때, Pressed는 끄는 동안 |
+| Month Grid/Month Cell (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthCell` | Variant(Default, Drop Target) → `variant`, Active(오늘) → `active`, Selected(투데이 날짜) → `selected`, Disable(다른 달) → `disable`, Label(날짜 숫자) → `label`. 코드 전용: `onSelect`(날짜 숫자·빈 곳을 눌렀을 때), 슬롯(children)에 Task Item(Type=Month) | Month Grid의 리소스. 월 뷰의 날짜 한 칸: Number Button + 그 날 일정. 칸 사이 선은 Month Grid가 그린다 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
@@ -314,7 +313,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Favorite Toggle (이전 Favorite Button, 2026-12-08) | `FavoriteToggle` | 중요(별) 켜고 끄기. Active → `active`, Size(Small) → `size`. 안에 Icon Button(Assistive) > Icon(star / star-fill). 코드 전용: `ariaLabel`(스크린리더 이름), `onActiveChange` (2026-12-09) |
 | Checkbox Item (이전 Checkbox, 2026-12-08) | `CheckboxItem` | 글자 있는 체크박스 = 리소스 Checkbox + Label. Size(Small, Medium) → `size`, Variant(Checked) → `checked`, Tight → `tight`(상자–글자 간격 True space/xs, False space/10), Bold → `bold`(굵기만), Disable → `disable`, Label → `label`(줄바꿈 문자로 두 줄, 두 줄이면 상자는 첫 줄에) |
 | Checkbox Item/Checkbox (이전 Check Box, 2026-12-08, Figma에 아직 없음 → 코드 먼저) | `Checkbox` | Checkbox Item의 리소스. GNB 상태·카테고리 필터, 설정 카테고리 목록도 이걸 쓴다(2026-12-08). 완료·미완료만 있는 체크박스 = Status Toggle에서 State=In Progress만 뺀 것(모양·코드 같음, Status Toggle을 그린다). Size(Small, Medium) → `size`, State(Unchecked, Checked) → `state`, Disable → `disable`. Tight는 없다(글자가 있는 Checkbox Item의 Tight가 상자–글자 간격을 정한다: True space/xs, False space/10). 진행중이 있는 체크박스(Task Item 등)는 Status Toggle. 스토리북 `Checkbox Item/Resource/Checkbox` |
-| Alert | `Alert` | Variant(Single Action, Double Action) → `variant`(코드 값은 `single-action`, `double-action`, 2026-12-09), Negative → `negative`, Vertical → `vertical` |
+| Alert | `Alert` | Variant(Single Action, Double Action) → `variant`(코드 값은 `single-action`, `double-action`, 2026-12-09), Negative → `negative`, Vertical → `vertical`. 너비는 내용에 맞추되 최소 320 · 최대 480, 글자는 가운데 (2026-12-09). 코드 전용 `modal`: 뒤를 overlay/dimmer로 덮고 가운데에 띄운다 |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Cell | `ListCell` | Vertical Padding(None, 4px, 8px, 12px, 16px) → `verticalPadding`(기본 4px), Vertical Align(Top, Center) → `verticalAlign`, Fill Width → `fillWidth`(True = 좌우 space/sm, 인터랙션 레이어도 space/sm 안쪽), Text Ellipsis → `textEllipsis`(제목·보조 문구 한 줄 말줄임), Selected → `selected`(제목 primary/normal + 오른쪽 체크 24), Disable → `disable`(내용 opacity/43, 제목 label/alternative, 인터랙션 꺼짐). None에는 인터랙션 레이어가 없다. Leading·Trailing Content → `leadingContent`·`trailingContent`, ┗ Chevron → `chevron`. Fill Width=False의 좌우는 기존 화면 그대로 space/xs (Figma는 인터랙션이 글자 밖 12) (2026-12-08) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 안은 슬롯(children)에 List Cell. 슬롯은 안쪽 여백 0, 넣은 것은 모두 Fill, 바깥을 잘라 인터랙션이 튀어나오지 않는다. Divider는 자동으로 넣지 않고, List Cell 사이에 쓰는 곳에서 Divider(가로)를 넣는다 (2026-12-08) |
@@ -332,7 +331,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 | 컴포넌트 | 속성 | 값 | 이전 표기 |
 | --- | --- | --- | --- |
-| Task Item | Type | Inbox, Today, Timeblock | Form = Inbox, Checkbox, Timeblock |
+| Task Item | Type | Inbox, Today, Timeblock, Month (Month = 월 뷰 날짜 칸 안의 한 줄: 카테고리 색 점 + 시작 시각 + 제목, 라운드·인터랙션 레이어 radius/md. 처음에는 리소스 Month Chip으로 뺐다가 같은 날 Task Item에 합쳤다. 2026-12-09, Figma에 아직 없음 → 코드 먼저) | Form = Inbox, Checkbox, Timeblock |
 | Task Item | Status | Not Started, In Progress, Completed (Type=Today, Timeblock만. Type=Inbox에는 Status가 없다, 2026-12-08) | Variant |
 | Task Item | Interaction | Default, Hover, Pressed, Focused | Defualt 오타 수정 |
 | Inbox Row | Variant | Default, Focused, Empty, Drop Target | Defualt 오타 수정 |

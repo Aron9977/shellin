@@ -11,19 +11,21 @@ import { ListCell } from "./ui/ListCell";
 
 /**
  * Task Item (Figma: Task Item, 16:28898)
- * 일정 한 건. 인박스·투데이·타임블록에서 같은 컴포넌트를 type만 바꿔 쓴다.
+ * 일정 한 건. 인박스·투데이·타임블록·월 뷰에서 같은 컴포넌트를 type만 바꿔 쓴다.
  * 구조 (Type=Inbox, Today): Task Item > List Cell(Leading Content = Status Toggle, Type=Today만)
  *   + Trailing Content [Icon Button(Assistive, 더보기)][Favorite Toggle]
  *   행 전체의 호버·포커스 배경은 Task Item이 그린다. 그래서 안의 List Cell은 인터랙션 레이어를 끈다(interactive={false})
  * 구조 (Type=Timeblock): Task Item > 카테고리 색 블록 + 제목 + Icon(별 star-fill, 진행중 etc-fill). 버튼은 없다
+ * 구조 (Type=Month, 2026-12-09, Figma에 아직 없음 → 코드 먼저): 월 뷰 날짜 칸(Month Cell) 안의 한 줄.
+ *   카테고리 색 점 + 시작 시각(caption) + 제목. 높이 --size-month-chip-h, 라운드·인터랙션 레이어 radius/md. 버튼은 없다
  * variant 속성 (PRD 6장):
- *   Type = Inbox | Today | Timeblock
+ *   Type = Inbox | Today | Timeblock | Month
  *   Status = Not Started | In Progress | Completed  → DB 값 not_started | in_progress | completed
  *     Type=Inbox에는 Status가 없다(체크박스가 없는 행). status를 넘겨도 모양이 바뀌지 않는다 (2026-12-08)
  *   Interaction = Default | Hover | Pressed | Focused
  * 컴포넌트 속성: name(title), Time(caption), Favorite, Edge
  */
-export type TaskItemType = "inbox" | "today" | "timeblock";
+export type TaskItemType = "inbox" | "today" | "timeblock" | "month";
 export type TaskItemInteraction = "default" | "hover" | "pressed" | "focused";
 
 type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
@@ -35,7 +37,7 @@ type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
    */
   interaction?: TaskItemInteraction;
   title: ReactNode;
-  /** today: "시간 · 설명", timeblock: "05:30–08:00" */
+  /** today: "시간 · 설명", timeblock: "05:30–08:00", month: 시작 시각 "07:30" (시간이 없으면 주지 않는다) */
   caption?: ReactNode;
   favorite?: boolean;
   /** 타임블록 아래쪽 가장자리 선 (Figma Edge) */
@@ -55,6 +57,7 @@ const CHECKBOX_STATE: Record<TaskStatus, StatusToggleState> = {
 };
 
 export function TaskItem(props: TaskItemProps) {
+  if (props.type === "month") return <MonthItem {...props} />;
   return props.type === "timeblock" ? <TimeblockItem {...props} /> : <ListItem {...props} />;
 }
 
@@ -269,6 +272,54 @@ function TimeblockItem({
           className="absolute inset-x-[var(--space-timeblock-edge-x)] bottom-0 h-hairline bg-label-normal"
         />
       )}
+    </div>
+  );
+}
+
+/** Type = Month: 월 뷰 날짜 칸 안의 한 줄 (카테고리 색 점 + 시작 시각 + 제목) */
+function MonthItem({
+  status = "not_started",
+  interaction = "default",
+  title,
+  caption,
+  color = "var(--primary-normal)",
+  type: _type,
+  favorite: _favorite,
+  edge: _edge,
+  onStatusClick: _onStatusClick,
+  onFavoriteChange: _onFavoriteChange,
+  className,
+  ...rest
+}: TaskItemProps) {
+  void _type;
+  void _favorite;
+  void _edge;
+  void _onStatusClick;
+  void _onFavoriteChange;
+  return (
+    <div
+      data-interaction={interaction}
+      className={cn(
+        "interaction flex h-[var(--size-month-chip-h)] min-w-0 shrink-0 items-center gap-2xs rounded-md px-2xs outline-none",
+        // Focused: Task Detail·Task Menu가 떠 있거나 끄는 동안 제자리에 남은 일정
+        interaction === "focused" && "bg-fill-alternative",
+        // Pressed: 손에 들린 모양. 리스트 행(Inbox·Today)의 Pressed와 같은 배경·그림자·투명도
+        interaction === "pressed" &&
+          "bg-fill-normal shadow-xlarge opacity-[var(--opacity-74)] backdrop-blur-[var(--blur-task-item-pressed)]",
+        className,
+      )}
+      {...rest}
+    >
+      <span aria-hidden className="size-icon-2xs shrink-0 rounded-full" style={{ backgroundColor: color }} />
+      {caption && <span className="shrink-0 typo-caption-1-tabular-regular text-label-alternative">{caption}</span>}
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate typo-caption-1-tabular-regular",
+          status === "completed" ? "text-label-assistive line-through" : "text-label-normal",
+        )}
+      >
+        {title}
+      </span>
     </div>
   );
 }

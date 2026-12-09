@@ -2,27 +2,27 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { MonthCell } from "./MonthCell";
-import { MonthChip } from "./MonthChip";
+import { TaskItem } from "./TaskItem";
 
 /**
  * Month Cell (Figma에 아직 없음 → 코드 먼저). Month Grid의 리소스: 월 뷰의 날짜 한 칸.
  * Variant = Default | Drop Target, Active(오늘), Selected(투데이 날짜), Disable(다른 달)
- * 안은 슬롯이다: Month Chip을 넣은 예시. 칸 사이 선은 Month Grid가 그려서 여기서는 보기용 테두리를 둘렀다.
+ * 안은 슬롯이다: Task Item(Type=Month)을 넣은 예시. 칸 사이 선은 Month Grid가 그려서 여기서는 보기용 테두리를 둘렀다.
  */
 const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
 const tf = (v: boolean) => (v ? "True" : "False");
 
 const chips = (
   <>
-    <MonthChip title="아침 산책하며 생각 정리" time="07:30" color="var(--denotives-yellow)" status="completed" />
-    <MonthChip title="서비스 홈 화면 시안 정리" time="09:30" color="var(--denotives-violet)" />
-    <MonthChip title="디자인 시스템 토큰 점검" color="var(--denotives-violet)" />
+    <TaskItem type="month" title="아침 산책하며 생각 정리" caption="07:30" color="var(--denotives-yellow)" status="completed" />
+    <TaskItem type="month" title="서비스 홈 화면 시안 정리" caption="09:30" color="var(--denotives-violet)" />
+    <TaskItem type="month" title="디자인 시스템 토큰 점검" color="var(--denotives-violet)" />
   </>
 );
 
-/** 월 뷰 한 칸의 크기 (시간표 너비 / 7, 높이는 보기용) + 보기용 테두리 */
+/** 월 뷰 한 칸의 크기 (시간표 너비 / 7, 높이는 보기용) + 보기용 테두리. 칸이 틀의 라운드를 따라가 Drop Target 선이 잘리지 않는다 */
 const Frame = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex h-[calc(var(--size-month-chip-h)*7)] w-[calc(var(--layout-timetable-width)/7)] flex-col overflow-clip rounded-md border-[length:var(--size-timecell-border)] border-solid border-timecell-border [&>*]:flex-1">
+  <div className="flex h-[calc(var(--size-month-chip-h)*7)] w-[calc(var(--layout-timetable-width)/7)] flex-col overflow-clip rounded-md border-[length:var(--size-timecell-border)] border-solid border-timecell-border [&>*]:flex-1 [&>*]:rounded-[inherit]">
     {children}
   </div>
 );
@@ -106,7 +106,7 @@ export const AllVariants: Story = {
         <Frame>
           <MonthCell label="22">
             {chips}
-            <MonthChip title="클라이언트 피드백 반영" time="11:15" color="var(--status-negative)" />
+            <TaskItem type="month" title="클라이언트 피드백 반영" caption="11:15" color="var(--status-negative)" />
             <span className="px-2xs typo-caption-1-tabular-regular text-label-alternative">+17</span>
           </MonthCell>
         </Frame>

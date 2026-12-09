@@ -46,8 +46,8 @@ const meta = {
   argTypes: {
     type: {
       name: "Type",
-      options: ["inbox", "today", "timeblock"],
-      control: { type: "radio", labels: { inbox: "Inbox", today: "Today", timeblock: "Timeblock" } },
+      options: ["inbox", "today", "timeblock", "month"],
+      control: { type: "radio", labels: { inbox: "Inbox", today: "Today", timeblock: "Timeblock", month: "Month" } },
     },
     status: {
       name: "Status",
@@ -102,6 +102,9 @@ type Story = StoryObj<typeof meta>;
 function Frame({ type, children }: { type: string; children: React.ReactNode }) {
   return type === "timeblock" ? (
     <div className="h-[calc(var(--layout-hour-height)*2)] w-[calc(var(--layout-timetable-width)/7)]">{children}</div>
+  ) : type === "month" ? (
+    // 월 뷰 한 칸의 너비
+    <div className="flex w-[calc(var(--layout-timetable-width)/7)] flex-col">{children}</div>
   ) : (
     <div className="w-today">{children}</div>
   );
@@ -126,6 +129,7 @@ const TYPES = [
   { type: "inbox", name: "Inbox", title: "DS 2차 기획안 제출", caption: "프론트팀 민성님" },
   { type: "today", name: "Today", title: "서비스 홈 화면 시안 정리", caption: "09:30–11:00 · 홈 시안 2종 정리" },
   { type: "timeblock", name: "Timeblock", title: "학회지 초안 작성하기", caption: "5:30-8:00" },
+  { type: "month", name: "Month", title: "서비스 홈 화면 시안 정리", caption: "09:30" },
 ] as const;
 const STATUSES = [
   ["not_started", "Not Started"],
@@ -171,7 +175,7 @@ export const AllVariants: Story = {
           )),
         ),
       )}
-      {(["today", "timeblock"] as const).flatMap((type) =>
+      {(["today", "timeblock", "month"] as const).flatMap((type) =>
         Object.entries(CATEGORY_COLORS).map(([name, color]) => {
           const t = TYPES.find((x) => x.type === type)!;
           return (
