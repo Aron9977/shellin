@@ -6,6 +6,7 @@ import { ResourceContent } from "./ResourceContent";
  * Menu의 리소스 (2026-12-09, 이전 사이드바 자리 Components/Resource/Content): Menu의 항목 한 칸.
  * Figma: Resource/Content (362:82263). Variant=Normal의 16개 조합
  * (Vertical Padding 12px·8px × Active × Caption × Disable).
+ * Fill Width(List Cell의 Fill Width 그대로): True면 좌우 space/sm을 스스로 갖고 너비를 꽉 채운다
  * Focus(코드 전용): Menu에서 ↑↓로 옮긴 항목의 인터랙션 레이어
  * Negative(코드 먼저): 지우기 같은 위험한 동작. 제목이 status/negative (Task Menu·설정 카테고리 메뉴의 "삭제")
  * Variant=Radio·Checkbox(32개)는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다.
@@ -19,11 +20,12 @@ const meta = {
     active: { name: "Active", control: "boolean" },
     caption: { name: "Caption", control: "text" },
     disable: { name: "Disable", control: "boolean" },
+    fillWidth: { name: "Fill Width", control: "boolean" },
     label: { name: "Label", control: "text" },
     focus: { name: "Focus (키보드 선택)", control: "boolean" },
     negative: { name: "Negative", control: "boolean" },
   },
-  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, focus: false, negative: false, label: "텍스트" },
+  args: { variant: "normal", verticalPadding: "12px", active: false, disable: false, fillWidth: false, focus: false, negative: false, label: "텍스트" },
 } satisfies Meta<typeof ResourceContent>;
 
 export default meta;
@@ -31,8 +33,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   name: "Default",
+  // Fill Width=True면 좌우 여백을 Content가 스스로 가져서 바깥 여백 없이 놓는다
   render: (args) => (
-    <div className="w-[var(--size-menu-w)] px-lg">
+    <div className={args.fillWidth ? "w-[var(--size-menu-w)]" : "w-[var(--size-menu-w)] px-lg"}>
       <ResourceContent {...args} />
     </div>
   ),
@@ -76,6 +79,19 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      {/* Fill Width=True: 좌우 space/sm을 스스로 갖고 너비를 꽉 채운다 (바깥 여백 없이 놓았다) */}
+      {(["12px", "8px"] as const).flatMap((verticalPadding) =>
+        [false, true].map((active) => (
+          <VariantCell
+            key={`fill${verticalPadding}${active}`}
+            label={`Vertical Padding=${verticalPadding}, Fill Width=True, Active=${bool(active)}`}
+          >
+            <div className="w-[var(--size-menu-w)]">
+              <ResourceContent variant="normal" verticalPadding={verticalPadding} fillWidth active={active} label="텍스트" />
+            </div>
+          </VariantCell>
+        )),
+      )}
       <VariantCell label="Vertical Padding=8px, Negative=True">
         <div className="w-[var(--size-menu-w)] px-lg">
           <ResourceContent variant="normal" verticalPadding="8px" negative label="삭제" />

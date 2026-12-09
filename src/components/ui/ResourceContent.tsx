@@ -10,6 +10,8 @@ import { ListCell } from "./ListCell";
  * variant 속성 → props
  *   Variant = Normal → variant (Radio·Checkbox는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다)
  *   Vertical Padding = 12px | 8px → verticalPadding, Active → active, Caption → caption(주면 보임), Disable → disable
+ *   Fill Width → fillWidth (2026-12-09, List Cell의 Fill Width 그대로): True면 놓인 곳의 너비를 꽉 채우고 좌우 여백 space/sm을 스스로 갖는다.
+ *     인터랙션 레이어도 space/sm 안쪽. False(기본)는 좌우 여백을 놓인 곳(Menu)이 주고 인터랙션만 space/xs 바깥으로 나간다
  * Figma 레이어
  *   List Cell Container: 위아래 space/xs(8px) 또는 space/sm(12px), 좌우 0
  *   Interaction: 셀 좌우로 space/xs 바깥까지, 위아래는 셀 전체, 라운드 radius/md, Interaction/Light(× 0.75)
@@ -28,6 +30,8 @@ type ResourceContentProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   verticalPadding?: ResourceContentVerticalPadding;
   active?: boolean;
   disable?: boolean;
+  /** List Cell의 Fill Width: True면 좌우 space/sm을 스스로 갖고 너비를 꽉 채운다 */
+  fillWidth?: boolean;
   label: ReactNode;
   caption?: ReactNode;
   /** 키보드로 고른 항목 (Interaction=Focused 레이어, opacity/8 × 0.75) */
@@ -47,6 +51,7 @@ export function ResourceContent({
   verticalPadding = "8px",
   active = false,
   disable = false,
+  fillWidth = false,
   label,
   caption,
   focus = false,
@@ -59,7 +64,14 @@ export function ResourceContent({
     <div
       aria-disabled={disable || undefined}
       aria-selected={active}
-      className={cn("-mx-xs flex flex-col", PADDING_CLASS[verticalPadding], disable && "cursor-not-allowed", className)}
+      className={cn(
+        "flex flex-col",
+        // Fill Width=True면 위아래·좌우 여백을 List Cell이 갖는다 (Vertical Padding·Fill Width 그대로)
+        !fillWidth && "-mx-xs",
+        !fillWidth && PADDING_CLASS[verticalPadding],
+        disable && "cursor-not-allowed",
+        className,
+      )}
       {...rest}
     >
       <ListCell
@@ -71,6 +83,8 @@ export function ResourceContent({
         // Active=True는 List Cell의 Selected(제목 primary/normal + 오른쪽 체크), Disable은 List Cell의 Disable 그대로다
         selected={active}
         disable={disable}
+        fillWidth={fillWidth}
+        verticalPadding={fillWidth ? verticalPadding : "4px"}
       />
     </div>
   );
