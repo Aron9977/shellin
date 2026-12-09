@@ -4,6 +4,7 @@ import { useEffect, useRef, type KeyboardEvent, useLayoutEffect, useState } from
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./Icon";
+import { SolidButton } from "./SolidButton";
 
 /**
  * Alert (Figma: Alert, 360:80945)
@@ -17,11 +18,10 @@ import { Icon, type IconName } from "./Icon";
  *   Content: 바깥 너비를 꽉 채우고 글자는 가운데, 좌우·아래 space/lg, 위 15(변수 없음 → space/md 16), 간격 5(변수 없음 → space/2xs 4)
  *     Wrapper(제목 줄): 아이콘 16 + 제목, 간격 space/2xs
  *     Title: Body 2/Bold, label/normal / Description: Label 1/Regular, label/alternative, 가운데 정렬
- *   버튼(Sub Action, Main Action): Solid Button Tertiary·Secondary Large 인스턴스.
- *     코드의 Solid Button에는 Assistive/Small만 있어 Figma 레이어를 여기서 그린다:
- *     높이 48, 좌우 space/xl, fill/normal + 배경 흐림(iOS/Materials/Chrome), 글자 Label 2/Bold
- *     Sub Action 글자 label/neutral (Single Action + Negative면 status/negative)
- *     Main Action 글자 primary/normal (Negative면 status/negative). Color 레이어는 있지만 칠이 꺼져 있어(Figma) 그리지 않는다
+ *   버튼(Sub Action, Main Action): Solid Button Large 인스턴스 → 코드도 Solid Button을 쓴다 (2026-12-09, 이전에는 여기서 직접 그렸다)
+ *     Sub Action = Variant=Tertiary (글자 label/neutral. Single Action + Negative면 Negative=True)
+ *     Main Action = Variant=Secondary (글자 primary/normal. Negative면 Negative=True)
+ *     판 아래에 붙는 버튼이라 flush: 모서리 없음(판이 자른다), 글자 Label 2/Bold. 높이 48, 좌우 space/xl, fill/normal + 배경 흐림
  *   Divider: 가로 배치면 버튼 사이 세로 1px, Vertical이면 버튼 사이 가로 1px (line/neutral)
  * 동작: modal이면 [data-alert-anchor] 영역(설정 오른쪽 패널)의 정중앙, 없으면 화면 정중앙에 띄우고 뒤 전체를 overlay/dimmer로 덮는다(body에 그린다). ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
  */
@@ -45,9 +45,6 @@ type AlertProps = {
   modal?: boolean;
   onClose?: () => void;
 };
-
-const ACTION_CLASS =
-  "interaction relative flex h-control-xl items-center justify-center overflow-clip bg-fill-normal px-xl typo-label-2-bold whitespace-nowrap backdrop-blur-[var(--blur-chrome)]";
 
 export function Alert({
   variant = "single-action",
@@ -129,31 +126,29 @@ export function Alert({
         )}
       </div>
       <div className={cn("flex w-full items-stretch", stacked || !double ? "flex-col" : "flex-row")}>
-        <button
-          type="button"
+        <SolidButton
+          variant="tertiary"
+          size="large"
+          flush
+          negative={!double && negative}
           onClick={onSubAction}
-          className={cn(
-            ACTION_CLASS,
-            double && !stacked ? "min-w-0 flex-1" : "w-full",
-            !double && negative ? "text-status-negative" : "text-label-neutral",
-          )}
+          className={double && !stacked ? "min-w-0 flex-1 basis-0" : "w-full"}
         >
           {subAction}
-        </button>
+        </SolidButton>
         {double && (
           <>
             <span aria-hidden className={cn("shrink-0 bg-line-neutral", stacked ? "h-hairline w-full" : "w-hairline")} />
-            <button
-              type="button"
+            <SolidButton
+              variant="secondary"
+              size="large"
+              flush
+              negative={negative}
               onClick={onMainAction}
-              className={cn(
-                ACTION_CLASS,
-                stacked ? "w-full" : "min-w-0 flex-1",
-                negative ? "text-status-negative" : "text-primary-normal",
-              )}
+              className={stacked ? "w-full" : "min-w-0 flex-1 basis-0"}
             >
               {mainAction}
-            </button>
+            </SolidButton>
           </>
         )}
       </div>

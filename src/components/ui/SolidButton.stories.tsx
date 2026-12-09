@@ -4,15 +4,18 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { SolidButton } from "./SolidButton";
 
 /* eslint-disable @next/next/no-img-element -- Figma Icon/Color/Google은 여러 색 그림이라 <img>로 넘긴다 */
-/** Figma: Solid Button (7:14245). 쓰는 조합만: Variant=Assistive, Size=Small (Home) / Variant=Tertiary, Size=Large (로그인). */
+/**
+ * Figma: Solid Button (7:14245). 쓰는 조합만: Variant=Assistive, Size=Small (Home) / Variant=Tertiary, Size=Large (로그인)
+ * / Variant=Tertiary·Secondary, Size=Large, Flush (Alert의 버튼. 모서리 없음, 글자 Label 2/Bold), Negative = 빨간 글자
+ */
 const meta = {
   title: "Components/Solid Button",
   component: SolidButton,
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["assistive", "tertiary"],
-      control: { type: "radio", labels: { assistive: "Assistive", tertiary: "Tertiary" } },
+      options: ["assistive", "tertiary", "secondary"],
+      control: { type: "radio", labels: { assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary" } },
     },
     size: {
       name: "Size",
@@ -20,11 +23,13 @@ const meta = {
       control: { type: "radio", labels: { small: "Small", large: "Large" } },
     },
     disable: { name: "Disable", control: "boolean" },
+    negative: { name: "Negative", control: "boolean" },
+    flush: { name: "Flush (판에 붙여 쓰기, 코드 전용)", control: "boolean" },
     children: { name: "Text", control: "text" },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     trailingIcon: { name: "Trailing Icon", options: [undefined, ...iconNames], control: { type: "select" } },
   },
-  args: { variant: "assistive", size: "small", disable: false, children: "오늘" },
+  args: { variant: "assistive", size: "small", disable: false, negative: false, flush: false, children: "오늘" },
 } satisfies Meta<typeof SolidButton>;
 
 export default meta;
@@ -61,6 +66,32 @@ export const AllVariants: Story = {
           className="w-[var(--login-action-w)]"
         >
           Google로 계속하기
+        </SolidButton>
+      </VariantCell>
+      {/* Alert의 버튼 (Figma Alert 360:80945 안의 Solid Button): 판에 붙어 모서리가 없고 글자 Label 2/Bold */}
+      <VariantCell label="Variant=Tertiary, Size=Large, Flush (Alert Sub Action)">
+        <SolidButton variant="tertiary" size="large" flush>
+          취소
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Tertiary, Size=Large, Flush, Negative=True (Alert Single Action)">
+        <SolidButton variant="tertiary" size="large" flush negative>
+          삭제
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Secondary, Size=Large, Flush (Alert Main Action)">
+        <SolidButton variant="secondary" size="large" flush>
+          확인
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Secondary, Size=Large, Flush, Negative=True (Alert Main Action)">
+        <SolidButton variant="secondary" size="large" flush negative>
+          삭제
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Secondary, Size=Large, Disable=False">
+        <SolidButton variant="secondary" size="large">
+          확인
         </SolidButton>
       </VariantCell>
     </VariantGrid>
