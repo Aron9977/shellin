@@ -13,7 +13,7 @@ import { TextButton } from "./ui/TextButton";
 /**
  * Date Picker (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전)
  * 날짜 하나를 고른다. 브라우저 기본 달력 대신 디자인 시스템 Calendar_Small(GNB 컨트롤 탭·Period Picker와 같은 미니 캘린더)를 쓴다.
- *   버튼: Select(Small)와 같은 모양 — 높이 control-md, 라운드 radius/lg, 테두리 Resource/Outline(열리면 Focus),
+ *   버튼: Select(Small)와 같은 모양 — 높이 control-md, 라운드 radius/md(Select와 같이 2026-12-09에 8로), 테두리 Resource/Outline(열리면 Focus),
  *     글자 Label 1/Regular (값 label/normal, 비었으면 placeholder label/assistive), 오른쪽 Calendar 아이콘 14
  *   펼친 판: Popover(너비 --size-date-picker-w) 안 Calendar_Small. 파란 날짜 = 고른 날짜(비었으면 오늘), 기간 배경 없음
  *     아래 Resource/Action Area: 왼쪽 "지우기"(값이 있을 때), 오른쪽 "오늘"
@@ -60,7 +60,7 @@ export function DatePicker({ value, onChange, today, placeholder = "날짜 없�
           const next = elementAnchor(e.currentTarget);
           setAnchor((a) => (a ? null : next));
         }}
-        className="interaction relative flex h-control-md w-full cursor-pointer items-center gap-xs rounded-lg px-xs py-2xs text-left"
+        className="interaction relative flex h-control-md w-full cursor-pointer items-center gap-xs rounded-md px-xs py-2xs text-left"
       >
         <ResourceOutline focus={open} />
         <span

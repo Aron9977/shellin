@@ -18,15 +18,15 @@ import { ResourceOutline } from "./ResourceOutline";
  *   Heading·Required·Supporting Text·Leading Icon → heading·required·supportingText·leadingIcon (주면 보임)
  * Figma 레이어
  *   Heading: Label 1/Medium label/neutral, Required "*" status/negative, 아래 간격 space/xs
- *   Container: 라운드 radius/sm, 배경 background/elevated, 테두리 Resource/Outline
+ *   Container: 라운드 radius/md(8, 모든 Size 같음. 2026-12-09 결정: 이전에는 Large·Medium radius/sm, Small radius/lg, Tiny radius/xs), 배경 background/elevated, 테두리 Resource/Outline
  *     Large 안쪽 space/sm, 간격 space/sm / Medium 위아래 space/xs·좌우 space/sm, 간격 space/xs
  *     Small 위아래 space/2xs·좌우 space/xs, 간격 space/xs (Content 간격 space/2xs)
  *     Tiny 배경·테두리·안쪽 여백 없음, Content 간격 space/2xs
  *   Text: 좌우 space/2xs(Tiny 0). Large·Medium Body 1/Regular, Small Label 1/Regular, Tiny Label 1/Medium
  *   Icon(Icon/Normal/Arrows Down·Up, label/normal): Large·Medium 16 + 안쪽 space/2xs,
  *     Small 13 + 안쪽 3.33 (아이콘 크기 토큰이 없어 14 + space/3), Tiny 14 + 안쪽 space/3xs
- *   Disable: 배경 fill/alternative, 테두리 line/alternative, 글자 label/disable (Small에 값이 있으면 label/alternative, 라운드 radius/md)
- *   Small (2026-12-03 Figma 수정): 높이 32 고정, 라운드 radius/lg
+ *   Disable: 배경 fill/alternative, 테두리 line/alternative, 글자 label/disable (Small에 값이 있으면 label/alternative)
+ *   Small (2026-12-03 Figma 수정): 높이 32 고정
  *   Supporting Text: Caption 1/Regular label/alternative
  *   Interaction: 전체, label/normal
  * 동작: 누르거나 ↓·Enter·Space로 열고, 바깥 클릭·Esc로 닫는다. 열린 목록은 ↑↓·Enter로 고른다.
@@ -133,8 +133,8 @@ export function Select({
           onKeyDown={handleTriggerKey}
           className={cn(
             "relative flex w-full items-center text-left",
-            // 라운드: Large·Medium radius/sm, Small radius/lg (Disable이면 radius/md), Tiny radius/xs
-            tiny ? "rounded-xs" : size === "small" ? (disable ? "rounded-md" : "rounded-lg") : "rounded-sm",
+            // 라운드: 모든 Size radius/md (2026-12-09)
+            "rounded-md",
             !tiny && disable && "bg-fill-alternative",
             disable ? "cursor-not-allowed" : "interaction cursor-pointer",
             s.box,
@@ -178,7 +178,6 @@ export function Select({
             items={options}
             value={value}
             searchTab={searchTab}
-            scrollBar
             autoFocus={focusProp === undefined}
             ariaLabel={heading ?? ariaLabel}
             onSelect={(v) => {
