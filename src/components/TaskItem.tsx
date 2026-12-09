@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { StatusToggle, type StatusToggleState } from "./ui/StatusToggle";
 import { Icon } from "./ui/Icon";
+import { ColorSwatch } from "./ui/ColorSwatch";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
@@ -17,7 +18,7 @@ import { ListCell } from "./ui/ListCell";
  *   행 전체의 호버·포커스 배경은 Task Item이 그린다. 그래서 안의 List Cell은 인터랙션 레이어를 끈다(interactive={false})
  * 구조 (Type=Timeblock): Task Item > 카테고리 색 블록 + 제목 + Icon(별 star-fill, 진행중 etc-fill). 버튼은 없다
  * 구조 (Type=Month, 2026-12-09, Figma에 아직 없음 → 코드 먼저): 월 뷰 날짜 칸(Month Cell) 안의 한 줄.
- *   카테고리 색 점 + 시작 시각(caption) + 제목. 높이 --size-month-chip-h, 라운드·인터랙션 레이어 radius/md. 버튼은 없다
+ *   카테고리 색(Color Swatch Small) + 시작 시각(caption) + 제목. 높이 --size-month-chip-h, 라운드·인터랙션 레이어 radius/md. 버튼은 없다
  * variant 속성 (PRD 6장):
  *   Type = Inbox | Today | Timeblock | Month
  *   Status = Not Started | In Progress | Completed  → DB 값 not_started | in_progress | completed
@@ -276,7 +277,7 @@ function TimeblockItem({
   );
 }
 
-/** Type = Month: 월 뷰 날짜 칸 안의 한 줄 (카테고리 색 점 + 시작 시각 + 제목) */
+/** Type = Month: 월 뷰 날짜 칸 안의 한 줄 (카테고리 색 Color Swatch Small + 시작 시각 + 제목) */
 function MonthItem({
   status = "not_started",
   interaction = "default",
@@ -310,7 +311,7 @@ function MonthItem({
       )}
       {...rest}
     >
-      <span aria-hidden className="size-icon-2xs shrink-0 rounded-full" style={{ backgroundColor: color }} />
+      <ColorSwatch size="small" color={color} />
       {caption && <span className="shrink-0 typo-caption-1-tabular-regular text-label-alternative">{caption}</span>}
       <span
         className={cn(

@@ -35,7 +35,7 @@
       "color": "질문 목록: Figma에 없는 속성. 리소스 Checkbox의 color(카테고리 색)를 그대로 넘기는 통로"
     },
     "ColorPicker": {
-      "size": "질문 목록: Figma에 Color Picker가 아직 없다(코드 먼저). 값이 Small 하나뿐"
+      "size": "variant 속성 Size = Large | Small (2026-12-09 사용자 결정, Figma에 아직 없음). 제품은 기본값 Large만 쓴다"
     },
     "FavoriteToggle": {
       "size": "Figma variant 속성 Size = Small (42:77505). 값이 하나뿐"
