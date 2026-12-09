@@ -7,7 +7,7 @@ import { CalendarSmall } from "./CalendarSmall";
 /**
  * Figma: Calendar_Small (57:95669, 이전 이름 Calendar). Variant = Default
  *
- * 날짜 칸은 리소스 Number Button(Calendar_Small/Resource/Number Button)의 이름으로 말한다:
+ * 날짜 칸은 Number Button(Components/Number Button)의 이름으로 말한다:
  * - 선택한 날짜(투데이 날짜) = Number Button **Selected=True** (파란 칸 + 빛 번짐)
  * - 오늘 = Number Button **Active=True** (회색 칸). 오늘을 선택하면 Selected=True가 우선
  * - 그 밖의 날짜 = Number Button **Active=False** (칸 없음). 다른 달 날짜는 **Disable=True** (글자 label/alternative)

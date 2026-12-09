@@ -14,7 +14,7 @@ import { IconButton } from "./ui/IconButton";
  *     → 글자는 Calendar_Small 왼쪽 끝에서 16, 화살표는 오른쪽 끝에서 12 Date("2026년 10월", 모두 label/normal, Label 1/Tabular - Regular. 2026-12-08 사용자 요청)
  *           Controller: Icon Button Assistive 위·아래 화살표 2개, 간격 space/sm, 74%
  *   week(요일): 월~일, Label 1/Tabular - Regular, label/alternative, 위아래 space/2xs
- *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Number Button (Calendar_Small/Resource/Number Button)
+ *   week(날짜) 6줄: 위아래 space/2xs, 칸마다 Number Button (Components/Number Button)
  *     선택(파란색, Number Button Selected=True) = 투데이가 보는 날짜
  *     오늘(Number Button Active=True) = 항상 표시. 오늘을 선택하면 Selected가 우선
  *     다른 달 날짜 = Number Button Disable=True (선택한 날짜·오늘이면 Disable을 끈다)

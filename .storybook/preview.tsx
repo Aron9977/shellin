@@ -76,7 +76,7 @@ const preview: Preview = {
       storySort: (a, b) => {
         const groups = ["Components", "Compositions", "Screens", "Foundations"];
         const order = {
-          Components: ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Number Badge", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
+          Components: ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Number Badge", "Number Button", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
           Compositions: ["GNB", "Today Panel", "Timeblock Panel", "Task Detail", "Period Picker"],
           Screens: ["Login", "Home", "Settings", "Proposals"],
           Foundations: ["Color", "Scale", "Typography", "Shadow", "Icons", "Guides", "Code"],
@@ -91,7 +91,7 @@ const preview: Preview = {
             groupRank === -1 ? groups.length : groupRank,
             rank === -1 ? list.length : rank,
             name || "",
-            // 한 컴포넌트 안에서만 쓰는 리소스(예: Components/Calendar_Small/Resource/Number Button)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
+            // 한 컴포넌트 안에서만 쓰는 리소스(예: Components/Time Table/Resource/Day Label)는 그 컴포넌트 폴더 안, Docs·Default·All Variants 아래
             child === "Resource" ? 1 : 0,
             e.importPath.endsWith(".mdx") ? 0 : 1,
             e.importPath,

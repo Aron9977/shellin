@@ -4,14 +4,14 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { NumberButton } from "./NumberButton";
 
 /**
- * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). 스토리북은 Calendar_Small 폴더 안 Resource 아래 (2026-12-08)
+ * Figma: Calendar/Number Button (7:24372, 이전 Number Badge). Calendar_Small·Day Label·Month Grid 세 곳에서 써서 스토리북은 Components 바로 아래 (2026-12-09, 이전에는 Calendar_Small의 리소스)
  * 이전 Calendar Day 디자인 (24×24, radius/md, Label 1/Tabular 14px).
  * Active=True 회색 칸(캘린더 오늘), Selected=True 파란 칸 + 빛 번짐(캘린더 선택한 날짜), Disable=True 흐린 글자(다른 달 날짜)
  */
 const BOOL = { type: "radio" as const, labels: { true: "True", false: "False" } };
 
 const meta = {
-  title: "Components/Calendar_Small/Resource/Number Button",
+  title: "Components/Number Button",
   component: NumberButton,
   argTypes: {
     active: { name: "Active", options: [true, false], control: BOOL },
