@@ -18,6 +18,7 @@ import { ListCell } from "./ui/ListCell";
  *   행 전체의 호버·포커스 배경은 Task Item이 그린다. 그래서 안의 List Cell은 인터랙션 레이어를 끈다(interactive={false})
  * 구조 (Type=Timeblock): Task Item > 카테고리 색 블록 + 제목 + Icon(별 star-fill, 진행중 etc-fill). 버튼은 없다
  * 구조 (Type=Month, 2026-12-09, Figma에 아직 없음 → 코드 먼저): 월 뷰 날짜 칸(Month Cell) 안의 한 줄.
+ *   너비는 놓인 곳이 정한다: 혼자 두면 글자 길이만큼(Hug), Month Cell 안에서는 칸 너비를 채우고(Fill) 제목이 말줄임(Truncate)된다.
  *   카테고리 색(Color Swatch Small) + 시작 시각(caption) + 제목. 높이 --size-month-chip-h, 라운드·인터랙션 레이어 radius/md. 버튼은 없다
  * variant 속성 (PRD 6장):
  *   Type = Inbox | Today | Timeblock | Month

@@ -98,13 +98,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 놓을 자리: Timeblock은 시간표 칸 크기, 나머지는 투데이 너비 */
+/** 월 뷰 한 칸의 너비: Type=Month가 Month Cell 안에 놓였을 때 (Fill, 제목 Truncate) */
+function MonthCellFrame({ children }: { children: React.ReactNode }) {
+  return <div className="flex w-[calc(var(--layout-timetable-width)/7)] flex-col">{children}</div>;
+}
+
+/** 놓을 자리: Timeblock은 시간표 칸 크기, Month는 글자 길이만큼, 나머지는 투데이 너비 */
 function Frame({ type, children }: { type: string; children: React.ReactNode }) {
   return type === "timeblock" ? (
     <div className="h-[calc(var(--layout-hour-height)*2)] w-[calc(var(--layout-timetable-width)/7)]">{children}</div>
   ) : type === "month" ? (
-    // 월 뷰 한 칸의 너비
-    <div className="flex w-[calc(var(--layout-timetable-width)/7)] flex-col">{children}</div>
+    // 혼자 두면 글자 길이만큼 늘어난다 (Hug). Month Cell 안에서는 칸 너비를 채우고 제목이 말줄임된다 (아래 MonthCellFrame)
+    <div className="flex w-fit">{children}</div>
   ) : (
     <div className="w-today">{children}</div>
   );
@@ -175,6 +180,14 @@ export const AllVariants: Story = {
           )),
         ),
       )}
+      {/* Type=Month가 Month Cell 안에 놓였을 때: 칸 너비를 채우고(Fill) 제목은 말줄임(Truncate) */}
+      {STATUSES.map(([status, statusName]) => (
+        <VariantCell key={`month-cell-${status}`} label={`Type=Month, Status=${statusName}, Month Cell 안 (Fill, 제목 Truncate)`}>
+          <MonthCellFrame>
+            <TaskItem type="month" status={status} title="서비스 홈 화면 시안 정리" caption="09:30" color="var(--denotives-violet)" />
+          </MonthCellFrame>
+        </VariantCell>
+      ))}
       {(["today", "timeblock", "month"] as const).flatMap((type) =>
         Object.entries(CATEGORY_COLORS).map(([name, color]) => {
           const t = TYPES.find((x) => x.type === type)!;
