@@ -7,13 +7,16 @@ import { cn } from "@/lib/cn";
 import { DAY_DROP_PREFIX, dragId, type DragData, type DropData } from "@/lib/drag";
 import { dateParts, formatTime, monthGrid, monthOf } from "@/lib/schedule";
 import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
+import { NumberButton } from "./ui/NumberButton";
 
 /**
  * Month Grid (2026-12-04, Figma에 아직 없음 → PRD 6장 이름 사전) — 타임블록 월 뷰
  *   Weekday: 월~일, Caption 2/Regular label/alternative, 가운데, 위아래 space/xs
  *   날짜 칸 6줄 × 7칸: 테두리 Time Cell과 같은 0.5px(timecell-border), 안쪽 space/2xs
- *     날짜: Label 1/Tabular - Regular label/normal. 다른 달 label/disable. 오늘은 primary/normal 원(흰 글자)
- *     투데이 날짜(선택)는 칸 배경 fill/alternative
+ *     칸 묶음의 바깥 모서리는 radius/lg(12) (2026-12-09). 바깥 테두리는 묶음이, 칸 사이 선은 칸의 오른쪽·아래 테두리가 그린다
+ *     날짜: Number Button (2026-12-09, 미니 캘린더 Calendar_Small과 같은 컴포넌트·같은 뜻).
+ *       오늘 Active(회색 칸), 투데이 날짜(선택) Selected(파란 칸 + 빛 번짐), 다른 달 Disable(흐린 글자)
+ *     투데이 날짜(선택)는 칸 배경도 fill/alternative
  *     일정 줄(높이 --size-month-chip-h): 카테고리 색 점(size-icon-2xs) + 시작 시각 + 제목, Caption 1/Tabular - Regular.
  *       시간 있는 일정이 위(시작 순), 완료 일정은 label/assistive + 취소선. 넘치면 "+n" (label/alternative)
  *   동작: 날짜 칸을 누르면 onSelectDate(투데이 날짜). 일정을 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions).
@@ -56,8 +59,8 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
           </span>
         ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 border-t-[length:var(--size-timecell-border)] border-l-[length:var(--size-timecell-border)] border-solid border-timecell-border">
-        {days.map((date) => {
+      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 overflow-clip rounded-lg border-[length:var(--size-timecell-border)] border-solid border-timecell-border">
+        {days.map((date, index) => {
           const items = tasksOn(date);
           return (
             <DayCell
@@ -66,6 +69,8 @@ export function MonthGrid({ month: monthProp, today, selectedDate, tasks, catego
               outside={monthOf(date) !== month}
               today={date === today}
               selected={date === selectedDate}
+              lastColumn={index % 7 === 6}
+              lastRow={index >= days.length - 7}
               onSelect={() => onSelectDate?.(date)}
             >
               {items.slice(0, MAX_CHIPS).map((task) => (
@@ -88,6 +93,8 @@ function DayCell({
   outside,
   today,
   selected,
+  lastColumn,
+  lastRow,
   onSelect,
   children,
 }: {
@@ -95,6 +102,9 @@ function DayCell({
   outside: boolean;
   today: boolean;
   selected: boolean;
+  /** 맨 오른쪽 칸·맨 아랫줄은 바깥 테두리와 겹치지 않게 자기 테두리를 그리지 않는다 */
+  lastColumn: boolean;
+  lastRow: boolean;
   onSelect: () => void;
   children: ReactNode;
 }) {
@@ -106,23 +116,27 @@ function DayCell({
     <div
       ref={setNodeRef}
       onClick={(e) => {
-        if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.dayLabel !== undefined) onSelect();
+        if (e.target === e.currentTarget) onSelect();
       }}
       className={cn(
-        "relative flex min-h-0 cursor-pointer flex-col gap-3xs overflow-clip border-r-[length:var(--size-timecell-border)] border-b-[length:var(--size-timecell-border)] border-solid border-timecell-border p-2xs",
+        "relative flex min-h-0 cursor-pointer flex-col gap-3xs overflow-clip border-solid border-timecell-border p-2xs",
+        !lastColumn && "border-r-[length:var(--size-timecell-border)]",
+        !lastRow && "border-b-[length:var(--size-timecell-border)]",
         selected && "bg-fill-alternative",
         isOver && "outline-1 -outline-offset-1 outline-line-strong outline-solid",
       )}
     >
-      <span
-        data-day-label
-        className={cn(
-          "flex size-icon-xl shrink-0 items-center justify-center self-start rounded-full typo-label-1-tabular-regular",
-          today ? "bg-primary-normal text-static-white" : outside ? "text-label-disable" : "text-label-normal",
-        )}
+      {/* 미니 캘린더와 같은 규칙: 고른 날짜·오늘은 다른 달이어도 흐리게 하지 않는다 */}
+      <NumberButton
+        selected={selected}
+        active={today}
+        disable={outside && !selected && !today}
+        aria-current={today ? "date" : undefined}
+        onClick={onSelect}
+        className="self-start"
       >
         {dateParts(date).date}
-      </span>
+      </NumberButton>
       {children}
     </div>
   );
