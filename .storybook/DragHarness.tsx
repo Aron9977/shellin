@@ -7,6 +7,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
 import { TaskItem } from "@/components/TaskItem";
 import { CATEGORIES, type Task } from "@/data/sample";
 import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type DragData, type DropData } from "@/lib/drag";
@@ -14,6 +15,7 @@ import { todayCaption } from "@/lib/schedule";
 
 /**
  * 스토리용 드래그 틀. 앱(src/app/page.tsx)과 같은 규칙으로 놓는다 (lib/drag applyDrop, pointerInside).
+ * 끌려가는 조각(DragOverlay)은 body에 그린다: Docs 페이지는 스토리를 transform 틀로 감싸서, 그 안에 두면 화면 기준 위치(fixed)가 틀 기준이 돼 손에서 떨어져 보인다.
  * 패널 하나만 보는 스토리(GNB, Today Panel, Timeblock Panel, Time Table, Month Grid)에서도 끌어 옮기기·순서 바꾸기·복사(Option/Alt)가 된다.
  */
 export function DragHarness({
@@ -58,6 +60,7 @@ export function DragHarness({
       }}
     >
       {children}
+      {createPortal(
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <TaskItem
@@ -76,7 +79,9 @@ export function DragHarness({
             color={color}
           />
         )}
-      </DragOverlay>
+      </DragOverlay>,
+      document.body,
+      )}
     </DndContext>
   );
 }

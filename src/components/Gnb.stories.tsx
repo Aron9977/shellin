@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 // useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
-import { useArgs, useState } from "storybook/preview-api";
+import { useArgs, useRef, useState } from "storybook/preview-api";
 import { weekStartOf } from "@/lib/schedule";
 import { CATEGORIES, SAMPLE_TASKS, TODAY } from "@/data/sample";
 import { ALL_STATUSES, allCategories, createInboxTask, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import { DragHarness } from "../../.storybook/DragHarness";
 import type { Task } from "@/data/sample";
 import { SETTINGS_SECTIONS } from "@/app/settings/sections";
-import { Gnb } from "./Gnb";
+import { Gnb, type GnbTab } from "./Gnb";
 import { Divider } from "./ui/Divider";
 import { ListCell } from "./ui/ListCell";
+import { ResizeHandle } from "./ui/ResizeHandle";
 
 /**
  * Figma: GNB (Variant=Inbox). 아이콘 메뉴(GNB Menu) + 인박스 패널. 컨트롤 탭은 6단계에서 만든다.
@@ -23,6 +24,8 @@ import { ListCell } from "./ui/ListCell";
  *   - 헤더 오른쪽 Drawer 버튼으로 패널 접기, 캘린더 메뉴나 Tab 키로 다시 열기
  *   - 인박스 행을 끌어 순서 바꾸기: 놓을 자리는 회색 칸(Inbox Row Empty), 다른 행은 미끄러져 비켜 준다
  *     (끄는 동안 손에는 Task Item Inbox Pressed. 4px 움직여야 시작해 별은 그대로 눌린다)
+ *   - 인박스 탭일 때 오른쪽 끝(Resize Handle)을 끌어 너비 넓히기, 더블클릭하면 기본 너비 (Default 스토리).
+ *     손잡이는 GNB가 아니라 홈(src/app/page.tsx)이 패널 사이 간격에 놓는 것이라, 스토리에서도 GNB 옆에 따로 놓았다
  * 설정 화면의 GNB (All Variants 마지막 칸): activeMenu="setting", drawerDisable(Drawer Disable=True),
  *   enterTab="control", controlPanel = Divider → 설정 항목 메뉴 (SettingsShell의 SettingsMenu와 같은 모양, 계정 선택)
  */
@@ -93,11 +96,24 @@ export const Default: Story = {
     // 드래그로 순서를 바꾸면 인박스 목록(args)을 고친다
     const setInbox = (next: Task[] | ((prev: Task[]) => Task[])) =>
       updateArgs({ inbox: typeof next === "function" ? next(current) : next });
+    // 너비 손잡이: 홈과 같게 인박스 탭일 때만 켠다. 너비는 이 틀의 --layout-gnb-width만 바꾼다 (기본 너비가 최소)
+    const rowRef = useRef<HTMLDivElement | null>(null);
+    const resize = useRef<{ start: number; min: number } | null>(null);
+    const [panel, setPanel] = useState<GnbTab | "collapsed">(args.defaultCollapsed ? "collapsed" : (args.defaultTab ?? "inbox"));
+    const [resizing, setResizing] = useState(false);
+    const measure = () => ({
+      start: rowRef.current?.querySelector("aside")?.getBoundingClientRect().width ?? 0,
+      min: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--layout-gnb-min-width")) || 0,
+    });
+    const setWidth = (px: number, min: number) => rowRef.current?.style.setProperty("--layout-gnb-width", `${Math.round(Math.max(min, px))}px`);
     return (
       <DragHarness setTasks={setInbox} todayDate={selectedDate}>
-      <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+      <div ref={rowRef} className="flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] gap-panel-gap">
         <Gnb
           {...args}
+          onPanelChange={setPanel}
+          // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게, 홈과 같다)
+          className={resizing ? "!transition-none" : undefined}
           onAddTask={(draft) => {
             const task = createInboxTask(draft);
             updateArgs({ inbox: [task, ...current], focusedIds: [...focusedIds, task.id] });
@@ -122,6 +138,24 @@ export const Default: Story = {
           onToggleStar={(id) =>
             updateArgs({ inbox: current.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)) })
           }
+        />
+        <ResizeHandle
+          ariaLabel="인박스 너비"
+          disable={panel !== "inbox"}
+          onResizeStart={() => {
+            resize.current = measure();
+            setResizing(true);
+          }}
+          onResize={(dx) => resize.current && setWidth(resize.current.start + dx, resize.current.min)}
+          onResizeEnd={() => {
+            resize.current = null;
+            setResizing(false);
+          }}
+          onStep={(dx) => {
+            const r = measure();
+            setWidth(r.start + dx, r.min);
+          }}
+          onReset={() => rowRef.current?.style.removeProperty("--layout-gnb-width")}
         />
       </div>
       </DragHarness>
