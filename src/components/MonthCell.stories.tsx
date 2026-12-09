@@ -22,7 +22,7 @@ const chips = (
 
 /** 월 뷰 한 칸의 크기 (시간표 너비 / 7, 높이는 보기용) + 보기용 테두리 */
 const Frame = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex h-[calc(var(--size-month-chip-h)*6)] w-[calc(var(--layout-timetable-width)/7)] flex-col overflow-clip rounded-md border-[length:var(--size-timecell-border)] border-solid border-timecell-border [&>*]:flex-1">
+  <div className="flex h-[calc(var(--size-month-chip-h)*7)] w-[calc(var(--layout-timetable-width)/7)] flex-col overflow-clip rounded-md border-[length:var(--size-timecell-border)] border-solid border-timecell-border [&>*]:flex-1">
     {children}
   </div>
 );

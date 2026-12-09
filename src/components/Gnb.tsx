@@ -39,7 +39,8 @@ import { Divider } from "./ui/Divider";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
-import { NumberBadge } from "./ui/NumberBadge";
+// Number: 개수 표시 컴포넌트다 (JavaScript 내장 Number가 아니다). 이 파일에서 숫자 변환은 parseInt·globalThis.Number를 쓴다
+import { Number } from "./ui/Number";
 import { ScrollBar } from "./ui/ScrollBar";
 import { Segment } from "./ui/Segment";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -824,9 +825,9 @@ function ControlPanel({
     );
   }
   const count = (n: number) => (
-    <NumberBadge className="ml-lg">
+    <Number className="ml-lg">
       {n}
-    </NumberBadge>
+    </Number>
   );
 
   return (
@@ -951,9 +952,9 @@ function StatusList({
       <header className="flex items-center gap-2xs px-xs">
         <IconButton variant="secondary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <NumberBadge className="mr-xs">
+        <Number className="mr-xs">
           {items.length}
-        </NumberBadge>
+        </Number>
       </header>
       <Divider opacity={28} />
       {items.length === 0 ? (
@@ -1050,9 +1051,9 @@ function FilterRow({
       onClick={onToggle}
       leadingContent={<Checkbox ariaLabel={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
-        <NumberBadge className="ml-lg">
+        <Number className="ml-lg">
           {count}
-        </NumberBadge>
+        </Number>
       }
     />
   );
