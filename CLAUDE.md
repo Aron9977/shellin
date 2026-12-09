@@ -43,12 +43,12 @@
 - **컴포넌트를 만들 때마다 스토리도 같이 만든다.** 컴포넌트 옆에 `이름.stories.tsx`를 둔다.
   - 제품 코드에서 쓰는 prop 값(사이즈·상태·색·Disable 등)은 모두 스토리에 보여야 한다. 코드에서 새 값을 쓰기 시작하면 그 스토리에도 넣는다.
   - 사이드바는 위에서부터 네 묶음이다 (2026-12-09): `Components`(기본 컴포넌트) → `Compositions`(화면 단위 컴포넌트) → `Screens`(화면) → `Foundations`(토큰·문서, 맨 아래). 스토리 제목(`title`)은 `<묶음>/<Figma 컴포넌트 이름>`으로 쓴다. 예: `Components/Icon Button`, `Components/List Cell`, `Compositions/GNB`, `Screens/Home`
-    - `Components`: 혼자서 뜻이 있고 일정 데이터나 화면 상태를 몰라도 그릴 수 있는 것 (Icon Button, List Cell, Task Item, Today Row, Calendar_Small, Date Picker 등)
-    - `Compositions`: 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것. 일정·카테고리 데이터나 화면 상태를 받는다 (GNB, Today Panel, Task List, Time Table, Month Grid, Task Detail, Task Menu, Period Picker)
-    - `Screens`: 화면 (Home, Settings)과 시안 (`Screens/Proposals/…`)
+    - `Components`: 컴포넌트 하나 (Icon Button, List Cell, Task Item, Today Row, Calendar_Small, Date Picker, Time Table, Month Grid 등). Time Table·Month Grid처럼 일정 데이터를 받아도, 화면의 한 영역에 품기는 부품이면 Components다 (2026-12-09)
+    - `Compositions`: 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것 (GNB, Today Panel, Timeblock Panel, Task Detail, Period Picker). Timeblock Panel은 Time Table과 Month Grid를 품는다
+    - `Screens`: 화면 (Login, Home, Settings)과 시안 (`Screens/Proposals/…`)
     - `Foundations`: Color·Scale·Typography·Shadow·Icons, 그 뒤에 문서 (`Foundations/Guides/…`, `Foundations/Code/…`)
     - 묶음 안 순서는 `.storybook/preview.tsx` storySort의 `order`에 적은 순서, 적지 않은 것은 그 뒤에 이름순. 묶음 이름은 섹션 제목으로 보인다 (`.storybook/manager.ts` showRoots true)
-  - 한 컴포넌트 안에서만 쓰는 리소스 컴포넌트("○○를 △△의 리소스로 넣어줘")는 사이드바에서 그 컴포넌트 폴더 안에 넣는다: `title: "Components/<컴포넌트>/Resource/<이름>"` (예: `Components/Calendar_Small/Resource/Number Button`). 리소스는 그 컴포넌트의 Docs·Default·All Variants 아래 맨 밑에 온다(`preview.tsx` storySort) (2026-12-08, 묶음은 2026-12-09)
+  - 한 컴포넌트 안에서만 쓰는 리소스 컴포넌트("○○를 △△의 리소스로 넣어줘")는 사이드바에서 그 컴포넌트 폴더 안에 넣는다: `title: "Components/<컴포넌트>/Resource/<이름>"` (예: `Components/Calendar_Small/Resource/Number Button`, `Components/Time Table/Resource/Day Label`, `Compositions/Today Panel/Resource/Task List`). Components에 있는 것이 Compositions 하나에서만 쓰여도 리소스로 옮기지 않는다(Task Input, Inbox Row, Toggle은 Components 그대로). 부모가 직접 그리지 않는 리소스(Task Item의 Task Menu)는 `scripts/check-ds.allow.json`의 `resources`에 이유를 적는다 (2026-12-09). 리소스는 그 컴포넌트의 Docs·Default·All Variants 아래 맨 밑에 온다(`preview.tsx` storySort) (2026-12-08, 묶음은 2026-12-09)
   - 컨트롤 이름과 값은 Figma variant 속성과 같게 보이게 한다. 예: 컨트롤 `Variant`, 값 `Assistive` (`argTypes`의 `name`과 `control.labels`)
   - 컴포넌트 스토리는 두 개만 둔다 — `Default`(Controls로 값을 바꿔 본다)와 `All Variants`(모양이 바뀌는 prop 조합을 한 화면에 격자로 펼친다, 칸마다 `Variant=…, Size=…` 라벨). 동작 데모 스토리는 만들지 않는다. 화면(Home, Settings), Foundations, 시안(Proposals) 스토리는 예외.
     - All Variants는 공용 헬퍼 `src/stories/VariantGrid.tsx`(`VariantGrid`, `VariantCell`, 조합이 많으면 `VariantSection`, Popover 위 컴포넌트는 `AnchoredCell`)로 만들고 `parameters: ALL_VARIANTS_PARAMETERS`로 컨트롤을 끈다. 조합이 많으면 줄과 칸에 prop을 하나씩 나누고 Figma에 없는 조합은 뺀다.
@@ -119,7 +119,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/app/login/page.tsx`: 로그인 페이지 (Figma Login 402:101862, 그림은 `public/assets/login`). 로그인하지 않으면 모든 화면이 여기로 온다 (`settings-store`의 `SettingsProvider`).
 - `src/app/privacy/page.tsx`: 개인정보처리방침 (임시, 구글 앱 게시용). 로그인 없이 볼 수 있다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`
-- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeCell, DayLabel)와 화면 패널 (Gnb, TodayPanel, TaskList, TimeTable)
+- `src/components/`: 제품 컴포넌트 (TaskItem, InboxRow, TodayRow, TaskInput, TimeTable(리소스 TimeCell, DayLabel), MonthGrid)와 화면 패널 (Gnb, TodayPanel(리소스 TaskList), TimeblockPanel = 헤더 + TimeTable 또는 MonthGrid)
 - 일정 수정·보기 (2026-12-04): `TaskDetail`(상세 팝업), `TaskMenu`(우클릭), `PeriodPicker`(타임블록 기간), `MonthGrid`(월 뷰), 공용 `ui/Popover`·`ui/ColorPicker`. 연결은 `src/lib/task-actions.tsx`(`TaskActionsProvider`, `useTaskPointer`, `useInlineTitleEdit`)
 - `src/data/sample.ts`: 가짜 데이터 (Figma Home·더미데이터 변수에서 옮김). 로그인하지 않았을 때(데모)만 쓴다.
 - `supabase/schema.sql`: tasks·categories 테이블과 보안 규칙(RLS). Supabase SQL Editor에서 실행한다.

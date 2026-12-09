@@ -326,3 +326,19 @@ Figma에는 있고 코드에 없는 variant(Solid Button Primary·Secondary·Neg
 - 글꼴 로딩 때문에 같은 화면도 1~6장이 흔들려서, 기준을 세 벌 찍고 다른 것만 다시 찍어 판단한다.
 - 사이드바 섹션 제목을 확인하려고 Storybook을 6007 포트에 잠깐 띄웠다가 껐다. 켜 둔 6006은 건드리지 않았다.
 - Aside 브라우저의 "Minkyu Hwang (황민규)" 프로필에 localhost:3000 탭을 하나 열었다가 닫았다. Aside CLI 업데이트 안내가 떴지만 설치하지 않았다.
+
+## 12. 아침에 정한 것 (2026-12-09, 보고 뒤)
+
+8장 질문에 대한 결정과 그에 따라 바꾼 것이다. 위 장들은 밤샘 작업 시점의 기록이라 고치지 않았다.
+
+| 질문 | 결정 |
+| --- | --- |
+| 1 Components 순서 | 그대로. 대신 품기는 것을 리소스로 옮김: Task List → `Compositions/Today Panel/Resource/Task List`, Task Menu → `Components/Task Item/Resource/Task Menu`, Day Label·Time Cell → `Components/Time Table/Resource/…` |
+| (추가) 오른쪽 영역 | 영역 전체를 컴포지션 **Timeblock Panel**(`TimeblockPanel`)로, 그 안의 시간표를 컴포넌트 **Time Table**, 월 뷰를 컴포넌트 **Month Grid**로 나눔. 화면은 그대로(스토리 142장 같음) |
+| (추가) 화면 | `Screens/Login` 추가 |
+| 2 `%` 임의값 15개 | 예외로 그대로 둔다 |
+| 3 애매한 prop | Task List `onAddClick` 제거. Avatar 메뉴, Task Input `onAddClick`·`onTimeClick`, Task List `date`, TextField `maxLines`, Color Picker `size`, Segment `divider`, Checkbox Item `color`는 유지. GNB 필터는 List Cell + Checkbox 그대로 |
+| 5 PRD | 3장·6장에 반영 (Timeblock Panel, prop 이름 규칙) |
+| 7 Icon | Components와 Foundations 둘 다 유지 |
+| 4·9 | 구조 변경 뒤에 따로 정한다 (아직 안 함) |
+| 6·8 | Guide 문서는 사이드바·컴포넌트 표만 맞춤. 로그인한 실제 앱은 아직 확인 못 함 |

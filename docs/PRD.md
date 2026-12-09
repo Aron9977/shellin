@@ -55,7 +55,7 @@ Shellin은 떠오른 일정을 한곳에 쏟아내고, 오늘 할 일로 옮기�
 | --- | --- | --- | --- |
 | GNB | GNB | 368px | 아이콘 메뉴와 사이드 패널. 패널은 인박스와 컨트롤 두 탭으로 전환 |
 | 투데이 | Today Panel | 342px | 선택한 날짜의 할 일을 카테고리별로 표시 |
-| 타임블록 | Time Table | 852px | 주간 7일 시간표에 시간이 정해진 일정을 블록으로 표시 |
+| 타임블록 | Timeblock Panel | 852px | 헤더 아래에 3일·5일·주 시간표(Time Table) 또는 월 뷰(Month Grid)를 보여 준다. 시간이 정해진 일정을 블록으로 표시 (2026-12-09: 영역 전체의 이름을 Time Table에서 Timeblock Panel로, Time Table은 그 안의 시간표) |
 
 투데이와 타임블록은 Figma에서 `Workspace` 프레임으로 묶여 있습니다.
 
@@ -71,11 +71,14 @@ Home
    ├─ Today Panel
    │  ├─ Header (날짜, 이전/다음/오늘)
    │  └─ Task List > Category Group > Today Row > Task Item
-   └─ Time Table
-      ├─ Header (월, Navigation, View Control, Day Header > Day Label, All day)
-      ├─ Grid: Time Axis, Day Columns > Day Column > Time Cell
-      ├─ Timeblocks > Task Item
-      └─ Now (현재 시각 선)
+   └─ Timeblock Panel
+      ├─ Header (월, Navigation, View Control)
+      ├─ Time Table (3일·5일·주)
+      │  ├─ Day Header > Day Label, All day > Time Cell
+      │  ├─ Grid: Time Axis, Day Columns > Day Column > Time Cell
+      │  ├─ Timeblocks > Task Item
+      │  └─ Now (현재 시각 선)
+      └─ Month Grid (월)
 ```
 
 ## 4. 데이터 구조
@@ -268,7 +271,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Task Input | `TaskInput` | Textfield | 인박스 하단 빠른 입력창 |
 | Today Panel | `TodayPanel` | Checklist | 투데이 영역 전체 |
 | Task List | `TaskList` | Task Box | 투데이의 카테고리별 일정 목록 |
-| Time Table | `TimeTable` | (변경 없음) | 타임블록 영역 전체 |
+| Timeblock Panel | `TimeblockPanel` | Time Table (2026-12-09, Figma는 아직 Time Table → 코드 먼저) | 타임블록 영역 전체. 헤더(월, Navigation, View Control) 아래에 Time Table 또는 Month Grid를 품는다 |
+| Time Table | `TimeTable` | (2026-12-09: 영역 전체 → 그 안의 시간표) | 3일·5일·주 시간표 (Day Header, All day, Grid, Timeblocks, Now). 리소스: Day Label, Time Cell |
 | Time Cell | `TimeCell` | Component 1 | 시간표의 1시간 칸 |
 | Day Label | `DayLabel` | Component 24 | 요일 헤더의 날짜·요일 표시 |
 | Timeblocks | `Timeblocks` | Checkboxes | 시간표 위에 놓이는 일정 블록 묶음 |
@@ -278,34 +282,37 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Figma 이름 | 코드 이름 | variant 속성 → props | 역할 |
 | --- | --- | --- | --- |
 | Task Detail | `TaskDetail` | Mode(Edit, Create) → `mode` | 일정 상세 팝업. Popover 안에 TextField·Select·Date Picker·Icon Button(+)·Favorite Toggle·Resource/Action Area |
-| Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제 |
+| Task Menu | `TaskMenu` | (없음) | 일정 우클릭 메뉴. Popover 안 Menu(Normal): 수정, 삭제(Negative). 스토리북에서는 Task Item의 리소스 (2026-12-09) |
 | Period Picker | `PeriodPicker` | (없음) | 타임블록 캘린더 버튼 팝업. Calendar_Small + Segmented Control(3일·5일·주·월) |
-| Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정 |
+| Month Grid | `MonthGrid` | (없음) | 타임블록 월 뷰. 날짜 칸마다 일정. Timeblock Panel이 View=Month일 때 품는다 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Small) → `size` | 공용: 카테고리 색 견본 8개 중 하나를 고른다 |
 | TextField (추가) | `TextField` | Variant에 Wrap → `variant="wrap"` (여러 줄, Size=40px) | 메모 |
 | TextField (추가) | `TextField` | Variant에 Underline → `variant="underline"` (Size=32px, 줄바꿈, 세 줄 넘으면 스크롤 `maxLines`) | 더블클릭 제목/설명 고치기 |
-| Time Table (추가) | `TimeTable` | View(3 Days, 5 Days, Week, Month) → `view` | 보기 |
+| Timeblock Panel (추가) | `TimeblockPanel` | View(3 Days, 5 Days, Week, Month) → `view` | 보기 |
+| Time Table (추가) | `TimeTable` | View(3 Days, 5 Days, Week) → `view`. 코드 전용: `headSlot`(Day Header·종일 줄을 그릴 자리. Timeblock Panel이 자기 헤더 안의 자리를 넘긴다), `onScrollFxChange`(스크롤하는 동안 헤더 그림자·빛의 세기) (2026-12-09) | 시간표 |
 
 **디자인 시스템 공용 컴포넌트 (설정 화면, 2026-12-03 추가)**
 
 | Figma 이름 | 코드 이름 | variant 속성 → props |
 | --- | --- | --- |
 | Solid Button | `SolidButton` | Variant(Assistive, Tertiary) → `variant`, Size(Small, Large) → `size`, Disable → `disable`, Leading Icon (IconName 또는 Icon/Color 요소) → `leadingIcon` (2026-12-07) |
+| Icon Button (추가) | `IconButton` | Disable → `disable` (2026-12-09) |
+| Text Button (추가) | `TextButton` | Disable → `disable`, Negative(Figma에 아직 없음 → 코드 먼저, 글자 status/negative) → `negative` (2026-12-09) |
 | Switch | `Switch` | Size(Medium, Small) → `size`, Active → `active`, Disable → `disable` |
 | Select | `Select` | Size(Large, Medium, Small, Tiny) → `size`, Active(값 있음) → `value`, Focus → `focus`, Disable → `disable`, Overflow → `overflow` |
 | Menu | `Menu` | Variant(Normal) → `variant`, Cell Padding(8px) → `cellPadding`, Search Tab·Scroll Bar·Action Area → `searchTab`·`scrollBar`·`actionArea` |
-| Resource/Content | `ResourceContent` | Variant(Normal) → `variant`, Vertical Padding(12px, 8px) → `verticalPadding`, Active → `active`, Caption → `caption`, Disable → `disable` |
+| Resource/Content | `ResourceContent` | Variant(Normal) → `variant`, Vertical Padding(12px, 8px) → `verticalPadding`, Active → `active`, Caption → `caption`, Disable → `disable`, Focus → `focus`, Negative(Figma에 아직 없음 → 코드 먼저, 삭제 항목의 빨간 글자) → `negative` (2026-12-09). 안에 List Cell(Selected·Disable을 그대로 쓴다) |
 | Resource/Action Area | `ResourceActionArea` | Variant(Default) → `variant`, Leading·Trailing Content → `leadingContent`·`trailingContent` |
 | Resource/Outline | `ResourceOutline` | Focus → `focus` |
 | Status Toggle (이전 Resource/Check box, 2026-12-08) | `StatusToggle` | 진행중이 있는 체크박스(일정 상태). Size(Small, Medium) → `size`, State(Unchecked, Checked, In Progress) → `state`, Tight → `tight`, Disable → `disable`, 채움 색 → `color`. Task Item·List Cell Leading Content에서 쓴다. Figma 이름은 아직 Resource/Check box |
 | Segment (이전 Resource/Button, 2026-12-08) | `Segment` | Segmented Control 안의 탭 하나(Segmented Control 리소스). Figma 이름은 아직 Resource/Button. Label → `label`, Leading Icon → `leadingIcon`(Label 왼쪽. Segment마다 따로 정한다, 2026-12-08), Divider → `divider`, Active → `active`(Segmented Control 안에서는 선택값으로 정해짐), Variant(Solid) → `variant`, Size(Small) → `size`. 넣은 Segment 수가 곧 Segment 수(Figma Segment 3~6 토글 없음). 스토리북 `Segmented Control/Resource/Segment` |
-| Favorite Toggle (이전 Favorite Button, 2026-12-08) | `FavoriteToggle` | 중요(별) 켜고 끄기. Active → `active`, Size(Small) → `size`. 안에 Icon Button(Assistive) > Icon(star / star-fill) |
+| Favorite Toggle (이전 Favorite Button, 2026-12-08) | `FavoriteToggle` | 중요(별) 켜고 끄기. Active → `active`, Size(Small) → `size`. 안에 Icon Button(Assistive) > Icon(star / star-fill). 코드 전용: `ariaLabel`(스크린리더 이름), `onActiveChange` (2026-12-09) |
 | Checkbox Item (이전 Checkbox, 2026-12-08) | `CheckboxItem` | 글자 있는 체크박스 = 리소스 Checkbox + Label. Size(Small, Medium) → `size`, Variant(Checked) → `checked`, Tight → `tight`(상자–글자 간격 True space/xs, False space/10), Bold → `bold`(굵기만), Disable → `disable`, Label → `label`(줄바꿈 문자로 두 줄, 두 줄이면 상자는 첫 줄에) |
 | Checkbox Item/Checkbox (이전 Check Box, 2026-12-08, Figma에 아직 없음 → 코드 먼저) | `Checkbox` | Checkbox Item의 리소스. GNB 상태·카테고리 필터, 설정 카테고리 목록도 이걸 쓴다(2026-12-08). 완료·미완료만 있는 체크박스 = Status Toggle에서 State=In Progress만 뺀 것(모양·코드 같음, Status Toggle을 그린다). Size(Small, Medium) → `size`, State(Unchecked, Checked) → `state`, Disable → `disable`. Tight는 없다(글자가 있는 Checkbox Item의 Tight가 상자–글자 간격을 정한다: True space/xs, False space/10). 진행중이 있는 체크박스(Task Item 등)는 Status Toggle. 스토리북 `Checkbox Item/Resource/Checkbox` |
-| Alert | `Alert` | Variant(Single Action, Double Action) → `variant`, Negative → `negative`, Vertical → `vertical` |
+| Alert | `Alert` | Variant(Single Action, Double Action) → `variant`(코드 값은 `single-action`, `double-action`, 2026-12-09), Negative → `negative`, Vertical → `vertical` |
 | Toast | `Toast` | Variant(Toast) → `variant`, Line(Single, Multi) → `line`, Trailing Content(2026-12-06, Figma에 아직 없음 → 코드 먼저) → `trailingContent` (버튼은 `ToastAction`) |
 | List Cell | `ListCell` | Vertical Padding(None, 4px, 8px, 12px, 16px) → `verticalPadding`(기본 4px), Vertical Align(Top, Center) → `verticalAlign`, Fill Width → `fillWidth`(True = 좌우 space/sm, 인터랙션 레이어도 space/sm 안쪽), Text Ellipsis → `textEllipsis`(제목·보조 문구 한 줄 말줄임), Selected → `selected`(제목 primary/normal + 오른쪽 체크 24), Disable → `disable`(내용 opacity/43, 제목 label/alternative, 인터랙션 꺼짐). None에는 인터랙션 레이어가 없다. Leading·Trailing Content → `leadingContent`·`trailingContent`, ┗ Chevron → `chevron`. Fill Width=False의 좌우는 기존 화면 그대로 space/xs (Figma는 인터랙션이 글자 밖 12) (2026-12-08) |
 | List Section | `ListSection` | Title → `title` (주면 보임). 안은 슬롯(children)에 List Cell. 슬롯은 안쪽 여백 0, 넣은 것은 모두 Fill, 바깥을 잘라 인터랙션이 튀어나오지 않는다. Divider는 자동으로 넣지 않고, List Cell 사이에 쓰는 곳에서 Divider(가로)를 넣는다 (2026-12-08) |
@@ -348,10 +355,20 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Today Panel | Header | header |
 | Task List | Category Group, Header | wrapper, wrapper |
 | Time Table | Grid, Time Axis, Time Labels, Day Columns, Day Column | Time boxes, week, Time table, Time Table, week |
-| Time Table | Day Header, Navigation, View Control | Date, Icon. Button, Frame 2147224588 |
+| Time Table | Day Header | Date |
+| Timeblock Panel | Navigation, View Control | Icon. Button, Frame 2147224588 |
 | Time Table > Now | Time, Line | 17:36, Group 1 |
 | Time Cell | Quarter Slot, Weekend | Frame 2085669064\~67, weekend |
 | Day Label | Date, Weekday | 12, 화 |
+
+**prop 이름 규칙 (2026-12-09, 스토리북 정리에서 통일. `npm run check:ds`가 점검한다)**
+
+- 끄기는 `disable`, 키보드 포커스 모양은 `focus`, 빨간(삭제) 글자는 `negative`.
+- 보이는 글자는 `label`, 보이지 않는 스크린리더 이름은 `ariaLabel` (Icon Button, Status Toggle, Switch, Toggle, Resize Handle, TextField, Favorite Toggle).
+- 날짜를 고르는 컴포넌트는 `selectedDate`·`onSelectDate` (Calendar_Small, Period Picker, Month Grid, Time Table). 불린 `selected`는 Number Button·List Cell처럼 "선택됨" 모양에만 쓴다.
+- 값 X를 바꾸는 콜백은 `onXChange` (예: Task Item `favorite` ↔ `onFavoriteChange`, Favorite Toggle `active` ↔ `onActiveChange`).
+- 여러 단어로 된 값은 소문자 kebab-case (`drop-target`, `in-progress`, `single-action`).
+- 제품 코드에서 넘기지 않는 prop은 두지 않는다 (2026-12-09에 뺀 것: 여러 컴포넌트의 `className`, Color Picker `colors`, Favorite Toggle `defaultActive`, Date Picker `clearable`, Task List `onAddClick`). Figma variant라서 남긴 것은 `scripts/check-ds.allow.json`에 이유와 함께 적는다.
 
 **이름 규칙**
 
