@@ -16,7 +16,8 @@ import { TextField } from "./TextField";
  *   Search Tab · Scroll Bar · Action Area → searchTab · scrollBar · actionArea
  * Figma 레이어
  *   바깥: 너비 320(최소 140), 위아래 space/xs
- *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400
+ *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400,
+ *     Search Tab이 있으면 최소 높이 200 (검색 결과가 없어도 줄어들지 않는다, 2026-12-09)
  *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다.
  *       TextField의 테두리·배경 상자는 그리지 않는다(outlined=False, 2026-12-09): 돋보기 아이콘 + 글자만
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
@@ -138,7 +139,13 @@ export function Menu({
         className,
       )}
     >
-      <div className="flex max-h-[var(--size-menu-max-h)] w-full min-h-0 flex-1 flex-col overflow-clip rounded-lg bg-background-elevated shadow-large">
+      <div
+        className={cn(
+          "flex max-h-[var(--size-menu-max-h)] w-full flex-1 flex-col overflow-clip rounded-lg bg-background-elevated shadow-large",
+          // Search Tab이 있으면 검색 결과가 없거나 적어도 상자가 200 아래로 줄지 않는다 (2026-12-09)
+          searchTab ? "min-h-[var(--size-menu-min-h)]" : "min-h-0",
+        )}
+      >
         {searchTab && (
           <div className="flex w-full flex-col border-b border-line-normal p-xs">
             <TextField

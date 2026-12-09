@@ -329,10 +329,12 @@
   /* Switch 켜고 끌 때 손잡이·트랙 색이 바뀌는 시간과 곡선 (Figma 값 없음, 코드에서 정함, 2026-12-08) */
   --duration-switch: 240ms;
   --ease-switch: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Menu (Figma 363:82266): 기본 너비 320, 최소 140, 목록 상자 최대 높이 400 */
+  /* Menu (Figma 363:82266): 기본 너비 320, 최소 140, 목록 상자 최대 높이 400.
+     Search Tab이 있으면 목록 상자 최소 높이 200 (2026-12-09 결정: 검색 결과가 없어도 상자가 줄어들지 않게) */
   --size-menu-w: 320px;
   --size-menu-min-w: 140px;
   --size-menu-max-h: 400px;
+  --size-menu-min-h: 200px;
   /* Alert: 너비는 내용에 맞추되 최소 320, 최대 480 (2026-12-09 결정. Figma 360:80945 원본은 Content 270 고정, 전체 최대 320) */
   --size-alert-min-w: 320px;
   --size-alert-max-w: 480px;
