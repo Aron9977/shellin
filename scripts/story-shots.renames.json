@@ -1,0 +1,4 @@
+{
+  "src_components_TimeTable.stories.tsx--default": "src_components_TimeblockPanel.stories.tsx--default",
+  "src_components_TimeTable.stories.tsx--all-variants": "src_components_TimeblockPanel.stories.tsx--all-variants"
+}

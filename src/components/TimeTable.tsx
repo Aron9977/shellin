@@ -2,6 +2,7 @@
 
 import { useDndMonitor, useDraggable, useDroppable, type DragMoveEvent } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
 import { blockLength, dragId, TIMEBLOCK_DROP_ID, usePointerPosition, type DragData, type DropData, type TimeSlot } from "@/lib/drag";
@@ -11,49 +12,39 @@ import {
   formatHour,
   fromMinutes,
   gridRange,
-  monthOf,
   newBlockMinutes,
   rangeDates,
   SLOT_MINUTES,
   timeRangeLabel,
-  TIMELINE_VIEWS,
   toMinutes,
   viewDays,
-  yearPrefix,
   type TimelineView,
 } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
 import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
 import { DayLabel } from "./DayLabel";
-import { MonthGrid } from "./MonthGrid";
-import { PeriodPicker } from "./PeriodPicker";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
 import { Divider } from "./ui/Divider";
-import { IconButton } from "./ui/IconButton";
-import { elementAnchor, type PopoverAnchor } from "./ui/Popover";
 import { ScrollBar } from "./ui/ScrollBar";
-import { Select } from "./ui/Select";
-import { SolidButton } from "./ui/SolidButton";
 
 /**
- * Time Table (Figma: Time Table — Home 126:82382), 7일 뷰
- *   배경 background/normal, 라운드 radius/2xl
- *   Header: 월(Headline/Medium) · 이전/다음/오늘 · 보기("주" ▾) · 캘린더
- *   Day Header: Day Label 7개 (오늘은 State=Active, Today)
- *   All day: "종일"(Caption 2/Regular label/alternative) + Time Cell 7개
- *   Grid: Time Axis(06:00~02:00 라벨) + Day Column 7개 × Time Cell 22개(05:00~03:00)
+ * Time Table (Figma: Time Table 29:64406의 Day Header · All day · Grid), 3일·5일·7일 시간표
+ * 구조: Day Header(리소스 Day Label) + All day(리소스 Time Cell) + Grid(Time Cell, Task Item Timeblock, Scroll Bar)
+ * 바깥 틀과 헤더(월 · 이전/다음/오늘 · 보기 · 캘린더)는 Timeblock Panel이 그린다 (2026-12-09에 나눔). 월 보기는 Month Grid
+ *   Day Header: Day Label n개 (오늘은 Today 배지, 투데이가 보는 날짜는 State=Active)
+ *   All day: "종일"(Caption 2/Regular label/alternative) + Time Cell n개
+ *   Grid: Time Axis(06:00~02:00 라벨) + Day Column n개 × Time Cell 22개(05:00~03:00)
  *     1시간 = --layout-hour-height, 15분 단위 Quarter Slot 4개 (PRD 5장)
  *   Timeblocks: 날짜·시작·종료가 모두 있는 일정. 열 = 날짜, 위치 = 시작 시각, 높이 = 길이
  *   Now: 현재 시각 선(primary/normal 22%) + 오늘 열 선 1.3px과 왼쪽 끝 점. 1분마다 갱신
- * 효과 (Figma 29:64406, 값은 component-values.css Time Table):
- *   패널 그림자 Shadow/Xlarge + 안쪽 흰 테두리(헤더 위에 그려 네 변 모두), 모서리 테두리 빛 3곳,
- *   헤더 안 은은한 빛, 헤더 아래 Shadow, 아래 66px 페이드
- *   스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다. 헤더 아래 그림자·헤더 빛도 스크롤하는 동안만
- * variant 속성 (2026-12-04, PRD 6장): View = 3 Days | 5 Days | Week | Month → view
- *   3·5·7일: 열 수만 바뀐다 (weekStart부터 n일). Month: Day Header·종일·Grid 대신 Month Grid
- *   헤더 오른쪽: 보기 Select(Small, 너비 --size-view-select) + 캘린더 버튼(누르면 Period Picker)
+ *   아래 66px 페이드, 스크롤 바(61%)는 GNB·투데이처럼 스크롤하는 동안만 나타난다
+ * variant 속성 (PRD 6장): View = 3 Days | 5 Days | Week → view (열 수만 바뀐다. weekStart부터 n일)
  *   블록: 클릭·더블클릭 Task Detail, 우클릭 Task Menu (lib/task-actions)
+ * 코드 전용 props (Timeblock Panel과 잇는 자리):
+ *   headSlot: Day Header·종일 줄을 그릴 자리. Timeblock Panel이 자기 헤더 안의 자리를 넘겨, 헤더 배경·빛이 이 줄까지 이어진다.
+ *     넘기지 않으면 Grid 바로 위에 그린다 (혼자 볼 때)
+ *   onScrollFxChange: 스크롤하는 동안 헤더 그림자·빛의 세기(0~1)를 알린다. 멈추면 곧바로 0
  */
 /** 스크롤을 멈춘 뒤 헤더 그림자·빛이 돌아가기 시작하기까지 (ms). 멈추자마자 돌아오게 짧게 */
 const SCROLL_FX_HIDE_DELAY = 150;
@@ -84,60 +75,53 @@ function useNow(fixed?: string) {
   return fixed ?? now;
 }
 
+
+/** Time Table의 보기: 3일 · 5일 · 주 (월은 Month Grid) */
+export type TimeTableView = Exclude<TimelineView, "month">;
+
 type TimeTableProps = {
-  /** 보이는 기간의 첫날 "2026-10-19" (주 보기는 월요일, 월 보기는 그 달 아무 날) */
+  /** 보이는 기간의 첫날 "2026-10-19" (주 보기는 월요일) */
   weekStart: string;
   /** 보기 (기본 주) */
-  view?: TimelineView;
-  onViewChange?: (view: TimelineView) => void;
-  /** Period Picker에서 날짜를 골랐을 때 (투데이 날짜와 기간을 그 날짜로) */
-  onPickDate?: (date: string) => void;
+  view?: TimeTableView;
   today: string;
   categories: Category[];
-  /** 이 주의 일정 */
+  /** 이 기간의 일정 */
   tasks: Task[];
   /** 현재 시각을 고정할 때 (미리보기용). 없으면 실제 시각을 1분마다 갱신 */
   now?: string;
-  onPrevWeek?: () => void;
-  onNextWeek?: () => void;
-  onToday?: () => void;
   /** 블록 아래 끝을 끌어 길이를 바꿨을 때 (새 종료 시각 "HH:MM", 15분 단위) */
   onResizeTask?: (id: string, endTime: string) => void;
   /** 투데이 패널이 보고 있는 날짜. 요일 헤더의 Active(회색 박스) */
   selectedDate?: string;
   /** 요일 헤더의 날짜를 눌렀을 때 */
   onSelectDate?: (date: string) => void;
-  className?: string;
+  /** Day Header·종일 줄을 그릴 자리 (Timeblock Panel의 헤더 안). 넘기지 않으면 Grid 바로 위 */
+  headSlot?: HTMLElement | null;
+  /** 스크롤하는 동안 헤더 그림자·빛의 세기(0~1). 멈추면 0 */
+  onScrollFxChange?: (amount: number) => void;
 };
 
 export function TimeTable({
   weekStart,
   view = "week",
-  onViewChange,
-  onPickDate,
   today,
   categories,
   tasks,
   now: fixedNow,
-  onPrevWeek,
-  onNextWeek,
   onResizeTask,
-  onToday,
   selectedDate,
   onSelectDate,
-  className,
+  headSlot,
+  onScrollFxChange,
 }: TimeTableProps) {
-  const month = view === "month";
-  // 3·5·7일: 열 수. 월 보기는 Grid를 그리지 않는다
-  const dates = rangeDates(weekStart, month ? 7 : viewDays(view, weekStart));
+  // 3·5·7일: 열 수
+  const dates = rangeDates(weekStart, viewDays(view, weekStart));
   const cols = dates.length;
   const colWidth = `calc(100% / ${cols})`;
   const colLeft = (i: number) => `calc(100% / ${cols} * ${i})`;
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
-  const todayIndex = month ? (monthOf(today) === monthOf(weekStart) ? 0 : -1) : dates.indexOf(today);
-  // 캘린더 버튼 → Period Picker. 회색 기간은 지금 보이는 기간(월 보기는 그 달 1일부터)
-  const [picker, setPicker] = useState<PopoverAnchor | null>(null);
-  const rangeStart = month ? `${monthOf(weekStart)}-01` : weekStart;
+  const todayIndex = dates.indexOf(today);
   const now = useNow(fixedNow);
   const nowMinutes = gridMinutes(now);
   const colorOf = (id?: string) => {
@@ -170,6 +154,11 @@ export function TimeTable({
   useEffect(() => () => clearTimeout(fxTimer.current), []);
   // 헤더 그림자·빛: 스크롤하는 동안만 위치에 맞는 세기로 보이고, 멈추면 곧바로(SCROLL_FX_HIDE_DELAY 뒤) 사라진다
   const scrollFx = fxOn ? scroll.shadow : 0;
+  // Timeblock Panel이 헤더 그림자·빛을 그린다. 이 시간표가 사라지면(월 보기로) 0으로 돌려놓는다
+  useEffect(() => {
+    onScrollFxChange?.(scrollFx);
+  }, [scrollFx, onScrollFxChange]);
+  useEffect(() => () => onScrollFxChange?.(0), [onScrollFxChange]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -179,8 +168,7 @@ export function TimeTable({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-    // 월 보기에서 돌아오면 Grid를 새로 그리므로 다시 맞춘다
-  }, [measure, month]);
+  }, [measure]);
 
   // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 놓일 자리(15분 단위)가 블록 크기의 테두리로 보인다.
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
@@ -242,80 +230,8 @@ export function TimeTable({
   const preview = isOver ? drop : null;
   const previewCol = preview ? dates.indexOf(preview.date) : -1;
 
-  return (
-    <section
-      className={cn("relative isolate flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge", className)}
-    >
-      {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}
-      <header className="relative z-20 isolate flex flex-col bg-background-normal">
-        {/* 헤더 빛들은 이 층 안에서만 잘린다. 헤더 자체는 자르지 않아 보기 Select의 목록이 헤더 아래로 펼쳐진다 (2026-12-04) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-clip">
-          {/* Header > Gradient: 은은한 빛 (글자 뒤). 가로 가운데, 너비는 패널을 따라 늘어난다.
-              스크롤하는 동안만 그림자와 함께 16%까지 진해지고, 멈추면 다시 사라진다 */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 -z-10 h-[var(--size-timetable-glow-h)] w-[var(--size-timetable-glow-w)] -translate-x-1/2 rounded-full bg-background-elevated blur-[var(--blur-timetable-glow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
-            style={{ top: "var(--space-timetable-glow-top)", opacity: `calc(var(--opacity-16) * ${scrollFx})` }}
-          />
-          {/* Header > Gradient 1·2: 왼쪽 위·오른쪽 위 모서리 테두리 빛 */}
-          <span aria-hidden className="pointer-events-none absolute top-0 left-0 -z-10 h-[var(--size-timetable-corner-tl-h)] w-[var(--size-timetable-corner-tl-w)] bg-[url(/assets/timetable-corner-top-left.svg)] bg-no-repeat" />
-          <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
-        </div>
-        <div className="flex items-center justify-between pt-sm pr-sm pb-2xs pl-md">
-          <div className="flex items-center gap-xs">
-            <h2 className="typo-headline-medium text-label-strong">
-              {yearPrefix(weekStart, today)}
-              {dateParts(weekStart).month}월
-            </h2>
-            <div className="flex items-center gap-2xs">
-              <IconButton variant="secondary" ariaLabel={month ? "이전 달" : "이전"} icon="arrows-left" onClick={onPrevWeek} />
-              <IconButton variant="secondary" ariaLabel={month ? "다음 달" : "다음"} icon="arrows-right" onClick={onNextWeek} />
-              {/* 보고 있는 주에 오늘이 있으면 누를 필요가 없어 Disable (투데이 패널의 "오늘"과 같다) */}
-              <SolidButton disable={todayIndex >= 0} onClick={onToday}>
-                오늘
-              </SolidButton>
-            </div>
-          </div>
-          <div className="flex items-center gap-2xs">
-            {/* 보기: Select(Small) + Menu (2026-12-04, 디자인 시스템 컴포넌트로) */}
-            <div className="w-[var(--size-view-select)]">
-              <Select
-                size="small"
-                ariaLabel="보기"
-                options={TIMELINE_VIEWS.map(([value, label]) => ({ value, label }))}
-                value={view}
-                onChange={(v) => onViewChange?.(v as TimelineView)}
-              />
-            </div>
-            <IconButton
-              variant="secondary"
-              ariaLabel="기간 선택"
-              icon="calendar"
-              aria-haspopup="dialog"
-              aria-expanded={picker !== null}
-              onClick={(e) => {
-                const anchor = elementAnchor(e.currentTarget);
-                setPicker((open) => (open ? null : anchor));
-              }}
-            />
-            {picker && (
-              <PeriodPicker
-                anchor={picker}
-                selectedDate={selectedDate ?? today}
-                today={today}
-                view={view}
-                rangeStart={rangeStart}
-                rangeDays={viewDays(view, rangeStart)}
-                onSelectDate={(date) => onPickDate?.(date)}
-                onViewChange={onViewChange}
-                onClose={() => setPicker(null)}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Day Header · 종일: 월 보기에서는 Month Grid가 요일을 그린다 */}
-        {!month && (<>
+  const head = (
+    <>
         {/* Day Header */}
         <div className="flex">
           <div className="w-time-axis shrink-0" />
@@ -354,37 +270,15 @@ export function TimeTable({
             ))}
           </div>
         </div>
-        </>)}
-      </header>
+    </>
+  );
 
-      {/* Shadow: 헤더 아래 어두운 흐린 타원. Grid 위, 헤더 아래. 스크롤하는 동안만 (맨 위면 0) */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute z-10 h-[var(--size-timetable-shadow-h)] w-[calc(100%-var(--space-timetable-shadow-left))] rounded-full bg-background-alternative blur-[var(--blur-timetable-shadow)] transition-opacity duration-[var(--duration-timetable-scroll-fx)] motion-reduce:transition-none"
-        // Figma 88%가 끝 값. 맨 위거나 스크롤을 멈췄으면 0
-        style={{
-          left: "var(--space-timetable-shadow-left)",
-          top: "var(--space-timetable-shadow-top)",
-          opacity: `calc(var(--opacity-88) * ${scrollFx})`,
-        }}
-      />
-
-      {/* 월 보기: Month Grid (2026-12-04) */}
-      {month && (
-        <div className="relative min-h-0 flex-1 px-sm pb-sm">
-          <MonthGrid
-            month={weekStart}
-            today={today}
-            selectedDate={selectedDate}
-            tasks={tasks}
-            categories={categories}
-            onSelectDate={onSelectDate}
-          />
-        </div>
-      )}
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {/* Day Header · 종일: Timeblock Panel 안에서는 패널 헤더 자리(headSlot)에, 혼자일 때는 Grid 바로 위에 */}
+      {headSlot === undefined ? <div className="flex flex-col">{head}</div> : headSlot && createPortal(head, headSlot)}
 
       {/* Grid */}
-      {!month && (
       <div className="relative min-h-0 flex-1">
         <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
           <div className="relative flex" style={{ height: hours(gridRange().rows * 60) }}>
@@ -526,13 +420,7 @@ export function TimeTable({
         {/* 스크롤 바 (61%): 스크롤하는 동안만 */}
         <ScrollBar target={scrollRef} />
       </div>
-      )}
-
-      {/* 왼쪽 아래 모서리 테두리 빛 */}
-      <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 z-20 h-[var(--size-timetable-corner-bl-h)] w-[var(--size-timetable-corner-bl-w)] bg-[url(/assets/timetable-corner-bottom-left.svg)] bg-no-repeat" />
-      {/* 패널 안쪽 흰 그림자(10%, 흐림 2): 헤더 위에 그려 네 변 모두 이어지게 (투데이와 같다) */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[var(--shadow-today-panel-inner)]" />
-    </section>
+    </div>
   );
 }
 

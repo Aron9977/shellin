@@ -15,7 +15,7 @@ import { Gnb, type GnbTab } from "@/components/Gnb";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
 import { TodayDateContext } from "@/components/TaskList";
-import { TimeTable } from "@/components/TimeTable";
+import { TimeblockPanel } from "@/components/TimeblockPanel";
 import { TodayPanel } from "@/components/TodayPanel";
 import {
   applyDrop,
@@ -36,7 +36,7 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
 
 /**
  * Home (Figma: Home 126:82378)
- * GNB · Today Panel · Time Table을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
+ * GNB · Today Panel · Timeblock Panel을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
  * 일정은 공용 저장소(lib/task-store) 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
  * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
  */
@@ -245,7 +245,7 @@ export default function Home() {
       </TodayDateContext.Provider>
       {/* 투두리스트 오른쪽 끝 */}
       <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />
-      <TimeTable
+      <TimeblockPanel
         // 인박스·투두리스트를 넓혀도 이 너비 아래로 줄지 않는다
         className="animate-panel-enter !min-w-[var(--layout-timetable-min-width)]"
         weekStart={timelineStart}
