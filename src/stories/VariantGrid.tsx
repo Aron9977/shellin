@@ -121,3 +121,10 @@ export function AnchorBoxCell({
 
 /** All Variants 스토리의 parameters: 컨트롤을 끈다 (격자는 조합이 고정) */
 export const ALL_VARIANTS_PARAMETERS = { controls: { disable: true } } as const;
+
+/**
+ * 화면 위에 떠 있는 컴포넌트(Popover 위: Task Detail, Task Menu, Period Picker, Popover)의 Docs 설정.
+ * 떠 있는 판은 화면 기준 위치(fixed)라, Docs 페이지에 그대로 그리면 글·다른 스토리와 겹치고 스크롤해도 따라오지 않는다.
+ * → Docs에서는 스토리마다 따로 틀(iframe)에 넣는다. height = 그 틀의 높이(px, Storybook 설정값이라 토큰이 아니다)
+ */
+export const floatingDocs = (height: number) => ({ docs: { story: { inline: false, iframeHeight: height } } }) as const;

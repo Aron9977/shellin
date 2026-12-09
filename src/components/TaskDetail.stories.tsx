@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid } from "@/stories/VariantGrid";
+import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid, floatingDocs } from "@/stories/VariantGrid";
 import { CATEGORIES, TODAY } from "@/data/sample";
 import { TaskDetail } from "./TaskDetail";
 import { pointAnchor } from "./ui/Popover";
@@ -46,13 +46,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+export const Default: Story = { name: "Default", parameters: floatingDocs(610) };
 
 const CREATE_TASK = { title: "", status: "not_started", isStarred: false, date: TODAY, categoryId: "work" } as const;
 
 export const AllVariants: Story = {
   name: "All Variants",
-  parameters: ALL_VARIANTS_PARAMETERS,
+  parameters: { ...ALL_VARIANTS_PARAMETERS, ...floatingDocs(720) },
   render: () => (
     <VariantGrid columns={3}>
       {([

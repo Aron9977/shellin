@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid } from "@/stories/VariantGrid";
+import { ALL_VARIANTS_PARAMETERS, AnchoredCell, VariantGrid, floatingDocs } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { TODAY } from "@/data/sample";
 import { viewDays, viewStart, type TimelineView } from "@/lib/schedule";
@@ -36,6 +36,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   name: "Default",
+  parameters: floatingDocs(400),
   render: function Render(args) {
     const [, update] = useArgs();
     const view = args.view as TimelineView;
@@ -61,7 +62,7 @@ const VIEWS = [
 
 export const AllVariants: Story = {
   name: "All Variants",
-  parameters: ALL_VARIANTS_PARAMETERS,
+  parameters: { ...ALL_VARIANTS_PARAMETERS, ...floatingDocs(520) },
   render: () => (
     <VariantGrid columns={4}>
       {VIEWS.map(([view, name]) => {

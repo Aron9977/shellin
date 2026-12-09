@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { ALL_VARIANTS_PARAMETERS, AnchorBoxCell, VariantGrid } from "@/stories/VariantGrid";
+import { ALL_VARIANTS_PARAMETERS, AnchorBoxCell, VariantGrid, floatingDocs } from "@/stories/VariantGrid";
 import { Popover, pointAnchor } from "./Popover";
 
 /**
@@ -28,11 +28,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "Default" };
+export const Default: Story = { name: "Default", parameters: floatingDocs(180) };
 
 export const AllVariants: Story = {
   name: "All Variants",
-  parameters: ALL_VARIANTS_PARAMETERS,
+  parameters: { ...ALL_VARIANTS_PARAMETERS, ...floatingDocs(240) },
   render: () => (
     <VariantGrid columns={2}>
       {(["below", "side"] as const).map((placement) => (
