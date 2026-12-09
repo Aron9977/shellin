@@ -12,8 +12,9 @@ import { Icon, type IconName } from "./Icon";
  *   Variant = Single Action | Double Action → variant, Negative → negative, Vertical → vertical (Double Action만)
  *   Title → title, Description → description, Leading Icon → leadingIcon(주면 보임)
  * Figma 레이어
- *   바깥: background/elevated, 라운드 radius/md, 그림자 Shadow/Xlarge, 최대 너비 320
- *   Content: 너비 270, 좌우·아래 space/lg, 위 15(변수 없음 → space/md 16), 간격 5(변수 없음 → space/2xs 4)
+ *   바깥: background/elevated, 라운드 radius/md, 그림자 Shadow/Xlarge, 너비는 내용에 맞추되 최소 320 · 최대 480
+ *     (2026-12-09 결정. Figma 원본은 Content 너비 270 고정, 전체 최대 320)
+ *   Content: 바깥 너비를 꽉 채우고 글자는 가운데, 좌우·아래 space/lg, 위 15(변수 없음 → space/md 16), 간격 5(변수 없음 → space/2xs 4)
  *     Wrapper(제목 줄): 아이콘 16 + 제목, 간격 space/2xs
  *     Title: Body 2/Bold, label/normal / Description: Label 1/Regular, label/alternative, 가운데 정렬
  *   버튼(Sub Action, Main Action): Solid Button Tertiary·Secondary Large 인스턴스.
@@ -116,9 +117,9 @@ export function Alert({
       aria-modal={modal || undefined}
       aria-label={title}
       onKeyDown={handleKeyDown}
-      className="flex max-w-[var(--size-alert-max-w)] flex-col items-start overflow-clip rounded-md bg-background-elevated shadow-xlarge"
+      className="flex w-fit max-w-[var(--size-alert-max-w)] min-w-[var(--size-alert-min-w)] flex-col overflow-clip rounded-md bg-background-elevated shadow-xlarge"
     >
-      <div className="flex w-[var(--size-alert-w)] flex-col items-center gap-2xs px-lg pt-md pb-lg">
+      <div className="flex w-full flex-col items-center gap-2xs px-lg pt-md pb-lg">
         <div className="flex w-full items-center justify-center gap-2xs">
           {leadingIcon && <Icon name={leadingIcon} size={16} className="text-label-normal" />}
           <p className="typo-body-2-bold text-center text-label-normal">{title}</p>

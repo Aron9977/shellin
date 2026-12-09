@@ -70,7 +70,7 @@ export function PopupProposalA(props: PopupProps) {
   const action = "interaction flex h-control-xl min-w-0 items-center justify-center px-md whitespace-nowrap";
   return (
     <ModalFrame modal={props.modal} onClose={props.onClose} label={title}>
-      <div className={cn("flex w-[var(--size-alert-max-w)] max-w-full flex-col overflow-clip rounded-lg bg-background-elevated shadow-xlarge", className)}>
+      <div className={cn("flex w-[var(--size-alert-min-w)] max-w-full flex-col overflow-clip rounded-lg bg-background-elevated shadow-xlarge", className)}>
         <div className="flex flex-col items-center gap-xs px-xl pt-xl pb-lg text-center text-balance">
           <p className="flex items-center justify-center gap-2xs typo-body-1-bold text-label-strong">
             {leadingIcon && <Icon name={leadingIcon} size={16} />}
@@ -126,7 +126,7 @@ export function PopupProposalB(props: PopupProps) {
   const strong = negative ? "bg-fill-normal text-status-negative" : "bg-primary-normal text-static-white";
   return (
     <ModalFrame modal={props.modal} onClose={props.onClose} label={title}>
-      <div className={cn("flex w-[var(--size-alert-max-w)] max-w-full flex-col gap-xl rounded-lg bg-background-elevated p-lg shadow-xlarge", className)}>
+      <div className={cn("flex w-[var(--size-alert-min-w)] max-w-full flex-col gap-xl rounded-lg bg-background-elevated p-lg shadow-xlarge", className)}>
         <div className="flex flex-col gap-xs">
           <p className="flex items-center gap-2xs typo-body-1-bold text-label-strong">
             {leadingIcon && <Icon name={leadingIcon} size={16} />}
@@ -177,7 +177,7 @@ export function PopupProposalC(props: PopupProps) {
   const mainColor = negative ? "text-status-negative" : "text-primary-normal";
   return (
     <ModalFrame modal={props.modal} onClose={props.onClose} label={title}>
-      <div className={cn("flex w-[var(--size-alert-max-w)] max-w-full flex-col overflow-clip rounded-lg bg-background-elevated shadow-xlarge", className)}>
+      <div className={cn("flex w-[var(--size-alert-min-w)] max-w-full flex-col overflow-clip rounded-lg bg-background-elevated shadow-xlarge", className)}>
         <div className="flex flex-col gap-xs p-lg">
           <p className="flex items-center gap-2xs typo-body-1-bold text-label-strong">
             {leadingIcon && <Icon name={leadingIcon} size={16} />}

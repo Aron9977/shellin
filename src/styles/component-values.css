@@ -333,9 +333,9 @@
   --size-menu-w: 320px;
   --size-menu-min-w: 140px;
   --size-menu-max-h: 400px;
-  /* Alert (Figma 360:80945): Content 너비 270, 전체 최대 320 */
-  --size-alert-w: 270px;
-  --size-alert-max-w: 320px;
+  /* Alert: 너비는 내용에 맞추되 최소 320, 최대 480 (2026-12-09 결정. Figma 360:80945 원본은 Content 270 고정, 전체 최대 320) */
+  --size-alert-min-w: 320px;
+  --size-alert-max-w: 480px;
   /* Toast (Figma 359:80756): 최소 320, 최대 480 */
   --size-toast-min-w: 320px;
   --size-toast-max-w: 480px;
