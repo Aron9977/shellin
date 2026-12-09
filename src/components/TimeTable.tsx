@@ -255,7 +255,7 @@ export function TimeTable({
         </div>
 
         {/* Figma는 1px이지만 고해상도 화면에서 두 픽셀로 두껍게 보여, 아래 종일 선과 같은 0.5px로 */}
-        <Divider className="h-half-hairline opacity-[var(--opacity-28)]" />
+        <Divider opacity={28} className="h-half-hairline" />
 
         {/* All day: 아래 0.5px 선 */}
         <div className="relative flex">

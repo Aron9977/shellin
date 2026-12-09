@@ -210,7 +210,7 @@ export function useTaskPointer(
     onClick: (e: MouseEvent<HTMLElement>) => {
       if (!actions) return;
       // Task Item 호버 때 보이는 더보기(⋯) 버튼: 그 버튼 아래에 Task Menu
-      const more = (e.target as HTMLElement).closest('button[aria-label="더보기"]');
+      const more = (e.target as HTMLElement).closest("[data-task-more]");
       if (more) return actions.openMenu(taskId, elementAnchor(more));
       if (fromControl(e) || e.detail > 1) return;
       const start = down.current;

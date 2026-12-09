@@ -76,7 +76,7 @@ function AccountSettings() {
       </div>
       {/* Divider (Figma 390:100702): 패널 너비 그대로(양옆 여백 없이), 28% */}
       <div className="-mx-md">
-        <Divider className="opacity-[var(--opacity-28)]" />
+        <Divider opacity={28} />
       </div>
       {/* Content 2 (Figma 390:100704): 로그아웃·계정 삭제. 위·왼쪽 space/xl. 비밀번호 변경은 구글 로그인만 써서 뺐다 (2026-12-03) */}
       <div className="flex flex-col items-start gap-2xl pt-xl pl-xs">
@@ -255,8 +255,8 @@ function DisplayNameField() {
               verticalAlign="center"
               interactive={false}
               trailingContent={
-                <span className="pl-xs opacity-[var(--opacity-74)]">
-                  <TextButton variant="assistive" onClick={() => setDraft(saved)}>
+                <span className="pl-xs">
+                  <TextButton variant="assistive" opacity={74} onClick={() => setDraft(saved)}>
                     변경
                   </TextButton>
                 </span>
@@ -550,7 +550,8 @@ function CategorySettings() {
                   if (action === "delete") setDeletingId(category.id);
                   if (action === "rename") setRenamingId(category.id);
                 }}
-                className="absolute top-full right-0 z-30 !w-[var(--size-menu-min-w)]"
+                width="min"
+                className="absolute top-full right-0 z-30"
               />
             )}
           </div>

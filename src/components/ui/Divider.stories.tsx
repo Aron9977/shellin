@@ -2,12 +2,16 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { Divider } from "./Divider";
 
-/** Figma: Divider/Divider (21:48395). Variant=Normal, Vertical=True | False. */
+/**
+ * Figma: Divider/Divider (21:48395). Variant=Normal, Vertical=True | False.
+ * Opacity: Figma 인스턴스에서 투명도만 낮춘 곳 (28 = GNB·설정·시간표 헤더, 35 = GNB 인박스 검색창 아래)
+ */
 const meta = {
   title: "Components/Divider",
   component: Divider,
   argTypes: {
     vertical: { name: "Vertical", control: "boolean" },
+    opacity: { name: "Opacity", options: [undefined, 35, 28], control: { type: "radio", labels: { undefined: "100", 35: "35", 28: "28" } } },
     className: { table: { disable: true } },
   },
   args: { vertical: false },
@@ -36,6 +40,28 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Normal, Vertical=True">
         <div className="flex h-control-xl">
           <Divider vertical />
+        </div>
+      </VariantCell>
+      {/* GNB 인박스 검색창 아래 */}
+      <VariantCell label="Variant=Normal, Vertical=False, Opacity=35">
+        <div className="w-today">
+          <Divider opacity={35} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Variant=Normal, Vertical=True, Opacity=35">
+        <div className="flex h-control-xl">
+          <Divider vertical opacity={35} />
+        </div>
+      </VariantCell>
+      {/* GNB 컨트롤 탭·설정 화면·시간표 헤더 / GNB 아이콘 메뉴와 패널 사이 */}
+      <VariantCell label="Variant=Normal, Vertical=False, Opacity=28">
+        <div className="w-today">
+          <Divider opacity={28} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Variant=Normal, Vertical=True, Opacity=28">
+        <div className="flex h-control-xl">
+          <Divider vertical opacity={28} />
         </div>
       </VariantCell>
     </VariantGrid>

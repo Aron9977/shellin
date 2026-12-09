@@ -132,7 +132,8 @@ export function Avatar({
             }}
             onClose={() => setMenuAnchor(null)}
             // Popover가 위치를 잡으니 Menu 바깥 위아래 여백은 뺀다 (Task Menu와 같다)
-            className="!w-[var(--size-menu-min-w)] !py-0"
+            width="min"
+            flush
           />
         </Popover>
       )}

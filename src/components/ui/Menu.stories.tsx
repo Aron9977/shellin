@@ -29,8 +29,11 @@ const meta = {
     // 열리자마자 키보드로 움직일 수 있게 포커스한다 (Select·Task Menu·Avatar 메뉴가 켠다)
     autoFocus: { name: "Auto Focus", control: "boolean" },
     ariaLabel: { table: { disable: true } },
+    width: { name: "Width", options: ["default", "min"], control: { type: "radio", labels: { default: "Default", min: "Min" } } },
+    flush: { name: "Flush", control: "boolean" },
+    className: { table: { disable: true } },
   },
-  args: { variant: "normal", cellPadding: "8px", searchTab: true, scrollBar: false, autoFocus: false, items: ITEMS, ariaLabel: "메뉴" },
+  args: { variant: "normal", cellPadding: "8px", searchTab: true, scrollBar: false, autoFocus: false, items: ITEMS, ariaLabel: "메뉴", width: "default", flush: false },
 } satisfies Meta<typeof Menu>;
 
 export default meta;
@@ -69,14 +72,27 @@ const CELLS = [
   },
   /** 설정 화면 카테고리 행의 더보기 메뉴 */
   {
-    label: "Search Tab=False (카테고리 더보기)",
+    label: "Search Tab=False, Width=Min (카테고리 더보기)",
     props: {
       searchTab: false,
       items: [
         { value: "rename", label: "이름 바꾸기" },
         { value: "delete", label: "삭제" },
       ],
-      className: "!w-[var(--size-menu-min-w)]",
+      width: "min" as const,
+    },
+  },
+  /** Task Menu·Avatar 메뉴: Popover가 위치를 잡아 바깥 위아래 여백이 없다 */
+  {
+    label: "Search Tab=False, Width=Min, Flush=True (Task Menu)",
+    props: {
+      searchTab: false,
+      width: "min" as const,
+      flush: true,
+      items: [
+        { value: "edit", label: "수정" },
+        { value: "delete", label: "삭제", negative: true },
+      ],
     },
   },
 ];

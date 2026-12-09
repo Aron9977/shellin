@@ -237,7 +237,7 @@ export function TaskInput({
             variant="assistive"
             ariaLabel="더하기"
             icon="plus"
-            className="opacity-[var(--opacity-61)]"
+            opacity={61}
             onClick={onAddClick}
           />
           <div
@@ -251,7 +251,7 @@ export function TaskInput({
               variant="assistive"
               ariaLabel="시간"
               icon="clock"
-              className="opacity-[var(--opacity-61)]"
+              opacity={61}
               onClick={onTimeClick}
             />
             <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />

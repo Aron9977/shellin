@@ -118,6 +118,8 @@ function ListItem({
         caption={caption && <span className="line-clamp-3">{caption}</span>}
         labelClassName={completed ? "typo-label-1-regular text-label-alternative line-through" : undefined}
         leadingContent={
+          // 체크박스에는 따로 호버 표시를 두지 않는다. 행 배경 호버만 쓴다 (2026-12-09 결정).
+          // List Cell 안의 Status Toggle은 자기 인터랙션 레이어를 끈다(InListCellContext)
           type === "today" ? (
             <StatusToggle
               ariaLabel="상태 바꾸기"
@@ -141,7 +143,9 @@ function ListItem({
             ariaLabel="더보기"
             icon="dot-horizontal"
             iconClassName="text-label-normal"
-            className="opacity-[var(--opacity-28)]"
+            opacity={28}
+            // 연결 코드(lib/task-actions)가 이 표시로 더보기 버튼을 찾는다. 스크린리더 이름을 바꿔도 메뉴가 뜬다
+            data-task-more=""
           />
         </span>
         <span className={favorite ? "flex" : hoverOnly}>

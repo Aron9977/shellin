@@ -33,7 +33,8 @@ export function TaskMenu({ anchor, title, onSelect, onClose }: TaskMenuProps) {
         onSelect={(value) => onSelect?.(value as TaskMenuAction)}
         onClose={onClose}
         // Popover가 위치를 잡으니 Menu 바깥 위아래 여백은 뺀다
-        className="!w-[var(--size-menu-min-w)] !py-0"
+        width="min"
+        flush
       />
     </Popover>
   );

@@ -6,6 +6,7 @@ import { IconButton } from "./IconButton";
 /**
  * Figma: Icon Button (7:13410). Home에서 쓰는 Variant. Icon은 등록된 아이콘 이름
  * Disable=True: 설정 화면 GNB의 Drawer(Assistive, 아이콘 label/disable, 누를 수 없음)
+ * Opacity: Figma 인스턴스에서 버튼 투명도만 낮춘 곳 (61, 52, 28)
  */
 const meta = {
   title: "Components/Icon Button",
@@ -21,6 +22,11 @@ const meta = {
     },
     icon: { name: "Icon", options: iconNames, control: { type: "select" } },
     disable: { name: "Disable", control: "boolean" },
+    opacity: {
+      name: "Opacity",
+      options: [undefined, 61, 52, 28],
+      control: { type: "radio", labels: { undefined: "100", 61: "61", 52: "52", 28: "28" } },
+    },
     iconClassName: { table: { disable: true } },
     ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
@@ -53,6 +59,18 @@ export const AllVariants: Story = {
       {/* 설정 화면 GNB의 Drawer (패널 접기 막힘) */}
       <VariantCell label="Variant=Assistive, Disable=True">
         <IconButton variant="assistive" icon="drawer" ariaLabel="패널 접기" disable />
+      </VariantCell>
+      {/* GNB 도움말 */}
+      <VariantCell label="Variant=Tertiary, Opacity=52">
+        <IconButton variant="tertiary" icon="question" ariaLabel="도움말" opacity={52} />
+      </VariantCell>
+      {/* GNB 패널 접기·카테고리 추가, Task Input +·시계 */}
+      <VariantCell label="Variant=Assistive, Opacity=61">
+        <IconButton variant="assistive" icon="plus" ariaLabel="더하기" opacity={61} />
+      </VariantCell>
+      {/* Task Item 더보기 (아이콘 색은 label/normal) */}
+      <VariantCell label="Variant=Assistive, Opacity=28">
+        <IconButton variant="assistive" icon="dot-horizontal" ariaLabel="더보기" iconClassName="text-label-normal" opacity={28} />
       </VariantCell>
     </VariantGrid>
   ),

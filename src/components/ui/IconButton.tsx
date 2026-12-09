@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { OPACITY_CLASS, type Opacity } from "@/lib/opacity";
 import { Icon, type IconName, type IconSize } from "./Icon";
 
 /**
@@ -7,6 +8,8 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * variant 속성: Variant = Floated | Primary | Secondary | Tertiary | Assistive, Disable = True | False
  * 만든 조합: Assistive, Tertiary, Secondary, Floated (Home에서 씀), Primary
  *   Disable=True: 아이콘 label/disable, 누를 수 없음 (설정 화면 GNB의 Drawer)
+ * Opacity (코드 전용, 2026-12-09): Figma 인스턴스에서 버튼 투명도만 낮춘 곳을 prop으로 받는다.
+ *   61 = GNB 패널 접기·카테고리 추가, Task Input +·시계, 꺼진 Favorite Toggle / 52 = GNB 도움말 / 28 = Task Item 더보기
  */
 export type IconButtonVariant = "primary" | "assistive" | "tertiary" | "secondary" | "floated";
 
@@ -14,6 +17,8 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" 
   variant?: IconButtonVariant;
   /** Figma "Disable" — 아이콘 label/disable, 누를 수 없음 */
   disable?: boolean;
+  /** 버튼 투명도 (scale 토큰 opacity/* 숫자). 주지 않으면 100% */
+  opacity?: Extract<Opacity, 28 | 52 | 61>;
   /** Figma "Icon" — 등록된 아이콘 이름 (필수). 크기와 색은 variant가 정하고, 아이콘은 버튼 글자색을 상속한다 */
   icon: IconName;
   /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Toggle의 text-denotives-yellow) */
@@ -68,6 +73,7 @@ const VARIANT: Record<IconButtonVariant, { className: string; icon: IconSize; co
 export function IconButton({
   variant = "secondary",
   disable = false,
+  opacity,
   icon,
   iconClassName,
   ariaLabel,
@@ -85,6 +91,7 @@ export function IconButton({
         "interaction inline-flex shrink-0 items-center justify-center",
         v.className,
         disable ? "cursor-not-allowed text-label-disable" : v.color,
+        opacity && OPACITY_CLASS[opacity],
         className,
       )}
       {...rest}

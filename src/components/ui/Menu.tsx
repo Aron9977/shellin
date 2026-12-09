@@ -55,6 +55,14 @@ type MenuProps = {
   /** 열리자마자 키보드로 움직일 수 있게 포커스한다 */
   autoFocus?: boolean;
   ariaLabel?: string;
+  /**
+   * 너비 (코드 전용, 2026-12-09). default = 320(size-menu-w), min = 최소 너비 140(size-menu-min-w).
+   * 짧은 항목 두세 개짜리 메뉴(Task Menu, Avatar 메뉴, 설정 카테고리 더보기)가 min
+   */
+  width?: "default" | "min";
+  /** 바깥 위아래 여백(space/xs)을 뺀다 (코드 전용, 2026-12-09). Popover가 위치를 잡는 메뉴(Task Menu, Avatar 메뉴) */
+  flush?: boolean;
+  /** 놓는 자리만 (absolute 위치, z-index 등) */
   className?: string;
 };
 
@@ -70,6 +78,8 @@ export function Menu({
   onClose,
   autoFocus = false,
   ariaLabel,
+  width = "default",
+  flush = false,
   className,
 }: MenuProps) {
   void _variant;
@@ -121,7 +131,9 @@ export function Menu({
     <div
       onKeyDown={handleKeyDown}
       className={cn(
-        "flex w-[var(--size-menu-w)] min-w-[var(--size-menu-min-w)] flex-col items-start py-xs",
+        "flex min-w-[var(--size-menu-min-w)] flex-col items-start",
+        width === "min" ? "w-[var(--size-menu-min-w)]" : "w-[var(--size-menu-w)]",
+        !flush && "py-xs",
         className,
       )}
     >

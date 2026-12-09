@@ -116,7 +116,7 @@ export function SettingsShell({
           <span aria-hidden className="pointer-events-none absolute top-0 right-0 -z-10 h-[var(--size-timetable-corner-tr-h)] w-[var(--size-timetable-corner-tr-w)] bg-[url(/assets/timetable-corner-top-right.svg)] bg-no-repeat" />
           <h1 className="px-xs typo-headline-medium text-label-strong">{current?.label ?? "설정"}</h1>
         </header>
-        <Divider className="opacity-[var(--opacity-28)]" />
+        <Divider opacity={28} />
         <div className="relative min-h-0 flex-1">
           <div className="h-full overflow-y-auto px-md pt-md pb-[var(--size-timetable-bottom-fade-h)] [scrollbar-width:none]">
             {/* 항목을 바꾸면 내용이 space/2xs 아래에서 살짝 떠오르며 나타난다 (인박스 필터와 같은 시간·곡선) */}
@@ -146,7 +146,7 @@ function SettingsMenu({ current, onSelect }: { current?: string; onSelect?: (id:
   const index = SETTINGS_SECTIONS.findIndex((s) => s.id === current);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-      <Divider className="opacity-[var(--opacity-28)]" />
+      <Divider opacity={28} />
       <nav aria-label="설정 항목" className="flex flex-col gap-xs px-xs">
         <div className="relative flex flex-col gap-2xs">
           {/* 선택 배경: List Cell 한 줄 높이(32)와 줄 간격(space/2xs)만큼 옮겨 간다 */}

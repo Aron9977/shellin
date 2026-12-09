@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
-import { cn } from "@/lib/cn";
 import { IconButton } from "./IconButton";
 
 /**
@@ -56,7 +55,8 @@ export function FavoriteToggle({
       icon={active ? "star-fill" : "star"}
       iconClassName={active ? "text-denotives-yellow" : "text-label-neutral"}
       onClick={handleClick}
-      className={cn(!active && "opacity-[var(--opacity-61)]", className)}
+      opacity={active ? undefined : 61}
+      className={className}
       {...rest}
     />
   );

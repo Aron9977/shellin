@@ -23,6 +23,7 @@ const meta = {
     trailingIcon: { name: "Trailing Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     disable: { name: "Disable", control: "boolean" },
     negative: { name: "Negative", control: "boolean" },
+    opacity: { name: "Opacity", options: [undefined, 74], control: { type: "radio", labels: { undefined: "100", 74: "74" } } },
     iconClassName: { table: { disable: true } },
   },
   // Home 카테고리 헤더: Plus_Fill, 아이콘 투명도 52%
@@ -62,6 +63,12 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Assistive, Disable=True">
         <TextButton variant="assistive" disable>
           저장
+        </TextButton>
+      </VariantCell>
+      {/* 설정 > 계정 닉네임 "변경" */}
+      <VariantCell label="Variant=Assistive, Opacity=74">
+        <TextButton variant="assistive" opacity={74}>
+          변경
         </TextButton>
       </VariantCell>
       {/* Task Detail "삭제" */}

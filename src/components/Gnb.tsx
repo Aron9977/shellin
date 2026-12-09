@@ -39,7 +39,7 @@ import { Divider } from "./ui/Divider";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
-import { NumberButton } from "./ui/NumberButton";
+import { NumberBadge } from "./ui/NumberBadge";
 import { ScrollBar } from "./ui/ScrollBar";
 import { Segment } from "./ui/Segment";
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -460,18 +460,18 @@ export function Gnb({
             disable={drawerDisable}
             onClick={() => setOpen((current) => !current)}
             icon="drawer"
-            className={drawerDisable ? undefined : "opacity-[var(--opacity-61)]"}
+            opacity={drawerDisable ? undefined : 61}
           />
           <IconButton
             variant="tertiary"
             ariaLabel="도움말"
             icon="question"
-            className="opacity-[var(--opacity-52)]"
+            opacity={52}
           />
         </div>
       </nav>
 
-      <Divider vertical className="opacity-[var(--opacity-28)]" />
+      <Divider vertical opacity={28} />
 
       {/* 인박스·컨트롤 패널 */}
       <section
@@ -539,7 +539,7 @@ export function Gnb({
             />
           </div>
           {/* Divider는 위 페이드보다 위에 둬서 스크롤해도 가려지지 않게 한다 */}
-          <Divider className="relative z-20 opacity-[var(--opacity-35)]" />
+          <Divider opacity={35} className="relative z-20" />
           <div className="relative min-h-0 flex-1">
             {/* 위 페이드 (Figma Trailing Content > Background 274:25405를 고친 것): 목록이 잘리는 윗변에서 시작해 48px(space/3xl).
                 윗변에서 background/elevated로 완전히 덮고 82% 지점에서 투명 → 위로 넘어가는 일정이 잘린 자국 없이 사라진다.
@@ -824,15 +824,15 @@ function ControlPanel({
     );
   }
   const count = (n: number) => (
-    <NumberButton selected={false} disable className="ml-lg">
+    <NumberBadge className="ml-lg">
       {n}
-    </NumberButton>
+    </NumberBadge>
   );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
       <CalendarSmall selectedDate={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelectDate={onSelectDate} />
-      <Divider className="opacity-[var(--opacity-28)]" />
+      <Divider opacity={28} />
 
       <div className="flex flex-col px-2xs" role="list" aria-label="현황">
         {SUMMARY_MENUS.map(({ kind, label }) => (
@@ -855,7 +855,7 @@ function ControlPanel({
           />
         ))}
       </div>
-      <Divider className="opacity-[var(--opacity-28)]" />
+      <Divider opacity={28} />
 
       <FilterGroup title="일정 상태">
         {STATUS_ROWS.map(({ status, label }) => (
@@ -876,7 +876,7 @@ function ControlPanel({
             variant="assistive"
             ariaLabel="카테고리 추가"
             icon="plus-fill"
-            className="opacity-[var(--opacity-61)]"
+            opacity={61}
             onClick={onAddCategory}
           />
         }
@@ -951,11 +951,11 @@ function StatusList({
       <header className="flex items-center gap-2xs px-xs">
         <IconButton variant="secondary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <NumberButton selected={false} disable className="mr-xs">
+        <NumberBadge className="mr-xs">
           {items.length}
-        </NumberButton>
+        </NumberBadge>
       </header>
-      <Divider className="opacity-[var(--opacity-28)]" />
+      <Divider opacity={28} />
       {items.length === 0 ? (
         <p className="px-md py-xl text-center typo-label-1-regular text-label-assistive">{menu.empty}</p>
       ) : (
@@ -1050,9 +1050,9 @@ function FilterRow({
       onClick={onToggle}
       leadingContent={<Checkbox ariaLabel={label} state={checked ? "checked" : "unchecked"} color={color} />}
       trailingContent={
-        <NumberButton selected={false} disable className="ml-lg">
+        <NumberBadge className="ml-lg">
           {count}
-        </NumberButton>
+        </NumberBadge>
       }
     />
   );

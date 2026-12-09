@@ -147,7 +147,7 @@ const STATIC_CONTROL = {
 /** 설정 화면 컨트롤 탭 내용: SettingsShell.tsx의 SettingsMenu 모양 (계정 선택, 움직임 없이) */
 const SETTINGS_PANEL = (
   <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
-    <Divider className="opacity-[var(--opacity-28)]" />
+    <Divider opacity={28} />
     <nav aria-label="설정 항목" className="flex flex-col gap-2xs px-xs">
       {SETTINGS_SECTIONS.map((s, i) => (
         <div key={s.id} className={i === 0 ? "rounded-md bg-fill-alternative" : "rounded-md"}>
