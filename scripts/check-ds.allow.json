@@ -1,5 +1,5 @@
 {
-  "_설명": "npm run check:ds의 예외 목록. unusedProps = 제품 코드에서 안 쓰지만 남겨 둔 prop과 이유, spreadProps = 객체를 펼쳐 넘겨서 점검이 못 보는 prop, notInAllVariants = All Variants에 없어도 되는 값, tokens = 토큰으로 못 바꾼 Tailwind 임의값(새 component-values가 필요해 질문으로 남김). Figma 근거는 2026-12-09에 get_metadata·get_design_context로 읽은 것.",
+  "_설명": "npm run check:ds의 예외 목록. unusedProps = 제품 코드에서 안 쓰지만 남겨 둔 prop과 이유, spreadProps = 객체를 펼쳐 넘겨서 점검이 못 보는 prop, notInAllVariants = All Variants에 없어도 되는 값, resources = 부모가 직접 import하지 않아도 되는 리소스와 이유, tokens = 토큰으로 못 바꾼 Tailwind 임의값(새 component-values가 필요해 질문으로 남김). Figma 근거는 2026-12-09에 get_metadata·get_design_context로 읽은 것.",
   "unusedProps": {
     "Gnb": {
       "scrolled": "Figma variant 속성 Scrolled (GNB 29:72344). 제품은 목록 스크롤로 자동 계산하고, 스토리에서 고정해 본다",
@@ -11,8 +11,7 @@
       "onTimeClick": "질문 목록: 시계 아이콘(마감기한) 동작. PRD 5장에서 곧 만들 기능이라 연결 자리만 있다"
     },
     "TaskList": {
-      "date": "질문 목록: 제품은 TaskActionsProvider의 날짜를 쓰고, 스토리만 직접 넘긴다",
-      "onAddClick": "질문 목록: 어디서도 넘기지 않는다(주면 Task Detail 대신 이것을 부른다). 빼도 화면은 같지만 동작 연결이라 남김"
+      "date": "제품은 TodayDateContext의 날짜를 쓰고, 스토리만 직접 넘긴다 (2026-12-09 유지로 결정)"
     },
     "TimeCell": {
       "state": "Figma variant 속성 State = Default, Highlighted, Guide (16:33253). 제품의 시간표는 칸을 직접 그려 Default만 쓴다",
@@ -114,6 +113,9 @@
     ]
   },
   "notInAllVariants": {},
+  "resources": {
+    "Components/Task Item/Resource/Task Menu": "Task Item이 직접 그리지 않고 lib/task-actions가 일정 우클릭에 띄운다. 일정(Task Item)에서 뜨는 메뉴라 Task Item의 리소스로 둔다 (2026-12-09 결정)"
+  },
   "tokens": {
     "src/components/Gnb.tsx": [
       "bg-[length:100%_100%]"

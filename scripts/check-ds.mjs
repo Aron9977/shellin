@@ -268,11 +268,13 @@ const importsOf = (file) => {
   return out;
 };
 for (const [file, info] of storyInfo) {
-  // 리소스: "Components/<컴포넌트>/Resource/<이름>" → <컴포넌트>가 이 파일을 import해 쓴다
-  const m = /^(Components\/[^/]+)\/Resource\/[^/]+$/.exec(info.title ?? "");
+  // 리소스: "<묶음>/<컴포넌트>/Resource/<이름>" → <컴포넌트>가 이 파일을 import해 쓴다
+  // (부모가 직접 그리지 않는 리소스는 check-ds.allow.json의 resources에 이유와 함께)
+  const m = /^((?:Components|Compositions)\/[^/]+)\/Resource\/[^/]+$/.exec(info.title ?? "");
   if (!m) continue;
   const parent = fileOfTitle.get(m[1]);
   if (!parent) { fail("네스티드", rel(info.story), `"${info.title}"의 부모 "${m[1]}" 스토리가 없다`); continue; }
+  if (allow.resources?.[info.title]) continue;
   if (!importsOf(parent).has(file.replace(/\.tsx$/, ""))) fail("네스티드", rel(parent), `"${info.title}"는 이 컴포넌트의 리소스인데 import해 쓰지 않는다 (${rel(file)})`);
 }
 for (const [file, sf] of sources) {
@@ -315,6 +317,6 @@ for (const rule of RULES) {
 // 예외로 둔 것은 통과해도 숨기지 않는다 (기준을 채운 것이 아니라 이유를 적고 남긴 것)
 const count = (o) => Object.values(o ?? {}).reduce((n, v) => n + (Array.isArray(v) ? v.length : Object.keys(v).length), 0);
 const asked = Object.values(allow.unusedProps ?? {}).flatMap((v) => Object.values(v)).filter((r) => r.startsWith("질문 목록")).length;
-console.log(`\n예외 (scripts/check-ds.allow.json): 남겨 둔 prop ${count(allow.unusedProps)}개(그중 질문 목록 ${asked}개) · 펼쳐 넘기는 prop ${count(allow.spreadProps)}개 · 토큰으로 못 바꾼 임의값 ${count(allow.tokens)}개 · All Variants 예외 ${count(allow.notInAllVariants)}개`);
+console.log(`\n예외 (scripts/check-ds.allow.json): 남겨 둔 prop ${count(allow.unusedProps)}개(그중 질문 목록 ${asked}개) · 펼쳐 넘기는 prop ${count(allow.spreadProps)}개 · 토큰으로 못 바꾼 임의값 ${count(allow.tokens)}개 · All Variants 예외 ${count(allow.notInAllVariants)}개 · 리소스 예외 ${Object.keys(allow.resources ?? {}).length}개`);
 console.log(problems.length ? `\n점검 실패: ${problems.length}건` : `\n점검 통과 (컴포넌트 ${comps.size}개, 스토리 파일 ${[...sources.keys()].filter(isStoryFile).length}개)`);
 process.exitCode = problems.length ? 1 : 0;

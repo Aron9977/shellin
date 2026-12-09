@@ -27,7 +27,7 @@ import { TextField } from "./ui/TextField";
  *   정렬 규칙과 다른 자리(예: 완료 일정 아래)에 놓으면 잠깐(SETTLE_DELAY) 그 자리에 두었다가 제자리로 미끄러져 간다.
  * 수정·상세 (2026-12-04, lib/task-actions): 행 클릭 → Task Detail, 우클릭 → Task Menu,
  *   더블클릭 → 행이 그 자리에서 TextField(Underline)로 바뀌고 "제목/설명"을 함께 고친다(Enter 저장, Esc 취소).
- *   카테고리 이름 옆 + → Task Detail 만들기(날짜 = 이 목록의 날짜, 카테고리 = 그 그룹). onAddClick을 주면 그것을 쓴다
+ *   카테고리 이름 옆 + → Task Detail 만들기(날짜 = 이 목록의 날짜, 카테고리 = 그 그룹)
  */
 /** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
 const SETTLE_DELAY = 400;
@@ -48,15 +48,13 @@ type TaskListProps = {
   tasks: Task[];
   /** 이 목록의 날짜 (+ 로 만드는 일정의 날짜). 없으면 목록 일정의 날짜 */
   date?: string;
-  /** 카테고리 이름 옆 +: 그 카테고리에 일정 추가 (PRD 5장) */
-  onAddClick?: (categoryId: string) => void;
   /** 체크박스를 눌렀을 때 (다음 상태는 부모가 정한다: 미완료 → 진행중 → 완료 → 미완료) */
   onStatusClick?: (id: string) => void;
   /** 별을 눌렀을 때 (중요 표시 켜고 끄기) */
   onToggleStar?: (id: string) => void;
 };
 
-export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, onToggleStar }: TaskListProps) {
+export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar }: TaskListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const actions = useTaskActions();
   // 더블클릭으로 제목을 고치는 중인 일정
@@ -65,7 +63,6 @@ export function TaskList({ categories, tasks, date, onAddClick, onStatusClick, o
   const contextDate = useContext(TodayDateContext);
   const listDate = date ?? contextDate ?? tasks.find((t) => t.date)?.date ?? new Date().toLocaleDateString("sv-SE");
   const addTo = (categoryId: string, header: HTMLElement) => {
-    if (onAddClick) return onAddClick(categoryId);
     actions?.openCreate({ date: listDate, categoryId: categoryId || undefined }, elementAnchor(header));
   };
   const rowRefs = useRef(new Map<string, HTMLElement>());

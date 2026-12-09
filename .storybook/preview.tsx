@@ -49,7 +49,7 @@ const preview: Preview = {
       }, [theme]);
       return (
         <div data-theme={theme} className="bg-background-normal p-xl text-label-normal">
-          {/* 드래그를 쓰는 컴포넌트(Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
+          {/* 드래그를 쓰는 컴포넌트(Timeblock Panel, Time Table, Task List, GNB)를 따로 볼 때도 깨지지 않게. Home은 자기 DndContext를 쓴다 */}
           <SettingsProvider requireLogin={false}>
             <TasksProvider>
               {/* 일정 클릭·우클릭 → Task Detail·Task Menu (앱과 같다) */}
@@ -76,9 +76,9 @@ const preview: Preview = {
       storySort: (a, b) => {
         const groups = ["Components", "Compositions", "Screens", "Foundations"];
         const order = {
-          Components: ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row"],
-          Compositions: ["GNB", "Today Panel", "Task List", "Time Table", "Month Grid", "Task Detail", "Task Menu", "Period Picker"],
-          Screens: ["Home", "Settings", "Proposals"],
+          Components: ["Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
+          Compositions: ["GNB", "Today Panel", "Timeblock Panel", "Task Detail", "Period Picker"],
+          Screens: ["Login", "Home", "Settings", "Proposals"],
           Foundations: ["Color", "Scale", "Typography", "Shadow", "Icons", "Guides", "Code"],
         };
         // 타입 표기를 쓰면 문자열로 옮긴 뒤 문법 오류가 난다. e의 타입은 a, b에서 추론한다

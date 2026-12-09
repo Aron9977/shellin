@@ -7,13 +7,12 @@ import { TaskList } from "./TaskList";
 
 /** Figma: Task List (Today Panel 안의 카테고리별 목록). variant 속성 없음. Default에서 체크박스와 별이 앱처럼 동작한다 (드래그·날짜 이동은 Today Panel Default) */
 const meta = {
-  title: "Compositions/Task List",
+  title: "Compositions/Today Panel/Resource/Task List",
   component: TaskList,
   argTypes: {
     date: { name: "날짜", control: "text" },
     categories: { table: { disable: true } },
     tasks: { table: { disable: true } },
-    onAddClick: { table: { disable: true } },
     onStatusClick: { table: { disable: true } },
     onToggleStar: { table: { disable: true } },
   },

@@ -9,7 +9,7 @@ import { MonthGrid } from "./MonthGrid";
  * 날짜를 누르면 선택(칸 배경)이 옮겨 가고, 일정을 누르면 Task Detail, 우클릭하면 Task Menu
  */
 const meta = {
-  title: "Compositions/Month Grid",
+  title: "Components/Month Grid",
   component: MonthGrid,
   argTypes: {
     month: { name: "달 (YYYY-MM)", control: "text" },

@@ -5,7 +5,7 @@ import { pointAnchor } from "./ui/Popover";
 
 /** Task Menu (2026-12-04, Figma에 아직 없음). 일정을 우클릭하면 뜨는 메뉴: 수정, 삭제 */
 const meta = {
-  title: "Compositions/Task Menu",
+  title: "Components/Task Item/Resource/Task Menu",
   component: TaskMenu,
   argTypes: {
     title: { name: "일정 제목", control: "text" },
