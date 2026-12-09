@@ -41,20 +41,19 @@
       "size": "Figma variant 속성 Size = Small (42:77505). 값이 하나뿐"
     },
     "ListCell": {
-      "verticalPadding": "Figma variant 속성 Vertical Padding (7:20369). 제품은 기본값 4px만 쓴다",
-      "fillWidth": "Figma variant 속성 Fill Width (7:20369)",
       "textEllipsis": "Figma variant 속성 Text Ellipsis (7:20369)"
     },
     "Menu": {
       "variant": "Figma variant 속성 Variant (363:82266). 코드에는 Normal만 있다",
-      "cellPadding": "Figma variant 속성 Cell Padding = 8px (363:82266). 값이 하나뿐",
+      "cellPadding": "Figma variant 속성 Cell Padding (363:82266). 12px는 2026-12-09 추가. 제품은 기본값 8px만 쓴다",
       "actionArea": "Figma 불린 속성 Action Area (363:82266)"
     },
     "ResourceActionArea": {
       "variant": "Figma variant 속성 Variant = Default (362:80801). 값이 하나뿐"
     },
     "ResourceContent": {
-      "variant": "Figma variant 속성 Variant (362:82263). 코드에는 Normal만 있다"
+      "variant": "Figma variant 속성 Variant (362:82263). 코드에는 Normal만 있다",
+      "fillWidth": "List Cell의 Figma variant 속성 Fill Width를 그대로 넘긴다 (2026-12-09 사용자 요청). 제품은 기본값 False만 쓴다"
     },
     "ScrollBar": {
       "size": "Figma variant 속성 Size (24:51608). 코드에는 Small만 있다"

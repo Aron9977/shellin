@@ -13,7 +13,8 @@ import { TextField } from "./TextField";
  * variant 속성 → props
  *   Variant = Normal → variant (Radio·Checkbox는 Figma에서 아직 빈 시안이라 만들지 않았다)
  *   Cell Padding = 8px | 12px → cellPadding (리소스 Content의 Vertical Padding. 12px는 2026-12-09 추가, Figma Menu에는 8px만)
- *   Search Tab · Scroll Bar · Action Area → searchTab · scrollBar · actionArea
+ *   Search Tab · Action Area → searchTab · actionArea
+ *   Scroll Bar는 prop이 아니다 (2026-12-09): 목록이 넘치면 Scroll Bar가 알아서 나온다 (넘치지 않으면 그리지 않는다)
  * Figma 레이어
  *   바깥: 너비 320(최소 140), 위아래 space/xs
  *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400,
@@ -21,7 +22,7 @@ import { TextField } from "./TextField";
  *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다.
  *       TextField의 테두리·배경 상자는 그리지 않는다(outlined=False, 2026-12-09): 돋보기 아이콘 + 글자만
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
- *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar
+ *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar (늘 넣어 두고, 넘칠 때만 스크롤하면 보인다)
  *   Menu Action Area: Resource/Action Area (Text Button + Solid Button)
  * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
  */
@@ -45,8 +46,6 @@ type MenuProps = {
   cellPadding?: MenuCellPadding;
   /** Figma "Search Tab" — 위 검색창. 입력하면 항목을 거른다 (Figma 기본값 True) */
   searchTab?: boolean;
-  /** Figma "Scroll Bar" — 목록이 넘칠 때 오른쪽 스크롤 바 */
-  scrollBar?: boolean;
   /** Figma "Action Area" — 아래 버튼 줄. 주면 보인다 (Leading·Trailing Content) */
   actionArea?: { leadingContent?: ReactNode; trailingContent?: ReactNode };
   items: MenuItem[];
@@ -72,7 +71,6 @@ export function Menu({
   variant: _variant,
   cellPadding = "8px",
   searchTab = true,
-  scrollBar = false,
   actionArea,
   items,
   value,
@@ -191,7 +189,8 @@ export function Menu({
               ))}
             </div>
           </div>
-          {scrollBar && <ScrollBar target={listRef} className="py-xs" />}
+          {/* 목록이 넘칠 때만 그려진다 (ScrollBar가 넘침을 스스로 잰다) */}
+          <ScrollBar target={listRef} className="py-xs" />
         </div>
       </div>
       {actionArea && (
