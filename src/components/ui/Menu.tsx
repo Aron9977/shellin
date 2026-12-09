@@ -17,7 +17,8 @@ import { TextField } from "./TextField";
  * Figma 레이어
  *   바깥: 너비 320(최소 140), 위아래 space/xs
  *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400
- *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다
+ *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다.
+ *       TextField의 테두리·배경 상자는 그리지 않는다(outlined=False, 2026-12-09): 돋보기 아이콘 + 글자만
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
  *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar
  *   Menu Action Area: Resource/Action Area (Text Button + Solid Button)
@@ -142,6 +143,7 @@ export function Menu({
           <div className="flex w-full flex-col border-b border-line-normal p-xs">
             <TextField
               leadingIcon="search"
+              outlined={false}
               ariaLabel="검색"
               placeholder="검색"
               value={query}

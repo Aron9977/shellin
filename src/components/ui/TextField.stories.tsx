@@ -9,6 +9,7 @@ import { TextField } from "./TextField";
  *   Variant=Truncate, Size=32px: Home 검색창. Input(값 있음)·Active(포커스)는 실제 입력 상태가 정한다 (Default에서 눌러 본다)
  *   Variant=Wrap (2026-12-04): 여러 줄 입력. Size=40px와 같은 배경·테두리. Task Detail의 메모
  *   Size=40px (설정 > 계정 닉네임, Task Detail 제목): Error(status/negative), Trailing Content 1(Text Button Assistive "저장")
+ *   Outlined=False (코드 전용, Variant=Truncate · Size=32px): 테두리·배경 상자 없이 아이콘과 글자만. Menu의 Search Tab
  *   Variant=Underline (Figma 21:47547): 밑줄만. 줄바꿈되어 늘고 세 줄 넘으면 안에서 스크롤. 더블클릭 제목/설명 고치기
  */
 type Args = React.ComponentProps<typeof TextField>;
@@ -28,6 +29,7 @@ const meta = {
     maxLines: { name: "최대 줄 수 (Underline)", control: { type: "number", min: 1, max: 6 } },
     rows: { name: "Rows (Wrap)", control: { type: "number", min: 2, max: 10 } },
     error: { name: "Error", control: "boolean" },
+    outlined: { name: "Outlined (테두리 상자, 32px)", control: "boolean" },
     trailingContent: {
       name: "Trailing Content 1",
       options: ["none", "textButton"],
@@ -50,6 +52,7 @@ const meta = {
     leadingIcon: "search",
     ariaLabel: "일정 검색",
     error: false,
+    outlined: true,
   },
   render: (args) => (
     <div className="w-today">
@@ -76,6 +79,12 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Truncate, Size=32px, Input=True">
         <div className="w-today">
           <TextField variant="truncate" size="32px" leadingIcon="search" defaultValue="회의 자료" ariaLabel="일정 검색" />
+        </div>
+      </VariantCell>
+      {/* Menu의 Search Tab: 테두리·배경 상자 없이 */}
+      <VariantCell label="Variant=Truncate, Size=32px, Outlined=False (Menu Search Tab)">
+        <div className="w-today">
+          <TextField variant="truncate" size="32px" outlined={false} leadingIcon="search" placeholder="검색" ariaLabel="검색" />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Truncate, Size=40px, Error=False, Trailing Content 1=True">

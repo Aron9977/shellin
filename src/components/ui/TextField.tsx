@@ -31,6 +31,8 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Leading Contents(아이콘), Text(입력) → 위에 relative로
  *   Interaction: Figma TextField에는 없다. 다른 공용 컴포넌트처럼 label/normal 레이어를 맨 위에 깔아 hover·pressed만 보인다
  *   Active = 입력에 포커스(focus-within), Input = 값이 있음(placeholder가 안 보임)
+ * outlined (코드 전용, 2026-12-09): False면 Variant=Truncate, Size=32px에서 Background·Outlined·Interaction 레이어를 그리지 않는다
+ *   (아이콘과 글자만 남는다. 안쪽 여백은 그대로). Menu의 Search Tab: 검색칸이 메뉴 판에 바로 놓인다
  */
 export type TextFieldVariant = "truncate" | "wrap" | "underline";
 export type TextFieldSize = "32px" | "40px";
@@ -46,6 +48,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   error?: boolean;
   /** Figma "Trailing Content 1" — 입력 오른쪽 내용 (예: Text Button) */
   trailingContent?: ReactNode;
+  /** False면 테두리·배경 상자와 인터랙션 레이어를 그리지 않는다 (코드 전용, Variant=Truncate · Size=32px). Menu의 Search Tab */
+  outlined?: boolean;
   /** Variant=Wrap의 줄 수 (기본 4) */
   rows?: number;
   /** Variant=Underline: 이 줄 수까지 늘고, 넘으면 안에서 스크롤 (기본 3) */
@@ -63,6 +67,7 @@ export function TextField({
   className,
   variant = "truncate",
   size = "32px",
+  outlined = true,
   rows = 4,
   maxLines = 3,
   ...rest
@@ -130,13 +135,14 @@ export function TextField({
   return (
     <label
       className={cn(
-        "group interaction flex w-full items-center gap-xs rounded-md pt-2xs pb-2xs pl-xs pr-sm",
+        "group flex w-full items-center gap-xs rounded-md pt-2xs pb-2xs pl-xs pr-sm",
+        outlined ? "interaction" : "relative",
         "text-label-alternative [--interaction-color:var(--label-normal)]",
         className,
       )}
     >
-      {/* Background */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-md">
+      {/* Background (outlined=False면 없음) */}
+      <span aria-hidden className={cn("pointer-events-none absolute inset-0 rounded-md", !outlined && "hidden")}>
         {/* Background: Active일 때 fill/alternative, 레이어 74% */}
         <span className="absolute inset-0 hidden rounded-md bg-fill-alternative opacity-[var(--opacity-74)] group-focus-within:block" />
         {/* Outlined: 안쪽 1px. Figma 테두리는 안쪽(stroke INSIDE)이라 높이에 더해지지 않는다 → inset ring */}
