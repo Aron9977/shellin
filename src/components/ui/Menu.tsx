@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Icon } from "./Icon";
 import { ResourceActionArea } from "./ResourceActionArea";
 import { ResourceContent, type ResourceContentVerticalPadding } from "./ResourceContent";
 import { ScrollBar } from "./ScrollBar";
-import { TextField } from "./TextField";
 
 /**
  * Menu (Figma: Menu, 363:82266)
@@ -19,8 +19,8 @@ import { TextField } from "./TextField";
  *   바깥: 너비 320(최소 140), 위아래 space/xs
  *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400,
  *     Search Tab이 있으면 최소 높이 200 (검색 결과가 없어도 줄어들지 않는다, 2026-12-09)
- *     Search Tab: 아래 테두리 line/normal, TextField(Size=40px) 인스턴스 → 코드의 TextField(32px)를 쓴다.
- *       TextField의 테두리·배경 상자는 그리지 않는다(outlined=False, 2026-12-09): 돋보기 아이콘 + 글자만
+ *     Search Tab: 아래 테두리 line/normal. 안은 Menu가 직접 그리는 검색칸(아래 SearchTab): 돋보기 아이콘 + 글자만, 테두리·배경 상자 없음
+ *       (2026-12-10: 이전에는 TextField의 코드 전용 outlined=False로 그렸다. TextField에서 그 옵션을 빼면서 Menu로 옮겼다. 모양은 그대로)
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
  *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar (늘 넣어 두고, 넘칠 때만 스크롤하면 보인다)
  *   Menu Action Area: 리소스 Action Area. Container 안 맨 아래에 놓이고(목록이 그 위 남는 높이를 쓴다) 아래 모서리가 상자를 따라 둥글다 (2026-12-10: 이전에는 상자 밖 아래에 붙어 있었다)
@@ -150,14 +150,10 @@ export function Menu({
       >
         {searchTab && (
           <div className="flex w-full flex-col border-b border-line-normal p-xs">
-            <TextField
-              leadingIcon="search"
-              outlined={false}
-              ariaLabel="검색"
-              placeholder="검색"
+            <SearchTab
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
+              onChange={(next) => {
+                setQuery(next);
                 setFocusIndex(-1);
               }}
             />
@@ -202,5 +198,26 @@ export function Menu({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Search Tab의 검색칸 (Figma: Menu > Search Tab). 메뉴 판에 바로 놓여 테두리·배경 상자가 없다: 돋보기 16 + 글자.
+ * 크기·글자는 TextField Variant=Box, Size=32px와 같다 (안쪽 space/2xs·space/xs·space/sm, 간격 space/xs, Label 1/Regular)
+ */
+function SearchTab({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <label className="relative flex w-full items-center gap-xs rounded-md pt-2xs pb-2xs pl-xs pr-sm text-label-alternative">
+      <span className="relative flex shrink-0 items-center">
+        <Icon name="search" size={16} />
+      </span>
+      <input
+        aria-label="검색"
+        placeholder="검색"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="relative min-w-0 flex-1 truncate bg-transparent py-1 typo-label-1-regular text-label-normal outline-none placeholder:text-label-assistive"
+      />
+    </label>
   );
 }
