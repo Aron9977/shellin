@@ -6,18 +6,17 @@ import { DayLabel } from "@/components/DayLabel";
 import { InboxRow } from "@/components/InboxRow";
 import { TaskItem } from "@/components/TaskItem";
 import { TodayRow } from "@/components/TodayRow";
-import { ListCell } from "@/components/ui/ListCell";
 import { NumberBadge } from "@/components/ui/NumberBadge";
 import { timeRangeLabel, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
 
 /**
- * 랜딩의 "이럴 때, 이렇게" 구간 (2026-12-10, Figma 시안 없음)
- * 하루 중 만나는 순간(말풍선) 하나에 기능 하나를 붙여, 작은 화면에서 되풀이해 보여 준다.
- * 작은 화면은 실제 컴포넌트(Task Item · Inbox Row · Today Row · Day Label · List Cell · Number Badge)로 그린다.
- * 실제 앱에 있는 동작만 보여 준다: 타임블록 길이 조절(15분 단위), 진행중 일정 이월, "제목/설명" 나눔,
- *   타임블록을 다른 날로 옮기기, 컨트롤 탭 현황 숫자.
- * 말풍선은 Figma 기획서(02. 일정 관리 서비스 171:89726)의 사용자 말을 바탕으로 썼다.
+ * 랜딩의 장점 세 가지 (2026-12-10 최종본, PRD 5장 "랜딩 페이지 > 장점 세 가지". Figma 시안 없음)
+ * 카드마다 제목 한 줄 + 작은 화면. 작은 화면은 실제 컴포넌트(Task Item · Inbox Row · Today Row · Day Label · Number Badge)로 그리고
+ * 되풀이해 움직인다. 실제 앱에 있는 동작만 보여 준다.
+ *   1. 모든 일정을 한눈에: 인박스·투데이·시간표가 한 화면에, 현황 숫자(중요 · 마감 임박 · 미시작)
+ *   2. 쉬운 일정 조정: 블록을 끌어 다른 날·시간으로 옮기고, 아래 끝을 당겨 15분씩 늘인다
+ *   3. 확실한 일정 팔로우업: 미완료 → 진행중 → (다음 날 목록에 따라옴) → 완료
  * 화면에 보일 때만 움직인다. 움직임을 줄이는 설정이면 마지막 모습만 보여 준다.
  * 값·모양은 styles/landing.css
  */
@@ -25,6 +24,7 @@ import type { TaskStatus } from "@/types/task";
 const WORK = "var(--denotives-violet)";
 const STUDY = "var(--status-negative)";
 const PERSONAL = "var(--denotives-skyblue)";
+const ROUTINE = "var(--denotives-yellow)";
 
 type CursorState = "off" | "over" | "down";
 
@@ -59,237 +59,118 @@ function Cursor({ state, x, y }: { state: CursorState; x: number | string; y: nu
   return <img src="/assets/landing/cursor.svg" alt="" className="landing-scene-cursor" data-state={state} style={{ left: x, top: y }} />;
 }
 
-/** 순간(언제 + 말풍선) → 작은 화면 → 설명 */
-function Scene({
-  sceneRef,
-  size,
-  when,
-  say,
-  title,
-  body,
-  children,
-}: {
-  sceneRef?: React.Ref<HTMLElement>;
-  size: "wide" | "half" | "third";
-  when: string;
-  say: string;
-  title: string;
-  body: string;
-  children: ReactNode;
-}) {
+/** 제목 한 줄 → 작은 화면 */
+function Scene({ sceneRef, title, children }: { sceneRef?: React.Ref<HTMLElement>; title: string; children: ReactNode }) {
   return (
-    <article ref={sceneRef} className="landing-scene" data-size={size}>
-      <header className="landing-scene-moment">
-        <span className="landing-scene-when">{when}</span>
-        <p className="landing-say">{say}</p>
-      </header>
+    <article ref={sceneRef} className="landing-scene">
+      <h3 className="landing-scene-title">{title}</h3>
       <div className="landing-scene-view" aria-hidden inert>
         {children}
-      </div>
-      <div className="landing-scene-text">
-        <h3>{title}</h3>
-        <p>{body}</p>
       </div>
     </article>
   );
 }
 
-/* ── 1. 길이 조절: 블록 아래 끝을 당겨 15분씩 늘인다 ── */
-const RESIZE_START = "14:00";
-const RESIZE_FIRST_HOUR = 14;
-const RESIZE_HOURS = [14, 15, 16, 17];
-const RESIZE: Array<{ end: string; cursor: CursorState; ms: number }> = [
-  { end: "15:00", cursor: "off", ms: 1100 },
-  { end: "15:00", cursor: "over", ms: 600 },
-  { end: "15:00", cursor: "down", ms: 350 },
-  { end: "15:15", cursor: "down", ms: 320 },
-  { end: "15:30", cursor: "down", ms: 320 },
-  { end: "15:30", cursor: "over", ms: 500 },
-  { end: "15:30", cursor: "off", ms: 2200 },
-];
-const RESIZE_MS = RESIZE.map((f) => f.ms);
+/* ── 1. 모든 일정을 한눈에: 인박스 → 투데이 → 시간표 → 현황 숫자를 차례로 비춘다 ── */
+const GLANCE_MS = [1300, 1300, 1300, 1900];
 
-const lengthLabel = (minutes: number) => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return [h && `${h}시간`, m && `${m}분`].filter(Boolean).join(" ");
-};
-
-function SceneResize() {
-  const [ref, frame] = useFrames(RESIZE_MS);
-  const { end, cursor } = RESIZE[frame];
-  const hours = (time: string) => (toMinutes(time) - RESIZE_FIRST_HOUR * 60) / 60;
-  const height = `calc(var(--landing-scene-hour) * ${hours(end) - hours(RESIZE_START)})`;
+function SceneGlance() {
+  const [ref, frame] = useFrames(GLANCE_MS);
+  const lit = (index: number) => frame === index || frame === GLANCE_MS.length - 1;
   return (
-    <Scene
-      sceneRef={ref}
-      size="wide"
-      when="오후 2:50 · 회의 중"
-      say="회의가 30분은 더 걸리겠는데"
-      title="길어지면 아래 끝을 당기세요"
-      body="15분씩 늘고 줄어요. 수정 창이 뜨지 않아서, 앞뒤 일정을 보면서 맞출 수 있어요."
-    >
-      <div className="landing-scene-grid" style={{ ["--landing-scene-rows" as string]: RESIZE_HOURS.length }}>
-        <div className="landing-scene-axis">
-          {RESIZE_HOURS.map((h) => (
-            <span key={h}>{h}:00</span>
-          ))}
-        </div>
-        <div className="landing-scene-column">
-          <div className="landing-scene-block" style={{ top: 0, height }}>
-            <TaskItem type="timeblock" title="주간 회의" caption={timeRangeLabel(RESIZE_START, end)} color={WORK} edge={cursor !== "off"} />
-          </div>
-          <div className="landing-scene-block" style={{ top: `calc(var(--landing-scene-hour) * ${hours("16:00")})`, height: "var(--landing-scene-hour)" }}>
-            <TaskItem type="timeblock" title="클라이언트 피드백 반영" caption={timeRangeLabel("16:00", "17:00")} color={STUDY} />
-          </div>
-          <Cursor state={cursor} x="58%" y={`calc(${height} - 3px)`} />
-        </div>
-        <p className="landing-scene-readout">
-          <span key={end}>{lengthLabel(toMinutes(end) - toMinutes(RESIZE_START))}</span>
-        </p>
-      </div>
-    </Scene>
-  );
-}
-
-/* ── 2. 진행중: 끝내지 못한 일은 다음 날 목록으로 따라온다 ── */
-const CARRY: Array<{ day: 0 | 1; status: TaskStatus; cursor: CursorState; ms: number }> = [
-  { day: 0, status: "not_started", cursor: "off", ms: 1100 },
-  { day: 0, status: "not_started", cursor: "over", ms: 650 },
-  { day: 0, status: "in_progress", cursor: "down", ms: 320 },
-  { day: 0, status: "in_progress", cursor: "off", ms: 1500 },
-  { day: 1, status: "in_progress", cursor: "off", ms: 2600 },
-];
-const CARRY_MS = CARRY.map((f) => f.ms);
-const CARRY_DAYS = [
-  { date: "10월 22일", note: "오늘", other: { title: "이번 달 지출 내역 정리", status: "completed" as TaskStatus } },
-  { date: "10월 23일", note: "다음 날", other: { title: "병원 예약 확인", status: "not_started" as TaskStatus } },
-];
-
-function SceneCarry() {
-  const [ref, frame] = useFrames(CARRY_MS);
-  const { day, status, cursor } = CARRY[frame];
-  const { date, note, other } = CARRY_DAYS[day];
-  return (
-    <Scene
-      sceneRef={ref}
-      size="half"
-      when="오후 6:40 · 퇴근 전"
-      say="이건 오늘 다 못 끝내겠다"
-      title="하던 일은 ‘진행중’으로"
-      body="체크박스를 한 번 누르면 진행중이에요. 끝낼 때까지 다음 날 목록에 알아서 따라와요."
-    >
-      <div className="landing-scene-list">
-        <p key={date} className="landing-scene-date">
-          {date} <span>{note}</span>
-        </p>
-        <div className="landing-scene-row">
-          <TodayRow>
-            <TaskItem
-              type="today"
-              status={status}
-              interaction={day === 1 ? "focused" : "default"}
-              title="포트폴리오 소개글 다듬기"
-              caption="빠르게 끝내기"
-              color={PERSONAL}
-            />
-          </TodayRow>
-          <Cursor state={cursor} x={17} y={15} />
-        </div>
-        <div key={other.title} className="landing-scene-row" data-enter="true">
-          <TodayRow>
-            <TaskItem type="today" status={other.status} title={other.title} color={PERSONAL} />
-          </TodayRow>
-        </div>
-      </div>
-    </Scene>
-  );
-}
-
-/* ── 3. "제목/설명": "/" 뒤에 적은 말은 메모로 남는다 ── */
-const SPLIT_TEXT = Array.from("엄마 생신 케이크 예약/토요일 픽업");
-const SPLIT_AT = SPLIT_TEXT.indexOf("/");
-const SPLIT_MS = [...SPLIT_TEXT.map(() => 80), 800, 700, 2600];
-
-function SceneSplit() {
-  const [ref, frame] = useFrames(SPLIT_MS);
-  const typed = frame <= SPLIT_TEXT.length ? SPLIT_TEXT.slice(0, Math.min(frame + 1, SPLIT_TEXT.length)) : [];
-  const added = frame > SPLIT_TEXT.length;
-  return (
-    <Scene
-      sceneRef={ref}
-      size="third"
-      when="오전 9:12 · 출근길"
-      say="아 맞다, 케이크 예약!"
-      title="‘/’ 하나로 제목과 메모를"
-      body="‘/’ 뒤에 적은 말은 메모로 따로 남아요. 날짜는 나중에 정해도 돼요."
-    >
-      <div className="landing-scene-inbox">
-        <div className="landing-scene-rows">
-          {added && (
-            <InboxRow variant={frame === SPLIT_TEXT.length + 1 ? "focused" : "default"} className="landing-scene-new">
-              <TaskItem type="inbox" title={SPLIT_TEXT.slice(0, SPLIT_AT).join("")} caption={SPLIT_TEXT.slice(SPLIT_AT + 1).join("")} />
-            </InboxRow>
-          )}
+    <Scene sceneRef={ref} title="모든 일정을 한눈에">
+      <div className="landing-scene-home">
+        <div className="landing-scene-pane" data-lit={lit(0)}>
+          <p className="landing-scene-pane-title">인박스</p>
           <InboxRow>
-            <TaskItem type="inbox" title="희수한테 책 돌려주기" />
+            <TaskItem type="inbox" title="경쟁 서비스 UX 리서치" favorite />
+          </InboxRow>
+          <InboxRow>
+            <TaskItem type="inbox" title="엄마 생신 케이크 예약" caption="토요일 픽업" />
+          </InboxRow>
+          <InboxRow>
+            <TaskItem type="inbox" title="병원 예약 확인" />
           </InboxRow>
         </div>
-        <p className="landing-scene-input" data-empty={typed.length === 0}>
-          {typed.length === 0
-            ? "마음껏 쏟아내세요"
-            : typed.map((ch, i) => (
-                <span key={i} data-slash={i === SPLIT_AT}>
-                  {ch}
-                </span>
-              ))}
-          {typed.length > 0 && <i />}
-        </p>
+        <div className="landing-scene-pane" data-lit={lit(1)}>
+          <p className="landing-scene-pane-title">10월 22일</p>
+          <TodayRow>
+            <TaskItem type="today" status="completed" title="아침 산책" color={ROUTINE} />
+          </TodayRow>
+          <TodayRow>
+            <TaskItem type="today" status="in_progress" title="시안 정리" caption="09:30 ~ 11:00" color={WORK} favorite />
+          </TodayRow>
+          <TodayRow>
+            <TaskItem type="today" title="발표 준비" caption="16:00 ~ 17:30" color={STUDY} />
+          </TodayRow>
+        </div>
+        <div className="landing-scene-pane" data-lit={lit(2)} data-blocks="true">
+          <p className="landing-scene-pane-title">시간표</p>
+          <div className="landing-scene-pane-block" data-size="tall">
+            <TaskItem type="timeblock" status="in_progress" title="시안 정리" caption={timeRangeLabel("09:30", "11:00")} color={WORK} />
+          </div>
+          <div className="landing-scene-pane-block">
+            <TaskItem type="timeblock" title="발표 준비" caption={timeRangeLabel("16:00", "17:30")} color={STUDY} />
+          </div>
+        </div>
+      </div>
+      <div className="landing-scene-counts" data-lit={frame === GLANCE_MS.length - 1}>
+        {[
+          ["중요", 4],
+          ["마감 임박", 2],
+          ["미시작", 5],
+        ].map(([label, n]) => (
+          <span key={label}>
+            {label}
+            <NumberBadge filled={false}>{n}</NumberBadge>
+          </span>
+        ))}
       </div>
     </Scene>
   );
 }
 
-/* ── 4. 다른 날로: 블록을 끌어 옮기면 날짜와 시간이 같이 바뀐다 ── */
-const MOVE_FIRST_HOUR = 10;
-const MOVE_HOURS = [10, 11, 12, 13, 14, 15];
-const MOVE_SPOTS = [
-  { column: 0, start: "14:00", end: "16:00" },
-  { column: 1, start: "10:00", end: "12:00" },
+/* ── 2. 쉬운 일정 조정: 블록을 끌어 다음 날로 옮기고, 아래 끝을 당겨 15분씩 늘인다 ── */
+const ADJUST_FIRST_HOUR = 10;
+const ADJUST_HOURS = [10, 11, 12, 13, 14, 15];
+const ADJUST_SPOTS = [
+  { column: 0, start: "14:00" },
+  { column: 1, start: "10:00" },
 ];
-const MOVE: Array<{ at: 0 | 1; held: boolean; cursor: CursorState; ms: number }> = [
-  { at: 0, held: false, cursor: "off", ms: 1100 },
-  { at: 0, held: false, cursor: "over", ms: 600 },
-  { at: 0, held: true, cursor: "down", ms: 380 },
-  { at: 1, held: true, cursor: "down", ms: 1000 },
-  { at: 1, held: false, cursor: "over", ms: 500 },
-  { at: 1, held: false, cursor: "off", ms: 2400 },
+const ADJUST: Array<{ at: 0 | 1; end: string; held: boolean; grip: "move" | "edge"; cursor: CursorState; ms: number }> = [
+  { at: 0, end: "15:00", held: false, grip: "move", cursor: "off", ms: 1000 },
+  { at: 0, end: "15:00", held: false, grip: "move", cursor: "over", ms: 550 },
+  { at: 0, end: "15:00", held: true, grip: "move", cursor: "down", ms: 360 },
+  { at: 1, end: "11:00", held: true, grip: "move", cursor: "down", ms: 950 },
+  { at: 1, end: "11:00", held: false, grip: "move", cursor: "over", ms: 450 },
+  { at: 1, end: "11:00", held: false, grip: "edge", cursor: "over", ms: 500 },
+  { at: 1, end: "11:00", held: false, grip: "edge", cursor: "down", ms: 300 },
+  { at: 1, end: "11:15", held: false, grip: "edge", cursor: "down", ms: 300 },
+  { at: 1, end: "11:30", held: false, grip: "edge", cursor: "down", ms: 300 },
+  { at: 1, end: "11:30", held: false, grip: "edge", cursor: "over", ms: 450 },
+  { at: 1, end: "11:30", held: false, grip: "edge", cursor: "off", ms: 2200 },
 ];
-const MOVE_MS = MOVE.map((f) => f.ms);
+const ADJUST_MS = ADJUST.map((f) => f.ms);
 
-function SceneMove() {
-  const [ref, frame] = useFrames(MOVE_MS);
-  const { at, held, cursor } = MOVE[frame];
-  const spot = MOVE_SPOTS[at];
-  const top = (time: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(time) - MOVE_FIRST_HOUR * 60) / 60})`;
-  const tall = (start: string, end: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(end) - toMinutes(start)) / 60})`;
+function SceneAdjust() {
+  const [ref, frame] = useFrames(ADJUST_MS);
+  const { at, end, held, grip, cursor } = ADJUST[frame];
+  const spot = ADJUST_SPOTS[at];
+  // 옮기는 중에는 길이를 그대로 두고(1시간), 다 옮긴 뒤 끝 시각만 바뀐다
+  const start = spot.start;
+  const shownEnd = at === 0 ? "15:00" : end;
+  const top = (time: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(time) - ADJUST_FIRST_HOUR * 60) / 60})`;
+  const tall = (from: string, to: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(to) - toMinutes(from)) / 60})`;
   return (
-    <Scene
-      sceneRef={ref}
-      size="third"
-      when="오후 1:30 · 점심 먹고"
-      say="내일 오전이 비네, 내일 하자"
-      title="통째로 다른 날로"
-      body="블록을 끌어 옮기면 날짜와 시간이 한 번에 바뀌어요. 다시 적을 필요가 없어요."
-    >
+    <Scene sceneRef={ref} title="쉬운 일정 조정">
       <div className="landing-scene-days">
         <div className="landing-scene-day-labels">
           <DayLabel state="active" date="22" day="목" today />
           <DayLabel date="23" day="금" />
         </div>
-        <div className="landing-scene-grid" data-compact="true" style={{ ["--landing-scene-rows" as string]: MOVE_HOURS.length }}>
+        <div className="landing-scene-grid" data-compact="true" style={{ ["--landing-scene-rows" as string]: ADJUST_HOURS.length }}>
           <div className="landing-scene-axis">
-            {MOVE_HOURS.map((h) => (
+            {ADJUST_HOURS.map((h) => (
               <span key={h}>{h}:00</span>
             ))}
           </div>
@@ -300,15 +181,21 @@ function SceneMove() {
             <div className="landing-scene-block" data-column="1" style={{ top: top("13:00"), height: tall("13:00", "15:00") }}>
               <TaskItem type="timeblock" title="인터랙션 과제 발표 준비" caption={timeRangeLabel("13:00", "15:00")} color={STUDY} />
             </div>
-            <div className="landing-scene-block" data-column={spot.column} data-moving="true" style={{ top: top(spot.start), height: tall(spot.start, spot.end) }}>
+            <div
+              className="landing-scene-block"
+              data-column={spot.column}
+              data-moving="true"
+              style={{ top: top(start), height: tall(start, shownEnd) }}
+            >
               <TaskItem
                 type="timeblock"
                 interaction={held ? "pressed" : "default"}
                 title="사용자 인터뷰 질문지 작성"
-                caption={timeRangeLabel(spot.start, spot.end)}
+                caption={timeRangeLabel(start, shownEnd)}
                 color={WORK}
+                edge={grip === "edge" && cursor !== "off"}
               />
-              <Cursor state={cursor} x="56%" y="42%" />
+              <Cursor state={cursor} x="56%" y={grip === "edge" ? `calc(${tall(start, shownEnd)} - 3px)` : "42%"} />
             </div>
           </div>
         </div>
@@ -317,25 +204,58 @@ function SceneMove() {
   );
 }
 
-/* ── 5. 현황: 급한 일부터 숫자로 ── */
-function SceneStatus() {
-  const count = (n: number) => (
-    <NumberBadge filled={false} className="pl-lg">
-      {n}
-    </NumberBadge>
+/* ── 3. 확실한 일정 팔로우업: 진행중으로 두면 다음 날 목록에 따라오고, 끝내면 체크 ── */
+const FOLLOW: Array<{ day: 0 | 1; status: TaskStatus; cursor: CursorState; ms: number }> = [
+  { day: 0, status: "not_started", cursor: "off", ms: 1000 },
+  { day: 0, status: "not_started", cursor: "over", ms: 600 },
+  { day: 0, status: "in_progress", cursor: "down", ms: 320 },
+  { day: 0, status: "in_progress", cursor: "off", ms: 1300 },
+  { day: 1, status: "in_progress", cursor: "off", ms: 1500 },
+  { day: 1, status: "in_progress", cursor: "over", ms: 600 },
+  { day: 1, status: "completed", cursor: "down", ms: 320 },
+  { day: 1, status: "completed", cursor: "off", ms: 2200 },
+];
+const FOLLOW_MS = FOLLOW.map((f) => f.ms);
+const FOLLOW_DAYS = [
+  { date: "10월 22일", note: "오늘", other: { title: "이번 달 지출 내역 정리", status: "completed" as TaskStatus } },
+  { date: "10월 23일", note: "다음 날", other: { title: "병원 예약 확인", status: "not_started" as TaskStatus } },
+];
+
+function SceneFollow() {
+  const [ref, frame] = useFrames(FOLLOW_MS);
+  const { day, status, cursor } = FOLLOW[frame];
+  const { date, note, other } = FOLLOW_DAYS[day];
+  // 다음 날로 넘어와 아직 체크하기 전에는 따라온 일정을 잠깐 강조한다
+  const arrived = day === 1 && status === "in_progress" && cursor === "off";
+  // 같은 날의 다른 일정: 완료한 일정은 아래, 미완료는 위 (따라온 일정은 완료 바로 위, PRD 5장)
+  const otherRow = (
+    <div key={other.title} className="landing-scene-row" data-enter="true">
+      <TodayRow>
+        <TaskItem type="today" status={other.status} title={other.title} color={PERSONAL} />
+      </TodayRow>
+    </div>
   );
   return (
-    <Scene
-      size="third"
-      when="금요일 아침"
-      say="이번 주에 급한 게 뭐였더라?"
-      title="챙길 일부터 숫자로"
-      body="별 표시한 일, 마감이 가까운 일, 아직 시작 못 한 일이 몇 개인지 먼저 보여 줘요."
-    >
-      <div className="landing-scene-menu">
-        <ListCell interactive={false} verticalAlign="center" label="중요 일정" trailingContent={count(4)} chevron />
-        <ListCell interactive={false} verticalAlign="center" label="마감기한 임박 일정" trailingContent={count(2)} chevron className="landing-scene-pulse" />
-        <ListCell interactive={false} verticalAlign="center" label="미시작 일정" trailingContent={count(5)} chevron />
+    <Scene sceneRef={ref} title="확실한 일정 팔로우업">
+      <div className="landing-scene-list">
+        <p key={date} className="landing-scene-date">
+          {date} <span>{note}</span>
+        </p>
+        {day === 1 && otherRow}
+        <div className="landing-scene-row">
+          <TodayRow>
+            <TaskItem
+              type="today"
+              status={status}
+              interaction={arrived ? "focused" : "default"}
+              title="포트폴리오 소개글 다듬기"
+              caption="빠르게 끝내기"
+              color={PERSONAL}
+            />
+          </TodayRow>
+          <Cursor state={cursor} x={17} y={15} />
+        </div>
+        {day === 0 && otherRow}
       </div>
     </Scene>
   );
@@ -344,11 +264,9 @@ function SceneStatus() {
 export function LandingScenes() {
   return (
     <div className="landing-scenes">
-      <SceneResize />
-      <SceneCarry />
-      <SceneSplit />
-      <SceneMove />
-      <SceneStatus />
+      <SceneGlance />
+      <SceneAdjust />
+      <SceneFollow />
     </div>
   );
 }
