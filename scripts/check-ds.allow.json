@@ -114,6 +114,9 @@
     },
     "TimeblockPanel": {
       "allDay": "Figma All day(종일 줄). 종일 일정의 조건이 정해지기 전이라 제품(Home)은 끈 채로 두고, 스토리북에서 켜 본다 (2026-12-10 요청: 켜고 끌 수 있게)"
+    },
+    "TextButton": {
+      "leadingIcon": "Figma Leading Icon. 설정 카테고리 추가가 List Cell 줄로 바뀌어(2026-12-10) 지금은 제품에서 쓰는 곳이 없다"
     }
   },
   "spreadProps": {

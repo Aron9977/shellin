@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Alert } from "@/components/ui/Alert";
 import { ColorPicker } from "@/components/ui/ColorPicker";
@@ -10,7 +10,8 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ListCell } from "@/components/ui/ListCell";
 import { Menu } from "@/components/ui/Menu";
 import { Segment } from "@/components/ui/Segment";
-import { Checkbox } from "@/components/ui/Checkbox";
+import { ColorSwatch } from "@/components/ui/ColorSwatch";
+import { Icon } from "@/components/ui/Icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { SolidButton } from "@/components/ui/SolidButton";
@@ -436,18 +437,22 @@ function SelectRow({
 
 /**
  * 카테고리 (2026-12-04 동작 연결): 목록과 색, 추가, 더보기(이름 바꾸기·삭제). categories에 저장한다 (lib/task-store)
- *   색: 색 견본 버튼 → Popover 안 Color Picker. 고르면 바로 바뀐다 (투두리스트·타임블록 색도 함께)
+ * 구성 (2026-12-10 요청): 최대 너비 400(--layout-setting-column-width) 안에 List Section 하나. 안은 List Cell(Fill Width, 위아래 8px)을
+ *   Divider로 나눠 늘어놓고, 맨 아래 줄이 "카테고리 추가" List Cell이다 (이전에는 목록 위 Text Button, 줄 앞에 체크박스)
+ *   한 줄: Leading Content = 카테고리 색(Color Swatch Large, 누르면 Color Picker) · 제목 = 카테고리 이름 · Trailing Content = 더보기(Icon Button …)
+ *   색: 색 견본을 누르면 Popover 안 Color Picker. 고르면 바로 바뀐다 (투두리스트·타임블록 색도 함께)
+ *   더보기: Popover 안 Menu(Width=Min, Flush). List Section이 안쪽을 잘라 줄 안에 띄우지 않는다
  *   카테고리 추가: "새 카테고리"를 만들고 바로 이름 고치기 상태로
  *   이름 바꾸기: 이름 자리가 TextField(32px)로. Enter·바깥 클릭 저장, Esc 취소. 비었거나 같은 이름이 있으면 Toast로 알리고 되돌린다
  *   삭제: 확인 창(Alert Negative) → 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제
  */
 function CategorySettings() {
   const { tasks, categories: CATEGORIES, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
-  const [menuFor, setMenuFor] = useState<string | null>(null);
+  // 더보기 메뉴: 어느 카테고리의 메뉴를 어디(… 버튼 아래)에 띄울지. List Section이 안쪽을 잘라 메뉴는 Popover로 띄운다
+  const [menuFor, setMenuFor] = useState<{ id: string; anchor: PopoverAnchor } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [colorFor, setColorFor] = useState<{ id: string; anchor: PopoverAnchor } | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const deleting = CATEGORIES.find((c) => c.id === deletingId);
   // 삭제 확인 단계: confirm(지울지) → tasks(일정이 있으면 옮길지·함께 지울지)
   const [deleteStep, setDeleteStep] = useState<"confirm" | "tasks">("confirm");
@@ -456,16 +461,6 @@ function CategorySettings() {
     setDeletingId(null);
     setDeleteStep("confirm");
   };
-
-  // 더보기 메뉴: 바깥을 누르면 닫는다
-  useEffect(() => {
-    if (!menuFor) return;
-    const onDown = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenuFor(null);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [menuFor]);
 
   const add = () => {
     const names = new Set(CATEGORIES.map((c) => c.name));
@@ -488,70 +483,104 @@ function CategorySettings() {
   };
 
   return (
-    <Rows
-      action={
-        <TextButton variant="assistive" leadingIcon="plus" onClick={add}>
-          카테고리 추가
-        </TextButton>
-      }
-    >
-      {CATEGORIES.map((category) => (
-        <Row
-          key={category.id}
-          label={
-            renamingId === category.id ? (
-              <RenameField name={category.name} onDone={(value) => rename(category.id, value)} onCancel={() => setRenamingId(null)} />
-            ) : (
-              category.name
-            )
-          }
-          leading={<Checkbox ariaLabel={category.name} state="checked" color={`var(--${category.color})`} />}
-        >
-          {/* 색: 지금 색 견본. 누르면 Color Picker */}
-          <button
-            type="button"
-            aria-label={`${category.name} 색 바꾸기`}
-            aria-haspopup="dialog"
-            aria-expanded={colorFor?.id === category.id}
-            onClick={(e) => {
-              const anchor = elementAnchor(e.currentTarget);
-              setColorFor((v) => (v?.id === category.id ? null : { id: category.id, anchor }));
-            }}
-            className="interaction flex size-control-md items-center justify-center rounded-md"
-          >
-            <span aria-hidden className="size-icon-lg rounded-full" style={{ backgroundColor: `var(--${category.color})` }} />
-          </button>
-          <div ref={menuFor === category.id ? menuRef : undefined} className="relative">
-            <IconButton
-              variant="secondary"
-              icon="dot-horizontal"
-              ariaLabel={`${category.name} 더보기`}
-              aria-haspopup="listbox"
-              aria-expanded={menuFor === category.id}
-              onClick={() => setMenuFor((v) => (v === category.id ? null : category.id))}
+    <div className="flex w-full max-w-[var(--layout-setting-column-width)] flex-col pt-xs">
+      <ListSection>
+        {CATEGORIES.map((category, index) => (
+          <Fragment key={category.id}>
+            {index > 0 && <Divider />}
+            <ListCell
+              fillWidth
+              verticalPadding="8px"
+              verticalAlign="center"
+              interactive={false}
+              label={
+                renamingId === category.id ? (
+                  <RenameField name={category.name} onDone={(value) => rename(category.id, value)} onCancel={() => setRenamingId(null)} />
+                ) : (
+                  category.name
+                )
+              }
+              leadingContent={
+                // 카테고리 색: 누르면 Color Picker
+                <button
+                  type="button"
+                  aria-label={`${category.name} 색 바꾸기`}
+                  aria-haspopup="dialog"
+                  aria-expanded={colorFor?.id === category.id}
+                  onClick={(e) => {
+                    const anchor = elementAnchor(e.currentTarget);
+                    setColorFor((v) => (v?.id === category.id ? null : { id: category.id, anchor }));
+                  }}
+                  className="interaction flex cursor-pointer items-center justify-center rounded-md [--interaction-inset:calc(-1*var(--space-2xs))]"
+                >
+                  <ColorSwatch color={`var(--${category.color})`} />
+                </button>
+              }
+              trailingContent={
+                // 이름 고치기 칸과 붙지 않게 왼쪽 space/xs
+                <span className="flex pl-xs">
+                  <IconButton
+                    variant="secondary"
+                    icon="dot-horizontal"
+                    ariaLabel={`${category.name} 더보기`}
+                    aria-haspopup="listbox"
+                    aria-expanded={menuFor?.id === category.id}
+                    onClick={(e) => {
+                      const anchor = elementAnchor(e.currentTarget);
+                      setMenuFor((v) => (v?.id === category.id ? null : { id: category.id, anchor }));
+                    }}
+                  />
+                </span>
+              }
             />
-            {menuFor === category.id && (
-              <Menu
-                searchTab={false}
-                autoFocus
-                ariaLabel={`${category.name} 더보기`}
-                items={[
-                  { value: "rename", label: "이름 바꾸기" },
-                  { value: "delete", label: "삭제", negative: true },
-                ]}
-                onClose={() => setMenuFor(null)}
-                onSelect={(action) => {
-                  setMenuFor(null);
-                  if (action === "delete") setDeletingId(category.id);
-                  if (action === "rename") setRenamingId(category.id);
-                }}
-                width="min"
-                className="absolute top-full right-0 z-30"
-              />
-            )}
-          </div>
-        </Row>
-      ))}
+          </Fragment>
+        ))}
+        {CATEGORIES.length > 0 && <Divider />}
+        {/* 카테고리 추가: 목록의 마지막 줄. 줄 전체를 누른다 */}
+        <ListCell
+          fillWidth
+          verticalPadding="8px"
+          verticalAlign="center"
+          label="카테고리 추가"
+          leadingContent={
+            <span className="flex size-icon-lg items-center justify-center text-label-alternative">
+              <Icon name="plus" size={20} />
+            </span>
+          }
+          className="cursor-pointer"
+          role="button"
+          tabIndex={0}
+          onClick={add}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              add();
+            }
+          }}
+        />
+      </ListSection>
+      {menuFor && (
+        <Popover anchor={menuFor.anchor} placement="below" surface={false} role="presentation" onClose={() => setMenuFor(null)}>
+          <Menu
+            searchTab={false}
+            autoFocus
+            ariaLabel="카테고리 더보기"
+            items={[
+              { value: "rename", label: "이름 바꾸기" },
+              { value: "delete", label: "삭제", negative: true },
+            ]}
+            onClose={() => setMenuFor(null)}
+            onSelect={(action) => {
+              const id = menuFor.id;
+              setMenuFor(null);
+              if (action === "delete") setDeletingId(id);
+              if (action === "rename") setRenamingId(id);
+            }}
+            width="min"
+            flush
+          />
+        </Popover>
+      )}
       {colorFor && (
         <Popover anchor={colorFor.anchor} placement="below" onClose={() => setColorFor(null)} ariaLabel="카테고리 색">
           <ColorPicker
@@ -608,7 +637,7 @@ function CategorySettings() {
           onClose={closeDelete}
         />
       )}
-    </Rows>
+    </div>
   );
 }
 
@@ -717,39 +746,4 @@ function ToggleRow({ label, active, onChange }: { label: string; active: boolean
   );
 }
 
-/** 한 항목의 행 묶음. action은 목록 위 왼쪽(예: 카테고리 추가, 2026-12-04) */
-function Rows({ action, children }: { action?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex flex-col">
-      {action && <div className="flex justify-start px-xs pb-2xs">{action}</div>}
-      {children}
-    </div>
-  );
-}
-
-/** 설정 한 줄: List Cell(제목·설명) + 오른쪽 컨트롤. ListCell 위아래 space/2xs + 바깥 space/2xs = 행 위아래 8 */
-function Row({
-  label,
-  caption,
-  leading,
-  children,
-}: {
-  label: ReactNode;
-  caption?: string;
-  leading?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="py-2xs">
-      <ListCell
-        label={label}
-        caption={caption}
-        leadingContent={leading}
-        verticalAlign="center"
-        interactive={false}
-        trailingContent={children && <div className="flex items-center gap-xs">{children}</div>}
-      />
-    </div>
-  );
-}
 
