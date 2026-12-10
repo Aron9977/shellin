@@ -29,22 +29,9 @@ export default function LoginPage() {
       // 가로·세로 중 더 모자란 쪽의 비율(최대 1.5). 길이끼리는 calc로 나눌 수 없어 tan(atan2(a, b))로 a/b를 구한다
       className="relative h-dvh w-full overflow-hidden bg-background-normal [container-type:size] [--login-scale:min(tan(atan2(100cqw,var(--layout-home-width))),tan(atan2(100cqh,var(--layout-home-height))),1.5)] motion-reduce:[&_*]:!animate-none"
     >
-      {/* 위쪽 양옆 빛 (배경과 함께 먼저 나타난다). 무대와 따로 화면 맨 위에 붙이고, 화면 가로에 비례해 키운다 (2026-12-10):
-          화면이 세로로 길어도 빛이 내려오지 않고, 넓어져도 화면에 대한 빛의 크기·자리가 같다.
-          배율 = 화면(main) 너비 100cqw / 무대 너비(1594). 길이끼리는 calc로 나눌 수 없어 tan(atan2(a, b))로 a/b를 구한다 */}
-      {/* 빛은 위 바깥 모서리에서 아래로 쏘듯 뻗으며 켜진다 (늘어나는 기준점: 왼쪽 빛은 왼쪽 위, 오른쪽 빛은 오른쪽 위) */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-0 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] origin-top -translate-x-1/2 [scale:tan(atan2(100cqw,var(--layout-home-width)))]"
-      >
-        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
-          <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
-        </div>
-        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
-          <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
-        </div>
-      </div>
-      {/* 무대: 그림·로고·"SHALL WE". 화면 가운데에 두고 화면에 맞춰 통째로 줄이거나 키운다 (작은 창에서도 가운데, 잘리지 않는다) */}
+      {/* 무대: 그림·로고·"SHALL WE". 화면 가운데에 두고 화면에 맞춰 통째로 줄이거나 키운다 (작은 창에서도 가운데, 잘리지 않는다).
+          쌓는 순서 (2026-12-10): 무대 뒤(그림 → 어두운 타원) → 위쪽 빛 → 무대 앞(로고, "SHALL WE") → 버튼.
+          빛이 타원 아래에 있으면 타원이 빛을 둥글게 가려 어색해서, 빛을 타원 위로 올렸다. 글자와 버튼은 빛 위라 또렷하다 */}
       <div className="absolute top-1/2 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] -translate-x-1/2 -translate-y-1/2 [scale:var(--login-scale)]">
         {/* 3D 그림: 살짝 회전하며 커지면서 나타난다 */}
         {/* 나타난 뒤에는 아주 천천히 계속 돈다 (등장 회전은 바깥, 계속 도는 것은 안쪽 그림) */}
@@ -65,7 +52,24 @@ export default function LoginPage() {
           aria-hidden
           className="pointer-events-none absolute top-[var(--login-glow-y)] left-[var(--login-glow-x)] h-[var(--login-glow-h)] w-[var(--login-glow-w)] max-w-none animate-login-objects"
         />
-
+      </div>
+      {/* 위쪽 양옆 빛 (배경과 함께 먼저 나타난다). 무대와 따로 화면 맨 위에 붙이고, 화면 가로에 비례해 키운다 (2026-12-10):
+          화면이 세로로 길어도 빛이 내려오지 않고, 넓어져도 화면에 대한 빛의 크기·자리가 같다.
+          배율 = 화면(main) 너비 100cqw / 무대 너비(1594). 길이끼리는 calc로 나눌 수 없어 tan(atan2(a, b))로 a/b를 구한다 */}
+      {/* 빛은 위 바깥 모서리에서 아래로 쏘듯 뻗으며 켜진다 (늘어나는 기준점: 왼쪽 빛은 왼쪽 위, 오른쪽 빛은 오른쪽 위) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] origin-top -translate-x-1/2 [scale:tan(atan2(100cqw,var(--layout-home-width)))]"
+      >
+        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
+          <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
+        </div>
+        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
+          <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
+        </div>
+      </div>
+      {/* 무대 앞: 로고와 "SHALL WE" (무대 뒤와 같은 자리·배율) */}
+      <div className="absolute top-1/2 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] -translate-x-1/2 -translate-y-1/2 [scale:var(--login-scale)] pointer-events-none">
         {/* Shellin 로고 */}
         <h1 className="absolute top-[var(--login-logo-y)] left-[var(--login-logo-x)] m-0 animate-login-logo">
           <img src="/assets/login/logo.svg" alt="Shellin" className="h-[var(--login-logo-h)] w-[var(--login-logo-w)] max-w-none" />
