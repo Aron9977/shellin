@@ -21,11 +21,12 @@ import {
   type TimelineView,
 } from "@/lib/schedule";
 import { fadeAmount } from "@/lib/scrollGlow";
-import { useTaskActive, useTaskPointer } from "@/lib/task-actions";
+import { useTaskActions, useTaskActive, useTaskPointer } from "@/lib/task-actions";
 import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
 import { Divider } from "./ui/Divider";
+import { elementAnchor } from "./ui/Popover";
 import { ScrollBar } from "./ui/ScrollBar";
 
 /**
@@ -96,6 +97,8 @@ type TimeTableProps = {
   selectedDate?: string;
   /** 요일 헤더의 날짜를 눌렀을 때 */
   onSelectDate?: (date: string) => void;
+  /** Figma "All day" — 종일 줄을 보일지 (기본 꺼짐, 2026-12-10: 종일 일정의 조건이 정해지기 전이라 제품에서는 숨긴다) */
+  allDay?: boolean;
   /** Day Header·종일 줄을 그릴 자리 (Timeblock Panel의 헤더 안). 넘기지 않으면 Grid 바로 위 */
   headSlot?: HTMLElement | null;
   /** 스크롤하는 동안 헤더 그림자·빛의 세기(0~1). 멈추면 0 */
@@ -112,6 +115,7 @@ export function TimeTable({
   onResizeTask,
   selectedDate,
   onSelectDate,
+  allDay = false,
   headSlot,
   onScrollFxChange,
 }: TimeTableProps) {
@@ -227,8 +231,25 @@ export function TimeTable({
     onDragEnd: () => setDrop(null),
     onDragCancel: () => setDrop(null),
   });
-  const preview = isOver ? drop : null;
-  const previewCol = preview ? dates.indexOf(preview.date) : -1;
+  // 칸을 눌러 일정 만들기: 그 시각부터 기본 일정 길이(설정)만큼. 시간표 끝을 넘지 않는다
+  const actions = useTaskActions();
+  const createAt = (date: string, start: number, cell: HTMLElement) => {
+    const end = Math.min(start + newBlockMinutes(), gridRange().start + gridRange().rows * 60);
+    actions?.openCreate({ date, startTime: fromMinutes(start), endTime: fromMinutes(end) }, elementAnchor(cell));
+  };
+  // 놓일 자리(끄는 중) 또는 만들고 있는 일정의 자리(Task Detail Mode=Create가 떠 있는 동안)를 같은 테두리로 보여 준다
+  const creating = actions?.creating;
+  const guide: { date: string; start: number; length: number } | null =
+    isOver && drop
+      ? { date: drop.date, start: gridMinutes(drop.start), length: blockLength(drop.task) }
+      : creating?.date && creating.startTime && creating.endTime
+        ? {
+            date: creating.date,
+            start: gridMinutes(creating.startTime),
+            length: gridMinutes(creating.endTime) - gridMinutes(creating.startTime),
+          }
+        : null;
+  const guideCol = guide ? dates.indexOf(guide.date) : -1;
 
   const head = (
     <>
@@ -257,7 +278,8 @@ export function TimeTable({
         {/* Figma는 1px이지만 고해상도 화면에서 두 픽셀로 두껍게 보여, 아래 종일 선과 같은 0.5px로 */}
         <Divider opacity={28} className="h-half-hairline" />
 
-        {/* All day: 아래 0.5px 선 */}
+        {/* All day: 아래 0.5px 선 (allDay를 켰을 때만) */}
+        {allDay && (
         <div className="relative flex">
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[var(--size-half-hairline)] bg-line-alternative" />
           <div className="flex w-time-axis shrink-0 items-center justify-end pr-xs">
@@ -270,6 +292,7 @@ export function TimeTable({
             ))}
           </div>
         </div>
+        )}
     </>
   );
 
@@ -310,7 +333,14 @@ export function TimeTable({
                 <div key={date} className="flex flex-col">
                   {Array.from({ length: gridRange().rows }, (_, r) => (
                     // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
-                    <TimeCell key={r} edges="end" interactive />
+                    // 칸을 누르면 그 시각부터 기본 일정 길이만큼의 일정을 만드는 Task Detail이 옆에 뜬다 (2026-12-10)
+                    <TimeCell
+                      key={r}
+                      edges="end"
+                      interactive
+                      ariaLabel={`${date} ${fromMinutes(gridRange().start + r * 60)}에 일정 추가`}
+                      onClick={(e) => createAt(date, gridRange().start + r * 60, e.currentTarget)}
+                    />
                   ))}
                 </div>
               ))}
@@ -361,23 +391,23 @@ export function TimeTable({
 
               {/* 놓일 자리: 블록 크기 그대로(시작 시각부터 길이만큼) Time Cell Guide 모양.
                   진한 테두리(line/strong) + 15분마다 구분선(line/alternative 35%). 손에 든 블록은 커서를 자유롭게 따라간다 */}
-              {preview && previewCol >= 0 && (
+              {guide && guideCol >= 0 && (
                 <div
                   aria-hidden
                   className="pointer-events-none absolute flex flex-col border-[length:var(--size-timecell-border)] border-solid border-line-strong"
                   style={{
-                    left: colLeft(previewCol),
+                    left: colLeft(guideCol),
                     width: colWidth,
-                    top: hours(gridMinutes(preview.start) - gridRange().start),
-                    height: hours(blockLength(preview.task)),
+                    top: hours(guide.start - gridRange().start),
+                    height: hours(guide.length),
                   }}
                 >
-                  {Array.from({ length: blockLength(preview.task) / SLOT_MINUTES }, (_, q) => (
+                  {Array.from({ length: guide.length / SLOT_MINUTES }, (_, q) => (
                     <div
                       key={q}
                       className={cn(
                         "min-h-0 w-full flex-1",
-                        q < blockLength(preview.task) / SLOT_MINUTES - 1 &&
+                        q < guide.length / SLOT_MINUTES - 1 &&
                           "border-b-[length:var(--size-timecell-guide)] border-solid border-line-alternative opacity-[var(--opacity-35)]",
                       )}
                     />

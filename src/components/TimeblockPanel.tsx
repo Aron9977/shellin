@@ -3,28 +3,28 @@
 import { useState } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { dateParts, monthOf, rangeDates, TIMELINE_VIEWS, viewDays, yearPrefix, type TimelineView } from "@/lib/schedule";
+import { dateParts, monthOf, rangeDates, viewDays, yearPrefix, type TimelineView } from "@/lib/schedule";
 import { MonthGrid } from "./MonthGrid";
 import { PeriodPicker } from "./PeriodPicker";
 import { TimeTable } from "./TimeTable";
 import { IconButton } from "./ui/IconButton";
 import { elementAnchor, type PopoverAnchor } from "./ui/Popover";
-import { Select } from "./ui/Select";
 import { SolidButton } from "./ui/SolidButton";
 
 /**
  * Timeblock Panel (2026-12-09, 이전 Time Table의 바깥 틀. Figma: Time Table — Home 126:82382)
  * 홈 화면 맨 오른쪽 영역. 헤더 아래에 보기에 따라 Time Table(3일·5일·주) 또는 Month Grid(월)를 품는다.
- * 구조: Header(월 · 이전/다음/오늘 · 보기 Select · 캘린더 버튼 → Period Picker) + Time Table | Month Grid
+ * 구조: Header(월 · 이전/다음/오늘 · 캘린더 버튼 → 리소스 Period Picker) + Time Table | Month Grid
  *   배경 background/normal, 라운드 radius/2xl
- *   Header: 월(Headline/Medium) · 이전/다음/오늘 · 보기("주" ▾) · 캘린더
+ *   Header: 월(Headline/Medium) · 이전/다음/오늘 · 캘린더
  *   Time Table의 Day Header·종일 줄은 이 헤더 안(headSlot)에 그려진다. 헤더 배경·빛이 그 줄까지 이어지기 때문이다
  * 효과 (Figma 29:64406, 값은 component-values.css Time Table):
  *   패널 그림자 Shadow/Xlarge + 안쪽 흰 테두리(헤더 위에 그려 네 변 모두), 모서리 테두리 빛 3곳,
  *   헤더 안 은은한 빛, 헤더 아래 Shadow (둘은 Time Table을 스크롤하는 동안만. Time Table이 onScrollFxChange로 세기를 알린다)
  * variant 속성 (2026-12-04, PRD 6장): View = 3 Days | 5 Days | Week | Month → view
  *   3·5·7일: Time Table (열 수만 바뀐다). Month: Month Grid
- *   헤더 오른쪽: 보기 Select(Small, 너비 --size-view-select) + 캘린더 버튼(누르면 Period Picker)
+ *   헤더 오른쪽: 캘린더 버튼(누르면 Period Picker: 날짜와 보기를 고른다). 보기 Select는 2026-12-10에 뺐다
+ *   All day → allDay: 시간표의 종일 줄 (기본 꺼짐, 2026-12-10)
  */
 type TimeblockPanelProps = {
   /** 보이는 기간의 첫날 "2026-10-19" (주 보기는 월요일, 월 보기는 그 달 아무 날) */
@@ -49,6 +49,8 @@ type TimeblockPanelProps = {
   selectedDate?: string;
   /** 요일 헤더의 날짜를 눌렀을 때 */
   onSelectDate?: (date: string) => void;
+  /** Figma "All day" — 시간표의 종일 줄을 보일지 (기본 꺼짐, 2026-12-10) */
+  allDay?: boolean;
   className?: string;
 };
 
@@ -67,6 +69,7 @@ export function TimeblockPanel({
   onToday,
   selectedDate,
   onSelectDate,
+  allDay = false,
   className,
 }: TimeblockPanelProps) {
   const month = view === "month";
@@ -115,16 +118,7 @@ export function TimeblockPanel({
             </div>
           </div>
           <div className="flex items-center gap-2xs">
-            {/* 보기: Select(Small) + Menu (2026-12-04, 디자인 시스템 컴포넌트로) */}
-            <div className="w-[var(--size-view-select)]">
-              <Select
-                size="small"
-                ariaLabel="보기"
-                options={TIMELINE_VIEWS.map(([value, label]) => ({ value, label }))}
-                value={view}
-                onChange={(v) => onViewChange?.(v as TimelineView)}
-              />
-            </div>
+            {/* 보기는 캘린더 버튼의 Period Picker에서 바꾼다 (2026-12-10: 헤더의 보기 Select를 뺐다. 같은 일을 하는 버튼이 둘이었다) */}
             <IconButton
               variant="secondary"
               ariaLabel="기간 선택"
@@ -194,6 +188,7 @@ export function TimeblockPanel({
           selectedDate={selectedDate}
           onSelectDate={onSelectDate}
           onResizeTask={onResizeTask}
+          allDay={allDay}
           headSlot={headSlot}
           onScrollFxChange={setScrollFx}
         />

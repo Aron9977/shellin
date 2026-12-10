@@ -1,3 +1,4 @@
+import type { KeyboardEvent, MouseEvent } from "react";
 import { cn } from "@/lib/cn";
 
 /**
@@ -24,6 +25,10 @@ type TimeCellProps = {
   edges?: "all" | "end" | "none";
   /** Figma Interaction/Normal: 칸 전체에 hover 5%·pressed 12% (label/normal) */
   interactive?: boolean;
+  /** 칸을 눌렀을 때 (2026-12-10: 시간표에서 그 시각에 일정 추가). 주면 버튼처럼 Enter·Space로도 누른다 */
+  onClick?: (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => void;
+  /** 스크린리더용 이름 (누를 수 있는 칸) */
+  ariaLabel?: string;
 };
 
 const EDGES = {
@@ -40,13 +45,28 @@ export function TimeCell({
   size = "hour",
   edges = "all",
   interactive = false,
+  onClick,
+  ariaLabel,
 }: TimeCellProps) {
   const guide = state === "guide";
 
   return (
     <div
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onKeyDown={
+        onClick &&
+        ((e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          onClick(e);
+        })
+      }
       className={cn(
-        "relative flex w-full flex-col border-solid",
+        "relative flex w-full flex-col border-solid outline-none",
+        onClick && "cursor-pointer",
         // Guide는 놓을 자리라 이어 붙인 칸에서도 네 변을 다 그린다
         EDGES[guide ? "all" : edges],
         interactive && "interaction",

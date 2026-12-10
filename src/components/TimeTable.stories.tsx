@@ -31,6 +31,7 @@ const meta = {
     weekStart: { name: "기간 첫날", control: "text" },
     today: { name: "오늘", control: "text" },
     selectedDate: { name: "투데이가 보는 날짜 (회색 박스)", control: "text" },
+    allDay: { name: "All day (종일 줄)", control: "boolean" },
     now: { name: "현재 시각 (HH:MM)", control: "text" },
     categories: { table: { disable: true } },
     tasks: { table: { disable: true } },
@@ -100,6 +101,20 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      <VariantCell label="View=Week, All day=True">
+        <div className="flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] w-timetable">
+          <TimeTable
+            view="week"
+            allDay
+            weekStart={viewStart("week", TODAY)}
+            today={TODAY}
+            selectedDate={TODAY}
+            now={SAMPLE_NOW}
+            categories={CATEGORIES}
+            tasks={SAMPLE_TASKS}
+          />
+        </div>
+      </VariantCell>
     </VariantGrid>
   ),
 };

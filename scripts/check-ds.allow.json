@@ -109,6 +109,9 @@
       "menu": "질문 목록: 2026-12-08에 넣은 코드 전용 드롭다운. 제품에서 아직 켜지 않았다",
       "menuItems": "질문 목록: menu의 항목",
       "onMenuSelect": "질문 목록: menu에서 고른 항목"
+    },
+    "TimeblockPanel": {
+      "allDay": "Figma All day(종일 줄). 종일 일정의 조건이 정해지기 전이라 제품(Home)은 끈 채로 두고, 스토리북에서 켜 본다 (2026-12-10 요청: 켜고 끌 수 있게)"
     }
   },
   "spreadProps": {

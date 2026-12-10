@@ -30,6 +30,8 @@ import { parseTaskInput } from "./tasks";
 type TaskActions = {
   /** 지금 Task Detail·Task Menu가 떠 있는 일정. 그 일정의 행·블록은 Focused로 보인다 (2026-12-04) */
   activeTaskId: string | null;
+  /** 만들고 있는 일정의 처음 값 (Task Detail Mode=Create가 떠 있는 동안). 시간표가 그 자리를 표시한다 (2026-12-10) */
+  creating: Partial<TaskDetailValues> | null;
   /** Task Menu (우클릭 자리) */
   openMenu: (taskId: string, anchor: PopoverAnchor) => void;
   /** Task Detail Mode=Edit (일정 옆) */
@@ -62,6 +64,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
 
   const actions: TaskActions = {
     activeTaskId: detail?.taskId ?? menu?.taskId ?? null,
+    creating: detail?.mode === "create" ? detail.values : null,
     openMenu: (taskId, anchor) => {
       setDetail(null);
       setMenu({ taskId, anchor });

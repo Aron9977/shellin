@@ -44,7 +44,7 @@
   - 제품 코드에서 쓰는 prop 값(사이즈·상태·색·Disable 등)은 모두 스토리에 보여야 한다. 코드에서 새 값을 쓰기 시작하면 그 스토리에도 넣는다.
   - 사이드바는 위에서부터 네 묶음이다 (2026-12-09): `Components`(기본 컴포넌트) → `Compositions`(화면 단위 컴포넌트) → `Screens`(화면) → `Foundations`(토큰·문서, 맨 아래). 스토리 제목(`title`)은 `<묶음>/<Figma 컴포넌트 이름>`으로 쓴다. 예: `Components/Icon Button`, `Components/List Cell`, `Compositions/GNB`, `Screens/Home`
     - `Components`: 컴포넌트 하나 (Icon Button, List Cell, Task Item, Today Row, Calendar_Small, Date Picker, Time Table, Month Grid 등). Time Table·Month Grid처럼 일정 데이터를 받아도, 화면의 한 영역에 품기는 부품이면 Components다 (2026-12-09)
-    - `Compositions`: 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것 (GNB, Today Panel, Timeblock Panel, Task Detail, Period Picker). Timeblock Panel은 Time Table과 Month Grid를 품는다
+    - `Compositions`: 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것 (GNB, Today Panel, Timeblock Panel, Task Detail). Timeblock Panel은 Time Table과 Month Grid를 품고, Period Picker는 Timeblock Panel에서만 쓰여 그 리소스다 (2026-12-10)
     - `Screens`: 화면 (Login, Home, Settings)과 시안 (`Screens/Proposals/…`)
     - `Foundations`: Color·Scale·Typography·Shadow·Icons, 그 뒤에 문서 (`Foundations/Guides/…`, `Foundations/Code/…`)
     - 묶음 안 순서는 `.storybook/preview.tsx` storySort의 `order`에 적은 순서, 적지 않은 것은 그 뒤에 이름순. 묶음 이름은 섹션 제목으로 보인다 (`.storybook/manager.ts` showRoots true)

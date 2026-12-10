@@ -11,7 +11,7 @@ import { pointAnchor } from "./ui/Popover";
  * 보기(3일·5일·주·월)를 바꾸거나 날짜를 누르면 회색 기간이 따라 바뀐다
  */
 const meta = {
-  title: "Compositions/Period Picker",
+  title: "Compositions/Timeblock Panel/Resource/Period Picker",
   component: PeriodPicker,
   argTypes: {
     view: {
