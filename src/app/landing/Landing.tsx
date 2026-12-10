@@ -2,18 +2,22 @@
 /* eslint-disable @next/next/no-img-element -- 로그인 화면과 같은 고정 그림(SVG·PNG)을 정해진 크기 그대로 쓴다 */
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { useSettings } from "@/lib/settings-store";
 import { LandingDemo, type LandingDemoStep } from "./LandingDemo";
+import { LandingScenes } from "./LandingScenes";
 
 /**
  * 랜딩 페이지 (2026-12-10 추가, 디자인 탐색 중 — Figma 시안 없음)
  * 로그인하지 않고 홈 주소(/)로 오면 홈 대신 이 화면을 보여 준다 (app/page.tsx). /landing은 로그인 여부와 상관없이 늘 이 화면(디자인 확인용).
- * 구성: 히어로(문구 + 가운데 시작하기) → 사용 흐름(실제 홈 화면이 4단계를 자동으로 되풀이해 시연, 아래 단계 탭으로 골라 봄) → 마무리(시작하기)
- * 문구는 Figma 기획서(02. 일정 관리 서비스 171:89726)의 조사 결과를 사용자 입장의 말로 옮긴 것이다
+ * 구성: 첫 화면(로그인 화면 디자인 그대로, "SHALL WE"만 뺌) → 아래로 내리면 사용 흐름(실제 홈 화면이 4단계를 자동으로 되풀이해 시연,
+ *   단계마다 사용자 말풍선, 아래 단계 탭으로 골라 봄) → 이럴 때 이렇게(LandingScenes) → 마무리(시작하기)
  *   시작하기 = 구글 로그인(lib/settings-store signIn). 로그인하면 홈으로 간다.
+ * 첫 화면은 app/login/page.tsx와 같은 그림·좌표·등장 모션을 쓴다 (component-values.css --login-*, globals.css animate-login-*).
+ *   로그인 화면을 고치면 여기도 같이 고친다. 버튼 문구만 "Google로 시작하기"다.
  * 색은 시맨틱 토큰, 글꼴은 Pretendard. 크기·모션은 styles/landing.css (이 화면 전용 값)
- * 그림은 로그인 화면의 것을 그대로 쓴다 (public/assets/login: 위쪽 빛, 로고, SHALL WE, 3D 그림)
+ * 문구와 말풍선은 Figma 기획서(02. 일정 관리 서비스 171:89726)의 조사 결과를 사용자 입장의 말로 옮긴 것이다
  */
 const STEPS = [
   { tab: "일단 적기", title: "정해지지 않은 일도 일단 적어 두세요", body: "언제 할지 몰라도 괜찮아요. 채팅하듯 적고 Enter만 누르면 돼요." },
@@ -24,27 +28,51 @@ const STEPS = [
 /** 한 단계의 시연이 끝난 뒤 다음 단계로 넘어가기까지 (끝 모습을 잠깐 보여 준다) */
 const HOLD = 1600;
 
-function StartButton() {
+
+/**
+ * 단계마다 화면 창 위에 띄우는 사용자 말풍선. 자리는 화면 창 대비 %(x, y)로, 지금 단계에서 어두워진 패널 위에 둔다.
+ * delay·until은 단계가 시작된 뒤 나타나고 사라지는 때(ms)로, LandingDemo의 시연 순서에 맞춘 값이다
+ */
+type Say = { text: string; x: string; y: string; tail: "left" | "right"; delay: number; until?: number };
+const SAYS: Say[][] = [
+  [{ text: "까먹기 전에 일단 다 적어 두자", x: "25%", y: "76%", tail: "left", delay: 500 }],
+  [{ text: "회의 자료는 오늘 해야겠다", x: "47.5%", y: "27%", tail: "left", delay: 500 }],
+  [
+    { text: "오후 2시가 비네, 그때 하자", x: "4.5%", y: "36%", tail: "right", delay: 500 },
+    { text: "한 시간으론 모자라겠다", x: "79%", y: "56%", tail: "left", delay: 3900 },
+  ],
+  [
+    { text: "시안 정리, 지금 시작!", x: "4.5%", y: "36%", tail: "right", delay: 500, until: 3000 },
+    { text: "끝! 하나 지웠다", x: "4.5%", y: "36%", tail: "right", delay: 3300 },
+  ],
+];
+
+/** 시작하기 버튼 + 안내 문구. 로그인 화면(app/login/page.tsx)의 버튼·문구와 같은 모양이다 */
+function StartAction({ className }: { className?: string }) {
   const { signIn } = useSettings();
   return (
-    <button type="button" className="landing-cta" onClick={() => void signIn()}>
-      <img src="/assets/login/google.svg" alt="" aria-hidden />
-      Google로 시작하기
-    </button>
-  );
-}
-
-/** 버튼 아래 안내 문구 (로그인 화면과 같은 뜻) */
-function Legal() {
-  return (
-    <p className="landing-legal">
-      로그인하면 <span>이용약관</span>에 동의하고 <Link href="/privacy">개인정보처리방침</Link>을 확인한 것으로 봅니다.
-    </p>
+    <div className={`flex w-[var(--login-action-w)] flex-col items-start gap-xl ${className ?? ""}`}>
+      <button
+        type="button"
+        onClick={() => void signIn()}
+        className="interaction flex h-control-xl w-full cursor-pointer items-center justify-center gap-6 overflow-clip rounded-lg bg-fill-normal px-xl backdrop-blur-[var(--blur-chrome)]"
+      >
+        <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />
+        <span className="typo-body-2-bold text-label-neutral">Google로 시작하기</span>
+      </button>
+      <p className="w-full text-center typo-caption-1-tabular-regular leading-[var(--leading-login-legal)] text-label-alternative">
+        로그인하면 <span className="text-label-neutral">이용약관</span>에 동의하고
+        <br />
+        <Link href="/privacy" className="text-label-neutral hover:underline">
+          개인정보처리방침
+        </Link>
+        을 확인한 것으로 봅니다.
+      </p>
+    </div>
   );
 }
 
 export function Landing() {
-  const { signIn } = useSettings();
   const tourRef = useRef<HTMLElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<LandingDemoStep>(-1);
@@ -61,7 +89,8 @@ export function Landing() {
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
-      const tilt = Math.min(1, Math.max(0, (tour.getBoundingClientRect().top - vh * 0.3) / (vh * 0.5)));
+      const top = windowRef.current?.getBoundingClientRect().top ?? 0;
+      const tilt = Math.min(1, Math.max(0, (top - vh * 0.4) / (vh * 0.5)));
       tour.style.setProperty("--landing-tilt", tilt.toFixed(3));
     };
     const schedule = () => {
@@ -111,41 +140,80 @@ export function Landing() {
 
   return (
     <main className="landing">
-      <div className="landing-lights" aria-hidden>
-        <div className="landing-light" data-side="left">
-          <img src="/assets/login/light-left.svg" alt="" />
+      {/* 첫 화면: 로그인 화면 디자인 그대로 (app/login/page.tsx와 같은 레이어·좌표·등장 모션, "SHALL WE"만 뺌) */}
+      <section className="landing-first">
+        <div className="landing-first-stage">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
+              <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
+            </div>
+            <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
+              <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
+            </div>
+          </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-[var(--login-objects-y)] left-[var(--login-objects-x)] size-[var(--login-objects-size)] animate-login-objects opacity-[var(--opacity-88)]"
+          >
+            <img
+              src="/assets/login/objects.png"
+              alt=""
+              className="size-full max-w-none animate-login-objects-spin [filter:var(--shadow-login-objects)]"
+            />
+          </div>
+          <img
+            src="/assets/login/glow.svg"
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute top-[var(--login-glow-y)] left-[var(--login-glow-x)] h-[var(--login-glow-h)] w-[var(--login-glow-w)] max-w-none animate-login-objects"
+          />
+          <h1 className="absolute top-[var(--login-logo-y)] left-[var(--login-logo-x)] m-0 animate-login-logo">
+            <img src="/assets/login/logo.svg" alt="Shellin" className="h-[var(--login-logo-h)] w-[var(--login-logo-w)] max-w-none" />
+          </h1>
         </div>
-        <div className="landing-light" data-side="right">
-          <img src="/assets/login/light-right.svg" alt="" />
-        </div>
-      </div>
-
-      <header className="landing-nav">
-        <img src="/assets/login/logo.svg" alt="Shellin" className="landing-logo" />
-        <button type="button" className="landing-nav-button" onClick={() => void signIn()}>
-          시작하기
+        <StartAction className="landing-first-action animate-login-action" />
+        {/* 아래에 내용이 더 있다는 표시. 누르면 사용 흐름으로 내려간다 */}
+        <button type="button" className="landing-scroll-hint" onClick={() => tourRef.current?.scrollIntoView({ behavior: "smooth" })}>
+          어떻게 쓰는지 보기
+          <Icon name="mini-arrow-down" size={16} />
         </button>
-      </header>
-
-      <section className="landing-hero">
-        <img src="/assets/login/shall-we.svg" alt="Shall we" className="landing-eyebrow" />
-        <h1 className="landing-display">
-          캘린더 옆 메모장,
-          <br />
-          이제 닫아도 돼요
-        </h1>
-        <p className="landing-lead">아직 정해지지 않은 일은 일단 적어 두고, 오늘 할 일로 끌어오고, 시간표에 놓기까지. 여기저기 옮겨 적지 않고 한 화면에서 끝나요.</p>
-        <div className="landing-action">
-          <StartButton />
-          <Legal />
-        </div>
       </section>
 
       <section ref={tourRef} className="landing-tour" aria-label="사용 방법">
+        <div className="landing-intro">
+          <h2 className="landing-display">
+            캘린더 옆 메모장,
+            <br />
+            이제 닫아도 돼요
+          </h2>
+          <p className="landing-lead">
+            아직 정해지지 않은 일은 일단 적어 두고, 오늘 할 일로 끌어오고, 시간표에 놓기까지. 여기저기 옮겨 적지 않고 한 화면에서 끝나요.
+          </p>
+        </div>
         <div className="landing-pin">
           <div ref={windowRef} className="landing-window-wrap">
             <span className="landing-window-glow" aria-hidden />
             <LandingDemo step={step} replay={replay} onDone={() => setDone(true)} />
+            {/* 이 단계에서 사용자가 할 법한 말 */}
+            {step >= 0 &&
+              SAYS[step].map((say, index) => (
+                <p
+                  key={`${step}-${replay}-${index}`}
+                  className="landing-say landing-say-float"
+                  data-tail={say.tail}
+                  data-leaves={say.until !== undefined}
+                  style={
+                    {
+                      "--landing-say-x": say.x,
+                      "--landing-say-y": say.y,
+                      "--landing-say-delay": `${say.delay}ms`,
+                      "--landing-say-until": `${say.until ?? 0}ms`,
+                    } as CSSProperties
+                  }
+                >
+                  {say.text}
+                </p>
+              ))}
           </div>
           <nav className="landing-steps" aria-label="사용 단계">
             {STEPS.map((s, index) => (
@@ -164,7 +232,7 @@ export function Landing() {
           <div className="landing-captions">
             {STEPS.map((s, index) => (
               <div key={s.tab} className="landing-caption" data-active={index === active}>
-                <h2>{s.title}</h2>
+                <h3>{s.title}</h3>
                 <p>{s.body}</p>
               </div>
             ))}
@@ -172,22 +240,24 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="landing-outro">
-        <div className="landing-outro-objects" aria-hidden>
-          <img src="/assets/login/objects.png" alt="" className="animate-login-objects-spin" />
-        </div>
-        <img src="/assets/login/glow.svg" alt="" aria-hidden className="landing-outro-shade" />
-        <div className="landing-outro-content">
-          <h2 className="landing-outro-title">
-            지금 떠오른 일정부터
-            <br />
-            쏟아내 보세요
+      <section className="landing-moments" aria-labelledby="landing-moments-title">
+        <div className="landing-intro">
+          <h2 id="landing-moments-title" className="landing-title">
+            이럴 때, 이렇게 써요
           </h2>
-          <div className="landing-action">
-            <StartButton />
-            <Legal />
-          </div>
+          <p className="landing-lead">하루를 보내다 보면 꼭 만나는 순간들이에요.</p>
         </div>
+        <LandingScenes />
+      </section>
+
+      <section className="landing-outro">
+        <span className="landing-outro-glow" aria-hidden />
+        <h2 className="landing-title">
+          지금 머릿속에 있는 일부터
+          <br />
+          적어 보세요
+        </h2>
+        <StartAction className="landing-outro-action" />
       </section>
 
       <footer className="landing-footer">
