@@ -127,7 +127,8 @@
   --shadow-task-input-inner: inset 0 0 2px 0 #ffffff1c;
 
   /* Time Cell */
-  --timecell-border: #272c2d;
+  /* 칸 선: Figma #272c2d가 조금 밝아 한 단계 낮춤 (2026-12-10 요청, coolneutral/15와 같은 값) */
+  --timecell-border: #202325;
   --size-timecell-border: 0.5px;
   --size-timecell-guide: 1.143px;
 

@@ -276,7 +276,8 @@ export function TimeTable({
         </div>
 
         {/* Figma는 1px이지만 고해상도 화면에서 두 픽셀로 두껍게 보여, 아래 종일 선과 같은 0.5px로 */}
-        <Divider opacity={28} className="h-half-hairline" />
+        {/* 요일 줄과 시간표 사이 선: 너무 옅어 진하게 (2026-12-10 요청, Opacity 28 → 52) */}
+        <Divider opacity={52} className="h-half-hairline" />
 
         {/* All day: 아래 0.5px 선 (allDay를 켰을 때만) */}
         {allDay && (

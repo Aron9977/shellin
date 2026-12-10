@@ -333,7 +333,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 - Menu·Resource/Content의 Variant=Radio, Checkbox는 Figma에서 아직 빈 시안이라 코드에 만들지 않았다.
 - Divider Vertical=True 색은 line/alternative (2026-12-08 결정, Figma 원본은 line/normal → Figma도 바꿀 예정).
-- Divider 코드 전용 `opacity`(28, 35, 2026-12-09): Figma 인스턴스에서 선의 투명도만 낮춘 곳. 28 = GNB·설정·시간표 헤더, 35 = GNB 인박스 검색창 아래.
+- Divider 코드 전용 `opacity`(28, 35, 52, 2026-12-09): Figma 인스턴스에서 선의 투명도만 낮춘 곳. 28 = GNB·설정, 35 = GNB 인박스 검색창 아래, 52 = 시간표의 요일 줄 아래(2026-12-10, 28이 너무 옅어 진하게. Figma와 다름). 시간표 칸 선은 Figma #272c2d에서 한 단계 낮춘 #202325(2026-12-10).
 
 **variant 속성 (코드의 props)**
 

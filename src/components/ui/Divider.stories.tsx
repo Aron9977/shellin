@@ -4,14 +4,14 @@ import { Divider } from "./Divider";
 
 /**
  * Figma: Divider/Divider (21:48395). Variant=Normal, Vertical=True | False.
- * Opacity: Figma 인스턴스에서 투명도만 낮춘 곳 (28 = GNB·설정·시간표 헤더, 35 = GNB 인박스 검색창 아래)
+ * Opacity: Figma 인스턴스에서 투명도만 낮춘 곳 (28 = GNB·설정, 35 = GNB 인박스 검색창 아래, 52 = 시간표 요일 줄 아래)
  */
 const meta = {
   title: "Components/Divider",
   component: Divider,
   argTypes: {
     vertical: { name: "Vertical", control: "boolean" },
-    opacity: { name: "Opacity", options: [undefined, 35, 28], control: { type: "radio", labels: { undefined: "100", 35: "35", 28: "28" } } },
+    opacity: { name: "Opacity", options: [undefined, 52, 35, 28], control: { type: "radio", labels: { undefined: "100", 52: "52", 35: "35", 28: "28" } } },
     className: { table: { disable: true } },
   },
   args: { vertical: false },
@@ -40,6 +40,12 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Normal, Vertical=True">
         <div className="flex h-control-xl">
           <Divider vertical />
+        </div>
+      </VariantCell>
+      {/* 시간표 요일 줄 아래 */}
+      <VariantCell label="Variant=Normal, Vertical=False, Opacity=52">
+        <div className="w-today">
+          <Divider opacity={52} />
         </div>
       </VariantCell>
       {/* GNB 인박스 검색창 아래 */}
