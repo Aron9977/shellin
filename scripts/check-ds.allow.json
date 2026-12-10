@@ -89,6 +89,7 @@
       "disable": "Figma variant 속성 Disable (358:80778)"
     },
     "TextField": {
+      "disable": "2026-12-10 요청: Figma에 없어도 빠진 상태를 만들어 둔다. 제품에서는 아직 Disable인 입력칸이 없다",
       "maxLines": "질문 목록: Text Display=Wrap에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
     },
     "Toast": {

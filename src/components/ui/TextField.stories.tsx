@@ -14,7 +14,9 @@ import { TextField } from "./TextField";
  *   Text Display = Truncate | Wrap (Box · Underline)
  *     Truncate: 한 줄. 넘치면 말줄임(…). Wrap: 말줄임 없이 아래로 늘며 다 보여 주고, 최대 줄 수를 넘으면 안에서 스크롤
  *   Size = 32px | 40px (Box · Underline)
- *   Error: 테두리(밑줄)·커서 status/negative. Trailing Content: 슬롯(Text Button, Icon Button, 글자 수 등 무엇이든)
+ *   Error: 테두리(밑줄)·커서 status/negative (Box · Box Large는 배경도 status/negative 5%)
+ *   Disable: 입력할 수 없다. 글자 label/disable, 상자 fill/alternative + line/alternative, 밑줄 line/alternative (Select의 Disable과 같은 규칙)
+ *   Trailing Content: 슬롯(Text Button, Icon Button, 글자 수 등 무엇이든)
  *   Outlined=False (코드 전용, Box · 32px): 테두리·배경 상자 없이 아이콘과 글자만. Menu의 Search Tab
  * Input(값 있음)·Active(포커스)는 실제 입력 상태가 정한다 (Default에서 눌러 본다)
  */
@@ -57,6 +59,7 @@ const meta = {
     maxLines: { name: "최대 줄 수 (Text Display=Wrap)", control: { type: "number", min: 1, max: 6 } },
     rows: { name: "Rows (Box Large)", control: { type: "number", min: 2, max: 10 }, if: { arg: "variant", eq: "box-large" } },
     error: { name: "Error", control: "boolean" },
+    disable: { name: "Disable", control: "boolean" },
     outlined: { name: "Outlined (테두리 상자, Box · 32px)", control: "boolean" },
     trailingContent: {
       name: "Trailing Content (슬롯)",
@@ -77,6 +80,7 @@ const meta = {
     leadingIcon: "search",
     ariaLabel: "일정 검색",
     error: false,
+    disable: false,
     outlined: true,
   },
   render: (args) => (
@@ -136,12 +140,30 @@ export const AllVariants: Story = {
             )}
             {/* Error, Trailing Content(슬롯), Leading Icon 없음 */}
             {SIZES.map((size) => (
-              <VariantCell key={`error${size}`} label={`Size=${size}, Error=True${variant === "box" && size === "32px" ? " (Box 32px는 Error 모양 없음)" : ""}`}>
+              <VariantCell key={`error${size}`} label={`Size=${size}, Error=True`}>
                 <div className="w-[var(--size-task-detail-w)]">
                   <TextField variant={variant} size={size} error placeholder="Placeholder" defaultValue="Text" ariaLabel="입력" />
                 </div>
               </VariantCell>
             ))}
+            {/* Disable: 비어 있음 · 값 있음 */}
+            {SIZES.flatMap((size) =>
+              [false, true].map((input) => (
+                <VariantCell key={`disable${size}${input}`} label={`Size=${size}, Disable=True, Input=${input ? "True" : "False"}`}>
+                  <div className="w-[var(--size-task-detail-w)]">
+                    <TextField
+                      variant={variant}
+                      size={size}
+                      disable
+                      leadingIcon="search"
+                      placeholder="Placeholder"
+                      defaultValue={input ? "Text" : undefined}
+                      ariaLabel="입력"
+                    />
+                  </div>
+                </VariantCell>
+              )),
+            )}
             <VariantCell label="Size=40px, Trailing Content=Text Button">
               <div className="w-[var(--size-task-detail-w)]">
                 <TextField variant={variant} size="40px" placeholder="닉네임을 입력해 주세요" defaultValue="민규" ariaLabel="닉네임" trailingContent={TRAILING.textButton} />
@@ -164,11 +186,18 @@ export const AllVariants: Story = {
             </VariantCell>
             {variant === "box" && (
               // Menu의 Search Tab: 테두리·배경 상자 없이
-              <VariantCell label="Size=32px, Outlined=False (Menu Search Tab)">
-                <div className="w-[var(--size-task-detail-w)]">
-                  <TextField variant="box" size="32px" outlined={false} leadingIcon="search" placeholder="검색" ariaLabel="검색" />
-                </div>
-              </VariantCell>
+              <>
+                <VariantCell label="Size=32px, Outlined=False (Menu Search Tab)">
+                  <div className="w-[var(--size-task-detail-w)]">
+                    <TextField variant="box" size="32px" outlined={false} leadingIcon="search" placeholder="검색" ariaLabel="검색" />
+                  </div>
+                </VariantCell>
+                <VariantCell label="Size=32px, Outlined=False, Disable=True">
+                  <div className="w-[var(--size-task-detail-w)]">
+                    <TextField variant="box" size="32px" outlined={false} disable leadingIcon="search" placeholder="검색" ariaLabel="검색" />
+                  </div>
+                </VariantCell>
+              </>
             )}
           </VariantGrid>
         </VariantSection>
@@ -188,6 +217,11 @@ export const AllVariants: Story = {
           <VariantCell label="Error=True">
             <div className="w-[var(--size-task-detail-w)]">
               <TextField variant="box-large" rows={4} error defaultValue="메모" ariaLabel="메모" />
+            </div>
+          </VariantCell>
+          <VariantCell label="Disable=True">
+            <div className="w-[var(--size-task-detail-w)]">
+              <TextField variant="box-large" rows={4} disable defaultValue="메모" ariaLabel="메모" />
             </div>
           </VariantCell>
         </VariantGrid>
