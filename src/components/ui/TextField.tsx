@@ -11,6 +11,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/cn";
+import { CharacterNumber } from "./CharacterNumber";
 import { Icon, type IconName } from "./Icon";
 
 /**
@@ -49,7 +50,8 @@ import { Icon, type IconName } from "./Icon";
  * Variant=Underline (Figma 21:47533 → 21:47547): 배경·테두리 없이 아래 밑줄만. 투두리스트·인박스 더블클릭 제목/설명 고치기
  *   Size=32px: Wrapper 위 space/3xs·아래 space/2xs·왼쪽 space/xs·오른쪽 space/3xs, 간격 space/2xs, 글자 Label 1/Medium
  *   Size=40px (Figma에서는 아직 10% 투명한 빈 시안. 값만 가져왔다): 위 space/3xs·아래 space/6·좌우 space/3xs, 글자 Body 2/Medium
- *   Outlined(아래 2px = space/3xs, 끝 둥글게): line/neutral → label/normal (2026-12-10: 이전에는 늘 label/normal)
+ *   Outlined(아래 1.5px = space/1 + 반 헤어라인, 끝 둥글게. 2026-12-10 요청: 2px는 Active일 때 굵어 보여 조금 얇게. 상태가 바뀌어도 굵기는 같다):
+ *     line/neutral → label/normal (2026-12-10: 이전에는 늘 label/normal)
  *   Leading Icon이 있을 때 (2026-12-10, Figma와 다르게): 왼쪽 여백 space/3xs, 아이콘과 글자 사이 space/xs(8)
  * Variant=Box Large: Size=40px 상자 모양 그대로 여러 줄 입력(textarea, rows 줄). Task Detail 메모
  * Error=True: 테두리(밑줄)·커서 status/negative. Box · Box Large는 배경도 status/negative 5%. 포커스와 상관없이 보인다
@@ -59,7 +61,7 @@ import { Icon, type IconName } from "./Icon";
  * 위·아래 글 (Figma Title · Plain Text): 상자와 간격 space/2xs
  *   Title: Size=32px Caption 1/Medium, Size=40px · Box Large Label 2/Bold, label/neutral
  *   Plain Text: Caption 1/Regular, 레이어 88%. Supporting Text label/alternative, Error Message status/negative
- *   Character Number: Caption 1 (숫자 Bold + "/20" Regular), label/alternative. 넘으면 status/negative.
+ *   Character Number: 리소스 Character Number (Caption 1, 숫자 Bold + "/20" Regular, label/alternative. 넘으면 status/negative).
  *     글자 수는 화면에 한 글자로 보이는 단위로 센다(이모지·결합 문자도 한 글자). 앞뒤 공백도 센다
  *     자리는 아래 줄 오른쪽 끝(설정 > 닉네임 Figma 382:93150과 같게. Figma TextField 컴포넌트는 위 오른쪽)
  * (Figma 칠의 5%·16%·52%는 색 변수 자체의 알파라 따로 곱하지 않는다)
@@ -248,11 +250,11 @@ export function TextField({
           {icon}
           {field}
           {trailing}
-          {/* Outlined: 아래 2px 밑줄. line/neutral → Active label/normal. Error면 status/negative, Disable이면 line/alternative */}
+          {/* Outlined: 아래 1.5px 밑줄. line/neutral → Active label/normal. Error면 status/negative, Disable이면 line/alternative */}
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 h-3xs rounded-full",
+              "pointer-events-none absolute inset-x-0 bottom-0 h-[calc(var(--space-1)+var(--size-half-hairline))] rounded-full",
               disable
                 ? "bg-line-alternative"
                 : error
@@ -312,7 +314,6 @@ export function TextField({
 
   if (!framed) return renderField();
 
-  const over = counting && count > characterLimit;
   return (
     <div className={cn("flex w-full flex-col gap-2xs", className)}>
       {heading && (
@@ -339,17 +340,7 @@ export function TextField({
           >
             {message}
           </p>
-          {counting && (
-            <p
-              aria-label={`${characterLimit}자 중 ${count}자`}
-              className={cn(
-                "shrink-0 typo-caption-1-regular",
-                disable ? "text-label-disable" : over ? "text-status-negative" : "text-label-alternative",
-              )}
-            >
-              <span className="typo-caption-1-bold">{count}</span>/{characterLimit}
-            </p>
-          )}
+          {counting && <CharacterNumber count={count} limit={characterLimit} disable={disable} />}
         </div>
       )}
     </div>
