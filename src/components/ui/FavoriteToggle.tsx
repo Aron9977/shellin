@@ -22,6 +22,8 @@ type FavoriteToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "childr
   /** 눌러서 바뀐 다음 상태 */
   onActiveChange?: (active: boolean) => void;
   size?: FavoriteToggleSize;
+  /** Figma "Disable" — 누를 수 없다. 별은 label/disable (Icon Button Disable 그대로). Task Input Disable에서 쓴다 */
+  disable?: boolean;
   /** 스크린리더 이름 (Icon Button의 ariaLabel로 그대로 넘긴다). 주지 않으면 "중요 표시" / "중요 표시 해제" */
   ariaLabel?: string;
 };
@@ -31,6 +33,7 @@ export function FavoriteToggle({
   onActiveChange,
   onClick,
   size: _size,
+  disable = false,
   ariaLabel,
   className,
   ...rest
@@ -53,9 +56,11 @@ export function FavoriteToggle({
       ariaLabel={ariaLabel ?? (active ? "중요 표시 해제" : "중요 표시")}
       aria-pressed={active}
       icon={active ? "star-fill" : "star"}
-      iconClassName={active ? "text-denotives-yellow" : "text-label-neutral"}
+      disable={disable}
+      // Disable이면 별 색을 덮지 않는다 (Icon Button의 label/disable 그대로)
+      iconClassName={disable ? undefined : active ? "text-denotives-yellow" : "text-label-neutral"}
       onClick={handleClick}
-      opacity={active ? undefined : 61}
+      opacity={active || disable ? undefined : 61}
       className={className}
       {...rest}
     />

@@ -60,6 +60,10 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Assistive, Disable=True">
         <IconButton variant="assistive" icon="drawer" ariaLabel="패널 접기" disable />
       </VariantCell>
+      {/* Task Input Disable의 보내기 버튼: 색 버튼이라 전체를 opacity/43으로 */}
+      <VariantCell label="Variant=Floated, Disable=True">
+        <IconButton variant="floated" icon="arrow-up" ariaLabel="추가" disable />
+      </VariantCell>
       {/* GNB 도움말 */}
       <VariantCell label="Variant=Tertiary, Opacity=52">
         <IconButton variant="tertiary" icon="question" ariaLabel="도움말" opacity={52} />

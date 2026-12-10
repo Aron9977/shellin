@@ -8,6 +8,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * variant 속성: Variant = Floated | Primary | Secondary | Tertiary | Assistive, Disable = True | False
  * 만든 조합: Assistive, Tertiary, Secondary, Floated (Home에서 씀), Primary
  *   Disable=True: 아이콘 label/disable, 누를 수 없음 (설정 화면 GNB의 Drawer)
+ *     Floated는 색 버튼이라 버튼 전체를 opacity/43으로 흐리게 한다 (Task Input Disable의 보내기 버튼, 2026-12-10)
  * Opacity (코드 전용, 2026-12-09): Figma 인스턴스에서 버튼 투명도만 낮춘 곳을 prop으로 받는다.
  *   61 = GNB 패널 접기·카테고리 추가, Task Input +·시계, 꺼진 Favorite Toggle / 52 = GNB 도움말 / 28 = Task Item 더보기
  */
@@ -90,7 +91,12 @@ export function IconButton({
       className={cn(
         "interaction inline-flex shrink-0 items-center justify-center",
         v.className,
-        disable ? "cursor-not-allowed text-label-disable" : v.color,
+        // Disable: 아이콘 label/disable. Floated는 색 버튼이라 버튼 전체를 opacity/43으로 흐리게 한다 (Switch Disable과 같은 값, 2026-12-10)
+        disable
+          ? variant === "floated"
+            ? "cursor-not-allowed text-static-white opacity-[var(--opacity-43)]"
+            : "cursor-not-allowed text-label-disable"
+          : v.color,
         opacity && OPACITY_CLASS[opacity],
         className,
       )}

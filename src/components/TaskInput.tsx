@@ -20,6 +20,9 @@ import { ScrollBar } from "./ui/ScrollBar";
  * 인박스 하단 빠른 입력창.
  * variant 속성 (PRD 6장): State = Expanded | Collapsed
  *   입력에 포커스가 있거나 값이 있으면 Expanded, 아니면 Collapsed. state를 주면 그 상태로 고정한다(스토리용).
+ * Disable → disable (2026-12-10): 입력 자체를 막아야 할 때. 글을 적을 수 없고(커서 not-allowed), 안의 버튼(+, 시계, 별, 보내기)이
+ *   모두 Disable이 된다 (Icon Button · Favorite Toggle의 Disable 그대로). 안내 문구 label/disable, 보내기 버튼의 빛(Highlight)은 끈다.
+ *   포커스할 수 없어 값이 없으면 Collapsed에 머문다
  *
  * Figma 값 (두 State를 한 구조로 그리고, 바뀌는 값만 애니메이션한다 → 아래에서 위로 늘어나고 줄어든다)
  *                 Collapsed                         Expanded
@@ -45,6 +48,8 @@ export type TaskInputState = "expanded" | "collapsed";
 type TaskInputProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onSubmit"> & {
   /** 고정할 State. 없으면 포커스·값으로 정한다 */
   state?: TaskInputState;
+  /** 입력을 막는다: 글을 적을 수 없고 안의 버튼(+, 시계, 별, 보내기)이 모두 Disable */
+  disable?: boolean;
   value: string;
   onValueChange: (value: string) => void;
   /** Enter 또는 보내기 버튼 */
@@ -65,6 +70,7 @@ const MOTION = "duration-[var(--duration-task-input)] ease-[var(--ease-task-inpu
 
 export function TaskInput({
   state: stateProp,
+  disable = false,
   value,
   onValueChange,
   onSubmit,
@@ -126,6 +132,7 @@ export function TaskInput({
   // 버튼이 아닌 빈 곳을 눌러도 입력으로 포커스한다.
   // 글(textarea) 위를 누른 것은 그대로 둔다: 막으면 드래그로 글을 고르거나 복사할 수 없다
   const focusInput = (event: MouseEvent<HTMLDivElement>) => {
+    if (disable) return;
     if ((event.target as HTMLElement).closest("button, input, textarea")) return;
     event.preventDefault();
     ownInputRef.current?.focus();
@@ -154,7 +161,8 @@ export function TaskInput({
         onMouseDown={focusInput}
         className={cn(
           // Field: 바깥 그림자 Shadow/Xlarge만. 배경은 아래 Background 레이어가 그린다
-          "relative w-full cursor-text rounded-task-input shadow-xlarge transition-[height]",
+          "relative w-full rounded-task-input shadow-xlarge transition-[height]",
+          disable ? "cursor-not-allowed" : "cursor-text",
           MOTION,
           "h-[calc(var(--space-xs)*2+var(--size-list-label-min))]",
           // Expanded: 위 space/sm + 글 + 글과 버튼 사이 space/xs + 버튼 줄 + 아래 space/xs
@@ -203,6 +211,7 @@ export function TaskInput({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label="일정 입력"
+          disabled={disable}
           style={{ height: textSize }}
           className={cn(
             "absolute top-xs min-w-0 resize-none break-words bg-transparent outline-none transition-[left,right,top] [scrollbar-width:none]",
@@ -211,8 +220,10 @@ export function TaskInput({
             "left-[calc(var(--space-md)+var(--size-icon-md)+var(--space-xs))] right-[calc(var(--space-2xs)+var(--size-control-md)+var(--space-xs))]",
             // Expanded: 왼쪽 space/md, 오른쪽 space/sm, 위 space/sm (요청으로 Figma xs에서 바꿈)
             "group-data-[state=expanded]:top-sm group-data-[state=expanded]:left-md group-data-[state=expanded]:right-sm",
-            "typo-body-2-medium text-label-normal",
-            "placeholder:typo-body-2-regular placeholder:text-label-assistive",
+            "typo-body-2-medium placeholder:typo-body-2-regular",
+            disable
+              ? "cursor-not-allowed text-label-disable placeholder:text-label-disable"
+              : "text-label-normal placeholder:text-label-assistive",
           )}
           {...rest}
         />
@@ -237,7 +248,8 @@ export function TaskInput({
             variant="assistive"
             ariaLabel="더하기"
             icon="plus"
-            opacity={61}
+            disable={disable}
+            opacity={disable ? undefined : 61}
             onClick={onAddClick}
           />
           <div
@@ -251,10 +263,11 @@ export function TaskInput({
               variant="assistive"
               ariaLabel="시간"
               icon="clock"
-              opacity={61}
+              disable={disable}
+              opacity={disable ? undefined : 61}
               onClick={onTimeClick}
             />
-            <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />
+            <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} disable={disable} />
           </div>
         </div>
 
@@ -266,7 +279,7 @@ export function TaskInput({
             "group-data-[state=expanded]:right-xs group-data-[state=expanded]:bottom-xs",
           )}
         >
-          <IconButton variant="floated" ariaLabel="추가" icon="arrow-up" onClick={onSubmit} />
+          <IconButton variant="floated" ariaLabel="추가" icon="arrow-up" disable={disable} onClick={onSubmit} />
           {/* Highlight: 버튼 가운데. Collapsed는 버튼 위, Expanded는 버튼 뒤 */}
           <span
             aria-hidden
@@ -274,6 +287,7 @@ export function TaskInput({
               "pointer-events-none absolute top-1/2 left-1/2 size-[var(--size-task-input-highlight)] -translate-1/2 rounded-full",
               "bg-[var(--color-task-input-highlight)] opacity-[var(--opacity-35)] blur-[var(--blur-task-input-highlight)]",
               "z-10 group-data-[state=expanded]:-z-10",
+              disable && "hidden",
             )}
           />
         </div>
