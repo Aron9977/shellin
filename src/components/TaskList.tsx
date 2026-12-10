@@ -67,7 +67,9 @@ export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar 
   };
   const rowRefs = useRef(new Map<string, HTMLElement>());
   // 순서가 바뀌면 옛 자리에서 새 자리로 미끄러진다 (FLIP)
-  const lastTops = useFlip(rootRef, rowRefs);
+  // 놓은 일정이 내려앉기 시작할 가로 자리 (손에 들려 있던 자리. useFlip이 한 번 쓰고 비운다)
+  const startLefts = useRef(new Map<string, number>());
+  const lastTops = useFlip(rootRef, rowRefs, startLefts);
 
   // 방금 놓은 일정: SETTLE_DELAY 동안은 정렬하지 않고 놓은 자리에 둔다
   const [settlingId, setSettlingId] = useState<string | null>(null);
@@ -141,10 +143,17 @@ export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar 
       const id = (event.active.data.current as DragData).task.id;
       // 복사로 놓았으면 원래 일정은 제자리에 그대로 있다 (새 일정은 처음 나타나는 행이라 움직이지 않는다)
       if (copying && (event.active.data.current as DragData).from !== "inbox") return;
-      // 놓은 일정은 놓을 자리(+)가 있던 곳에서 시작한 것으로 기록한다. 안 그러면 FLIP이 원래 자리(투데이에서 끈 경우)에서
-      // 새 자리로 움직여, 위에서 한 번 떨어졌다가 앉는 것처럼 보인다
+      // 놓은 일정은 손에 들려 있던 자리에서 시작한 것으로 기록해, 거기서 제자리로 한 번에 내려앉게 한다 (2026-12-10).
+      // 이전에는 놓을 자리(회색 칸)에서 시작해서, 손에 있던 일정이 칸 자리로 툭 옮겨졌다가(끊김) 다시 미끄러졌다.
+      // 손 자리를 모르면 놓을 자리에서 시작한다. 원래 자리(투데이에서 끈 경우)에서 시작하면 위에서 떨어지는 것처럼 보인다
+      const held = event.active.rect.current.translated;
+      const root = rootRef.current?.getBoundingClientRect();
+      const slotEl = slotRef.current?.getBoundingClientRect();
       const slotTop = lastTops.current.get("drop-slot");
-      if (slotTop !== undefined) lastTops.current.set(id, slotTop);
+      if (held && root && slotEl) {
+        lastTops.current.set(id, held.top - root.top);
+        startLefts.current.set(id, held.left - slotEl.left);
+      } else if (slotTop !== undefined) lastTops.current.set(id, slotTop);
       else lastTops.current.delete(id);
       setSettlingId(id);
       clearTimeout(settleTimer.current);

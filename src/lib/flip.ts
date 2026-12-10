@@ -6,9 +6,15 @@ import { cssDuration } from "./motion";
  *   rowRefs: 움직일 행들 (key → 요소). 제목처럼 행이 아닌 것도 넣으면 같이 움직인다
  *   root: 위치를 재는 기준. 스크롤하는 목록이면 그 요소를 주면 스크롤과 상관없이 잰다
  * 속도와 곡선은 --duration-today-reorder, --ease-today-reorder. 움직임 줄이기 설정이면 바로 옮긴다.
- * 돌려주는 lastTops로 다음에 비교할 위치를 바꿀 수 있다 (놓은 일정을 놓을 자리에서 시작한 것으로 기록할 때)
+ * 돌려주는 lastTops로 다음에 비교할 위치를 바꿀 수 있다 (놓은 일정을 손에 들려 있던 자리에서 시작한 것으로 기록할 때).
+ *   startLefts: 다음 한 번만 쓰는 가로 시작 거리 (key → 제자리에서 오른쪽으로 몇 px 떨어진 데서 시작할지). 쓰고 나면 비운다.
+ *   끌어 놓은 일정이 손에 들려 있던 자리(가로·세로)에서 제자리로 한 번에 내려앉게 할 때 쓴다 (2026-12-10)
  */
-export function useFlip(root: RefObject<HTMLElement | null>, rowRefs: RefObject<Map<string, HTMLElement>>) {
+export function useFlip(
+  root: RefObject<HTMLElement | null>,
+  rowRefs: RefObject<Map<string, HTMLElement>>,
+  startLefts?: RefObject<Map<string, number>>,
+) {
   const lastTops = useRef(new Map<string, number>());
   const lastOrder = useRef("");
   useLayoutEffect(() => {
@@ -33,12 +39,14 @@ export function useFlip(root: RefObject<HTMLElement | null>, rowRefs: RefObject<
       const top = row.getBoundingClientRect().top - rootTop - moving;
       next.set(id, top);
       const before = lastTops.current.get(id);
-      if (reordered && !reduce && before !== undefined && Math.abs(before - top) > 0.5) {
+      const dx = startLefts?.current.get(id) ?? 0;
+      if (reordered && !reduce && before !== undefined && (Math.abs(before - top) > 0.5 || Math.abs(dx) > 0.5)) {
         // 움직이던 중이면 지금 보이는 자리에서 이어서 움직인다
         row.getAnimations().forEach((a) => !(a instanceof CSSAnimation) && a.cancel());
-        row.animate([{ transform: `translateY(${before - top + moving}px)` }, { transform: "none" }], { duration, easing });
+        row.animate([{ transform: `translate(${dx}px, ${before - top + moving}px)` }, { transform: "none" }], { duration, easing });
       }
     });
+    startLefts?.current.clear();
     lastTops.current = next;
   });
   return lastTops;
