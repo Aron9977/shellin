@@ -17,8 +17,10 @@ import { Icon, type IconName } from "./Icon";
 /**
  * TextField (Figma: TextField, 21:43878)
  * 코드의 props (2026-12-10에 다시 나눴다. 이름은 코드 먼저 → Figma는 나중에)
- *   Variant = Box | Underline | Box Large → variant ("box" | "underline" | "box-large")
+ *   Variant = Box | Underline | Plain | Box Large → variant ("box" | "underline" | "plain" | "box-large")
  *     Box: 테두리 상자. Underline: 아래 밑줄만. Box Large: 여러 줄을 미리 열어 둔 큰 상자(rows 줄, Size 없음)
+ *     Plain (2026-12-10, Figma에 아직 없음 → 코드 먼저): 상자·밑줄 없이 글자만. 다른 상자 안에 넣어 쓴다 (Task Detail의 설명: 제목 Underline 아래)
+ *       좌우·위아래 space/3xs, 글자 Size=32px Label 1/Regular · Size=40px Body 2/Regular. Active·Error 모양은 커서 색뿐이다
  *   Text Display = Truncate | Wrap → textDisplay (Box · Underline)
  *     Truncate: 한 줄. 넘치면 말줄임(…)
  *     Wrap: 말줄임하지 않고 다 보여 준다. 글이 길면 아래로 늘고, maxLines 줄을 넘으면 그 안에서 스크롤
@@ -66,7 +68,7 @@ import { Icon, type IconName } from "./Icon";
  *     자리는 아래 줄 오른쪽 끝(설정 > 닉네임 Figma 382:93150과 같게. Figma TextField 컴포넌트는 위 오른쪽)
  * (Figma 칠의 5%·16%·52%는 색 변수 자체의 알파라 따로 곱하지 않는다)
  */
-export type TextFieldVariant = "box" | "underline" | "box-large";
+export type TextFieldVariant = "box" | "underline" | "plain" | "box-large";
 export type TextFieldTextDisplay = "truncate" | "wrap";
 export type TextFieldSize = "32px" | "40px";
 
@@ -106,6 +108,7 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "disa
 const TEXT_CLASS = {
   box: { "32px": "typo-label-1-regular", "40px": "typo-body-2-regular" },
   underline: { "32px": "typo-label-1-medium", "40px": "typo-body-2-medium" },
+  plain: { "32px": "typo-label-1-regular", "40px": "typo-body-2-regular" },
 } as const;
 
 type InputEvent = FormEvent<HTMLInputElement | HTMLTextAreaElement>;
@@ -227,13 +230,24 @@ export function TextField({
         className={cn(
           textClass,
           textTone,
-          error ? "caret-status-negative" : (variant === "underline" || size === "40px") && "caret-label-alternative",
+          error ? "caret-status-negative" : (variant !== "box" || size === "40px") && "caret-label-alternative",
         )}
         onInput={handleInput}
         {...rest}
       />
     );
     const align = wrap ? "items-start" : "items-center";
+
+    if (variant === "plain") {
+      // 상자·밑줄 없이 글자만 (다른 상자 안에 넣어 쓴다)
+      return (
+        <label data-active={dataActive} className={cn("group relative flex w-full gap-2xs p-3xs", tone, align, fieldClassName)}>
+          {icon}
+          {field}
+          {trailing}
+        </label>
+      );
+    }
 
     if (variant === "underline") {
       return (

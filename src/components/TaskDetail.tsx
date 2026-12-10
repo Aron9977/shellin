@@ -5,6 +5,7 @@ import type { Category, Task } from "@/data/sample";
 import { fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
 import { DatePicker } from "./DatePicker";
+import { Divider } from "./ui/Divider";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { IconButton } from "./ui/IconButton";
 import type { MenuItem } from "./ui/Menu";
@@ -21,15 +22,18 @@ import { TextField } from "./ui/TextField";
  * variant 속성 → props: Mode = Edit | Create → mode
  *   Edit: 있는 일정을 고친다. 아래 왼쪽 "삭제"
  *   Create: 카테고리 그룹의 + 로 새 일정을 만든다 (날짜·카테고리가 미리 채워짐). 버튼 글자 "추가"
- * 구성 (디자인 시스템 부품만, 판은 Popover)
- *   Header: 맨 위 줄 Favorite Toggle(중요) 하나, 그 아래 제목 TextField(40px), 설명 TextField(40px). 안쪽 space/md, 사이 space/xs
- *   Rows: 이름(Label 1/Medium label/alternative) + 오른쪽 입력(너비 --size-task-detail-field), 줄 사이 space/xs
+ * 구성 (디자인 시스템 부품만, 판은 Popover. 2026-12-10에 다시 짰다). 안쪽 space/md, 묶음 사이 space/sm
+ *   제목 · 설명: 한 상자(fill/alternative, radius/lg, 테두리 line/neutral → 포커스가 안에 있으면 label/alternative)
+ *     위 제목 TextField(Underline 40px, 오른쪽 끝 Favorite Toggle) + 아래 설명 TextField(Plain, Wrap)
+ *   Divider
+ *   Rows: 이름(Label 1/Medium label/alternative, 열 너비 = 가장 긴 이름) + 입력(남는 너비), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
  *     날짜 Date Picker(디자인 시스템 Calendar_Small, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
  *     마감: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
- *   메모: TextField Variant=Wrap, 늘 열려 있다
+ *   Divider
+ *   메모: TextField Box Large(Title "메모"), 늘 열려 있다
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)
- * 키보드: 제목에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
+ * 키보드: 제목·설명에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
  * 값 규칙 (PRD 4장): 날짜가 없으면 시간도 없다. 시작만 고르면 종료는 시작 + 기본 일정 길이. 제목은 필수.
  */
 export type TaskDetailMode = "edit" | "create";
@@ -131,6 +135,12 @@ export function TaskDetail({
       dueDate: values.dueDate || undefined,
     });
   };
+  const saveOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      save();
+    }
+  };
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
@@ -141,40 +151,44 @@ export function TaskDetail({
   return (
     <Popover anchor={anchor} placement={placement} onClose={onClose} ariaLabel={mode === "create" ? "새 일정" : "일정 상세"}>
       <div onKeyDown={handleKeyDown} className="flex w-[var(--size-task-detail-w)] flex-col">
-        {/* Header: 중요(한 줄), 제목, 설명 */}
-        <div className="flex flex-col gap-xs p-md">
-          <div className="flex items-center">
-            <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
-          </div>
-          <TextField
-            size="40px"
-            ariaLabel="제목"
-            placeholder="제목"
-            autoFocus
-            error={titleError}
-            value={values.title}
-            onChange={(e) => {
-              set({ title: e.target.value });
-              if (e.target.value.trim()) setTitleError(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                save();
+        <div className="flex flex-col gap-sm p-md">
+          {/* 제목 · 설명: 한 상자. 위에 제목(Underline, 오른쪽 끝 중요 별), 그 아래 설명(Plain).
+              둘 중 하나에 포커스가 있으면 상자 테두리가 진해지고(Active), 바깥을 누르면 돌아온다 */}
+          <div className="flex flex-col gap-2xs rounded-lg bg-fill-alternative px-sm pt-xs pb-xs ring-1 ring-line-neutral ring-inset focus-within:ring-label-alternative">
+            <TextField
+              variant="underline"
+              size="40px"
+              ariaLabel="제목"
+              placeholder="제목"
+              autoFocus
+              error={titleError}
+              value={values.title}
+              onChange={(e) => {
+                set({ title: e.target.value });
+                if (e.target.value.trim()) setTitleError(false);
+              }}
+              onKeyDown={saveOnEnter}
+              trailingContent={
+                <FavoriteToggle ariaLabel="중요" active={values.isStarred} onActiveChange={(isStarred) => set({ isStarred })} />
               }
-            }}
-          />
-          <TextField
-            size="40px"
-            ariaLabel="설명"
-            placeholder="설명"
-            value={values.description ?? ""}
-            onChange={(e) => set({ description: e.target.value })}
-          />
-        </div>
+            />
+            <TextField
+              variant="plain"
+              textDisplay="wrap"
+              ariaLabel="설명"
+              placeholder="설명"
+              value={values.description ?? ""}
+              onChange={(e) => set({ description: e.target.value })}
+              // 설명은 목록에 한 줄로 보이는 글이라 줄을 바꾸지 않는다. Enter는 제목처럼 저장
+              onKeyDown={saveOnEnter}
+            />
+          </div>
 
-        <div className="flex flex-col gap-xs px-md pb-md">
-          <Row label="상태">
+          <Divider />
+
+          {/* Rows: 이름 열은 가장 긴 이름에 맞추고, 입력은 남는 너비를 채운다 */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-md gap-y-xs">
+            <RowLabel>상태</RowLabel>
             <Select
               size="small"
               ariaLabel="상태"
@@ -182,8 +196,7 @@ export function TaskDetail({
               value={values.status}
               onChange={(status) => set({ status: status as TaskStatus })}
             />
-          </Row>
-          <Row label="카테고리">
+            <RowLabel>카테고리</RowLabel>
             <Select
               size="small"
               ariaLabel="카테고리"
@@ -191,12 +204,10 @@ export function TaskDetail({
               value={values.categoryId ?? ""}
               onChange={(id) => set({ categoryId: id || undefined })}
             />
-          </Row>
-          <Row label="날짜">
+            <RowLabel>날짜</RowLabel>
             {/* 비우면 인박스 */}
             <DatePicker ariaLabel="날짜" placeholder="날짜 없음 (인박스)" today={today} value={values.date} onChange={(d) => setDate(d ?? "")} />
-          </Row>
-          <Row label="시간">
+            <RowLabel>시간</RowLabel>
             <div className="flex w-full items-center gap-2xs">
               <Select
                 size="small"
@@ -218,8 +229,7 @@ export function TaskDetail({
                 onChange={setEnd}
               />
             </div>
-          </Row>
-          <Row label="마감">
+            <RowLabel>마감</RowLabel>
             {showDue ? (
               <div className="flex w-full items-center gap-xs">
                 <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
@@ -234,13 +244,20 @@ export function TaskDetail({
                 />
               </div>
             ) : (
-              <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => setShowDue(true)} />
+              // 다른 줄의 입력과 같은 높이(Select Small)로 둬 줄 간격이 흔들리지 않게 한다
+              <div className="flex h-control-md items-center">
+                <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => setShowDue(true)} />
+              </div>
             )}
-          </Row>
+          </div>
+
+          <Divider />
+
           <TextField
             variant="box-large"
+            heading="메모"
             ariaLabel="메모"
-            placeholder="메모"
+            placeholder="자세한 내용을 적어 두세요"
             rows={4}
             value={values.memo ?? ""}
             onChange={(e) => set({ memo: e.target.value })}
@@ -271,12 +288,7 @@ export function TaskDetail({
   );
 }
 
-/** 한 줄: 왼쪽 이름, 오른쪽 입력 (너비 --size-task-detail-field) */
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-xs">
-      <span className="typo-label-1-medium text-label-alternative">{label}</span>
-      <div className="flex w-[var(--size-task-detail-field)] shrink-0 items-center">{children}</div>
-    </div>
-  );
+/** 줄 이름 (Label 1/Medium label/alternative) */
+function RowLabel({ children }: { children: ReactNode }) {
+  return <span className="typo-label-1-medium text-label-alternative">{children}</span>;
 }
