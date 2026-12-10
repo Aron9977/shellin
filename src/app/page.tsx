@@ -222,6 +222,11 @@ export default function Home() {
           onStatusFilterChange: setStatusFilter,
           categoryFilter,
           onCategoryFilterChange: setCategoryFilter,
+          // 카테고리 "관리": 설정 > 카테고리로 간다
+          onManageCategories: () => {
+            setLeaving(true);
+            router.push("/settings/category");
+          },
         }}
       />
       {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정) */}

@@ -181,6 +181,8 @@
   /* GNB 패널 너비 (GNB 너비 - 아이콘 메뉴 - 세로 선). 접히는 동안 글자가 다시 줄바꿈되지 않게 고정한다 */
   --spacing-gnb-panel: calc(var(--layout-gnb-width) - var(--layout-gnb-collapsed-width) - var(--size-hairline));
   --spacing-gnb-control-panel: calc(var(--layout-gnb-control-width) - var(--layout-gnb-collapsed-width) - var(--size-hairline));
+  /* GNB 현황 목록 페이지(Status List): GNB가 투두리스트 너비(w-today)만큼 넓어진다. 그때의 패널 너비 (2026-12-10) */
+  --spacing-gnb-status-panel: calc(var(--layout-today-width) - var(--layout-gnb-collapsed-width) - var(--size-hairline));
   --spacing-chevron: var(--size-chevron-width);
   --spacing-half-hairline: var(--size-half-hairline);
 

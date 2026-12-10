@@ -5,7 +5,9 @@
       "statusList": "2026-12-10 요청: 현황 목록 페이지(Status List)를 스토리에서 props로 골라 본다. 제품은 현황 메뉴를 눌러 GNB가 스스로 연다",
       "onStatusListChange": "statusList를 바깥에서 정할 때 짝이 되는 콜백 (스토리에서 뒤로가기·현황 메뉴가 컨트롤과 같이 움직인다)",
       "scrolled": "Figma variant 속성 Scrolled (GNB 29:72344). 제품은 목록 스크롤로 자동 계산하고, 스토리에서 고정해 본다",
-      "defaultCollapsed": "Figma Variant=GNB(접힌 모양)를 스토리에서 보여 주는 처음 상태. 제품은 늘 펼친 채 시작한다"
+      "defaultCollapsed": "Figma Variant=GNB(접힌 모양)를 스토리에서 보여 주는 처음 상태. 제품은 늘 펼친 채 시작한다",
+      "statusListFilter": "2026-12-10 요청: 현황 목록 페이지의 필터(전체·인박스·투데이)를 스토리에서 props로 골라 본다. 제품은 GNB가 스스로 기억한다",
+      "onStatusListFilterChange": "statusListFilter를 바깥에서 정할 때 짝이 되는 콜백"
     },
     "TaskInput": {
       "disable": "2026-12-10 요청: 입력을 막아야 할 때 쓰는 Disable. 제품에는 아직 입력을 막는 경우가 없다",

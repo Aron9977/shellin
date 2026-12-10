@@ -42,6 +42,8 @@ type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   /** today: "시간 · 설명", timeblock: "05:30–08:00", month: 시작 시각 "07:30" (시간이 없으면 주지 않는다) */
   caption?: ReactNode;
   favorite?: boolean;
+  /** 별 버튼을 보일지 (기본 True). False면 별 자리를 비운다: 현황 목록 "중요 일정"처럼 목록 전체가 중요 일정일 때 (2026-12-10, type="today"만) */
+  showFavorite?: boolean;
   /** 타임블록 아래쪽 가장자리 선 (Figma Edge) */
   edge?: boolean;
   /** 카테고리 색 토큰. 예: "var(--denotives-violet)" */
@@ -71,6 +73,7 @@ function ListItem({
   title,
   caption,
   favorite = false,
+  showFavorite = true,
   color = "var(--primary-normal)",
   onStatusClick,
   onFavoriteChange,
@@ -153,9 +156,11 @@ function ListItem({
             data-task-more=""
           />
         </span>
-        <span className={favorite ? "flex" : hoverOnly}>
-          <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />
-        </span>
+        {showFavorite && (
+          <span className={favorite ? "flex" : hoverOnly}>
+            <FavoriteToggle active={favorite} onActiveChange={onFavoriteChange} />
+          </span>
+        )}
       </div>
     </div>
   );

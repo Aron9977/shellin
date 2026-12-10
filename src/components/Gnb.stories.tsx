@@ -57,6 +57,13 @@ const meta = {
       },
     },
     onStatusListChange: { table: { disable: true } },
+    statusListFilter: {
+      name: "┗ Filter (현황 목록 필터)",
+      options: ["all", "inbox", "today"],
+      control: { type: "radio", labels: { all: "전체", inbox: "인박스", today: "투데이" } },
+      if: { arg: "statusList", neq: "none" },
+    },
+    onStatusListFilterChange: { table: { disable: true } },
     defaultCollapsed: { name: "Variant=GNB (접힘)", control: "boolean" },
     activeMenu: {
       name: "Active 메뉴",
@@ -92,7 +99,7 @@ const meta = {
     },
   },
   // statusList: 컨트롤의 선택값("none"은 mapping이 null로 바꾼다)
-  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, statusListFilter: "all", focusedIds: inbox[0] ? [inbox[0].id] : [] },
 } satisfies Meta<typeof Gnb>;
 
 export default meta;
@@ -128,6 +135,7 @@ export const Default: Story = {
           // Status List를 고르면 컨트롤 탭을 연다
           defaultTab={defaultTab}
           onStatusListChange={(next) => updateArgs({ statusList: (next ?? "none") as never })}
+          onStatusListFilterChange={(next) => updateArgs({ statusListFilter: next })}
           onPanelChange={setPanel}
           // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게, 홈과 같다)
           className={resizing ? "!transition-none" : undefined}
@@ -218,6 +226,8 @@ const CELLS = [
   { label: "Variant=Inbox, Scrolled=True", props: { scrolled: true } },
   { label: "Variant=Control, Scrolled=False", props: { defaultTab: "control" } },
   { label: "Variant=Control, Status List=중요 일정", props: { defaultTab: "control", statusList: "starred" } },
+  { label: "Variant=Control, Status List=중요 일정, Filter=인박스", props: { defaultTab: "control", statusList: "starred", statusListFilter: "inbox" } },
+  { label: "Variant=Control, Status List=중요 일정, Filter=투데이", props: { defaultTab: "control", statusList: "starred", statusListFilter: "today" } },
   { label: "Variant=Control, Status List=마감기한 임박 일정", props: { defaultTab: "control", statusList: "dueSoon" } },
   { label: "Variant=Control, Status List=미시작 일정", props: { defaultTab: "control", statusList: "notStarted" } },
   { label: "Variant=GNB (접힘), Scrolled=False", props: { defaultCollapsed: true } },

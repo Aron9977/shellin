@@ -37,6 +37,7 @@ import { Avatar } from "./ui/Avatar";
 import { Checkbox } from "./ui/Checkbox";
 import { Divider } from "./ui/Divider";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
+import { Icon } from "./ui/Icon";
 import { IconButton } from "./ui/IconButton";
 import { ListCell } from "./ui/ListCell";
 // Number: 개수 표시 컴포넌트다 (JavaScript 내장 Number가 아니다). 이 파일에서 숫자 변환은 parseInt·globalThis.Number를 쓴다
@@ -44,6 +45,7 @@ import { Number } from "./ui/Number";
 import { ScrollBar } from "./ui/ScrollBar";
 import { Segment } from "./ui/Segment";
 import { SegmentedControl } from "./ui/SegmentedControl";
+import { TextButton } from "./ui/TextButton";
 import { TextField } from "./ui/TextField";
 
 /**
@@ -104,6 +106,12 @@ type GnbProps = {
    */
   statusList?: SummaryKind | null;
   onStatusListChange?: (statusList: SummaryKind | null) => void;
+  /**
+   * 현황 목록 페이지의 필터 (2026-12-10): 전체 · 인박스(날짜 없는 일정) · 투데이(날짜를 정한 일정).
+   * 주지 않으면 GNB가 스스로 기억한다(페이지를 열 때마다 전체). 주면 바깥에서 정하고 onStatusListFilterChange로 바꾼다 (스토리에서 골라 본다)
+   */
+  statusListFilter?: StatusListFilter;
+  onStatusListFilterChange?: (filter: StatusListFilter) => void;
   /** 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴(계정·화면·카테고리…)를 넣는다 */
   controlPanel?: ReactNode;
   /** 아이콘 메뉴 중 Active(Toggle Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
@@ -142,8 +150,8 @@ export type GnbControl = {
   onStatusFilterChange?: (filter: StatusFilter) => void;
   categoryFilter: CategoryFilter;
   onCategoryFilterChange?: (filter: CategoryFilter) => void;
-  /** "카테고리 추가". 무엇을 띄울지는 아직 정하지 않았다 */
-  onAddCategory?: () => void;
+  /** Category Filter 제목 옆 "관리"를 눌렀을 때. 홈은 설정 > 카테고리(/settings/category)로 간다 (2026-12-10, 이전 "카테고리 추가" +) */
+  onManageCategories?: () => void;
 };
 
 export function Gnb({
@@ -162,11 +170,22 @@ export function Gnb({
   controlPanel,
   statusList,
   onStatusListChange,
+  statusListFilter,
+  onStatusListFilterChange,
   onPanelChange,
   className,
 }: GnbProps) {
   const { avatarUrl } = useSettings();
   const [tab, setTab] = useState<GnbTab>(() => lastTab ?? defaultTab);
+  // 현황 목록 페이지(Status List): 현황 메뉴를 누르면 컨트롤 패널 안이 그 목록으로 바뀐다 (2026-12-04). 뒤로가기로 돌아온다.
+  // statusList를 주면 바깥에서 정한 페이지를 따른다. 열려 있는 동안 GNB가 투두리스트 너비로 넓어져서 여기서 기억한다 (2026-12-10)
+  const [ownStatusList, setOwnStatusList] = useState<SummaryKind | null>(null);
+  const statusPage = statusList !== undefined ? statusList : ownStatusList;
+  const setStatusPage = (next: SummaryKind | null) => {
+    if (statusList === undefined) setOwnStatusList(next);
+    onStatusListChange?.(next);
+  };
+  const statusPageOpen = tab === "control" && !controlPanel && !!control && statusPage !== null;
   useEffect(() => {
     lastTab = tab;
   }, [tab]);
@@ -364,7 +383,10 @@ export function Gnb({
         "relative isolate flex h-full shrink-0 overflow-clip bg-background-elevated shadow-xlarge",
         "transition-[width,border-radius] duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none",
         // 접히면 라운드 radius/lg(12), 펼치면 radius/2xl(20)
-        !open ? "w-gnb-collapsed rounded-lg" : cn("rounded-2xl", tab === "control" ? "w-gnb-control" : "w-gnb"),
+        // 현황 목록 페이지가 열리면 투두리스트 너비(w-today)로 넓어지고, 뒤로 가면 컨트롤 탭 너비로 돌아온다
+        !open
+          ? "w-gnb-collapsed rounded-lg"
+          : cn("rounded-2xl", tab === "control" ? (statusPageOpen ? "w-today" : "w-gnb-control") : "w-gnb"),
         className,
       ].join(" ")}
     >
@@ -490,7 +512,7 @@ export function Gnb({
         aria-hidden={!open || undefined}
         className={[
           "flex shrink-0 flex-col gap-md pt-2xl",
-          tab === "control" ? "w-gnb-control-panel" : "w-gnb-panel",
+          tab === "control" ? (statusPageOpen ? "w-gnb-status-panel" : "w-gnb-control-panel") : "w-gnb-panel",
         ].join(" ")}
       >
         <header className="flex items-center justify-between px-sm">
@@ -512,7 +534,16 @@ export function Gnb({
         {tab === "control" && (
           // 컨트롤 탭 내용이 나타날 때 살짝 떠오른다 (탭 전환, 홈 ↔ 설정 이동)
           <div className="flex min-h-0 flex-1 animate-panel-enter flex-col">
-            {controlPanel ?? (control && <ControlPanel {...control} statusList={statusList} onStatusListChange={onStatusListChange} />)}
+            {controlPanel ??
+              (control && (
+                <ControlPanel
+                  {...control}
+                  statusList={statusPage}
+                  onStatusListChange={setStatusPage}
+                  statusListFilter={statusListFilter}
+                  onStatusListFilterChange={onStatusListFilterChange}
+                />
+              ))}
           </div>
         )}
 
@@ -801,7 +832,7 @@ const STATUS_ROWS: Array<{ status: TaskStatus; label: string }> = [
  *   Divider (28%)
  *   Status Filter / Category Filter: 좌우 space/2xs, 제목과 목록 간격 space/xs
  *     Title: Label 2/Bold label/normal, 위아래 space/2xs, 왼쪽 space/xs, 오른쪽 space/md
- *       Category Filter Title 오른쪽: "카테고리 추가" Icon Button(Assistive, Plus_Fill, 61%), 이때 오른쪽 여백 space/2xs
+ *       Category Filter Title 오른쪽: "관리" Text Button(Assistive. 누르면 설정 > 카테고리, 2026-12-10), 이때 오른쪽 여백 space/sm
  *     List Cell: Leading Checkbox(Checkbox Item의 리소스) + Trailing 숫자. 줄 어디를 눌러도 체크가 바뀐다
  *   숫자는 일정에서 센다 (PRD 4장): 상태·카테고리는 날짜가 있는 일정(투데이·타임블록)만
  */
@@ -817,24 +848,33 @@ function ControlPanel({
   onStatusFilterChange,
   categoryFilter,
   onCategoryFilterChange,
-  onAddCategory,
+  onManageCategories,
   statusList,
   onStatusListChange,
-}: GnbControl & Pick<GnbProps, "statusList" | "onStatusListChange">) {
+  statusListFilter,
+  onStatusListFilterChange,
+}: GnbControl & Pick<GnbProps, "statusList" | "onStatusListChange" | "statusListFilter" | "onStatusListFilterChange">) {
   const summary = taskSummary(tasks, today);
   const scheduled = tasks.filter((t) => t.date);
-  // 현황 메뉴를 누르면 컨트롤 패널 안이 그 목록 페이지로 바뀐다 (Status List, 2026-12-04). 뒤로가기로 돌아온다
-  // statusList를 주면 바깥에서 정한 페이지를 따른다
-  const [ownPage, setOwnPage] = useState<SummaryKind | null>(null);
-  const page = statusList !== undefined ? statusList : ownPage;
+  // 열린 현황 목록 페이지는 GNB가 기억한다 (너비가 같이 바뀐다)
+  const page = statusList ?? null;
+  // 필터: 페이지를 열 때마다 전체에서 시작한다. statusListFilter를 주면 바깥에서 정한 값을 따른다
+  const [ownFilter, setOwnFilter] = useState<StatusListFilter>("all");
+  const filter = statusListFilter ?? ownFilter;
+  const setFilter = (next: StatusListFilter) => {
+    if (statusListFilter === undefined) setOwnFilter(next);
+    onStatusListFilterChange?.(next);
+  };
   const setPage = (next: SummaryKind | null) => {
-    if (statusList === undefined) setOwnPage(next);
+    if (next) setFilter("all");
     onStatusListChange?.(next);
   };
   if (page) {
     return (
       <StatusList
         kind={page}
+        filter={filter}
+        onFilterChange={setFilter}
         tasks={tasks}
         today={today}
         categories={categories}
@@ -891,13 +931,9 @@ function ControlPanel({
       <FilterGroup
         title="카테고리"
         action={
-          <IconButton
-            variant="assistive"
-            ariaLabel="카테고리 추가"
-            icon="plus-fill"
-            opacity={61}
-            onClick={onAddCategory}
-          />
+          <TextButton variant="assistive" onClick={onManageCategories}>
+            관리
+          </TextButton>
         }
       >
         {categories.map((category) => (
@@ -924,77 +960,168 @@ const SUMMARY_MENUS: { kind: SummaryKind; label: string; empty: string }[] = [
   { kind: "notStarted", label: "미시작 일정", empty: "시작하지 않은 일정이 없어요" },
 ];
 
+/** 현황 목록 페이지의 필터 (2026-12-10): 전체 · 인박스(날짜 없는 일정) · 투데이(날짜를 정한 일정) */
+export type StatusListFilter = "all" | "inbox" | "today";
+const STATUS_LIST_FILTERS: { value: StatusListFilter; label: string; empty?: string }[] = [
+  { value: "all", label: "전체" },
+  { value: "inbox", label: "인박스", empty: "인박스에는 해당하는 일정이 없어요" },
+  { value: "today", label: "투데이", empty: "날짜를 정한 일정 중에는 없어요" },
+];
+
 /**
  * Status List (GNB 컨트롤 패널 안 현황 목록 페이지, 2026-12-04 결정. PRD 5장 "현황 메뉴")
- *   Header: 뒤로가기(Icon Button Secondary, Arrows Left) + 제목(Body 1/Bold label/normal) + 개수(Number Button), 왼쪽 space/xs
+ *   열려 있는 동안 GNB가 투두리스트 너비(w-today)로 넓어진다 (2026-12-10)
+ *   Header: 뒤로가기(Icon Button Tertiary, Arrows Left) + 제목(Body 1/Bold label/normal, 중요 일정은 옆에 별 아이콘) + 개수(Number), 왼쪽 space/sm
+ *   필터(Segmented Control): 전체 · 인박스 · 투데이. 미시작 일정은 날짜를 정한 일정만 세므로 필터가 없다
  *   Divider (28%)
- *   목록: Task Item(Today) 행. 보조 문구 = 날짜 · 시간 (마감기한 임박은 D-day 먼저, 날짜 없으면 "인박스"), 색 = 카테고리
- *     체크박스로 상태, 별로 중요, 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions)
+ *   목록: Task Item(Today) 행. 보조 문구 = 날짜 · 시간 (마감기한 임박은 D-day 먼저 status/negative로, 날짜 없으면 "인박스"), 색 = 카테고리
+ *     체크박스로 상태, 별로 중요(중요 일정 목록은 모두 중요 일정이라 행의 별을 뺀다), 누르면 Task Detail, 우클릭 Task Menu (lib/task-actions)
  *     일정이 바뀌어 조건에서 빠지면 목록에서도 빠진다 (숫자와 같은 규칙 lib/tasks summaryTasks)
+ *     넘치면 인박스 목록과 같은 효과: 위 페이드 + Divider 위 은은한 빛(올라간 만큼), 아래 페이드, 스크롤하는 동안 Scroll Bar
  *   비었으면 안내 문구(Label 1/Regular label/assistive)
  *   Esc로도 돌아간다. 들어올 때 살짝 떠오르며 나타난다
  */
 function StatusList({
   kind,
+  filter,
+  onFilterChange,
   tasks,
   today,
   categories,
   onBack,
 }: {
   kind: SummaryKind;
+  filter: StatusListFilter;
+  onFilterChange: (filter: StatusListFilter) => void;
   tasks: Task[];
   today: string;
   categories: Category[];
   onBack: () => void;
 }) {
   const menu = SUMMARY_MENUS.find((m) => m.kind === kind)!;
-  const items = sortSummaryTasks(summaryTasks(tasks, today, kind), kind);
+  // 미시작 일정은 날짜를 정한 일정만 센다 (인박스 일정에는 상태가 없다) → 필터를 두지 않는다
+  const filterable = kind !== "notStarted";
+  const shown = filterable ? filter : "all";
+  const items = sortSummaryTasks(summaryTasks(tasks, today, kind), kind).filter((task) =>
+    shown === "all" ? true : shown === "inbox" ? !task.date : !!task.date,
+  );
   const { cycleStatus, toggleStar } = useTaskStore();
-  const caption = (task: Task) => {
+  const caption = (task: Task): ReactNode => {
     const parts: string[] = [];
-    if (kind === "dueSoon" && task.dueDate) parts.push(dDayLabel(today, task.dueDate));
     if (task.date) {
       const d = dateParts(task.date);
       parts.push(task.date === today ? "오늘" : `${d.month}월 ${d.date}일 (${d.weekday})`);
       if (task.startTime) parts.push(formatTime(task.startTime));
     } else parts.push("인박스");
-    return parts.join(" · ");
+    const rest = parts.join(" · ");
+    // 마감기한 임박: 설정의 기준 일수 안에 든 D-day라 빨간 글자로 먼저 보여 준다 (2026-12-10)
+    if (kind === "dueSoon" && task.dueDate)
+      return (
+        <>
+          <span className="text-status-negative">{dDayLabel(today, task.dueDate)}</span>
+          {` · ${rest}`}
+        </>
+      );
+    return rest;
   };
+
+  // 목록 스크롤: 인박스 목록과 같은 위 빛·페이드 세기 (스크롤 바는 ScrollBar가 스스로 잰다)
+  const listRef = useRef<HTMLUListElement>(null);
+  const [scroll, setScroll] = useState({ glow: 0, fade: 0 });
+  const measure = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+    setScroll({
+      glow: glowLevel(el.scrollTop, pad, GNB_GLOW_OPACITY.length - 1),
+      fade: fadeAmount(el.scrollTop, pad),
+    });
+  }, []);
+  useEffect(() => {
+    measure();
+  }, [measure, items.length, kind, shown]);
+
   return (
     <div
-      className="flex min-h-0 flex-1 animate-panel-enter flex-col gap-xs pb-xl"
+      className="flex min-h-0 flex-1 animate-panel-enter flex-col gap-xs"
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.defaultPrevented) onBack();
       }}
     >
-      <header className="flex items-center gap-2xs px-xs">
-        <IconButton variant="secondary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
-        <h3 className="min-w-0 flex-1 truncate typo-body-1-bold text-label-normal">{menu.label}</h3>
-        <Number className="mr-xs">
-          {items.length}
-        </Number>
+      <header className="flex items-center gap-xs px-sm">
+        <IconButton variant="tertiary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
+        <h3 className="flex min-w-0 flex-1 items-center gap-2xs typo-body-1-bold text-label-normal">
+          <span className="truncate">{menu.label}</span>
+          {/* 중요 일정: 별을 누른 일정만 모은 곳이라는 표시 (행의 별은 뺀다) */}
+          {kind === "starred" && <Icon name="star-fill" size={16} className="text-denotives-yellow" />}
+        </h3>
+        <Number>{items.length}</Number>
       </header>
-      <Divider opacity={28} />
-      {items.length === 0 ? (
-        <p className="px-md py-xl text-center typo-label-1-regular text-label-assistive">{menu.empty}</p>
-      ) : (
-        <ul aria-label={menu.label} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-xs [scrollbar-width:none]">
-          {items.map((task) => (
-            <li key={task.id}>
-              <StatusListRow
-                task={task}
-                caption={caption(task)}
-                color={(() => {
-                  const c = categories.find((x) => x.id === task.categoryId);
-                  return c && `var(--${c.color})`;
-                })()}
-                onStatusClick={() => cycleStatus(task.id)}
-                onFavoriteToggle={() => toggleStar(task.id)}
-              />
-            </li>
-          ))}
-        </ul>
+      {filterable && (
+        <div className="flex px-sm">
+          <SegmentedControl className="w-full" ariaLabel="일정 구분" value={filter} onChange={onFilterChange}>
+            {STATUS_LIST_FILTERS.map(({ value, label }) => (
+              <Segment key={value} value={value} label={label} />
+            ))}
+          </SegmentedControl>
+        </div>
       )}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* 스크롤 빛: 목록을 올리면 Divider 위 왼쪽 아래에 은은한 흰 빛 (인박스 목록과 같은 효과) */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full -z-10 h-[var(--size-gnb-scroll-glow-area-h)] overflow-clip">
+          <span
+            className={cn(
+              "absolute h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
+              "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none",
+              GNB_GLOW_OPACITY[scroll.glow],
+            )}
+            style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
+          />
+        </div>
+        <Divider opacity={28} className="relative z-20" />
+        {items.length === 0 ? (
+          <p className="px-md py-xl text-center typo-label-1-regular text-label-assistive">
+            {STATUS_LIST_FILTERS.find((f) => f.value === shown)?.empty ?? menu.empty}
+          </p>
+        ) : (
+          <div className="relative min-h-0 flex-1">
+            {/* 위 페이드: 첫 일정이 Divider에 닿는 순간부터 올라간 만큼 진해진다 (인박스 목록과 같은 값) */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)]"
+              style={{ opacity: scroll.fade }}
+            />
+            <ul
+              ref={listRef}
+              onScroll={measure}
+              aria-label={menu.label}
+              className="flex h-full flex-col overflow-y-auto px-xs pt-xs pb-5xl [scrollbar-width:none]"
+            >
+              {items.map((task) => (
+                <li key={task.id}>
+                  <StatusListRow
+                    task={task}
+                    caption={caption(task)}
+                    showFavorite={kind !== "starred"}
+                    color={(() => {
+                      const c = categories.find((x) => x.id === task.categoryId);
+                      return c && `var(--${c.color})`;
+                    })()}
+                    onStatusClick={() => cycleStatus(task.id)}
+                    onFavoriteToggle={() => toggleStar(task.id)}
+                  />
+                </li>
+              ))}
+            </ul>
+            {/* 아래 페이드: 맨 아래까지 내리면 마지막 일정이 가려지지 않게 목록 아래 여백(pb-5xl)과 같은 높이 */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl">
+              <div className="absolute inset-0 backdrop-blur-[var(--blur-gnb-fade)] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
+              <div className="absolute inset-0 bg-[image:var(--gnb-fade-gradient)]" />
+            </div>
+            <ScrollBar target={listRef} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -1003,12 +1130,14 @@ function StatusList({
 function StatusListRow({
   task,
   caption,
+  showFavorite,
   color,
   onStatusClick,
   onFavoriteToggle,
 }: {
   task: Task;
-  caption: string;
+  caption: ReactNode;
+  showFavorite: boolean;
   color?: string;
   onStatusClick: () => void;
   onFavoriteToggle: () => void;
@@ -1025,6 +1154,7 @@ function StatusListRow({
           title={task.title}
           caption={caption}
           favorite={task.isStarred}
+          showFavorite={showFavorite}
           color={color}
           onStatusClick={onStatusClick}
           onFavoriteChange={onFavoriteToggle}
@@ -1037,8 +1167,8 @@ function StatusListRow({
 function FilterGroup({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-xs px-2xs" aria-label={title}>
-      {/* Title: 왼쪽 space/xs, 위아래 space/2xs. 오른쪽 버튼(action)이 있으면 오른쪽 space/2xs, 없으면 space/md */}
-      <div className={cn("flex items-center justify-between py-2xs pl-xs", action ? "pr-2xs" : "pr-md")}>
+      {/* Title: 왼쪽 space/xs, 위아래 space/2xs. 오른쪽 버튼(action)이 있으면 오른쪽 space/sm, 없으면 space/md */}
+      <div className={cn("flex items-center justify-between py-2xs pl-xs", action ? "pr-sm" : "pr-md")}>
         <h3 className="typo-label-2-bold text-label-normal">{title}</h3>
         {action}
       </div>

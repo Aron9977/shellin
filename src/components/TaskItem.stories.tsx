@@ -71,6 +71,7 @@ const meta = {
     title: { name: "name", control: "text" },
     caption: { name: "Time", control: "text" },
     favorite: { name: "Favorite", control: "boolean" },
+    showFavorite: { name: "Show Favorite (별 버튼 보이기, Type=Today)", control: "boolean" },
     edge: { name: "Edge (Timeblock)", control: "boolean" },
     color: {
       name: "카테고리 색 (시맨틱 컬러)",
@@ -90,6 +91,7 @@ const meta = {
     title: "서비스 홈 화면 시안 정리",
     caption: "09:30–11:00 · 홈 시안 2종 정리",
     favorite: false,
+    showFavorite: true,
     edge: false,
     color: "var(--denotives-violet)",
   },
@@ -180,6 +182,21 @@ export const AllVariants: Story = {
           )),
         ),
       )}
+      {/* Show Favorite=False: 별 버튼 자리를 비운다 (GNB 현황 목록 "중요 일정"의 행) */}
+      {([false, true] as const).map((favorite) => (
+        <VariantCell key={`no-favorite-${favorite}`} label={`Type=Today, Favorite=${favorite ? "True" : "False"}, Show Favorite=False`}>
+          <Frame type="today">
+            <TaskItem
+              type="today"
+              title="서비스 홈 화면 시안 정리"
+              caption="09:30–11:00 · 홈 시안 2종 정리"
+              favorite={favorite}
+              showFavorite={false}
+              color="var(--denotives-violet)"
+            />
+          </Frame>
+        </VariantCell>
+      ))}
       {/* Type=Month가 Month Cell 안에 놓였을 때: 칸 너비를 채우고(Fill) 제목은 말줄임(Truncate) */}
       {STATUSES.map(([status, statusName]) => (
         <VariantCell key={`month-cell-${status}`} label={`Type=Month, Status=${statusName}, Month Cell 안 (Fill, 제목 Truncate)`}>

@@ -53,7 +53,7 @@ export const AllVariants: Story = {
           업무
         </TextButton>
       </VariantCell>
-      {/* GNB 컨트롤 카테고리 필터의 "카테고리 추가" */}
+      {/* 설정 > 카테고리의 "카테고리 추가". 아이콘 없이 쓰면 GNB 컨트롤 카테고리 필터의 "관리" */}
       <VariantCell label="Variant=Assistive, Disable=False">
         <TextButton variant="assistive" leadingIcon="plus">
           카테고리 추가

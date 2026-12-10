@@ -9,7 +9,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * Figma variant 속성: Variant = Primary | Secondary | Tertiary | Assistive | Underlined, Disable = True | False
  * 제품에서 쓰는 Variant만 만든다: Tertiary, Assistive
  *   Tertiary: 위아래 space/3xs, 간격 5, 글자 Label 1/Bold
- *   Assistive: 위아래 space/3, 간격 space/2xs, 글자 Label 2/Medium (GNB 컨트롤 "카테고리 추가")
+ *   Assistive: 위아래 space/3, 간격 space/2xs, 글자 Label 2/Medium (GNB 컨트롤 카테고리 필터 "관리", 설정 > 카테고리 "카테고리 추가")
  *   공통: 라운드 radius/md, 아이콘 14, 글자·아이콘 색 label/neutral, 인터랙션은 좌우 3.5px 바깥까지
  *   Disable=True: 글자 label/disable, 누를 수 없음 (설정 > 계정 닉네임 "저장")
  *   Opacity (코드 전용, 2026-12-09): 버튼 투명도만 낮춘 곳. 74 = 설정 > 계정 닉네임 "변경"
