@@ -13,7 +13,7 @@ import { applyDrop, endCopyDrag, isCopyHeld, pointerInside, startCopyDrag, type 
 import { todayCaption } from "@/lib/schedule";
 
 /**
- * 스토리용 드래그 틀. 앱(src/app/page.tsx)과 같은 규칙으로 놓는다 (lib/drag applyDrop, pointerInside).
+ * 스토리용 드래그 틀. 앱(src/app/Home.tsx)과 같은 규칙으로 놓는다 (lib/drag applyDrop, pointerInside).
  * 패널 하나만 보는 스토리(GNB, Today Panel, Time Table)에서도 끌어 옮기기·순서 바꾸기·복사(Option/Alt)가 된다.
  */
 export function DragHarness({

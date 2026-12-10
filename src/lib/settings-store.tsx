@@ -56,8 +56,12 @@ const FALLBACK_NAME = "사용자";
 
 /** 로그인 페이지 (임시). 로그인하지 않으면 모든 화면이 여기로 온다 */
 export const LOGIN_PATH = "/login";
-/** 로그인하지 않아도 볼 수 있는 페이지 (구글 앱 게시에 필요한 개인정보처리방침) */
-const PUBLIC_PATHS = ["/privacy"];
+/** 홈 주소. 로그인하지 않고 오면 로그인 페이지로 보내지 않고 랜딩 페이지를 보여 준다 (app/page.tsx, 2026-12-10) */
+const HOME_PATH = "/";
+/** 랜딩 페이지를 늘 보여 주는 주소 (디자인 확인용) */
+const LANDING_PATH = "/landing";
+/** 로그인하지 않아도 볼 수 있는 페이지 (구글 앱 게시에 필요한 개인정보처리방침, 랜딩 페이지) */
+const PUBLIC_PATHS = ["/privacy", LANDING_PATH];
 
 /**
  * 지금 설정값. 화면 밖 규칙(lib/tasks 정렬·현황, lib/drag 길이·복사, lib/schedule 시각 표기, 시간표 범위)이 읽는다.
@@ -167,8 +171,10 @@ export function SettingsProvider({
     if (!supabase) return;
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      // 로그인 페이지에서 누르면 홈으로, 다른 화면(설정 등)에서 누르면 그 화면으로 돌아온다
-      options: { redirectTo: window.location.pathname === LOGIN_PATH ? window.location.origin : window.location.href },
+      // 로그인 페이지·랜딩 페이지에서 누르면 홈으로, 다른 화면(설정 등)에서 누르면 그 화면으로 돌아온다
+      options: {
+        redirectTo: [LOGIN_PATH, LANDING_PATH].includes(window.location.pathname) ? window.location.origin : window.location.href,
+      },
     });
   }, []);
 
@@ -196,13 +202,16 @@ export function SettingsProvider({
   );
 
   // 로그인이 필요하다 (2026-12-03): Supabase 키가 있는데 로그인하지 않았으면 로그인 페이지로, 로그인 페이지에서 로그인하면 홈으로.
+  // 홈 주소만 예외다 (2026-12-10): 로그인하지 않고 오면 그 자리에서 랜딩 페이지를 보여 준다 (app/page.tsx).
   // 확인이 끝나기 전과 옮겨 가는 동안은 화면을 그리지 않아 남의 화면(더미 데이터)이 잠깐 보이지 않게 한다.
   // 키가 없으면(로컬에서 키 없이 개발) 예전처럼 로그인 없이 더미 데이터로 동작한다
   const pathname = usePathname();
   const router = useRouter();
   const onLogin = pathname === LOGIN_PATH;
   const isPublic = PUBLIC_PATHS.includes(pathname);
-  const redirectTo = !requireLogin || isPublic || !configured || !ready ? null : !user && !onLogin ? LOGIN_PATH : user && onLogin ? "/" : null;
+  const onHome = pathname === HOME_PATH;
+  const redirectTo =
+    !requireLogin || isPublic || !configured || !ready ? null : !user && !onLogin && !onHome ? LOGIN_PATH : user && onLogin ? HOME_PATH : null;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
