@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 // useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
@@ -32,6 +33,8 @@ import { ResizeHandle } from "./ui/ResizeHandle";
  *   enterTab="control", controlPanel = Divider → 설정 항목 메뉴 (SettingsShell의 SettingsMenu와 같은 모양, 계정 선택)
  */
 const inbox = SAMPLE_TASKS.filter((t) => !t.date);
+/** empty: 스토리에서 인박스를 비워 빈 상태를 보는 스위치 (GNB의 prop이 아니라 inbox를 빈 배열로 넘긴다) */
+type Args = ComponentProps<typeof Gnb> & { empty?: boolean };
 const FOCUS_DURATION = 600;
 
 const meta = {
@@ -39,6 +42,7 @@ const meta = {
   component: Gnb,
   argTypes: {
     inbox: { table: { disable: true } },
+    empty: { name: "Empty (인박스에 일정 없음)", control: "boolean" },
     onAddTask: { table: { disable: true } },
     onToggleStar: { table: { disable: true } },
     control: { table: { disable: true } },
@@ -99,17 +103,19 @@ const meta = {
     },
   },
   // statusList: 컨트롤의 선택값("none"은 mapping이 null로 바꾼다)
-  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, statusListFilter: "all", focusedIds: inbox[0] ? [inbox[0].id] : [] },
-} satisfies Meta<typeof Gnb>;
+  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, statusListFilter: "all", empty: false, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+} satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Default: Story = {
   name: "Default",
   // Task Input에 입력하고 Enter → 인박스 맨 위에 추가된다 ("제목/설명" 형식이면 나눈다)
   render: function Render(args) {
-    const [{ inbox: current, focusedIds = [] }, updateArgs] = useArgs<typeof args>();
+    const [{ inbox: sample, focusedIds = [], empty }, updateArgs] = useArgs<typeof args>();
+    // Empty: 인박스를 비워 빈 상태를 본다. 일정을 적으면 그 일정부터 다시 채워진다
+    const current = empty ? [] : sample;
     const [selectedDate, setSelectedDate] = useState(TODAY);
     const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
     const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => allCategories(CATEGORIES));
@@ -122,6 +128,8 @@ export const Default: Story = {
     const [panel, setPanel] = useState<GnbTab | "collapsed">(args.defaultCollapsed ? "collapsed" : (args.defaultTab ?? "inbox"));
     const [resizing, setResizing] = useState(false);
     const defaultTab = args.statusList ? "control" : args.defaultTab;
+    const { empty: _empty, ...gnbArgs } = args;
+    void _empty;
     const measure = () => ({
       start: rowRef.current?.querySelector("aside")?.getBoundingClientRect().width ?? 0,
       min: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--layout-gnb-min-width")) || 0,
@@ -131,7 +139,8 @@ export const Default: Story = {
       <DragHarness setTasks={setInbox} todayDate={selectedDate}>
       <div ref={rowRef} className="flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] gap-panel-gap">
         <Gnb
-          {...args}
+          {...gnbArgs}
+          inbox={current}
           // Status List를 고르면 컨트롤 탭을 연다
           defaultTab={defaultTab}
           onStatusListChange={(next) => updateArgs({ statusList: (next ?? "none") as never })}
@@ -141,7 +150,7 @@ export const Default: Story = {
           className={resizing ? "!transition-none" : undefined}
           onAddTask={(draft) => {
             const task = createInboxTask(draft);
-            updateArgs({ inbox: [task, ...current], focusedIds: [...focusedIds, task.id] });
+            updateArgs({ inbox: [task, ...current], empty: false, focusedIds: [...focusedIds, task.id] });
             // 앱(page.tsx)의 FOCUS_DURATION과 같게 0.6초 뒤 강조를 끈다
             setTimeout(() => updateArgs({ focusedIds: [] }), FOCUS_DURATION);
           }}
@@ -224,6 +233,7 @@ const SETTINGS_PANEL = (
 const CELLS = [
   { label: "Variant=Inbox, Scrolled=False", props: { scrolled: false } },
   { label: "Variant=Inbox, Scrolled=True", props: { scrolled: true } },
+  { label: "Variant=Inbox, Empty (일정 없음)", props: { inbox: [] } },
   { label: "Variant=Control, Scrolled=False", props: { defaultTab: "control" } },
   { label: "Variant=Control, Status List=중요 일정", props: { defaultTab: "control", statusList: "starred" } },
   { label: "Variant=Control, Status List=중요 일정, Filter=인박스", props: { defaultTab: "control", statusList: "starred", statusListFilter: "inbox" } },
@@ -245,7 +255,7 @@ export const AllVariants: Story = {
       {CELLS.map(({ label, props }) => (
         <VariantCell key={label} label={label}>
           <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
-            <Gnb inbox={inbox} onAddTask={() => {}} onToggleStar={() => {}} control={STATIC_CONTROL} {...props} />
+            <Gnb onAddTask={() => {}} onToggleStar={() => {}} control={STATIC_CONTROL} {...props} inbox={"inbox" in props ? [...props.inbox] : inbox} />
           </div>
         </VariantCell>
       ))}

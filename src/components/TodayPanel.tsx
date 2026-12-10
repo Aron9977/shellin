@@ -175,6 +175,18 @@ export function TodayPanel({
         <div ref={listRef} onScroll={measure} className="h-full overflow-y-auto [scrollbar-width:none]">
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
           <TaskList key={date} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
+          {/* 빈 상태 (2026-12-10): 이 날짜에 일정이 하나도 없으면 카테고리 그룹 아래에 안내 문구.
+              그룹(이름 옆 +, 끌어 놓을 자리)은 그대로 둔다 */}
+          {tasks.length === 0 && (
+            <div className="flex animate-panel-enter flex-col items-center gap-2xs px-md py-3xl text-center">
+              <p className="typo-label-1-bold text-label-alternative">일정이 없어요</p>
+              <p className="typo-label-2-regular text-label-assistive">
+                인박스의 일정을 끌어오거나
+                <br />
+                카테고리 옆 +로 추가해 보세요.
+              </p>
+            </div>
+          )}
         </div>
         {/* 아래 페이드: 투명 → background/normal (타임블록과 같은 모양·높이). 맨 아래까지 내리면 가릴 내용이 없어 사라진다 */}
         <div

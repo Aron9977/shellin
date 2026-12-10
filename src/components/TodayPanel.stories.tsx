@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 // useArgs와 함께 쓰므로 React가 아니라 Storybook의 useState를 쓴다 (섞으면 다시 그릴 때 오류)
@@ -19,6 +20,9 @@ import { TodayPanel } from "./TodayPanel";
  *   - 이전/다음/오늘로 날짜 이동 (바뀔 때 움직임 없음). 올해가 아니면 헤더 앞에 연도
  *   - 목록을 내리면 Scroll=True: 헤더 아래 Shadow, 헤더 선 그라데이션, 헤더 빛(16→52%), 스크롤 바. 아래에 더 있으면 아래 페이드
  */
+/** empty: 스토리에서 이 날짜의 일정을 비워 빈 상태를 보는 스위치 (Today Panel의 prop이 아니라 tasks를 빈 배열로 넘긴다) */
+type Args = ComponentProps<typeof TodayPanel> & { empty?: boolean };
+
 const meta = {
   title: "Compositions/Today Panel",
   component: TodayPanel,
@@ -30,6 +34,7 @@ const meta = {
       options: [undefined, false, true],
       control: { type: "radio", labels: { undefined: "자동 (목록 스크롤)", false: "False", true: "True" } },
     },
+    empty: { name: "Empty (이 날짜에 일정 없음)", control: "boolean" },
     categories: { table: { disable: true } },
     tasks: { table: { disable: true } },
     onPrev: { table: { disable: true } },
@@ -39,16 +44,18 @@ const meta = {
     onToggleStar: { table: { disable: true } },
     className: { table: { disable: true } },
   },
-  args: { date: TODAY, today: TODAY, categories: CATEGORIES, tasks: [] },
-} satisfies Meta<typeof TodayPanel>;
+  args: { date: TODAY, today: TODAY, empty: false, categories: CATEGORIES, tasks: [] },
+} satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Default: Story = {
   name: "Default",
   render: function Render(args) {
-    const [{ date }, updateArgs] = useArgs<typeof args>();
+    const [{ date, empty }, updateArgs] = useArgs<typeof args>();
+    const { empty: _empty, ...panelArgs } = args;
+    void _empty;
     const [tasks, setTasks] = useState(SAMPLE_TASKS);
     const update = (id: string, change: (t: (typeof tasks)[number]) => Partial<(typeof tasks)[number]>) =>
       setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...change(t) } : t)));
@@ -56,8 +63,9 @@ export const Default: Story = {
       <DragHarness setTasks={setTasks} todayDate={date}>
       <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
         <TodayPanel
-          {...args}
-          tasks={tasks.filter((t) => t.date === date)}
+          {...panelArgs}
+          // Empty: 이 날짜의 일정을 비워 빈 상태를 본다
+          tasks={empty ? [] : tasks.filter((t) => t.date === date)}
           onPrev={() => updateArgs({ date: addDays(date, -1) })}
           onNext={() => updateArgs({ date: addDays(date, 1) })}
           onToday={() => updateArgs({ date: args.today })}
@@ -82,6 +90,11 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      <VariantCell label="Scroll=False, Empty (일정 없음)">
+        <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+          <TodayPanel date={TODAY} today={TODAY} scroll={false} categories={CATEGORIES} tasks={[]} />
+        </div>
+      </VariantCell>
     </VariantGrid>
   ),
 };

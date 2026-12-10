@@ -666,6 +666,20 @@ export function Gnb({
                 return items;
               })()}
             </ul>
+            {/* 빈 상태 (2026-12-10): 인박스에 일정이 하나도 없으면 안내 문구. 검색·중요 필터로 거른 결과가 없을 때는 문구가 다르다.
+                목록 위에 겹쳐 놓고 누르는 것을 막지 않는다(끌어 놓을 자리는 목록 그대로) */}
+            {rows.list.length === 0 && slot === null && (
+              <div className="pointer-events-none absolute inset-0 flex animate-panel-enter flex-col items-center justify-center gap-2xs px-md pb-5xl text-center">
+                <p className="typo-label-1-bold text-label-alternative">{inbox.length === 0 ? "일정이 없어요" : "찾는 일정이 없어요"}</p>
+                {inbox.length === 0 && (
+                  <p className="typo-label-2-regular text-label-assistive">
+                    떠오른 일을 아래 입력창에 적어 보세요.
+                    <br />
+                    날짜는 나중에 정해도 괜찮아요.
+                  </p>
+                )}
+              </div>
+            )}
             {/* Input Area > Background (Figma 166:73343): 목록 아래 64px 페이드. 입력창 뒤에 늘 깔린다.
                 흐림을 한 번에 깔면 위쪽 경계에 선이 생겨서, 흐림도 색처럼 위에서 아래로 서서히 세지게 마스크를 씌운다 */}
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-5xl">
