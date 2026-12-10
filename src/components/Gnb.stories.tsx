@@ -26,7 +26,9 @@ import { ResizeHandle } from "./ui/ResizeHandle";
  *     (끄는 동안 손에는 Task Item Inbox Pressed. 4px 움직여야 시작해 별은 그대로 눌린다)
  *   - 인박스 탭일 때 오른쪽 끝(Resize Handle)을 끌어 너비 넓히기, 더블클릭하면 기본 너비 (Default 스토리).
  *     손잡이는 GNB가 아니라 홈(src/app/page.tsx)이 패널 사이 간격에 놓는 것이라, 스토리에서도 GNB 옆에 따로 놓았다
- * 설정 화면의 GNB (All Variants 마지막 칸): activeMenu="setting", drawerDisable(Drawer Disable=True),
+ *   - Status List 컨트롤: 컨트롤 탭의 현황 메뉴(중요 일정 · 마감기한 임박 일정 · 미시작 일정)를 눌렀을 때 나오는 목록 페이지를
+ *     바로 열어 본다 (고르면 컨트롤 탭으로 바뀐다). 스토리 안에서 현황 메뉴를 누르거나 뒤로가기를 눌러도 컨트롤이 따라 바뀐다
+ * 설정 화면의 GNB (All Variants 설정 칸): activeMenu="setting", drawerDisable(Drawer Disable=True),
  *   enterTab="control", controlPanel = Divider → 설정 항목 메뉴 (SettingsShell의 SettingsMenu와 같은 모양, 계정 선택)
  */
 const inbox = SAMPLE_TASKS.filter((t) => !t.date);
@@ -45,6 +47,16 @@ const meta = {
       options: ["inbox", "control"],
       control: { type: "radio", labels: { inbox: "Inbox", control: "Control" } },
     },
+    statusList: {
+      name: "Status List (현황 목록 페이지)",
+      options: ["none", "starred", "dueSoon", "notStarted"],
+      mapping: { none: null },
+      control: {
+        type: "select",
+        labels: { none: "False (현황 메뉴)", starred: "중요 일정", dueSoon: "마감기한 임박 일정", notStarted: "미시작 일정" },
+      },
+    },
+    onStatusListChange: { table: { disable: true } },
     defaultCollapsed: { name: "Variant=GNB (접힘)", control: "boolean" },
     activeMenu: {
       name: "Active 메뉴",
@@ -79,7 +91,8 @@ const meta = {
       },
     },
   },
-  args: { inbox, activeMenu: "calendar", drawerDisable: false, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+  // statusList: 컨트롤의 선택값("none"은 mapping이 null로 바꾼다)
+  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, focusedIds: inbox[0] ? [inbox[0].id] : [] },
 } satisfies Meta<typeof Gnb>;
 
 export default meta;
@@ -101,6 +114,7 @@ export const Default: Story = {
     const resize = useRef<{ start: number; min: number } | null>(null);
     const [panel, setPanel] = useState<GnbTab | "collapsed">(args.defaultCollapsed ? "collapsed" : (args.defaultTab ?? "inbox"));
     const [resizing, setResizing] = useState(false);
+    const defaultTab = args.statusList ? "control" : args.defaultTab;
     const measure = () => ({
       start: rowRef.current?.querySelector("aside")?.getBoundingClientRect().width ?? 0,
       min: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--layout-gnb-min-width")) || 0,
@@ -111,6 +125,9 @@ export const Default: Story = {
       <div ref={rowRef} className="flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] gap-panel-gap">
         <Gnb
           {...args}
+          // Status List를 고르면 컨트롤 탭을 연다
+          defaultTab={defaultTab}
+          onStatusListChange={(next) => updateArgs({ statusList: (next ?? "none") as never })}
           onPanelChange={setPanel}
           // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게, 홈과 같다)
           className={resizing ? "!transition-none" : undefined}
@@ -120,7 +137,7 @@ export const Default: Story = {
             // 앱(page.tsx)의 FOCUS_DURATION과 같게 0.6초 뒤 강조를 끈다
             setTimeout(() => updateArgs({ focusedIds: [] }), FOCUS_DURATION);
           }}
-          key={`${args.defaultTab}-${args.defaultCollapsed}-${args.enterTab}`}
+          key={`${defaultTab}-${args.defaultCollapsed}-${args.enterTab}`}
           control={{
             today: TODAY,
             selectedDate,
@@ -200,6 +217,9 @@ const CELLS = [
   { label: "Variant=Inbox, Scrolled=False", props: { scrolled: false } },
   { label: "Variant=Inbox, Scrolled=True", props: { scrolled: true } },
   { label: "Variant=Control, Scrolled=False", props: { defaultTab: "control" } },
+  { label: "Variant=Control, Status List=중요 일정", props: { defaultTab: "control", statusList: "starred" } },
+  { label: "Variant=Control, Status List=마감기한 임박 일정", props: { defaultTab: "control", statusList: "dueSoon" } },
+  { label: "Variant=Control, Status List=미시작 일정", props: { defaultTab: "control", statusList: "notStarted" } },
   { label: "Variant=GNB (접힘), Scrolled=False", props: { defaultCollapsed: true } },
   {
     label: "Variant=Control, 설정 화면 (Active=Setting, Drawer Disable=True)",
@@ -211,7 +231,7 @@ export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={5}>
+    <VariantGrid columns={4}>
       {CELLS.map(({ label, props }) => (
         <VariantCell key={label} label={label}>
           <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">

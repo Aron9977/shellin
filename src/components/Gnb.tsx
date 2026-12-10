@@ -98,6 +98,12 @@ type GnbProps = {
   defaultCollapsed?: boolean;
   /** 패널 접기·펼치기(Drawer) 버튼을 Disable로. 설정 화면은 패널을 늘 펼쳐 둔다 */
   drawerDisable?: boolean;
+  /**
+   * 컨트롤 탭에 열어 둘 현황 목록 페이지(Status List): 중요 일정 · 마감기한 임박 일정 · 미시작 일정. null이면 현황 메뉴.
+   * 주지 않으면 GNB가 스스로 기억한다(현황 메뉴를 누르면 열리고 뒤로가기로 닫힌다). 주면 바깥에서 정하고 onStatusListChange로 바꾼다 (스토리에서 골라 본다)
+   */
+  statusList?: SummaryKind | null;
+  onStatusListChange?: (statusList: SummaryKind | null) => void;
   /** 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴(계정·화면·카테고리…)를 넣는다 */
   controlPanel?: ReactNode;
   /** 아이콘 메뉴 중 Active(Toggle Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
@@ -154,6 +160,8 @@ export function Gnb({
   activeMenu = "calendar",
   onMenuSelect,
   controlPanel,
+  statusList,
+  onStatusListChange,
   onPanelChange,
   className,
 }: GnbProps) {
@@ -502,7 +510,7 @@ export function Gnb({
         {tab === "control" && (
           // 컨트롤 탭 내용이 나타날 때 살짝 떠오른다 (탭 전환, 홈 ↔ 설정 이동)
           <div className="flex min-h-0 flex-1 animate-panel-enter flex-col">
-            {controlPanel ?? (control && <ControlPanel {...control} />)}
+            {controlPanel ?? (control && <ControlPanel {...control} statusList={statusList} onStatusListChange={onStatusListChange} />)}
           </div>
         )}
 
@@ -808,11 +816,19 @@ function ControlPanel({
   categoryFilter,
   onCategoryFilterChange,
   onAddCategory,
-}: GnbControl) {
+  statusList,
+  onStatusListChange,
+}: GnbControl & Pick<GnbProps, "statusList" | "onStatusListChange">) {
   const summary = taskSummary(tasks, today);
   const scheduled = tasks.filter((t) => t.date);
   // 현황 메뉴를 누르면 컨트롤 패널 안이 그 목록 페이지로 바뀐다 (Status List, 2026-12-04). 뒤로가기로 돌아온다
-  const [page, setPage] = useState<SummaryKind | null>(null);
+  // statusList를 주면 바깥에서 정한 페이지를 따른다
+  const [ownPage, setOwnPage] = useState<SummaryKind | null>(null);
+  const page = statusList !== undefined ? statusList : ownPage;
+  const setPage = (next: SummaryKind | null) => {
+    if (statusList === undefined) setOwnPage(next);
+    onStatusListChange?.(next);
+  };
   if (page) {
     return (
       <StatusList

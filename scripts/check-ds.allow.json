@@ -2,10 +2,13 @@
   "_설명": "npm run check:ds의 예외 목록. unusedProps = 제품 코드에서 안 쓰지만 남겨 둔 prop과 이유, spreadProps = 객체를 펼쳐 넘겨서 점검이 못 보는 prop, notInAllVariants = All Variants에 없어도 되는 값, resources = 부모가 직접 import하지 않아도 되는 리소스와 이유, tokens = 토큰으로 못 바꾼 Tailwind 임의값(새 component-values가 필요해 질문으로 남김). Figma 근거는 2026-12-09에 get_metadata·get_design_context로 읽은 것.",
   "unusedProps": {
     "Gnb": {
+      "statusList": "2026-12-10 요청: 현황 목록 페이지(Status List)를 스토리에서 props로 골라 본다. 제품은 현황 메뉴를 눌러 GNB가 스스로 연다",
+      "onStatusListChange": "statusList를 바깥에서 정할 때 짝이 되는 콜백 (스토리에서 뒤로가기·현황 메뉴가 컨트롤과 같이 움직인다)",
       "scrolled": "Figma variant 속성 Scrolled (GNB 29:72344). 제품은 목록 스크롤로 자동 계산하고, 스토리에서 고정해 본다",
       "defaultCollapsed": "Figma Variant=GNB(접힌 모양)를 스토리에서 보여 주는 처음 상태. 제품은 늘 펼친 채 시작한다"
     },
     "TaskInput": {
+      "disable": "2026-12-10 요청: 입력을 막아야 할 때 쓰는 Disable. 제품에는 아직 입력을 막는 경우가 없다",
       "state": "Figma variant 속성 State = Expanded, Collapsed (84:37764). 제품은 포커스로 자동 전환하고, 스토리에서 고정해 본다",
       "onAddClick": "질문 목록: + 아이콘(첨부) 동작. PRD 5장에서 곧 만들 기능이라 연결 자리만 있다",
       "onTimeClick": "질문 목록: 시계 아이콘(마감기한) 동작. PRD 5장에서 곧 만들 기능이라 연결 자리만 있다"
@@ -89,6 +92,11 @@
       "disable": "Figma variant 속성 Disable (358:80778)"
     },
     "TextField": {
+      "active": "Figma variant 속성 Active (21:43878). 제품은 실제 포커스로 Active가 되고, 스토리에서 고정해 본다",
+      "heading": "Figma Title (21:43878). 2026-12-10 요청: 텍스트 필드의 일반 요소를 모두 갖춘다. 제품은 아직 List Section 제목을 쓴다",
+      "supportingText": "Figma Plain Text ┗ Supporting Text (21:43878). 2026-12-10 요청. 설정 닉네임은 아직 자기 보조 문구 줄을 쓴다",
+      "errorMessage": "Figma Plain Text ┗ Error Message (21:43878). 2026-12-10 요청",
+      "characterLimit": "Figma Character Number (21:43878). 2026-12-10 요청",
       "disable": "2026-12-10 요청: Figma에 없어도 빠진 상태를 만들어 둔다. 제품에서는 아직 Disable인 입력칸이 없다",
       "maxLines": "질문 목록: Text Display=Wrap에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
     },
