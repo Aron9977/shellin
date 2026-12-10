@@ -60,6 +60,7 @@ import { Icon, type IconName } from "./Icon";
  *   Title: Size=32px Caption 1/Medium, Size=40px · Box Large Label 2/Bold, label/neutral
  *   Plain Text: Caption 1/Regular, 레이어 88%. Supporting Text label/alternative, Error Message status/negative
  *   Character Number: Caption 1 (숫자 Bold + "/20" Regular), label/alternative. 넘으면 status/negative.
+ *     글자 수는 화면에 한 글자로 보이는 단위로 센다(이모지·결합 문자도 한 글자). 앞뒤 공백도 센다
  *     자리는 아래 줄 오른쪽 끝(설정 > 닉네임 Figma 382:93150과 같게. Figma TextField 컴포넌트는 위 오른쪽)
  * (Figma 칠의 5%·16%·52%는 색 변수 자체의 알파라 따로 곱하지 않는다)
  */
@@ -107,6 +108,12 @@ const TEXT_CLASS = {
 
 type InputEvent = FormEvent<HTMLInputElement | HTMLTextAreaElement>;
 
+const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+/** 글자 수: 화면에 한 글자로 보이는 단위로 센다 (이모지·결합 문자도 한 글자) */
+function countCharacters(value: string): number {
+  return segmenter ? Array.from(segmenter.segment(value)).length : Array.from(value).length;
+}
+
 export function TextField({
   leadingIcon,
   ariaLabel,
@@ -137,7 +144,7 @@ export function TextField({
   // 글자 수: 값을 밖에서 쥐지 않을 때(defaultValue)는 적은 글을 직접 센다
   const [typed, setTyped] = useState<string | null>(null);
   const counting = characterLimit !== undefined;
-  const count = Array.from(String(rest.value ?? typed ?? rest.defaultValue ?? "")).length;
+  const count = countCharacters(String(rest.value ?? typed ?? rest.defaultValue ?? ""));
   const handleInput =
     counting || onInput
       ? (e: InputEvent) => {
