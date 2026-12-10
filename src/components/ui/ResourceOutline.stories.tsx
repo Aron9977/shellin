@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { ResourceOutline } from "./ResourceOutline";
 
-/** Figma: Resource/Outline (364:80764). Select 입력 상자의 테두리. 64×64 상자에 깔아 보여준다 */
+/** Figma: Resource/Outline (364:80764). Select의 리소스: Select 입력 상자의 테두리(같은 모양인 Date Picker 버튼도 쓴다). 64×64 상자에 깔아 보여준다 */
 const meta = {
-  title: "Components/Resource/Outline",
+  title: "Components/Select/Resource/Outline",
   component: ResourceOutline,
   argTypes: { focus: { name: "Focus", control: "boolean" } },
   args: { focus: false },

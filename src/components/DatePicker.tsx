@@ -90,11 +90,9 @@ export function DatePicker({ value, onChange, today, placeholder = "날짜 없�
                 ) : undefined
               }
               trailingContent={
-                <div className="flex w-full justify-end">
-                  <TextButton variant="assistive" onClick={() => pick(today)}>
-                    오늘
-                  </TextButton>
-                </div>
+                <TextButton variant="assistive" onClick={() => pick(today)}>
+                  오늘
+                </TextButton>
               }
             />
           </div>

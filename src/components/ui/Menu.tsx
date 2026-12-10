@@ -23,7 +23,8 @@ import { TextField } from "./TextField";
  *       TextField의 테두리·배경 상자는 그리지 않는다(outlined=False, 2026-12-09): 돋보기 아이콘 + 글자만
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
  *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar (늘 넣어 두고, 넘칠 때만 스크롤하면 보인다)
- *   Menu Action Area: Resource/Action Area (Text Button + Solid Button)
+ *   Menu Action Area: 리소스 Action Area. Container 안 맨 아래에 놓이고(목록이 그 위 남는 높이를 쓴다) 아래 모서리가 상자를 따라 둥글다 (2026-12-10: 이전에는 상자 밖 아래에 붙어 있었다)
+ *     안은 슬롯 두 개(Leading·Trailing Content): 쓰는 곳에서 원하는 액션을 넣는다. Figma 기본은 Text Button + Solid Button
  * 키보드: ↑↓로 항목 이동, Enter·Space로 고르기, Esc로 닫기(onClose), Home/End로 처음/끝
  */
 export type MenuVariant = "normal";
@@ -46,7 +47,10 @@ type MenuProps = {
   cellPadding?: MenuCellPadding;
   /** Figma "Search Tab" — 위 검색창. 입력하면 항목을 거른다 (Figma 기본값 True) */
   searchTab?: boolean;
-  /** Figma "Action Area" — 아래 버튼 줄. 주면 보인다 (Leading·Trailing Content) */
+  /**
+   * Figma "Action Area" — 아래 버튼 줄(리소스 Action Area). 주면 보인다.
+   * Leading Content(왼쪽 끝)·Trailing Content(오른쪽 끝)는 슬롯이라 쓰는 곳에서 원하는 액션을 넣는다. 하나만 넣어도 된다
+   */
   actionArea?: { leadingContent?: ReactNode; trailingContent?: ReactNode };
   items: MenuItem[];
   /** 고른 값 (Active=True로 보인다) */
@@ -192,10 +196,11 @@ export function Menu({
           {/* 목록이 넘칠 때만 그려진다 (ScrollBar가 넘침을 스스로 잰다) */}
           <ScrollBar target={listRef} className="py-xs" />
         </div>
+        {/* Action Area: 상자 안 맨 아래 (Figma Menu Action Area는 Container 아래 끝에 놓인다). 상자가 잘라 아래 모서리가 따라 둥글다 */}
+        {actionArea && (
+          <ResourceActionArea leadingContent={actionArea.leadingContent} trailingContent={actionArea.trailingContent} />
+        )}
       </div>
-      {actionArea && (
-        <ResourceActionArea leadingContent={actionArea.leadingContent} trailingContent={actionArea.trailingContent} />
-      )}
     </div>
   );
 }

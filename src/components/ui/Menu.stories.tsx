@@ -1,19 +1,38 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
+import { CheckboxItem } from "./CheckboxItem";
 import { Menu } from "./Menu";
 import { SolidButton } from "./SolidButton";
 import { TextButton } from "./TextButton";
 
 /**
  * Figma: Menu (363:82266). Variant=Normal, Cell Padding=8px | 12px (항목 한 칸의 위아래 여백. 리소스 Content의 Vertical Padding).
- * 리소스: Content (항목 한 칸)
+ * 리소스: Content (항목 한 칸), Action Area (아래 버튼 줄)
+ * Action Area: 켜면 목록 아래에 버튼 줄이 생긴다. 안은 슬롯(Leading·Trailing Content)이라 쓰는 곳에서 원하는 액션을 넣는다 (컨트롤에서 몇 가지를 골라 본다)
  * Scroll Bar는 컨트롤이 없다: 항목이 넘치면(최대 높이 400) 알아서 생기고, 목록을 스크롤하면 보인다
  * Variant=Radio·Checkbox는 Figma에서 아직 빈 시안(10% 투명, 라디오·체크박스 없음)이라 만들지 않았다.
  * 항목 Caption: 설정 Select 옵션의 "기본" 같은 보조 글자 (Resource/Content Caption)
  * 항목을 누르거나 ↑↓·Enter로 고르면 Active(파란 글자 + 체크)가 바뀐다. 검색 탭에 입력하면 거른다.
  */
 const ITEMS = Array.from({ length: 10 }, (_, i) => ({ value: `item${i}`, label: "텍스트", text: `텍스트 ${i + 1}` }));
+
+/** Action Area 컨트롤의 보기: 슬롯에 넣는 내용 몇 가지 */
+const ACTION_AREA = {
+  none: undefined,
+  both: { leadingContent: <TextButton>Text</TextButton>, trailingContent: <SolidButton>Text</SolidButton> },
+  leading: { leadingContent: <TextButton>Text</TextButton> },
+  trailing: { trailingContent: <SolidButton>Text</SolidButton> },
+  other: {
+    leadingContent: <CheckboxItem size="small" label="모두 선택" />,
+    trailingContent: (
+      <div className="flex items-center gap-sm">
+        <TextButton variant="assistive">취소</TextButton>
+        <SolidButton>적용</SolidButton>
+      </div>
+    ),
+  },
+};
 
 const meta = {
   title: "Components/Menu",
@@ -22,7 +41,21 @@ const meta = {
     variant: { name: "Variant", options: ["normal"], control: { type: "radio", labels: { normal: "Normal" } } },
     cellPadding: { name: "Cell Padding", options: ["8px", "12px"], control: { type: "radio" } },
     searchTab: { name: "Search Tab", control: "boolean" },
-    actionArea: { table: { disable: true } },
+    actionArea: {
+      name: "Action Area",
+      options: Object.keys(ACTION_AREA),
+      mapping: ACTION_AREA,
+      control: {
+        type: "select",
+        labels: {
+          none: "False",
+          both: "Text Button · Solid Button",
+          leading: "Leading Content만 (Text Button)",
+          trailing: "Trailing Content만 (Solid Button)",
+          other: "다른 내용 (Checkbox Item · 버튼 두 개)",
+        },
+      },
+    },
     items: { table: { disable: true } },
     value: { name: "Active (value)", control: "text" },
     onSelect: { table: { disable: true } },
@@ -54,8 +87,10 @@ const CELLS = [
   { label: "Search Tab=True, Active 항목", props: { value: "item1" } },
   {
     label: "Search Tab=True, Action Area=True",
-    props: { actionArea: { leadingContent: <TextButton>Text</TextButton>, trailingContent: <SolidButton>Text</SolidButton> } },
+    props: { actionArea: ACTION_AREA.both },
   },
+  { label: "Search Tab=True, Action Area=True (Trailing Content만)", props: { actionArea: ACTION_AREA.trailing } },
+  { label: "Search Tab=True, Action Area=True (다른 내용)", props: { actionArea: ACTION_AREA.other } },
   /** 설정 Select 옵션: 기본값 옆 Caption "기본" (기본 일정 길이 등) */
   {
     label: "Search Tab=False, Caption 항목 (설정 Select)",
