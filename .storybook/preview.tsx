@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import "../src/app/globals.css";
 import { SettingsProvider } from "../src/lib/settings-store";
 import { TaskActionsProvider } from "../src/lib/task-actions";
+import { useFitWidth } from "./useFitWidth";
 import { TasksProvider } from "../src/lib/task-store";
 
 /**
@@ -44,6 +45,8 @@ const preview: Preview = {
   decorators: [
     (Story, context) => {
       const theme = context.globals.theme === "light" ? "light" : "dark";
+      // 화면·화면 단위 컴포넌트는 캔버스보다 넓으면 가로에 맞춰 줄여 한 번에 보이게 한다 (useFitWidth)
+      useFitWidth(context.viewMode === "story" && /^(Screens|Compositions)\//.test(context.title));
       useEffect(() => {
         document.documentElement.dataset.theme = theme;
       }, [theme]);
