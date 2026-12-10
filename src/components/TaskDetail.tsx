@@ -26,7 +26,7 @@ import { TextField } from "./ui/TextField";
  *   제목 · 설명: 한 상자(fill/alternative, radius/lg, 테두리 line/neutral → 포커스가 안에 있으면 label/alternative)
  *     위 제목 TextField(Underline 40px, 오른쪽 끝 Favorite Toggle) + 아래 설명 TextField(Plain, Wrap)
  *   Divider
- *   Rows: 이름(Label 1/Medium label/alternative, 열 너비 = 가장 긴 이름) + 입력(남는 너비), 줄 사이 space/xs
+ *   Rows: 이름(Label 1/Medium label/alternative, 열 너비 space/5xl) + 입력(남는 너비), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료) / 카테고리 Select(Small, "기본" = 카테고리 없음)
  *     날짜 Date Picker(디자인 시스템 Calendar_Small, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
  *     마감: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
@@ -186,9 +186,9 @@ export function TaskDetail({
 
           <Divider />
 
-          {/* Rows: 이름 열은 가장 긴 이름에 맞추고, 입력은 남는 너비를 채운다 */}
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-md gap-y-xs">
-            <RowLabel>상태</RowLabel>
+          {/* Rows: 이름 열(space/5xl) + 남는 너비를 채우는 입력 */}
+          <div className="flex flex-col gap-xs">
+            <Row label="상태">
             <Select
               size="small"
               ariaLabel="상태"
@@ -196,7 +196,8 @@ export function TaskDetail({
               value={values.status}
               onChange={(status) => set({ status: status as TaskStatus })}
             />
-            <RowLabel>카테고리</RowLabel>
+            </Row>
+            <Row label="카테고리">
             <Select
               size="small"
               ariaLabel="카테고리"
@@ -204,10 +205,12 @@ export function TaskDetail({
               value={values.categoryId ?? ""}
               onChange={(id) => set({ categoryId: id || undefined })}
             />
-            <RowLabel>날짜</RowLabel>
+            </Row>
+            <Row label="날짜">
             {/* 비우면 인박스 */}
             <DatePicker ariaLabel="날짜" placeholder="날짜 없음 (인박스)" today={today} value={values.date} onChange={(d) => setDate(d ?? "")} />
-            <RowLabel>시간</RowLabel>
+            </Row>
+            <Row label="시간">
             <div className="flex w-full items-center gap-2xs">
               <Select
                 size="small"
@@ -229,7 +232,8 @@ export function TaskDetail({
                 onChange={setEnd}
               />
             </div>
-            <RowLabel>마감</RowLabel>
+            </Row>
+            <Row label="마감">
             {showDue ? (
               <div className="flex w-full items-center gap-xs">
                 <DatePicker ariaLabel="마감" placeholder="마감 없음" today={today} value={values.dueDate} onChange={(d) => set({ dueDate: d })} />
@@ -249,6 +253,7 @@ export function TaskDetail({
                 <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => setShowDue(true)} />
               </div>
             )}
+            </Row>
           </div>
 
           <Divider />
@@ -288,7 +293,12 @@ export function TaskDetail({
   );
 }
 
-/** 줄 이름 (Label 1/Medium label/alternative) */
-function RowLabel({ children }: { children: ReactNode }) {
-  return <span className="typo-label-1-medium text-label-alternative">{children}</span>;
+/** 한 줄: 왼쪽 이름(Label 1/Medium label/alternative, 너비 space/5xl), 오른쪽 입력(남는 너비) */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-xs">
+      <span className="w-5xl shrink-0 typo-label-1-medium text-label-alternative">{label}</span>
+      <div className="flex min-w-0 flex-1 items-center">{children}</div>
+    </div>
+  );
 }

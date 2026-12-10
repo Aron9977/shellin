@@ -95,7 +95,6 @@
     },
     "TextField": {
       "active": "Figma variant 속성 Active (21:43878). 제품은 실제 포커스로 Active가 되고, 스토리에서 고정해 본다",
-      "heading": "Figma Title (21:43878). 2026-12-10 요청: 텍스트 필드의 일반 요소를 모두 갖춘다. 제품은 아직 List Section 제목을 쓴다",
       "supportingText": "Figma Plain Text ┗ Supporting Text (21:43878). 2026-12-10 요청. 설정 닉네임은 아직 자기 보조 문구 줄을 쓴다",
       "errorMessage": "Figma Plain Text ┗ Error Message (21:43878). 2026-12-10 요청",
       "characterLimit": "Figma Character Number (21:43878). 2026-12-10 요청",
