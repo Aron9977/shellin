@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { Category, Task } from "@/data/sample";
 import { todayCaption } from "@/lib/schedule";
 import { dragId, TODAY_DROP_PREFIX, useCopyHeld, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
-import { useFlip } from "@/lib/flip";
+import { useFlip, useOpenOnce } from "@/lib/flip";
 import { useInlineTitleEdit, useTaskActions, useTaskPointer } from "@/lib/task-actions";
 import { sortTodayTasks } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
@@ -90,6 +90,8 @@ export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar 
   const groupRefs = useRef(new Map<string, HTMLElement>());
   const slotRef = useRef<HTMLDivElement | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
+  // 놓을 자리는 처음 나타날 때만 펼쳐진다 (옮길 때마다 다시 펼쳐지지 않게, lib/flip useOpenOnce)
+  useOpenOnce(slotRef, slot !== null);
   const slotAt = (categoryId: string): number => {
     const group = groupRefs.current.get(categoryId);
     const ids = itemsOf(categoryId).map((t) => t.id);
@@ -163,7 +165,7 @@ export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar 
         if (el) rowRefs.current.set("drop-slot", el);
         else rowRefs.current.delete("drop-slot");
       }}
-      className="grid animate-inbox-filter motion-reduce:animate-none"
+      className="grid"
     >
       <div className="min-h-0 overflow-clip">
         {/* 놓을 자리: + 아이콘 없이 회색 칸만 (Today Row Empty) */}

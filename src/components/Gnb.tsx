@@ -6,7 +6,7 @@ import type { Task } from "@/data/sample";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
 import { dragId, INBOX_DROP_ID, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
-import { useFlip } from "@/lib/flip";
+import { useFlip, useOpenOnce } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -232,6 +232,8 @@ export function Gnb({
   const pointer = usePointerPosition();
   const slotRef = useRef<HTMLLIElement | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
+  // 놓을 자리는 처음 나타날 때만 펼쳐진다 (옮길 때마다 다시 펼쳐지지 않게, lib/flip useOpenOnce)
+  useOpenOnce(slotRef, slot !== null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   // 놓을 자리를 셀 때 쓰는 행: 빠지는 중인 행과 들고 있는 행은 뺀다
   const slottable = rows.list.filter((row) => row.state !== "leave" && row.task.id !== draggingId).map((row) => row.task);
@@ -621,7 +623,7 @@ export function Gnb({
                         if (el) rowRefs.current.set("drop-slot", el);
                         else rowRefs.current.delete("drop-slot");
                       }}
-                      className="grid animate-inbox-filter motion-reduce:animate-none"
+                      className="grid"
                     >
                       <div className="min-h-0 overflow-clip">
                         {/* 놓을 자리: + 아이콘 없이 회색 칸만 (Inbox Row Empty) */}

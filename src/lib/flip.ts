@@ -43,3 +43,27 @@ export function useFlip(root: RefObject<HTMLElement | null>, rowRefs: RefObject<
   });
   return lastTops;
 }
+
+/**
+ * 놓을 자리(회색 칸)가 처음 나타날 때만 펼쳐지며 나타난다 (CSS inbox-filter-in과 같은 움직임: 높이 0 → 제 높이, space/2xs 아래에서 떠오름).
+ * CSS 애니메이션 클래스로 하면 안 된다: 커서를 따라 아래로 옮길 때마다 React가 그 요소를 DOM에서 다시 꽂고,
+ * 그때마다 애니메이션이 처음부터 다시 돌아 칸이 접혔다 펼쳐져 커서를 못 따라온다 (2026-12-10 고침).
+ * 그래서 나타나는 순간에만 스크립트로 한 번 돌린다. 자리를 옮길 때는 useFlip이 다른 행처럼 미끄러뜨린다.
+ */
+export function useOpenOnce(ref: RefObject<HTMLElement | null>, present: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!present || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const styles = getComputedStyle(document.documentElement);
+    el.animate(
+      [
+        { opacity: 0, translate: `0 ${styles.getPropertyValue("--space-2xs").trim()}`, gridTemplateRows: "0fr" },
+        { opacity: 1, translate: "0 0", gridTemplateRows: "1fr" },
+      ],
+      {
+        duration: cssDuration("--duration-inbox-filter"),
+        easing: styles.getPropertyValue("--ease-inbox-filter").trim() || "ease-out",
+      },
+    );
+  }, [ref, present]);
+}
