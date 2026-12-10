@@ -7,7 +7,7 @@ import LoginPage from "@/app/login/page";
  *   - 버튼: Solid Button (Variant=Tertiary, Size=Large, Leading Icon = Google)
  *   - 안내 문구의 "개인정보처리방침"은 /privacy로 간다. 이용약관 페이지는 아직 없어 글자만 있다
  * "Google로 계속하기"는 앱과 같은 동작이다(Supabase 키가 있으면 구글 로그인으로 넘어간다).
- * Figma Login 크기(1594×960)로 보여 준다.
+ * 캔버스 크기에 맞춰 보여 준다 (2026-12-10): 그림·로고는 화면에 맞춰 줄고 커지고, 버튼은 자리가 따라가고 큰 화면에서만 같이 커지고, 위쪽 빛은 화면 맨 위에 붙어 가로에 비례한다.
  */
 const meta = {
   title: "Screens/Login",
@@ -20,7 +20,8 @@ type Story = StoryObj<typeof meta>;
 export const Login: Story = {
   name: "Login",
   render: () => (
-    <div className="h-[var(--layout-home-height)] w-[var(--layout-home-width)] overflow-hidden">
+    // 캔버스를 꽉 채운다: 캔버스(또는 툴바의 Viewport) 크기를 바꿔 화면 크기에 따라 어떻게 놓이는지 본다
+    <div className="h-[calc(100dvh-var(--space-xl)*2)] w-full overflow-hidden [&>main]:!h-full">
       <LoginPage />
     </div>
   ),
