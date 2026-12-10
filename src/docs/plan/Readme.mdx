@@ -1,0 +1,10 @@
+import { Meta, Markdown } from "@storybook/addon-docs/blocks";
+import source from "../../../README.md?raw";
+
+<Meta title="Plan/README" />
+
+{/* 파일을 그대로 읽어 보여 준다. 고칠 때는 원본(README.md)을 고친다 */}
+
+> 프로젝트 소개와 실행 방법. 원본 파일: `README.md`
+
+<Markdown>{source}</Markdown>

@@ -6,7 +6,7 @@
 //
 // 점검 항목
 //   [스토리]  컴포넌트마다 스토리 파일이 있고, Default와 All Variants 두 개뿐이다 (화면·Foundations·시안은 예외)
-//   [사이드바] 스토리 제목의 첫 단계가 네 묶음(Components → Compositions → Screens → Foundations) 중 하나다
+//   [사이드바] 스토리 제목의 첫 단계가 다섯 묶음(Components → Compositions → Screens → Foundations → Plan) 중 하나다
 //   [토큰]    컴포넌트에 색상 값, px 값, 토큰을 쓰지 않은 Tailwind 임의값이 없다
 //   [props]   제품 코드에서 쓰지 않는 prop이 없다 (Figma variant 등 남겨 둔 것은 scripts/check-ds.allow.json에 이유와 함께)
 //   [이름]    같은 뜻의 prop은 이름이 같다 (disable, ariaLabel, focus …), 값은 소문자 kebab-case
@@ -24,7 +24,7 @@ const rel = (f) => path.relative(ROOT, f);
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const files = walk(path.join(ROOT, "src")).filter((f) => /\.tsx?$/.test(f));
 
-const GROUPS = ["Components", "Compositions", "Screens", "Foundations"];
+const GROUPS = ["Components", "Compositions", "Screens", "Foundations", "Plan"];
 const isStoryFile = (f) => f.endsWith(".stories.tsx");
 const isNonProduct = (f) => isStoryFile(f) || f.includes("/src/stories/") || f.includes("/foundations/") || f.includes("/src/docs/") || /src\/app\/(components|ui|tokens)\//.test(f);
 const isComponent = (f) => /src\/components\/(ui\/)?[A-Z]\w+\.tsx$/.test(f) && !isStoryFile(f);
