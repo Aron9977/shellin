@@ -19,6 +19,7 @@ import { TextButton } from "@/components/ui/TextButton";
 import { TextField } from "@/components/ui/TextField";
 import { ListSection } from "@/components/ui/ListSection";
 import { Toast } from "@/components/ui/Toast";
+import { CharacterNumber } from "@/components/ui/CharacterNumber";
 import { Divider } from "@/components/ui/Divider";
 import { useTaskStore } from "@/lib/task-store";
 import { CATEGORY_COLORS } from "@/lib/tasks";
@@ -280,15 +281,8 @@ function DisplayNameField() {
             >
               {message}
             </p>
-            <p
-              aria-label={`${DISPLAY_NAME_MAX}자 중 ${count}자`}
-              className={cn(
-                "shrink-0 typo-caption-1-regular",
-                count > DISPLAY_NAME_MAX ? "text-status-negative" : "text-label-alternative",
-              )}
-            >
-              {count}/{DISPLAY_NAME_MAX}
-            </p>
+            {/* 글자 수: TextField의 리소스 Character Number. 닉네임은 앞뒤 공백을 지운 글자 수를 세므로(PRD 5장) 여기서 세어 넘긴다 */}
+            <CharacterNumber count={count} limit={DISPLAY_NAME_MAX} />
           </div>
         </div>
       )}
