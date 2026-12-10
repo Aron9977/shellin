@@ -99,8 +99,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 76dvh;
-  padding: 120px var(--landing-gutter) 56px;
+  /* 화면 창이 첫 화면에 걸쳐 보이도록 낮게 둔다 (자동 재생이 바로 보인다) */
+  min-height: 62dvh;
+  padding: 120px var(--landing-gutter) 48px;
   text-align: center;
 }
 .landing-eyebrow {
@@ -204,26 +205,19 @@
   text-decoration: underline;
 }
 
-/* ── 사용 흐름: 실제 화면이 고정된 채 스크롤에 따라 단계가 바뀐다 ── */
+/* ── 사용 흐름: 실제 화면이 단계를 자동으로 되풀이해 보여 주고, 아래 단계 탭으로 골라 본다 ── */
 .landing-tour {
   position: relative;
-  /* 고정되는 한 화면 + 단계마다 85dvh씩 (단계 수는 Landing.tsx가 --landing-steps로 넘긴다) */
-  height: calc(100dvh + var(--landing-steps, 4) * 85dvh);
 }
 .landing-pin {
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* 세로로 긴 화면은 화면 창이 너비에 막혀 아래가 남는다 → 가운데에 둔다 */
-  justify-content: center;
   gap: 18px;
-  height: 100dvh;
-  padding: 20px var(--landing-gutter) 24px;
+  padding: 20px var(--landing-gutter) 96px;
 }
 /* 화면 창: 무대 비율 그대로. 높이가 모자라면 너비를 줄여 한 화면에 설명까지 들어오게 한다.
-   히어로에서는 살짝 뒤로 누워 있다가(--landing-tilt 1) 스크롤해 고정되면 똑바로 선다(0) */
+   히어로에서는 살짝 뒤로 누워 있다가(--landing-tilt 1) 스크롤해 올라오면 똑바로 선다(0) */
 .landing-window-wrap {
   position: relative;
   flex: none;
@@ -536,8 +530,7 @@
 @media (max-width: 720px) {
   /* 화면 창이 낮아 남는 세로 공간을 위에 조금 나눠 준다 */
   .landing-pin {
-    justify-content: flex-start;
-    padding-top: max(20px, 9dvh);
+    padding-bottom: 64px;
   }
   .landing-window-wrap {
     width: 100%;

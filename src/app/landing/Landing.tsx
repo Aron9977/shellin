@@ -2,24 +2,27 @@
 /* eslint-disable @next/next/no-img-element -- 로그인 화면과 같은 고정 그림(SVG·PNG)을 정해진 크기 그대로 쓴다 */
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSettings } from "@/lib/settings-store";
 import { LandingDemo, type LandingDemoStep } from "./LandingDemo";
 
 /**
  * 랜딩 페이지 (2026-12-10 추가, 디자인 탐색 중 — Figma 시안 없음)
  * 로그인하지 않고 홈 주소(/)로 오면 홈 대신 이 화면을 보여 준다 (app/page.tsx). /landing은 로그인 여부와 상관없이 늘 이 화면(디자인 확인용).
- * 구성: 히어로(문구 + 가운데 시작하기) → 사용 흐름(실제 홈 화면이 고정된 채 스크롤에 따라 4단계 시연) → 마무리(시작하기)
+ * 구성: 히어로(문구 + 가운데 시작하기) → 사용 흐름(실제 홈 화면이 4단계를 자동으로 되풀이해 시연, 아래 단계 탭으로 골라 봄) → 마무리(시작하기)
+ * 문구는 Figma 기획서(02. 일정 관리 서비스 171:89726)의 조사 결과를 사용자 입장의 말로 옮긴 것이다
  *   시작하기 = 구글 로그인(lib/settings-store signIn). 로그인하면 홈으로 간다.
  * 색은 시맨틱 토큰, 글꼴은 Pretendard. 크기·모션은 styles/landing.css (이 화면 전용 값)
  * 그림은 로그인 화면의 것을 그대로 쓴다 (public/assets/login: 위쪽 빛, 로고, SHALL WE, 3D 그림)
  */
 const STEPS = [
-  { tab: "쏟아내기", title: "떠오르면 일단 적어요", body: "정해지지 않은 일정도 괜찮아요. 인박스에 채팅하듯 적고 Enter." },
-  { tab: "오늘로", title: "오늘 할 일로 끌어와요", body: "인박스에서 투데이로 끌어다 놓으면 날짜가 정해져요." },
-  { tab: "시간 배치", title: "시간표에 놓으면 타임블록이 돼요", body: "놓은 자리가 시작 시간이에요. 아래 끝을 당겨 길이를 맞춰요." },
-  { tab: "체크", title: "체크하면 어디서나 같이 바뀌어요", body: "진행중, 완료를 누르면 투데이와 시간표에 바로 반영돼요." },
+  { tab: "일단 적기", title: "정해지지 않은 일도 일단 적어 두세요", body: "언제 할지 몰라도 괜찮아요. 채팅하듯 적고 Enter만 누르면 돼요." },
+  { tab: "오늘 할 일", title: "오늘 할 것만 골라서 끌어오세요", body: "수정 창을 열 필요 없이, 끌어다 놓으면 날짜가 정해져요." },
+  { tab: "시간 정하기", title: "빈 시간에 올려놓으면 계획 끝", body: "다른 일정이 다 보이는 채로 옮겨요. 길어지면 아래 끝을 당기면 돼요." },
+  { tab: "체크", title: "한 번 체크하면 어디서나 같이 바뀌어요", body: "목록에서 끝내면 시간표에서도 끝. 두 군데를 따로 고칠 일이 없어요." },
 ];
+/** 한 단계의 시연이 끝난 뒤 다음 단계로 넘어가기까지 (끝 모습을 잠깐 보여 준다) */
+const HOLD = 1600;
 
 function StartButton() {
   const { signIn } = useSettings();
@@ -43,23 +46,23 @@ function Legal() {
 export function Landing() {
   const { signIn } = useSettings();
   const tourRef = useRef<HTMLElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<LandingDemoStep>(-1);
+  const [replay, setReplay] = useState(0);
+  // 화면 창이 화면에 보이는지, 지금 단계의 시연이 끝났는지
+  const [inView, setInView] = useState(false);
+  const [done, setDone] = useState(false);
 
-  // 스크롤 위치 → 단계. 사용 흐름 구간이 화면 위에 닿아 고정되면 0단계부터, 그 뒤로 구간을 단계 수만큼 나눠 넘어간다.
-  // 닿기 전에는 화면 창이 살짝 누워 있다가(--landing-tilt 1 → 0) 서서히 선다
+  // 화면 창은 살짝 누워 있다가(--landing-tilt 1 → 0) 스크롤해 올라오면 서서히 선다
   useEffect(() => {
     const tour = tourRef.current;
     if (!tour) return;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const rect = tour.getBoundingClientRect();
       const vh = window.innerHeight;
-      const tilt = Math.min(1, Math.max(0, (rect.top - vh * 0.3) / (vh * 0.5)));
+      const tilt = Math.min(1, Math.max(0, (tour.getBoundingClientRect().top - vh * 0.3) / (vh * 0.5)));
       tour.style.setProperty("--landing-tilt", tilt.toFixed(3));
-      const span = (rect.height - vh) / STEPS.length;
-      const next = rect.top > vh * 0.12 ? -1 : Math.min(STEPS.length - 1, Math.max(0, Math.floor(-rect.top / span)));
-      setStep((prev) => (prev === next ? prev : (next as LandingDemoStep)));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -74,13 +77,34 @@ export function Landing() {
     };
   }, []);
 
-  // 단계 탭을 누르면 그 단계가 시작되는 곳으로 스크롤한다
+  // 자동 재생: 화면 창이 보이면 0단계부터 시작하고, 한 단계가 끝나면 잠깐 뒤 다음 단계로 넘어간다 (마지막 다음은 처음).
+  // 화면 밖에 있는 동안에는 넘기지 않고 기다린다
+  useEffect(() => {
+    const target = windowRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!inView) return;
+    if (step < 0) {
+      setStep(0);
+      return;
+    }
+    if (!done) return;
+    const timer = setTimeout(() => {
+      setDone(false);
+      setStep(((step + 1) % STEPS.length) as LandingDemoStep);
+    }, HOLD);
+    return () => clearTimeout(timer);
+  }, [inView, step, done]);
+
+  // 단계 탭(토글)을 누르면 그 단계를 처음부터 보여 주고, 거기서부터 다시 자동으로 이어 간다
   const goToStep = (index: number) => {
-    const tour = tourRef.current;
-    if (!tour) return;
-    const rect = tour.getBoundingClientRect();
-    const span = (rect.height - window.innerHeight) / STEPS.length;
-    window.scrollTo({ top: window.scrollY + rect.top + span * index + 2, behavior: "smooth" });
+    setDone(false);
+    setStep(index as LandingDemoStep);
+    setReplay((n) => n + 1);
   };
 
   const active = Math.max(0, step);
@@ -106,22 +130,22 @@ export function Landing() {
       <section className="landing-hero">
         <img src="/assets/login/shall-we.svg" alt="Shall we" className="landing-eyebrow" />
         <h1 className="landing-display">
-          쏟아내고, 끌어다 놓으면
+          캘린더 옆 메모장,
           <br />
-          하루가 정리돼요
+          이제 닫아도 돼요
         </h1>
-        <p className="landing-lead">떠오른 일정을 적고, 오늘 할 일로 옮기고, 시간표에 놓기까지. 화면을 옮겨 다니지 않고 한 화면에서 끝나요.</p>
+        <p className="landing-lead">아직 정해지지 않은 일은 일단 적어 두고, 오늘 할 일로 끌어오고, 시간표에 놓기까지. 여기저기 옮겨 적지 않고 한 화면에서 끝나요.</p>
         <div className="landing-action">
           <StartButton />
           <Legal />
         </div>
       </section>
 
-      <section ref={tourRef} className="landing-tour" style={{ "--landing-steps": STEPS.length } as CSSProperties} aria-label="사용 방법">
+      <section ref={tourRef} className="landing-tour" aria-label="사용 방법">
         <div className="landing-pin">
-          <div className="landing-window-wrap">
+          <div ref={windowRef} className="landing-window-wrap">
             <span className="landing-window-glow" aria-hidden />
-            <LandingDemo step={step} />
+            <LandingDemo step={step} replay={replay} onDone={() => setDone(true)} />
           </div>
           <nav className="landing-steps" aria-label="사용 단계">
             {STEPS.map((s, index) => (

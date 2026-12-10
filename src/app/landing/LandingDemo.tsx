@@ -16,13 +16,14 @@ import { parseTaskInput, type TaskDraft } from "@/lib/tasks";
  * 실제 홈 화면 컴포넌트(GNB · Today Panel · Time Table)를 그대로 그리고, 커서가 쓰는 모습을 시연한다.
  * 화면은 그림이 아니라 진짜 컴포넌트라 홈이 바뀌면 여기도 같이 바뀐다. 눌러지지는 않는다(inert).
  *
- * step (Landing이 스크롤 위치로 정한다)
+ * step (Landing이 정한다: 화면에 보이면 0단계부터 차례로 자동 재생하고, 단계 탭을 누르면 그 단계로 간다)
  *   -1 처음 모습 (시연 없음)
  *    0 쏟아내기: Task Input에 세 건을 적고 Enter → 인박스 맨 위에 쌓인다 ("제목/설명" 나눔 포함)
  *    1 오늘로: 인박스 일정을 투데이의 업무 그룹에 끌어다 놓는다 → date가 정해진다
  *    2 시간 배치: 투데이 일정을 시간표 14:00에 놓고, 아래 끝을 당겨 15:30까지 늘인다
  *    3 체크: 체크박스를 눌러 진행중 → 완료. 투데이와 시간표가 같이 바뀐다
- * 단계마다 시작 상태가 정해져 있어, 스크롤을 되돌리면 그 단계의 처음부터 다시 보여 준다.
+ * 단계마다 시작 상태가 정해져 있어, 어느 단계로 가든 그 단계의 처음부터 보여 준다.
+ * 시연이 끝나면 onDone(step)을 부른다 (Landing이 잠깐 뒤 다음 단계로 넘긴다). replay가 바뀌면 같은 단계를 처음부터 다시 한다.
  * 움직임을 줄이는 설정이면 시연 없이 단계의 끝 모습만 보여 준다.
  *
  * 화면 창에 맞추기: 무대(1594×900)를 창을 꽉 채우는 배율로 줄인다. 창이 무대보다 좁은 비율이면(좁은 화면)
@@ -122,10 +123,24 @@ function setInputValue(el: HTMLTextAreaElement, value: string) {
 type Ghost = { type: "inbox" | "today"; task: Task; width: number; grabX: number; grabY: number };
 type Box = { x: number; y: number; w: number; h: number };
 
-export function LandingDemo({ step }: { step: LandingDemoStep }) {
+export function LandingDemo({
+  step,
+  replay = 0,
+  onDone,
+}: {
+  step: LandingDemoStep;
+  /** 값이 바뀌면 같은 단계를 처음부터 다시 시연한다 */
+  replay?: number;
+  /** 단계의 시연이 끝났을 때 */
+  onDone?: (step: LandingDemoStep) => void;
+}) {
   const windowRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
   const [tasks, setTasks] = useState<Task[]>(BASE);
   const [focusedIds, setFocusedIds] = useState<string[]>([]);
   const [ghost, setGhost] = useState<Ghost | null>(null);
@@ -369,7 +384,9 @@ export function LandingDemo({ step }: { step: LandingDemoStep }) {
       await wait(500);
       await scripts[step]();
       // 찾지 못한 요소가 있어 시연을 건너뛰었어도 끝 모습은 맞춘다
-      if (!cancelled) setTasks(END[step]);
+      if (cancelled) return;
+      setTasks(END[step]);
+      onDoneRef.current?.(step);
     })();
 
     return () => {
@@ -377,7 +394,7 @@ export function LandingDemo({ step }: { step: LandingDemoStep }) {
       timers.forEach(clearTimeout);
       restore.forEach((fn) => fn());
     };
-  }, [step]);
+  }, [step, replay]);
 
   const inbox = tasks.filter((t) => !t.date);
   const scheduled = tasks.filter((t) => t.date);
