@@ -12,7 +12,8 @@
     "chromatic": "chromatic --exit-zero-on-changes",
     "icons": "node scripts/build-icons.mjs",
     "check:ds": "node scripts/check-ds.mjs",
-    "shots": "node scripts/story-shots.mjs"
+    "shots": "node scripts/story-shots.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
