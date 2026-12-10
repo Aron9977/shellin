@@ -89,7 +89,7 @@
       "disable": "Figma variant 속성 Disable (358:80778)"
     },
     "TextField": {
-      "maxLines": "질문 목록: Underline에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
+      "maxLines": "질문 목록: Text Display=Wrap에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
     },
     "Toast": {
       "variant": "Figma variant 속성 Variant = Toast (359:80756). 값이 하나뿐",

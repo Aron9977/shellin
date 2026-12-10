@@ -321,5 +321,5 @@ function TaskRowPointer({ taskId, onDoubleClick, children }: { taskId: string; o
 /** 더블클릭한 행의 "제목/설명" 입력칸 (TextField Underline, Figma 21:47547). 세 줄 넘으면 안에서 스크롤. Enter·바깥 클릭 저장, Esc 취소 */
 function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) {
   const field = useInlineTitleEdit(task, onDone);
-  return <TextField variant="underline" {...field} />;
+  return <TextField variant="underline" textDisplay="wrap" {...field} />;
 }

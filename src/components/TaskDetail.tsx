@@ -238,8 +238,7 @@ export function TaskDetail({
             )}
           </Row>
           <TextField
-            variant="wrap"
-            size="40px"
+            variant="box-large"
             ariaLabel="메모"
             placeholder="메모"
             rows={4}
@@ -259,7 +258,7 @@ export function TaskDetail({
             ) : undefined
           }
           trailingContent={
-            <div className="flex w-full items-center justify-end gap-sm">
+            <div className="flex items-center gap-sm">
               <TextButton variant="assistive" onClick={onClose}>
                 취소
               </TextButton>

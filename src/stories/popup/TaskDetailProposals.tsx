@@ -213,7 +213,7 @@ function TimeRange({ form }: { form: Form }) {
 }
 
 function Memo({ form, rows = 3, placeholder = "메모" }: { form: Form; rows?: number; placeholder?: string }) {
-  return <TextField variant="wrap" size="40px" ariaLabel="메모" placeholder={placeholder} rows={rows} value={form.values.memo ?? ""} onChange={(e) => form.set({ memo: e.target.value })} />;
+  return <TextField variant="box-large" ariaLabel="메모" placeholder={placeholder} rows={rows} value={form.values.memo ?? ""} onChange={(e) => form.set({ memo: e.target.value })} />;
 }
 
 /**
