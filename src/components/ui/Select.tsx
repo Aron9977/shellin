@@ -17,7 +17,7 @@ import { ResourceOutline } from "./ResourceOutline";
  *   Disable → disable, Overflow → overflow (True면 값이 줄바꿈, False면 한 줄 말줄임)
  *   Heading·Required·Supporting Text·Leading Icon → heading·required·supportingText·leadingIcon (주면 보임)
  * Figma 레이어
- *   Heading: Label 1/Medium label/neutral, Required "*" status/negative, 아래 간격 space/xs
+ *   Heading: Label 1/Medium label/neutral, Required "*" status/negative(space/3xs만큼 위로, 2026-12-10 요청), 아래 간격 space/xs
  *   Container: 라운드 radius/md(8, 모든 Size 같음. 2026-12-09 결정: 이전에는 Large·Medium radius/sm, Small radius/lg, Tiny radius/xs), 배경 background/elevated, 테두리 Resource/Outline
  *     Large 안쪽 space/sm, 간격 space/sm / Medium 위아래 space/xs·좌우 space/sm, 간격 space/xs
  *     Small 위아래 space/2xs·좌우 space/xs, 간격 space/xs (Content 간격 space/2xs)
@@ -117,7 +117,7 @@ export function Select({
       {heading && (
         <label htmlFor={id} className="flex items-center gap-2xs typo-label-1-medium text-label-neutral">
           {heading}
-          {required && <span className="text-status-negative">*</span>}
+          {required && <span className="-translate-y-3xs text-status-negative">*</span>}
         </label>
       )}
       <div className="relative flex w-full flex-col">

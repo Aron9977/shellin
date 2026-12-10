@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import { useArgs } from "storybook/preview-api";
 import { iconNames } from "@/icons";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid, VariantSection, VariantSections } from "@/stories/VariantGrid";
@@ -23,6 +23,9 @@ const Open = (Story: ComponentType) => (
   </div>
 );
 
+/** 스토리 컨트롤 전용: Heading·Supporting Text를 켜고 끄는 스위치 (Figma의 불린 속성과 같다) */
+type Args = ComponentProps<typeof Select> & { showHeading?: boolean; showSupportingText?: boolean };
+
 const meta = {
   title: "Components/Select",
   component: Select,
@@ -36,9 +39,12 @@ const meta = {
     focus: { name: "Focus", control: "boolean" },
     disable: { name: "Disable", control: "boolean" },
     overflow: { name: "Overflow", control: "boolean" },
-    heading: { name: "Heading (Text)", control: "text" },
-    required: { name: "Required", control: "boolean" },
-    supportingText: { name: "Supporting Text", control: "text" },
+    // Figma처럼 Heading·Supporting Text는 켜고 끄는 스위치 + 글자 (끄면 heading·supportingText를 넘기지 않는다)
+    showHeading: { name: "Heading", control: "boolean" },
+    heading: { name: "┗ Text", control: "text", if: { arg: "showHeading" } },
+    required: { name: "┗ Required", control: "boolean", if: { arg: "showHeading" } },
+    showSupportingText: { name: "Supporting Text", control: "boolean" },
+    supportingText: { name: "┗ Supporting Text 글자", control: "text", if: { arg: "showSupportingText" } },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     searchTab: { name: "Menu Search Tab", control: "boolean" },
     placeholder: { name: "Placeholder", control: "text" },
@@ -47,20 +53,25 @@ const meta = {
     ariaLabel: { table: { disable: true } },
   },
   args: { size: "medium", options: OPTIONS, placeholder: "Placeholder", ariaLabel: "Select" },
-} satisfies Meta<typeof Select>;
+} satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Default: Story = {
   name: "Default",
-  args: { heading: "Title", required: true, supportingText: "Supporting Text" },
+  args: { showHeading: true, heading: "Title", required: true, showSupportingText: true, supportingText: "Supporting Text" },
   decorators: [Open],
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<typeof args>();
+  render: function Render({ showHeading, showSupportingText, ...args }) {
+    const [, updateArgs] = useArgs<Args>();
     return (
       <div className="w-[var(--size-menu-w)]">
-        <Select {...args} onChange={(value) => updateArgs({ value })} />
+        <Select
+          {...args}
+          heading={showHeading ? args.heading : undefined}
+          supportingText={showSupportingText ? args.supportingText : undefined}
+          onChange={(value) => updateArgs({ value })}
+        />
       </div>
     );
   },
@@ -107,6 +118,15 @@ function Cell({ size, combo, focus }: { size: (typeof SIZES)[number]; combo: Com
   );
 }
 
+/** 위 제목·필수 표시·아래 도움말을 켜고 끈 모습 (Size=Medium) */
+const EXTRAS: { label: string; props: Partial<ComponentProps<typeof Select>> }[] = [
+  { label: "Heading=True, Required=False", props: { heading: "Title" } },
+  { label: "Heading=True, Required=True", props: { heading: "Title", required: true } },
+  { label: "Supporting Text=True", props: { supportingText: "Supporting Text" } },
+  { label: "Heading=True, Required=True, Supporting Text=True", props: { heading: "Title", required: true, supportingText: "Supporting Text" } },
+  { label: "Heading=True, Supporting Text=True, Disable=True", props: { heading: "Title", required: true, supportingText: "Supporting Text", disable: true } },
+];
+
 /** 줄: Size, 칸: Active·Disable·Overflow. 목록이 열린 Focus=True는 아래 묶음 (36개) */
 export const AllVariants: Story = {
   name: "All Variants",
@@ -116,6 +136,17 @@ export const AllVariants: Story = {
       <VariantSection title="Focus=False">
         <VariantGrid columns={CLOSED.length}>
           {SIZES.flatMap((size) => CLOSED.map((combo) => <Cell key={size[0] + label(combo, false)} size={size} combo={combo} focus={false} />))}
+        </VariantGrid>
+      </VariantSection>
+      <VariantSection title="Heading · Required · Supporting Text">
+        <VariantGrid columns={EXTRAS.length}>
+          {EXTRAS.map(({ label: extraLabel, props }) => (
+            <VariantCell key={extraLabel} label={extraLabel}>
+              <div className="w-[var(--size-menu-w)]">
+                <Select size="medium" options={OPTIONS} placeholder="Placeholder" ariaLabel="Select" {...props} />
+              </div>
+            </VariantCell>
+          ))}
         </VariantGrid>
       </VariantSection>
       <VariantSection title="Focus=True">
