@@ -8,7 +8,7 @@ import { useSettings } from "@/lib/settings-store";
 /**
  * 로그인 (Figma Login 402:101862, 2026-12-04)
  * 1594×960 무대를 화면 가운데에 두고 Figma 좌표 그대로 놓는다 (좌표·크기는 component-values.css --login-*).
- * 레이어: 배경 background/normal → 위쪽 양옆 빛 → 3D 그림(88%) → 그림 뒤 어둡게 가라앉히는 타원 → Shellin 로고 → "SHALL WE"
+ * 레이어: 배경 background/normal → 위쪽 양옆 빛(무대 밖: 화면 맨 위에 고정, 화면 가로에 비례해 커진다) → 3D 그림(88%) → 그림 뒤 어둡게 가라앉히는 타원 → Shellin 로고 → "SHALL WE"
  *        → 버튼 + 안내 문구 (아래 가운데, 너비 290, 사이 space/xl)
  * 그림·로고·문구 그림(SHALL WE 글꼴이 웹에 없어 SVG)은 Figma에서 내보내 public/assets/login에 둔다.
  * 등장: 배경 → 3D 그림(살짝 회전하며) → 로고 → 버튼 순서. 빠르지만 부드럽게 (globals.css --animate-login-*)
@@ -21,19 +21,23 @@ import { useSettings } from "@/lib/settings-store";
 export default function LoginPage() {
   const { signIn } = useSettings();
   return (
-    <main className="relative h-dvh min-h-[var(--layout-home-height)] w-full min-w-[var(--layout-home-width)] overflow-hidden bg-background-normal motion-reduce:[&_*]:!animate-none">
-      <div className="absolute top-1/2 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] -translate-x-1/2 -translate-y-1/2">
-        {/* 위쪽 양옆 빛 (배경과 함께 먼저 나타난다) */}
-        {/* 빛은 위 바깥 모서리에서 아래로 쏘듯 뻗으며 켜진다 (늘어나는 기준점: 왼쪽 빛은 왼쪽 위, 오른쪽 빛은 오른쪽 위) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
-            <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
-          </div>
-          <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
-            <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
-          </div>
+    <main className="@container relative h-dvh min-h-[var(--layout-home-height)] w-full min-w-[var(--layout-home-width)] overflow-hidden bg-background-normal motion-reduce:[&_*]:!animate-none">
+      {/* 위쪽 양옆 빛 (배경과 함께 먼저 나타난다). 무대와 따로 화면 맨 위에 붙이고, 화면 가로에 비례해 키운다 (2026-12-10):
+          화면이 세로로 길어도 빛이 내려오지 않고, 넓어져도 화면에 대한 빛의 크기·자리가 같다.
+          배율 = 화면(main, @container) 너비 100cqw / 무대 너비(1594). 길이끼리는 calc로 나눌 수 없어 tan(atan2(a, b))로 a/b를 구한다 */}
+      {/* 빛은 위 바깥 모서리에서 아래로 쏘듯 뻗으며 켜진다 (늘어나는 기준점: 왼쪽 빛은 왼쪽 위, 오른쪽 빛은 오른쪽 위) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] origin-top -translate-x-1/2 [scale:tan(atan2(100cqw,var(--layout-home-width)))]"
+      >
+        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-left-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-left animate-login-light">
+          <img src="/assets/login/light-left.svg" alt="" className="size-full max-w-none" />
         </div>
-
+        <div className="absolute top-[var(--login-light-y)] left-[var(--login-light-right-x)] h-[var(--login-light-h)] w-[var(--login-light-w)] origin-top-right animate-login-light">
+          <img src="/assets/login/light-right.svg" alt="" className="size-full max-w-none -scale-x-100" />
+        </div>
+      </div>
+      <div className="absolute top-1/2 left-1/2 h-[var(--layout-home-height)] w-[var(--layout-home-width)] -translate-x-1/2 -translate-y-1/2">
         {/* 3D 그림: 살짝 회전하며 커지면서 나타난다 */}
         {/* 나타난 뒤에는 아주 천천히 계속 돈다 (등장 회전은 바깥, 계속 도는 것은 안쪽 그림) */}
         <div
