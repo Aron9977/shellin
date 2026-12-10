@@ -12,7 +12,8 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Variant = Solid | Outlined, Size = Small | Medium | Large → Home에서 쓰는 Solid/Small만 만든다
  * Figma 레이어
  *   Active: Background(background/elevated + 그림자) + 위 하이라이트(static/white 16%), Content(Label/Normal)
- *   Inactive: Divider(오른쪽 1px line/alternative 8%, 위아래 space/2xs 안쪽), Content 88% (label/alternative)
+ *   Inactive: Divider(오른쪽 1px line/alternative, 위아래 space/2xs 안쪽), Content 88% (label/alternative)
+ *     (2026-12-10: 이전에는 선에 투명도 8%를 한 번 더 곱해 다크에서 보이지 않았다. Figma의 8%는 Light의 line/alternative 값 자체다)
  *   Interaction: 버튼 전체, label/normal, 라운드 radius/md (Active·Inactive 같음)
  * Segmented Control 안에서는 활성 배경을 Segmented Control이 하나로 그려 탭 사이로 미끄러뜨린다.
  */
@@ -88,7 +89,7 @@ export function Segment({
       {!active && divider && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-2xs right-[calc(-1*var(--size-hairline))] w-hairline bg-line-alternative opacity-[var(--opacity-8)]"
+          className="pointer-events-none absolute inset-y-2xs right-[calc(-1*var(--size-hairline))] w-hairline bg-line-alternative"
         />
       )}
       {/* Content */}

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { useArgs } from "storybook/preview-api";
 import { CheckboxItem } from "./CheckboxItem";
+import { ColorSwatch } from "./ColorSwatch";
 import { Menu } from "./Menu";
 import { SolidButton } from "./SolidButton";
 import { TextButton } from "./TextButton";
@@ -102,6 +103,19 @@ const CELLS = [
         { value: "30", label: "30분" },
         { value: "60", label: "1시간", caption: "기본" },
         { value: "120", label: "2시간" },
+      ],
+    },
+  },
+  /** Task Detail 카테고리 Select: 항목 왼쪽에 카테고리 색 (Leading Content = Color Swatch Small) */
+  {
+    label: "Search Tab=False, Leading Content 항목 (Task Detail 카테고리)",
+    props: {
+      searchTab: false,
+      value: "study",
+      items: [
+        { value: "work", label: "업무", leadingContent: <ColorSwatch size="small" color="var(--denotives-violet)" /> },
+        { value: "study", label: "학업", leadingContent: <ColorSwatch size="small" color="var(--denotives-red)" /> },
+        { value: "routine", label: "루틴", leadingContent: <ColorSwatch size="small" color="var(--denotives-yellow)" /> },
       ],
     },
   },

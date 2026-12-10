@@ -7,10 +7,10 @@ import { TextField } from "./TextField";
 
 /**
  * Figma: TextField (21:43878). 코드의 props는 2026-12-10에 다시 나눴다 (Figma는 아직 Variant = Truncate | Wrap | Underline)
- *   Variant = Box | Underline | Plain | Box Large
+ *   Variant = Box | Underline | Box Large
  *     Box: 테두리 상자 (Size=32px Home 검색 · Size=40px 설정 닉네임, Task Detail 제목)
  *     Underline: 밑줄만 (더블클릭 제목/설명 고치기, Task Detail 제목)
- *     Plain: 상자·밑줄 없이 글자만. 다른 상자 안에 넣어 쓴다 (Task Detail 설명)
+ *     (상자·밑줄 없이 글자만 놓으려면 리소스 Text: Components/TextField/Resource/Text)
  *     Box Large: 여러 줄을 미리 열어 둔 큰 상자 (Task Detail 메모). Size·Text Display가 없다
  *   Text Display = Truncate | Wrap (Box · Underline)
  *     Truncate: 한 줄. 넘치면 말줄임(…). Wrap: 말줄임 없이 아래로 늘며 다 보여 주고, 최대 줄 수를 넘으면 안에서 스크롤
@@ -48,8 +48,8 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["box", "underline", "plain", "box-large"],
-      control: { type: "radio", labels: { box: "Box", underline: "Underline", plain: "Plain", "box-large": "Box Large" } },
+      options: ["box", "underline", "box-large"],
+      control: { type: "radio", labels: { box: "Box", underline: "Underline", "box-large": "Box Large" } },
     },
     textDisplay: {
       name: "Text Display",
@@ -140,7 +140,6 @@ export const AllVariants: Story = {
         [
           ["box", "Box"],
           ["underline", "Underline"],
-          ["plain", "Plain"],
         ] as const
       ).map(([variant, variantName]) => (
         <VariantSection key={variant} title={`Variant=${variantName}`}>

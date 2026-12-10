@@ -65,7 +65,6 @@
     },
     "Segment": {
       "leadingIcon": "Figma 불린 속성 Leading Icon (Resource/Button 21:48539)",
-      "divider": "질문 목록: Figma에서는 속성이 아니라 레이어. Segmented Control이 안에서 정한다",
       "active": "Figma variant 속성 Active (21:48539). Segmented Control 안에서는 선택값으로 정해진다",
       "variant": "Figma variant 속성 Variant (21:48539). 코드에는 Solid만 있다",
       "size": "Figma variant 속성 Size (21:48539). 코드에는 Small만 있다"
@@ -99,7 +98,9 @@
       "errorMessage": "Figma Plain Text ┗ Error Message (21:43878). 2026-12-10 요청",
       "characterLimit": "Figma Character Number (21:43878). 2026-12-10 요청",
       "disable": "2026-12-10 요청: Figma에 없어도 빠진 상태를 만들어 둔다. 제품에서는 아직 Disable인 입력칸이 없다",
-      "maxLines": "질문 목록: Text Display=Wrap에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다"
+      "maxLines": "질문 목록: Text Display=Wrap에서 몇 줄 넘으면 스크롤할지. 제품은 기본값(3)만 쓴다",
+      "heading": "Figma Title (21:43878). Task Detail 메모가 리소스 Text로 바뀌어(2026-12-10) 지금은 제품에서 쓰는 곳이 없다",
+      "rows": "질문 목록: Variant=Box Large의 줄 수. Task Detail 메모가 리소스 Text로 바뀌어(2026-12-10) Box Large를 쓰는 곳이 없다. Box Large를 남길지 정해야 한다"
     },
     "Toast": {
       "variant": "Figma variant 속성 Variant = Toast (359:80756). 값이 하나뿐",

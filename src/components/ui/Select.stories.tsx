@@ -3,7 +3,9 @@ import type { ComponentProps, ComponentType } from "react";
 import { useArgs } from "storybook/preview-api";
 import { iconNames } from "@/icons";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid, VariantSection, VariantSections } from "@/stories/VariantGrid";
+import { ColorSwatch } from "./ColorSwatch";
 import { Select } from "./Select";
+import { StatusToggle } from "./StatusToggle";
 
 /**
  * Figma: Select (364:84142). All Variants에 Figma에 있는 36개 조합을 모두 둔다.
@@ -16,6 +18,19 @@ const OPTIONS = [
   ...Array.from({ length: 8 }, (_, i) => ({ value: `o${i}`, label: "텍스트" })),
 ];
 
+/** Leading Content가 있는 항목: 고른 항목의 것이 값 왼쪽에도 보인다 (Task Detail의 카테고리 · 상태) */
+const CATEGORY_OPTIONS = [
+  { value: "v", label: "업무", leadingContent: <ColorSwatch size="small" color="var(--denotives-violet)" /> },
+  { value: "long", label: "학업", leadingContent: <ColorSwatch size="small" color="var(--denotives-red)" /> },
+  { value: "routine", label: "루틴", leadingContent: <ColorSwatch size="small" color="var(--denotives-yellow)" /> },
+];
+const STATUS_OPTIONS = [
+  { value: "v", label: "미완료", leadingContent: <StatusToggle readOnly state="unchecked" ariaLabel="미완료" /> },
+  { value: "long", label: "진행중", leadingContent: <StatusToggle readOnly state="in-progress" ariaLabel="진행중" /> },
+  { value: "done", label: "완료", leadingContent: <StatusToggle readOnly state="checked" ariaLabel="완료" /> },
+];
+const OPTION_SETS = { 없음: OPTIONS, "Color Swatch": CATEGORY_OPTIONS, "Status Toggle": STATUS_OPTIONS };
+
 /** 열린 목록(Menu)이 잘리지 않게 아래 공간을 둔다 */
 const Open = (Story: ComponentType) => (
   <div className="pb-[var(--size-menu-max-h)]">
@@ -24,7 +39,12 @@ const Open = (Story: ComponentType) => (
 );
 
 /** 스토리 컨트롤 전용: Heading·Supporting Text를 켜고 끄는 스위치 (Figma의 불린 속성과 같다) */
-type Args = ComponentProps<typeof Select> & { showHeading?: boolean; showSupportingText?: boolean };
+type Args = ComponentProps<typeof Select> & {
+  showHeading?: boolean;
+  showSupportingText?: boolean;
+  /** 항목의 Leading Content: 항목(options)을 Leading Content가 있는 것으로 바꿔 본다 */
+  leadingContent?: keyof typeof OPTION_SETS;
+};
 
 const meta = {
   title: "Components/Select",
@@ -46,13 +66,14 @@ const meta = {
     showSupportingText: { name: "Supporting Text", control: "boolean" },
     supportingText: { name: "┗ Supporting Text 글자", control: "text", if: { arg: "showSupportingText" } },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
+    leadingContent: { name: "Leading Content (항목의)", options: Object.keys(OPTION_SETS), control: { type: "radio" } },
     searchTab: { name: "Menu Search Tab", control: "boolean" },
     placeholder: { name: "Placeholder", control: "text" },
     options: { table: { disable: true } },
     onChange: { table: { disable: true } },
     ariaLabel: { table: { disable: true } },
   },
-  args: { size: "medium", options: OPTIONS, placeholder: "Placeholder", ariaLabel: "Select" },
+  args: { size: "medium", options: OPTIONS, placeholder: "Placeholder", ariaLabel: "Select", leadingContent: "없음" },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -62,12 +83,13 @@ export const Default: Story = {
   name: "Default",
   args: { showHeading: true, heading: "Title", required: true, showSupportingText: true, supportingText: "Supporting Text" },
   decorators: [Open],
-  render: function Render({ showHeading, showSupportingText, ...args }) {
+  render: function Render({ showHeading, showSupportingText, leadingContent = "없음", ...args }) {
     const [, updateArgs] = useArgs<Args>();
     return (
       <div className="w-[var(--size-menu-w)]">
         <Select
           {...args}
+          options={OPTION_SETS[leadingContent]}
           heading={showHeading ? args.heading : undefined}
           supportingText={showSupportingText ? args.supportingText : undefined}
           onChange={(value) => updateArgs({ value })}
@@ -144,6 +166,24 @@ export const AllVariants: Story = {
             <VariantCell key={extraLabel} label={extraLabel}>
               <div className="w-[var(--size-menu-w)]">
                 <Select size="medium" options={OPTIONS} placeholder="Placeholder" ariaLabel="Select" {...props} />
+              </div>
+            </VariantCell>
+          ))}
+        </VariantGrid>
+      </VariantSection>
+      <VariantSection title="Leading Content (항목이 갖고 있는 것. 고른 항목의 것이 값 왼쪽에 보인다)">
+        <VariantGrid columns={4}>
+          {(
+            [
+              ["Size=Small, Leading Content=Color Swatch", "small", CATEGORY_OPTIONS, false],
+              ["Size=Small, Leading Content=Status Toggle", "small", STATUS_OPTIONS, false],
+              ["Size=Medium, Leading Content=Color Swatch", "medium", CATEGORY_OPTIONS, false],
+              ["Size=Small, Leading Content=Color Swatch, Disable=True", "small", CATEGORY_OPTIONS, true],
+            ] as const
+          ).map(([cellLabel, size, options, disable]) => (
+            <VariantCell key={cellLabel} label={cellLabel}>
+              <div className="w-[var(--size-menu-w)]">
+                <Select size={size} options={[...options]} value="long" disable={disable} ariaLabel="Select" />
               </div>
             </VariantCell>
           ))}

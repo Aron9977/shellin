@@ -10,6 +10,7 @@ import { ListCell } from "./ListCell";
  * variant 속성 → props
  *   Variant = Normal → variant (Radio·Checkbox는 Figma에서 아직 빈 시안(10% 투명, 컨트롤 없음)이라 만들지 않았다)
  *   Vertical Padding = 12px | 8px → verticalPadding, Active → active, Caption → caption(주면 보임), Disable → disable
+ *   Leading Content → leadingContent (2026-12-10, List Cell의 Leading Content 그대로): 제목 왼쪽 슬롯. 카테고리 색(Color Swatch), 상태(Status Toggle) 등
  *   Fill Width → fillWidth (2026-12-09, List Cell의 Fill Width 그대로): True면 놓인 곳의 너비를 꽉 채우고 좌우 여백 space/sm을 스스로 갖는다.
  *     인터랙션 레이어도 space/sm 안쪽. False(기본)는 좌우 여백을 놓인 곳(Menu)이 주고 인터랙션만 space/xs 바깥으로 나간다
  * Figma 레이어
@@ -34,6 +35,8 @@ type ResourceContentProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   fillWidth?: boolean;
   label: ReactNode;
   caption?: ReactNode;
+  /** List Cell의 Leading Content: 제목 왼쪽 슬롯 (Color Swatch, Status Toggle 등) */
+  leadingContent?: ReactNode;
   /** 키보드로 고른 항목 (Interaction=Focused 레이어, opacity/8 × 0.75) */
   focus?: boolean;
   /** 지우기 같은 위험한 동작: 제목이 status/negative (Figma에 아직 없음 → 코드 먼저, Alert·Text Button의 Negative와 같은 뜻) */
@@ -54,6 +57,7 @@ export function ResourceContent({
   fillWidth = false,
   label,
   caption,
+  leadingContent,
   focus = false,
   negative = false,
   className,
@@ -77,6 +81,9 @@ export function ResourceContent({
       <ListCell
         label={negative ? <span className="text-status-negative">{label}</span> : label}
         caption={caption}
+        leadingContent={leadingContent}
+        // Leading Content가 있고 한 줄이면 가운데에 맞춘다 (12px Color Swatch가 글자 줄 가운데에 오게). 그 밖에는 List Cell 기본 그대로
+        verticalAlign={leadingContent && !caption ? "center" : undefined}
         interactive={!disable}
         data-interaction={focus && !disable ? "focused" : undefined}
         className={disable ? "cursor-not-allowed" : "cursor-pointer"}

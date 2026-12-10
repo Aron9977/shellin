@@ -21,6 +21,8 @@ import { InListCellContext } from "./ListCell";
  *   In Progress: Color Chip(Checked와 같은 color) 52% + Dot_Horizontal (Figma: Medium·Tight=False만 74%)
  *   color는 일정의 카테고리 색이다. 투데이 행과 GNB 카테고리 필터가 같은 카테고리 색을 쓴다
  *   Disable: 전체 43%, 인터랙션 없음
+ *   Read Only (코드 전용, 2026-12-10) → readOnly: 누를 수 없는 표시. 모양은 같고 버튼이 아니라 그림으로 그린다(인터랙션 없음).
+ *     다른 버튼 안에 넣을 때 쓴다 (Select의 고른 값 왼쪽, Menu 항목 왼쪽: Task Detail의 상태)
  *   Interaction: 원(radius/full), Tight면 위아래 4·좌우 6, 아니면 사방 4 바깥까지, Figma 프레임 50% → --interaction-weight 0.5
  *     List Cell 안(Leading Content)에 있으면 셀의 인터랙션 레이어만 쓰고 체크박스 자체 레이어는 없다
  */
@@ -32,6 +34,8 @@ type StatusToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "role" | 
   state?: StatusToggleState;
   tight?: boolean;
   disable?: boolean;
+  /** 누를 수 없는 표시로 그린다 (버튼 안에 넣을 때). 모양은 같다 */
+  readOnly?: boolean;
   /** Checked·In Progress의 채움 색 (카테고리 색). 시맨틱 컬러 변수를 넘긴다. 예: "var(--denotives-violet)" */
   color?: string;
   /** 스크린리더용 이름 */
@@ -48,6 +52,7 @@ export function StatusToggle({
   state = "unchecked",
   tight = true,
   disable = false,
+  readOnly = false,
   color = "var(--primary-normal)",
   ariaLabel,
   className,
@@ -59,6 +64,37 @@ export function StatusToggle({
   const inListCell = useContext(InListCellContext);
   const iconSize = small ? 14 : 16;
   const progressOpacity = !small && !tight ? "opacity-[var(--opacity-74)]" : "opacity-[var(--opacity-52)]";
+  const box = (
+    <span
+      className={cn(
+        "relative flex items-center justify-center rounded-sm",
+        small ? "size-checkbox-sm" : "size-checkbox-md",
+        state === "unchecked" && "border-checkbox border-line-normal",
+        state === "checked" && "bg-[var(--checkbox-color)]",
+      )}
+    >
+      {state === "in-progress" && <span className={cn("absolute inset-0 rounded-sm bg-[var(--checkbox-color)]", progressOpacity)} />}
+      {state === "checked" && <Icon name="checkbox-check" size={iconSize} className="relative text-static-white" />}
+      {state === "in-progress" && <Icon name="dot-horizontal" size={iconSize} className="relative text-static-white" />}
+    </span>
+  );
+  if (readOnly) {
+    return (
+      <span
+        role="img"
+        aria-label={ariaLabel}
+        style={{ ...style, ["--checkbox-color" as string]: color }}
+        className={cn(
+          "inline-flex shrink-0 items-center justify-center",
+          PADDING[size][tight ? "tight" : "loose"],
+          disable && "opacity-[var(--opacity-43)]",
+          className,
+        )}
+      >
+        {box}
+      </span>
+    );
+  }
   return (
     <button
       type={type}
@@ -83,22 +119,7 @@ export function StatusToggle({
       )}
       {...rest}
     >
-      <span
-        className={cn(
-          "relative flex items-center justify-center rounded-sm",
-          small ? "size-checkbox-sm" : "size-checkbox-md",
-          state === "unchecked" && "border-checkbox border-line-normal",
-          state === "checked" && "bg-[var(--checkbox-color)]",
-        )}
-      >
-        {state === "in-progress" && (
-          <span className={cn("absolute inset-0 rounded-sm bg-[var(--checkbox-color)]", progressOpacity)} />
-        )}
-        {state === "checked" && <Icon name="checkbox-check" size={iconSize} className="relative text-static-white" />}
-        {state === "in-progress" && (
-          <Icon name="dot-horizontal" size={iconSize} className="relative text-static-white" />
-        )}
-      </span>
+      {box}
     </button>
   );
 }

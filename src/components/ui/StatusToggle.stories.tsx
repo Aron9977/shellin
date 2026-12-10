@@ -28,6 +28,7 @@ const meta = {
     },
     tight: { name: "Tight", control: "boolean" },
     disable: { name: "Disable", control: "boolean" },
+    readOnly: { name: "Read Only (누를 수 없는 표시)", control: "boolean" },
     color: {
       name: "Color (Checked 채움, 시맨틱 컬러)",
       options: Object.values(COLORS),
@@ -35,7 +36,7 @@ const meta = {
     },
     ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { size: "small", state: "unchecked", tight: true, disable: false, color: "var(--primary-normal)", ariaLabel: "상태 바꾸기" },
+  args: { size: "small", state: "unchecked", tight: true, disable: false, readOnly: false, color: "var(--primary-normal)", ariaLabel: "상태 바꾸기" },
 } satisfies Meta<typeof StatusToggle>;
 
 export default meta;
@@ -79,6 +80,12 @@ export const AllVariants: Story = {
           ];
         }),
       )}
+      {/* Read Only: 누를 수 없는 표시 (Task Detail 상태 Select의 값·목록 왼쪽). 모양은 같고 인터랙션이 없다 */}
+      {STATES.map(([state, name]) => (
+        <VariantCell key={"readonly" + state} label={`Size=Small, Tight=True, State=${name}, Read Only=True`}>
+          <StatusToggle readOnly state={state} ariaLabel={name} />
+        </VariantCell>
+      ))}
       {/* 카테고리 색 (GNB 카테고리 필터): Size=Small, Tight=True, State=Checked */}
       {Object.entries(COLORS).map(([name, color]) => (
         <VariantCell key={name} label={`Size=Small, Tight=True, State=Checked, Color=${name}`}>

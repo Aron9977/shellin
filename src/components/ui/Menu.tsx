@@ -19,7 +19,7 @@ import { ScrollBar } from "./ScrollBar";
  *   바깥: 너비 320(최소 140), 위아래 space/xs
  *   Container: background/elevated, 테두리 line/normal 1px, 라운드 radius/lg(Figma는 radius/sm, 2026-12-04 요청으로 12), 그림자 Shadow/Large, 최대 높이 400,
  *     Search Tab이 있으면 최소 높이 200 (검색 결과가 없어도 줄어들지 않는다, 2026-12-09)
- *     Search Tab: 아래 테두리 line/normal. 안은 Menu가 직접 그리는 검색칸(아래 SearchTab): 돋보기 아이콘 + 글자만, 테두리·배경 상자 없음
+ *     Search Tab: 아래 테두리 line/neutral(2026-12-10 요청: line/normal이 너무 밝아 한 단계 낮춤). 안은 Menu가 직접 그리는 검색칸(아래 SearchTab): 돋보기 아이콘 + 글자만, 테두리·배경 상자 없음
  *       (2026-12-10: 이전에는 TextField의 코드 전용 outlined=False로 그렸다. TextField에서 그 옵션을 빼면서 Menu로 옮겼다. 모양은 그대로)
  *     Container: 좌우 space/sm(Figma는 space/lg, 2026-12-03 요청으로 12), 위아래 space/xs / Contents: 간격 space/2xs, Resource/Content 목록
  *     Scroll Bar: 오른쪽 끝 Scroll Bar 인스턴스 → 코드의 ScrollBar (늘 넣어 두고, 넘칠 때만 스크롤하면 보인다)
@@ -35,6 +35,8 @@ export type MenuItem = {
   value: string;
   label: ReactNode;
   caption?: ReactNode;
+  /** 제목 왼쪽 슬롯 (리소스 Content의 Leading Content): 카테고리 색(Color Swatch), 상태(Status Toggle) 등. Select는 고른 항목의 것을 값 왼쪽에도 보여 준다 */
+  leadingContent?: ReactNode;
   disable?: boolean;
   /** 지우기 같은 위험한 동작 (Resource/Content Negative=True: 제목 status/negative) */
   negative?: boolean;
@@ -149,7 +151,7 @@ export function Menu({
         )}
       >
         {searchTab && (
-          <div className="flex w-full flex-col border-b border-line-normal p-xs">
+          <div className="flex w-full flex-col border-b border-line-neutral p-xs">
             <SearchTab
               value={query}
               onChange={(next) => {
@@ -179,6 +181,7 @@ export function Menu({
                   verticalPadding={cellPadding}
                   label={item.label}
                   caption={item.caption}
+                  leadingContent={item.leadingContent}
                   active={item.value === value}
                   disable={item.disable}
                   negative={item.negative}

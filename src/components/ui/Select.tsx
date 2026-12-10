@@ -16,6 +16,8 @@ import { ResourceOutline } from "./ResourceOutline";
  *     (focus를 주지 않으면 눌러서 열고 닫는다)
  *   Disable → disable, Overflow → overflow (True면 값이 줄바꿈, False면 한 줄 말줄임)
  *   Heading·Required·Supporting Text·Leading Icon → heading·required·supportingText·leadingIcon (주면 보임)
+ *   Leading Content (2026-12-10, 코드 먼저): 고른 항목(options)의 leadingContent를 값 왼쪽에 보여 준다. 목록의 항목 왼쪽에도 같은 것이 보인다
+ *     (카테고리 색 Color Swatch, 상태 Status Toggle 등. Select에 따로 주는 prop은 없다: 항목이 갖고 있다)
  * Figma 레이어
  *   Heading: Label 1/Medium label/neutral, Required "*" status/negative(space/3xs만큼 위로, 2026-12-10 요청), 아래 간격 space/xs
  *   Container: 라운드 radius/md(8, 모든 Size 같음. 2026-12-09 결정: 이전에는 Large·Medium radius/sm, Small radius/lg, Tiny radius/xs), 배경 background/elevated, 테두리 Resource/Outline
@@ -149,6 +151,12 @@ export function Select({
           )}
           <span className={cn("relative flex min-w-0 flex-1 items-center", s.content)}>
             {leadingIcon && <Icon name={leadingIcon} size={24} className="text-label-normal" />}
+            {/* 고른 항목의 Leading Content. 글자와 같은 좌우 여백(space/2xs)만큼 안쪽에서 시작한다 */}
+            {selected?.leadingContent && (
+              <span className={cn("flex shrink-0 items-center", !tiny && "pl-2xs", disable && "opacity-[var(--opacity-43)]")}>
+                {selected.leadingContent}
+              </span>
+            )}
             <span className={cn("flex min-w-0 flex-1 items-center", s.text)}>
               <span
                 className={cn(
@@ -185,8 +193,8 @@ export function Select({
               close();
             }}
             onClose={close}
-            // 버튼과 목록 사이 4 (2026-12-04 요청): Menu 위쪽 여백 space/xs에서 space/2xs만큼 끌어올린다
-            className={cn("absolute top-full left-0 z-30 -mt-2xs", !tiny && "!w-full")}
+            // 버튼과 목록 사이는 Menu가 가진 위쪽 여백(space/xs) 그대로 (2026-12-10 요청: 이전에는 space/2xs만큼 끌어올려 Menu와 달랐다)
+            className={cn("absolute top-full left-0 z-30", !tiny && "!w-full")}
           />
         )}
       </div>

@@ -16,7 +16,7 @@ import { TextButton } from "./ui/TextButton";
  *   버튼: Select(Small)와 같은 모양 — 높이 control-md, 라운드 radius/md(Select와 같이 2026-12-09에 8로), 테두리 Resource/Outline(열리면 Focus),
  *     글자 Label 1/Regular (값 label/normal, 비었으면 placeholder label/assistive), 오른쪽 Calendar 아이콘 14
  *   펼친 판: Popover(너비 --size-date-picker-w) 안 Calendar_Small. 파란 날짜 = 고른 날짜(비었으면 오늘), 기간 배경 없음
- *     아래 Resource/Action Area: 왼쪽 "지우기"(값이 있을 때), 오른쪽 "오늘"
+ *     아래 Resource/Action Area: 왼쪽 "지우기"(값이 있을 때), 오른쪽 "오늘". 둘 다 판 끝에서 같은 거리(space/sm + space/xs)
  *   날짜를 누르면 고르고 닫힌다. Esc·바깥 클릭으로 닫힌다. Task Detail 안에서 열어도 Task Detail은 닫히지 않는다(Popover 겹쳐 열기)
  */
 type DatePickerProps = {
@@ -90,9 +90,12 @@ export function DatePicker({ value, onChange, today, placeholder = "날짜 없�
                 ) : undefined
               }
               trailingContent={
-                <TextButton variant="assistive" onClick={() => pick(today)}>
-                  오늘
-                </TextButton>
+                // 글자만 있는 버튼이라 왼쪽 "지우기"(Leading Content 안쪽 space/xs)와 같은 만큼 안쪽에 둔다 (2026-12-10: 좌우 여백이 달랐다)
+                <span className="flex pr-xs">
+                  <TextButton variant="assistive" onClick={() => pick(today)}>
+                    오늘
+                  </TextButton>
+                </span>
               }
             />
           </div>

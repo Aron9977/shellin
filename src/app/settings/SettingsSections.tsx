@@ -387,8 +387,9 @@ function SegmentRow<T extends string>({
             value={value}
             onChange={onChange}
           >
-            {options.map(([v, l]) => (
-              <Segment key={v} value={v} label={l} />
+            {options.map(([v, l], i) => (
+              // Segment가 셋 이상이면 사이에 Divider (2026-12-10 요청: 기본 캘린더 뷰). 고른 Segment의 양옆 선은 뺀다
+              <Segment key={v} value={v} label={l} divider={options.length >= 3 && i < options.length - 1 && options[i + 1][0] !== value} />
             ))}
           </SegmentedControl>
         }
