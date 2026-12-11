@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- 로그인 화면과 같은 고정 그림(SVG·PNG)을 정해진 크기 그대로 쓴다 */
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { useSettings } from "@/lib/settings-store";
@@ -152,6 +152,8 @@ export function Landing() {
   const live = inView && playing && !userPaused;
   // 사용 흐름에 닿기 전까지는 화면 아래 ↓를 계속 띄워 스크롤을 이끈다
   const [beforeTour, setBeforeTour] = useState(true);
+  // 사용 흐름 구간을 지나 아래로 내려갔는지 (그러면 끝 ↓를 숨긴다)
+  const [pastTour, setPastTour] = useState(false);
   const beforeTourRef = useRef(true);
   const [done, setDone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -275,6 +277,13 @@ export function Landing() {
   // 단계의 시연이 끝나면 3초를 세고 다음 단계로 (구간이 붙어 있으면 그 단계 자리로 스크롤도 옮긴다).
   // 구간이 붙어 있을 때 4단계 다음은 없다(더 내리면 다음 구간). 좁은 화면은 4단계 다음 1단계로. 멈추거나 단계를 옮기면 센 것을 버린다
   const [countdown, setCountdown] = useState<number | null>(null);
+  // 구간이 붙어 있을 때 4단계 시연이 다 끝났는지 (↓로 다음 구간을 이끈다)
+  const momentsRef = useRef<HTMLElement>(null);
+  const lastScene = STEPS[STEPS.length - 1].scenes[STEPS[STEPS.length - 1].scenes.length - 1];
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    setFinished(arrived && done && scene === lastScene && !!stepSpan(trackRef.current, tourRef.current));
+  }, [arrived, done, scene, lastScene]);
   useEffect(() => {
     if (!live || !done || scene < 0) return;
     const step = stepOf(scene);
@@ -331,9 +340,12 @@ export function Landing() {
       if (!span) {
         arrive(true);
         setBefore(window.scrollY <= 4);
+        // 좁은 화면은 구간이 붙지 않아 끝 ↓를 쓰지 않는다
+        setPastTour(true);
         return;
       }
       setBefore(window.scrollY < span.top - 4);
+      setPastTour(window.scrollY > span.top + span.travel + 4);
       // 구간에 딱 붙으면 도착. 위(첫 화면 쪽)나 아래로 멀리 벗어나면 다음에 다시 도착하게 한다
       const y = window.scrollY;
       // 딱 붙기 직전에 멈춰도(부드러운 스크롤이 끊김 등) 도착으로 본다
@@ -448,6 +460,28 @@ export function Landing() {
             <div className="landing-tour-grid">
               <div className="landing-tour-visual" data-shown={shown}>
                 <div className="landing-tour-screen">
+                  {/* 화면 창 양옆에 이전·다음 단계 버튼. 넘길 단계가 없으면 Disable */}
+                  <div className="landing-window-row">
+                  <IconButton
+                    variant="secondary"
+                    label="이전 단계"
+                    icon="arrows-left"
+                    className="landing-tour-arrow"
+                    data-side="prev"
+                    disabled={active === 0}
+                    iconClassName={active === 0 ? "text-label-disable" : undefined}
+                    onClick={() => goToStep(active - 1)}
+                  />
+                  <IconButton
+                    variant="secondary"
+                    label="다음 단계"
+                    icon="arrows-right"
+                    className="landing-tour-arrow"
+                    data-side="next"
+                    disabled={active === STEPS.length - 1}
+                    iconClassName={active === STEPS.length - 1 ? "text-label-disable" : undefined}
+                    onClick={() => goToStep(active + 1)}
+                  />
                   {/* 누르면 멈춤 / 이어 보기 */}
                   <div
                     ref={windowRef}
@@ -486,6 +520,7 @@ export function Landing() {
                       clockRef={clockRef}
                     />
                   </div>
+                  </div>
                   {/* 재생 막대: 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 */}
                   <div
                     ref={barRef}
@@ -520,22 +555,24 @@ export function Landing() {
                     }}
                   />
                 </div>
-                <div className="landing-tour-nav">
-                  <IconButton variant="secondary" label="이전 단계" icon="arrows-left" onClick={() => goToStep(active - 1)} />
-                  <IconButton variant="secondary" label="다음 단계" icon="arrows-right" onClick={() => goToStep(active + 1)} />
-                </div>
               </div>
               <div className="landing-tour-text">
                 {/* 세로선: 도착할 때 한 번 내려오고 사라진다 (단계를 넘길 때는 다시 그리지 않는다) */}
                 {arriveKey > 0 && <span key={arriveKey} className="landing-tour-line" aria-hidden />}
                 {/* 도착 직후(화면 창이 아직 안 보일 때)는 세로선이 내려온 뒤에 나타난다 */}
                 <div key={`${active}-${arriveKey}`} className="landing-tour-head" data-after-line={!shown}>
+                  {/* 단계가 바뀌면 제목 두 줄과 문구가 차례로 흐릿함에서 또렷해지며 올라온다 */}
                   <h2 className="landing-tour-title">
-                    {current.title[0]}
-                    <br />
-                    {current.title[1]}
+                    <span className="landing-tour-swap" style={{ "--landing-swap": 0 } as CSSProperties}>
+                      {current.title[0]}
+                    </span>
+                    <span className="landing-tour-swap" style={{ "--landing-swap": 1 } as CSSProperties}>
+                      {current.title[1]}
+                    </span>
                   </h2>
-                  <p className="landing-tour-body">{current.body}</p>
+                  <p className="landing-tour-body landing-tour-swap" style={{ "--landing-swap": 2 } as CSSProperties}>
+                    {current.body}
+                  </p>
                 </div>
                 <ol className="landing-steps" aria-label="사용 단계">
                   {STEPS.map((s, index) => (
@@ -557,7 +594,18 @@ export function Landing() {
           </section>
         </div>
 
-        <section className="landing-moments" aria-label="장점">
+        {/* 4단계 시연까지 다 보면 첫 화면처럼 아래에 ↓를 띄워 다음 구간으로 스크롤을 이끈다. 누르면 다음 구간으로 */}
+        <button
+          type="button"
+          className="landing-scroll-cue"
+          data-hidden={!finished || pastTour}
+          aria-label="장점 보기"
+          tabIndex={finished && !pastTour ? 0 : -1}
+          onClick={() => momentsRef.current?.scrollIntoView({ behavior: "smooth" })}
+        >
+          <Icon name="mini-arrow-down" size={20} />
+        </button>
+        <section ref={momentsRef} className="landing-moments" aria-label="장점">
           <LandingScenes />
         </section>
       </div>
