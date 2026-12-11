@@ -30,6 +30,16 @@
   /* 아래로 갈수록 다음 구간 바탕(background/alternative)으로 천천히 어두워진다 (경계선이 보이지 않게) */
   background: linear-gradient(to bottom, transparent 35%, var(--background-alternative));
 }
+/* 내릴수록 첫 화면(빛·3D 그림·문구)이 어두워진다. 홈 미리보기는 그 위에 있어 밝게 남고 커진다 */
+.landing-first::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--background-alternative);
+  opacity: calc(var(--landing-first-scroll, 0) * 0.8);
+  pointer-events: none;
+}
 /* 위쪽 빛 번짐 (Figma Ellipse 1) */
 .landing-first-light {
   position: absolute;
@@ -144,8 +154,10 @@
   aspect-ratio: 1594 / 900;
   margin: 0 auto;
   /* 내릴수록 커진다 (Landing.tsx가 --landing-first-scroll을 0 → 1로) */
+  z-index: 2;
   transform-origin: 50% 0;
   scale: calc(1 + var(--landing-first-scroll, 0) * 0.22);
+  will-change: scale;
   /* 아래 끝은 미리보기 자체가 옅어진다 (커져도 같이 따라간다) */
   /* 패널 아래 끝(93%)보다 먼저 다 옅어져서 끝선이 보이지 않게 */
   mask-image: linear-gradient(to bottom, var(--static-black) 40%, transparent 86%);
@@ -313,8 +325,8 @@
 .landing-tour-track {
   position: relative;
   height: calc(100dvh + 3 * 60dvh);
-  /* 첫 화면에서 넘어오는 길: 미리보기가 옅어지고 바탕이 어두워지는 동안 */
-  margin-top: clamp(160px, 22dvh, 260px);
+  /* 첫 화면에서 넘어오는 길: 미리보기가 옅어지고 바탕이 어두워지는 동안 충분히 띄운다 */
+  margin-top: clamp(520px, 75dvh, 820px);
 }
 .landing-tour {
   position: sticky;
@@ -428,11 +440,18 @@
   position: relative;
   z-index: 1;
 }
+/* 제목·문구: 도착하거나 단계가 바뀌면 위에서 내려오며 나타난다 (세로선과 같은 방향) */
 .landing-tour-head {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  animation: landing-rise 420ms var(--landing-ease) both;
+  animation: landing-drop 520ms var(--landing-ease) both;
+}
+@keyframes landing-drop {
+  from {
+    opacity: 0;
+    translate: 0 -20px;
+  }
 }
 .landing-tour-title {
   margin: 0;
@@ -1041,6 +1060,38 @@
   from {
     opacity: 0;
     translate: 0 80px;
+  }
+}
+/* 내릴수록 커지기·어두워지기: 되는 브라우저는 스크롤에 바로 묶어(합성 단계에서 그려서) 끊기지 않게 한다.
+ * 안 되는 브라우저는 위의 --landing-first-scroll(Landing.tsx)로 그대로 동작한다 */
+@supports (animation-timeline: scroll()) {
+  .landing-first-preview {
+    animation:
+      landing-preview-in 1100ms var(--landing-ease) 1000ms both,
+      landing-first-grow linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 500px;
+  }
+  .landing-first::before {
+    animation: landing-first-dim linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 500px;
+  }
+}
+@keyframes landing-first-grow {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.22;
+  }
+}
+@keyframes landing-first-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
   }
 }
 @keyframes landing-objects-in {

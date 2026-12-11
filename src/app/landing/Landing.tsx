@@ -91,8 +91,17 @@ export function Landing() {
   const sceneStart = useRef(0);
   const [scene, setScene] = useState<LandingDemoScene>(-1);
   const [replay, setReplay] = useState(0);
-  // 화면 창이 화면에 보이는지, 지금 장면의 시연이 끝났는지
-  const [inView, setInView] = useState(false);
+  // 화면 창이 보이는지(seen), 구간에 도착해 화면에 딱 붙었는지(arrived), 지금 장면의 시연이 끝났는지.
+  // 시연은 도착한 뒤에 시작한다 (구간이 붙지 않는 좁은 화면은 보이면 바로)
+  const [seen, setSeen] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const arrivedRef = useRef(false);
+  // 도착할 때마다 글(제목·문구)이 위에서 내려오며 다시 나타난다
+  const [arriveKey, setArriveKey] = useState(0);
+  const inView = seen && arrived;
+  // 사용 흐름에 닿기 전까지는 화면 아래 ↓를 계속 띄워 스크롤을 이끈다
+  const [beforeTour, setBeforeTour] = useState(true);
+  const beforeTourRef = useRef(true);
   const [done, setDone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // 제목 위 세로선은 처음 보일 때 한 번만 그린다
@@ -114,7 +123,7 @@ export function Landing() {
   useEffect(() => {
     const target = windowRef.current;
     if (!target) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 });
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
@@ -199,9 +208,29 @@ export function Landing() {
       setScene(STEPS[i].scenes[0] as LandingDemoScene);
       setReplay((n) => n + 1);
     };
+    const arrive = (value: boolean) => {
+      if (arrivedRef.current === value) return;
+      arrivedRef.current = value;
+      setArrived(value);
+      if (value) setArriveKey((n) => n + 1);
+    };
+    const setBefore = (value: boolean) => {
+      if (beforeTourRef.current === value) return;
+      beforeTourRef.current = value;
+      setBeforeTour(value);
+    };
     const onScroll = () => {
       const span = stepSpan(trackRef.current, tourRef.current);
-      if (!span) return;
+      if (!span) {
+        arrive(true);
+        setBefore(window.scrollY <= 4);
+        return;
+      }
+      setBefore(window.scrollY < span.top - 4);
+      // 구간에 딱 붙으면 도착. 위(첫 화면 쪽)나 아래로 멀리 벗어나면 다음에 다시 도착하게 한다
+      const y = window.scrollY;
+      if (y >= span.top - 4 && y <= span.top + span.travel + 4) arrive(true);
+      else if (y < span.top - window.innerHeight * 0.5 || y > span.top + span.travel + window.innerHeight) arrive(false);
       const progress = (window.scrollY - span.top) / span.travel;
       if (progress < -0.02 || progress > 1.02) return;
       const i = Math.round(Math.min(1, Math.max(0, progress)) * (STEPS.length - 1));
@@ -218,10 +247,21 @@ export function Landing() {
       const first = span.top;
       const last = span.top + span.travel;
       const down = event.deltaY > 0;
+      const now = performance.now();
+      // 첫 화면에서 내려오다 사용 흐름이 화면 반쯤 들어오면, 다음 휠에 구간으로 딱 붙는다(도착)
+      if (down && y >= first - window.innerHeight * 0.5 && y < first - 2) {
+        event.preventDefault();
+        if (now < lockUntil) {
+          lockUntil = Math.max(lockUntil, now + 160);
+          return;
+        }
+        lockUntil = now + 900;
+        window.scrollTo({ top: first, behavior: "smooth" });
+        return;
+      }
       if (y < first - 2 || y > last + 2) return;
       if (down ? y >= last - 2 : y <= first + 2) return;
       event.preventDefault();
-      const now = performance.now();
       // 한 번 넘긴 뒤 이어지는 휠(트랙패드 관성)은 멈출 때까지 받지 않는다
       if (now < lockUntil) {
         lockUntil = Math.max(lockUntil, now + 160);
@@ -236,6 +276,7 @@ export function Landing() {
       show(i);
       window.scrollTo({ top: first + (span.travel * i) / (STEPS.length - 1), behavior: "smooth" });
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => {
@@ -280,7 +321,7 @@ export function Landing() {
         <button
           type="button"
           className="landing-scroll-cue"
-          data-hidden={scrolled}
+          data-hidden={!beforeTour}
           aria-label="사용 방법 보기"
           onClick={() => trackRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
@@ -318,7 +359,7 @@ export function Landing() {
               <div className="landing-tour-text">
                 {/* 세로선: 처음 보일 때 한 번 내려오고 사라진다 (그 뒤로는 다시 그리지 않는다) */}
                 {lineShown && <span className="landing-tour-line" aria-hidden />}
-                <div key={active} className="landing-tour-head">
+                <div key={`${active}-${arriveKey}`} className="landing-tour-head">
                   <h2 className="landing-tour-title">
                     {current.title[0]}
                     <br />
