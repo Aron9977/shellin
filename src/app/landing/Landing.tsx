@@ -36,6 +36,8 @@ function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
 const stepOf = (scene: number) => Math.max(0, STEPS.findIndex((s) => (s.scenes as readonly number[]).includes(scene)));
 /** 장면이 끝난 뒤 다음 장면으로 넘어가기까지 (끝 모습을 잠깐 보여 준다). 단계가 바뀔 때는 조금 더 길게 */
 const HOLD = 700;
+// 사용 흐름에 도착하면 글(제목·문구)이 먼저 내려오고, 이만큼 뒤에 화면 창이 나타나며 시연을 시작한다
+const TEXT_FIRST_MS = 480;
 const HOLD_STEP = 1600;
 /** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
 const NO_HOLD_AFTER: readonly number[] = [0, 1];
@@ -98,7 +100,17 @@ export function Landing() {
   const arrivedRef = useRef(false);
   // 도착할 때마다 글(제목·문구)이 위에서 내려오며 다시 나타난다
   const [arriveKey, setArriveKey] = useState(0);
-  const inView = seen && arrived;
+  // 도착한 뒤 글이 먼저 나오고 나서 화면 창을 보인다 (글 보고 → 시연 보고)
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!arrived) {
+      setShown(false);
+      return;
+    }
+    const timer = setTimeout(() => setShown(true), TEXT_FIRST_MS);
+    return () => clearTimeout(timer);
+  }, [arrived]);
+  const inView = seen && arrived && shown;
   // 사용 흐름에 닿기 전까지는 화면 아래 ↓를 계속 띄워 스크롤을 이끈다
   const [beforeTour, setBeforeTour] = useState(true);
   const beforeTourRef = useRef(true);
@@ -333,9 +345,9 @@ export function Landing() {
       <div className="landing-middle">
         {/* 사용 흐름: 단계 수만큼 긴 길(track) 위에서 구간이 화면에 붙어 있고, 스크롤 한 번에 한 단계씩 넘어간다 */}
         <div ref={trackRef} className="landing-tour-track">
-          <section ref={tourRef} className="landing-tour" aria-label="사용 방법">
+          <section ref={tourRef} className="landing-tour" aria-label="사용 방법" data-arrived={arrived}>
             <div className="landing-tour-grid">
-              <div className="landing-tour-visual">
+              <div className="landing-tour-visual" data-shown={shown}>
                 <div className="landing-tour-screen">
                   <div ref={windowRef} className="landing-window-wrap">
                     <LandingDemo scene={scene} replay={replay} onDone={onSceneDone} />

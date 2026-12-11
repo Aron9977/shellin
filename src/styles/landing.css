@@ -351,6 +351,17 @@
   align-items: center;
   gap: var(--space-xl);
   min-width: 0;
+  transition:
+    opacity 700ms var(--landing-ease),
+    translate 700ms var(--landing-ease);
+}
+/* 도착 전에는 글과 화면 창을 숨긴다. 도착하면 글이 먼저 내려오고, 그다음 화면 창이 떠오르며 시연이 시작된다 */
+.landing-tour[data-arrived="false"] .landing-tour-head,
+.landing-tour-visual[data-shown="false"] {
+  opacity: 0;
+}
+.landing-tour-visual[data-shown="false"] {
+  translate: 0 24px;
 }
 .landing-tour-screen {
   display: flex;
