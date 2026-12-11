@@ -30,10 +30,11 @@
 .landing-first-light {
   position: absolute;
   top: -620px;
-  left: 50%;
+  right: 0;
+  left: 0;
   width: 1200px;
   height: 1000px;
-  translate: -62% 0;
+  margin: 0 auto;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
@@ -203,11 +204,12 @@
   outline-offset: 3px;
 }
 
-/* 아래에 내용이 더 있다는 표시 (Figma Arrow 32×32, 아래에서 30) */
+/* 아래에 내용이 더 있다는 표시 (Figma Arrow 32×32): 사용자 화면 아래에서 늘 30px 위에 붙어 있고, 스크롤을 시작하면 사라진다 */
 .landing-scroll-cue {
-  position: absolute;
+  position: fixed;
   bottom: 30px;
   left: 50%;
+  z-index: 10;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -217,10 +219,16 @@
   translate: -50% 0;
   color: var(--label-strong);
   cursor: pointer;
-  animation: landing-fade 600ms ease-out 1400ms both;
+  transition: opacity 300ms ease-out;
+}
+.landing-scroll-cue[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
 }
 .landing-scroll-cue svg {
-  animation: landing-nudge 1800ms ease-in-out 1700ms infinite;
+  animation:
+    landing-fade 600ms ease-out 1400ms both,
+    landing-nudge 1800ms ease-in-out 1700ms infinite;
 }
 .landing-scroll-cue:focus-visible,
 .landing-step:focus-visible,

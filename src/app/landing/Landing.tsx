@@ -190,6 +190,7 @@ export function Landing() {
         <button
           type="button"
           className="landing-scroll-cue"
+          data-hidden={scrolled}
           aria-label="사용 방법 보기"
           onClick={() => tourRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
