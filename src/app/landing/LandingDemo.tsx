@@ -9,7 +9,7 @@ import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
 import { CATEGORIES, SAMPLE_TASKS, TODAY, WEEK_START, type Task } from "@/data/sample";
 import { gridRange, timeRangeLabel, todayCaption, toMinutes, weekDates } from "@/lib/schedule";
-import { carryOver, parseTaskInput, type TaskDraft } from "@/lib/tasks";
+import { ALL_STATUSES, allCategories, carryOver, parseTaskInput, type TaskDraft } from "@/lib/tasks";
 
 /**
  * 랜딩 데모 (2026-12-10 최종본, PRD 5장 "랜딩 페이지 > 사용 흐름")
@@ -161,8 +161,11 @@ export function LandingDemo({
   scene,
   replay = 0,
   onDone,
+  tab = "inbox",
 }: {
   scene: LandingDemoScene;
+  /** GNB에 펼쳐 둘 탭. 첫 화면의 홈 미리보기는 컨트롤 탭(미니 캘린더·현황·필터)을 보여 준다. 시연은 인박스 탭 */
+  tab?: "inbox" | "control";
   /** 값이 바뀌면 같은 장면을 처음부터 다시 시연한다 */
   replay?: number;
   /** 장면의 시연이 끝났을 때 */
@@ -640,7 +643,21 @@ export function LandingDemo({
       >
         <DndContext id="landing-demo">
           <div className="landing-panel" data-demo="gnb" data-dim={!lit.gnb}>
-            <Gnb inbox={inbox} enterTab="inbox" focusedIds={focusedIds} onAddTask={addTask} drawerDisable />
+            <Gnb
+              inbox={inbox}
+              enterTab={tab}
+              focusedIds={focusedIds}
+              onAddTask={addTask}
+              drawerDisable
+              control={{
+                today: day,
+                selectedDate: day,
+                tasks,
+                categories: CATEGORIES,
+                statusFilter: ALL_STATUSES,
+                categoryFilter: allCategories(CATEGORIES),
+              }}
+            />
           </div>
           <div className="landing-panel" data-demo="today" data-dim={!lit.today}>
             <TodayPanel date={day} today={day} categories={CATEGORIES} tasks={scheduled.filter((t) => t.date === day)} />

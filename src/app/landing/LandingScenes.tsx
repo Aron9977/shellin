@@ -3,29 +3,28 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DayLabel } from "@/components/DayLabel";
-import { InboxRow } from "@/components/InboxRow";
 import { TaskItem } from "@/components/TaskItem";
 import { TodayRow } from "@/components/TodayRow";
-import { NumberBadge } from "@/components/ui/NumberBadge";
 import { timeRangeLabel, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
+import { LandingDemo } from "./LandingDemo";
 
 /**
- * 랜딩의 장점 세 가지 (2026-12-10 최종본, PRD 5장 "랜딩 페이지 > 장점 세 가지". Figma 시안 없음)
- * 카드마다 제목 한 줄 + 작은 화면. 작은 화면은 실제 컴포넌트(Task Item · Inbox Row · Today Row · Day Label · Number Badge)로 그리고
- * 되풀이해 움직인다. 실제 앱에 있는 동작만 보여 준다.
- *   1. 모든 일정을 한눈에: 인박스·투데이·시간표가 한 화면에, 현황 숫자(중요 · 마감 임박 · 미시작)
+ * 랜딩의 장점 세 가지 (PRD 5장 "랜딩 페이지 > 장점 세 가지". Figma 479:202207, 2026-12-11)
+ * 상자 세 개를 위에서 아래로 쌓은 아코디언. 스크롤할수록 위에서부터 하나씩 펼쳐진다(포커스).
+ *   펼친 상자: 가운데 큰 제목 + 그 아래 화면(실제 컴포넌트). 아래 끝은 상자에 잘려 보인다
+ *   접힌 상자: 번호 · 제목 한 줄만, 어둡게
+ *   1. 모든 일정을 한눈에 조정해요: 실제 홈 화면(GNB 인박스 탭 · Today Panel · Time Table)
  *   2. 쉬운 일정 조정: 블록을 끌어 다른 날·시간으로 옮기고, 아래 끝을 당겨 15분씩 늘인다
  *   3. 확실한 일정 팔로우업: 미완료 → 진행중 → (다음 날 목록에 따라옴) → 완료
- * 가로로 긴 상자 세 개를 위에서 아래로 둔다. 스크롤 위치(화면 가운데)에 있는 상자 하나만 밝게 처음부터 움직이고, 나머지는 어둡게 멈춘다.
- * 움직임을 줄이는 설정이면 마지막 모습만 보여 준다.
+ * 스크롤: 구간이 화면에 붙어 있는 동안(sticky) 스크롤한 만큼 1 → 2 → 3이 펼쳐진다. 접힌 상자를 누르면 그 위치로 스크롤한다.
+ * 펼친 상자의 화면만 처음부터 움직이고, 나머지는 멈춘다. 움직임을 줄이는 설정이면 마지막 모습만 보여 준다.
  * 값·모양은 styles/landing.css
  */
 
 const WORK = "var(--denotives-violet)";
 const STUDY = "var(--status-negative)";
 const PERSONAL = "var(--denotives-skyblue)";
-const ROUTINE = "var(--denotives-yellow)";
 
 type CursorState = "off" | "over" | "down";
 
@@ -54,73 +53,45 @@ function Cursor({ state, x, y }: { state: CursorState; x: number | string; y: nu
   return <img src="/assets/landing/cursor.svg" alt="" className="landing-scene-cursor" data-state={state} style={{ left: x, top: y }} />;
 }
 
-/** 가로로 긴 상자: 왼쪽 번호·제목, 오른쪽 작은 화면 */
-function Scene({ no, focus, title, children }: { no: number; focus: boolean; title: string; children: ReactNode }) {
+/** 아코디언 상자 하나: 머리(번호 · 제목) + 펼쳤을 때만 보이는 화면 */
+function Scene({
+  no,
+  focus,
+  title,
+  onOpen,
+  children,
+}: {
+  no: number;
+  focus: boolean;
+  title: string;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
   return (
     <article className="landing-scene" data-focus={focus}>
-      <span className="landing-scene-no">{String(no).padStart(2, "0")}</span>
-      <h3 className="landing-scene-title">{title}</h3>
-      <div className="landing-scene-view" aria-hidden inert>
-        {children}
+      <h3 className="landing-scene-head">
+        <button type="button" className="landing-scene-open" aria-expanded={focus} onClick={onOpen}>
+          <span className="landing-scene-no">{no}</span>
+          <span className="landing-scene-title">{title}</span>
+        </button>
+      </h3>
+      <div className="landing-scene-body">
+        <div className="landing-scene-view" aria-hidden inert>
+          {children}
+        </div>
       </div>
     </article>
   );
 }
 
-/* ── 1. 모든 일정을 한눈에: 인박스 → 투데이 → 시간표 → 현황 숫자를 차례로 비춘다 ── */
-const GLANCE_MS = [1300, 1300, 1300, 1900];
+type SceneProps = { focus: boolean; onOpen: () => void };
 
-function SceneGlance({ focus }: { focus: boolean }) {
-  const frame = useFrames(GLANCE_MS, focus);
-  const lit = (index: number) => frame === index || frame === GLANCE_MS.length - 1;
+/* ── 1. 모든 일정을 한눈에: 실제 홈 화면을 그대로 (움직임 없음) ── */
+function SceneGlance(props: SceneProps) {
   return (
-    <Scene no={1} focus={focus} title="모든 일정을 한눈에">
+    <Scene no={1} title="모든 일정을 한눈에 조정해요" {...props}>
       <div className="landing-scene-home">
-        <div className="landing-scene-pane" data-lit={lit(0)}>
-          <p className="landing-scene-pane-title">인박스</p>
-          <InboxRow>
-            <TaskItem type="inbox" title="경쟁 서비스 UX 리서치" favorite />
-          </InboxRow>
-          <InboxRow>
-            <TaskItem type="inbox" title="엄마 생신 케이크 예약" caption="토요일 픽업" />
-          </InboxRow>
-          <InboxRow>
-            <TaskItem type="inbox" title="병원 예약 확인" />
-          </InboxRow>
-        </div>
-        <div className="landing-scene-pane" data-lit={lit(1)}>
-          <p className="landing-scene-pane-title">10월 22일</p>
-          <TodayRow>
-            <TaskItem type="today" status="completed" title="아침 산책" color={ROUTINE} />
-          </TodayRow>
-          <TodayRow>
-            <TaskItem type="today" status="in_progress" title="시안 정리" caption="09:30 ~ 11:00" color={WORK} favorite />
-          </TodayRow>
-          <TodayRow>
-            <TaskItem type="today" title="발표 준비" caption="16:00 ~ 17:30" color={STUDY} />
-          </TodayRow>
-        </div>
-        <div className="landing-scene-pane" data-lit={lit(2)} data-blocks="true">
-          <p className="landing-scene-pane-title">시간표</p>
-          <div className="landing-scene-pane-block" data-size="tall">
-            <TaskItem type="timeblock" status="in_progress" title="시안 정리" caption={timeRangeLabel("09:30", "11:00")} color={WORK} />
-          </div>
-          <div className="landing-scene-pane-block">
-            <TaskItem type="timeblock" title="발표 준비" caption={timeRangeLabel("16:00", "17:30")} color={STUDY} />
-          </div>
-        </div>
-      </div>
-      <div className="landing-scene-counts" data-lit={frame === GLANCE_MS.length - 1}>
-        {[
-          ["중요", 4],
-          ["마감 임박", 2],
-          ["미시작", 5],
-        ].map(([label, n]) => (
-          <span key={label}>
-            {label}
-            <NumberBadge filled={false}>{n}</NumberBadge>
-          </span>
-        ))}
+        <LandingDemo scene={-1} />
       </div>
     </Scene>
   );
@@ -148,7 +119,7 @@ const ADJUST: Array<{ at: 0 | 1; end: string; held: boolean; grip: "move" | "edg
 ];
 const ADJUST_MS = ADJUST.map((f) => f.ms);
 
-function SceneAdjust({ focus }: { focus: boolean }) {
+function SceneAdjust({ focus, onOpen }: SceneProps) {
   const frame = useFrames(ADJUST_MS, focus);
   const { at, end, held, grip, cursor } = ADJUST[frame];
   const spot = ADJUST_SPOTS[at];
@@ -158,7 +129,7 @@ function SceneAdjust({ focus }: { focus: boolean }) {
   const top = (time: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(time) - ADJUST_FIRST_HOUR * 60) / 60})`;
   const tall = (from: string, to: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(to) - toMinutes(from)) / 60})`;
   return (
-    <Scene no={2} focus={focus} title="쉬운 일정 조정">
+    <Scene no={2} focus={focus} onOpen={onOpen} title="쉬운 일정 조정">
       <div className="landing-scene-days">
         <div className="landing-scene-day-labels">
           <DayLabel state="active" date="22" day="목" today />
@@ -217,7 +188,7 @@ const FOLLOW_DAYS = [
   { date: "10월 23일", note: "다음 날", other: { title: "병원 예약 확인", status: "not_started" as TaskStatus } },
 ];
 
-function SceneFollow({ focus }: { focus: boolean }) {
+function SceneFollow({ focus, onOpen }: SceneProps) {
   const frame = useFrames(FOLLOW_MS, focus);
   const { day, status, cursor } = FOLLOW[frame];
   const { date, note, other } = FOLLOW_DAYS[day];
@@ -232,7 +203,7 @@ function SceneFollow({ focus }: { focus: boolean }) {
     </div>
   );
   return (
-    <Scene no={3} focus={focus} title="확실한 일정 팔로우업">
+    <Scene no={3} focus={focus} onOpen={onOpen} title="확실한 일정 팔로우업">
       <div className="landing-scene-list">
         <p key={date} className="landing-scene-date">
           {date} <span>{note}</span>
@@ -258,28 +229,25 @@ function SceneFollow({ focus }: { focus: boolean }) {
 }
 
 export function LandingScenes() {
-  const listRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState(-1);
+  const COUNT = 3;
 
-  // 화면 가운데에 가장 가까운 상자 하나에 포커스. 목록이 화면 밖이면 아무것도 움직이지 않는다
+  // 구간이 화면에 붙어 있는 동안 스크롤한 만큼 펼칠 상자를 고른다. 구간이 화면 밖이면 아무것도 움직이지 않는다
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const cards = Array.from(listRef.current?.children ?? []);
-      const middle = window.innerHeight * 0.5;
-      let best = -1;
-      let bestGap = Infinity;
-      cards.forEach((card, index) => {
-        const rect = card.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-        const gap = Math.abs(rect.top + rect.height / 2 - middle);
-        if (gap < bestGap) {
-          bestGap = gap;
-          best = index;
-        }
-      });
-      setFocus(best);
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        setFocus(-1);
+        return;
+      }
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.min(0.999, Math.max(0, -rect.top / travel));
+      setFocus(Math.floor(progress * COUNT));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -294,11 +262,22 @@ export function LandingScenes() {
     };
   }, []);
 
+  // 접힌 상자를 누르면 그 상자가 펼쳐지는 스크롤 위치로 간다
+  const open = (index: number) => () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    const travel = Math.max(1, track.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: top + (travel * (index + 0.5)) / COUNT, behavior: "smooth" });
+  };
+
   return (
-    <div ref={listRef} className="landing-scenes">
-      <SceneGlance focus={focus === 0} />
-      <SceneAdjust focus={focus === 1} />
-      <SceneFollow focus={focus === 2} />
+    <div ref={trackRef} className="landing-scenes-track">
+      <div className="landing-scenes">
+        <SceneGlance focus={focus === 0} onOpen={open(0)} />
+        <SceneAdjust focus={focus === 1} onOpen={open(1)} />
+        <SceneFollow focus={focus === 2} onOpen={open(2)} />
+      </div>
     </div>
   );
 }

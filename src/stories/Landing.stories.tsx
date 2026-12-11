@@ -4,12 +4,12 @@ import { LandingDemo } from "@/app/landing/LandingDemo";
 import { LandingScenes } from "@/app/landing/LandingScenes";
 
 /**
- * 랜딩 페이지 (2026-12-10 최종본, PRD 5장 "랜딩 페이지" — Figma 시안 없음)
+ * 랜딩 페이지 (PRD 5장 "랜딩 페이지", Figma 479:213110)
  * 로그인하지 않고 홈 주소로 오면 보이는 화면이다. 앱에서는 /landing에서 늘 볼 수 있다.
- *   - Landing: 페이지 전체. 첫 화면은 로그인 화면 디자인이고, 내리면 번호 단계 버튼과 네모 안의 화면 창에서
- *     실제 홈 화면이 장면마다 동작하는 곳을 확대해 자동으로 시연한다. 그 아래에 장점 세 가지 카드와 마무리가 있다
- *   - Demo: 화면 창만. Scene 컨트롤로 장면을 골라 그 장면의 시연을 처음부터 본다 (-1은 시연 전 처음 모습)
- *   - Scenes: 장점 세 가지 카드만 (모든 일정을 한눈에, 쉬운 일정 조정, 확실한 일정 팔로우업)
+ *   - Landing: 페이지 전체. 첫 화면(3D 그림 · 캐치프레이즈 · 홈 미리보기) → 사용 흐름(화면 창이 1 → 4단계를 자동 재생)
+ *     → 장점 세 가지(스크롤하면 하나씩 펼쳐지는 아코디언) → 마무리
+ *   - Demo: 화면 창만. Scene으로 장면을 골라 그 장면의 시연을 처음부터 본다 (-1은 시연 전 처음 모습). Tab은 GNB에 펼쳐 둘 탭
+ *   - Scenes: 장점 세 가지만 (스크롤해야 펼쳐진다)
  * 움직임을 줄이는 설정(prefers-reduced-motion)이면 시연 없이 장면의 끝 모습만 보인다.
  */
 const meta = {
@@ -27,8 +27,13 @@ export const Page: StoryObj = {
 
 export const Demo: StoryObj<typeof LandingDemo> = {
   name: "Demo",
-  args: { scene: 0 },
+  args: { scene: 0, tab: "inbox" },
   argTypes: {
+    tab: {
+      name: "Tab",
+      control: { type: "inline-radio", labels: { inbox: "Inbox", control: "Control" } },
+      options: ["inbox", "control"],
+    },
     scene: {
       name: "Scene",
       control: {
