@@ -79,6 +79,7 @@ function Spotlight({ title, className, children }: { title: ReactNode; className
 }
 
 export function Landing() {
+  const firstRef = useRef<HTMLElement>(null);
   const tourRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   // 스크롤로 단계를 고를 때 지금 단계를 바로 읽는다. 버튼·휠로 옮겨 가는 동안에는 가는 곳(targetStep)을 기억해 지나가는 단계를 건너뛴다
@@ -99,7 +100,11 @@ export function Landing() {
 
   // 위쪽 막대: 맨 위가 아니면 경계선·그림자
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 4);
+    const update = () => {
+      setScrolled(window.scrollY > 4);
+      // 첫 화면의 홈 미리보기: 내릴수록 커져서 화면이 더 많이 보이고 둘레 바탕은 줄어든다 (0 → 1, 500px 동안)
+      firstRef.current?.style.setProperty("--landing-first-scroll", Math.min(1, window.scrollY / 500).toFixed(3));
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -256,7 +261,7 @@ export function Landing() {
       </header>
 
       {/* 첫 화면: 3D 그림 → 캐치프레이즈 → 버튼 순서로 나타나고, 아래에 실제 홈 화면이 걸쳐 있다가 옅어진다 */}
-      <section className="landing-first">
+      <section ref={firstRef} className="landing-first">
         <span className="landing-first-light" aria-hidden />
         <Spotlight
           className="landing-first-spot"
@@ -269,9 +274,8 @@ export function Landing() {
           }
         />
         <div className="landing-first-preview" aria-hidden>
-          <LandingDemo scene={-1} tab="control" />
+          <LandingDemo scene={-1} tab="inbox" />
         </div>
-        <span className="landing-first-fade" aria-hidden />
         {/* 아래에 내용이 더 있다는 표시. 누르면 사용 흐름으로 내려간다 */}
         <button
           type="button"

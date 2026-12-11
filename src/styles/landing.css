@@ -25,6 +25,8 @@
   position: relative;
   height: clamp(860px, 100dvh, 1080px);
   overflow: hidden;
+  /* 아래로 갈수록 다음 구간 바탕(background/alternative)으로 이어진다 (경계선이 보이지 않게) */
+  background: linear-gradient(to bottom, transparent 55%, var(--background-alternative));
 }
 /* 위쪽 빛 번짐 (Figma Ellipse 1) */
 .landing-first-light {
@@ -136,8 +138,13 @@
   right: 0;
   left: 0;
   width: min(1000px, calc(100% - 2 * var(--landing-gutter)));
-  aspect-ratio: 1000 / 504;
+  aspect-ratio: 1000 / 580;
   margin: 0 auto;
+  /* 내릴수록 커진다 (Landing.tsx가 --landing-first-scroll을 0 → 1로) */
+  transform-origin: 50% 0;
+  scale: calc(1 + var(--landing-first-scroll, 0) * 0.22);
+  /* 아래 끝은 미리보기 자체가 옅어진다 (커져도 같이 따라간다) */
+  mask-image: linear-gradient(to bottom, var(--static-black) 50%, transparent 92%);
 }
 .landing-first-preview .landing-window {
   border-radius: 15px;
@@ -151,16 +158,6 @@
 .landing-first-preview *,
 .landing-scene-home * {
   transition: none !important;
-}
-/* 아래로 옅어져 다음 구간 바탕(background/alternative)으로 이어진다 */
-.landing-first-fade {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 224px;
-  background: linear-gradient(to bottom, transparent, var(--background-alternative));
-  pointer-events: none;
 }
 
 /* ── 위쪽 막대: 로고 · 시작하기. 스크롤해도 위에 붙어 있고, 뒤 내용은 흐리게 비친다 ── */
@@ -310,7 +307,6 @@
 .landing-tour-track {
   position: relative;
   height: calc(100dvh + 3 * 60dvh);
-  margin-top: clamp(40px, 10dvh, 140px);
 }
 .landing-tour {
   position: sticky;
