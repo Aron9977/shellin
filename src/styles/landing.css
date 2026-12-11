@@ -712,11 +712,19 @@
   flex: none;
   height: 100%;
 }
-/* bleed: 패널이 창 끝까지 닿으므로 패널 모서리를 둥글리지 않는다 (창의 둥근 모서리가 대신 자른다. 모서리에 틈이 남지 않게) */
-.landing-window[data-bleed="true"] .landing-panel > *,
-.landing-window[data-bleed="true"] .landing-panel::before,
-.landing-window[data-bleed="true"] .landing-panel::after {
-  border-radius: 0;
+/* bleed: 패널이 창 끝까지 닿는다. 패널 모서리는 그대로 둥글리고, 창 왼쪽·오른쪽 끝에 닿는 바깥 모서리(GNB 왼쪽, 시간표 오른쪽)만
+   둥글리지 않는다 (창의 둥근 모서리가 대신 자른다. 창 모서리에 틈이 남지 않게) */
+.landing-window[data-bleed="true"] [data-demo="gnb"] > *,
+.landing-window[data-bleed="true"] [data-demo="gnb"]::before,
+.landing-window[data-bleed="true"] [data-demo="gnb"]::after {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.landing-window[data-bleed="true"] [data-demo="timetable"] > *,
+.landing-window[data-bleed="true"] [data-demo="timetable"]::before,
+.landing-window[data-bleed="true"] [data-demo="timetable"]::after {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 .landing-panel[data-fill="true"] {
   flex: 1 1 0;
