@@ -460,28 +460,6 @@ export function Landing() {
             <div className="landing-tour-grid">
               <div className="landing-tour-visual" data-shown={shown}>
                 <div className="landing-tour-screen">
-                  {/* 화면 창 양옆에 이전·다음 단계 버튼. 넘길 단계가 없으면 Disable */}
-                  <div className="landing-window-row">
-                  <IconButton
-                    variant="secondary"
-                    label="이전 단계"
-                    icon="arrows-left"
-                    className="landing-tour-arrow"
-                    data-side="prev"
-                    disabled={active === 0}
-                    iconClassName={active === 0 ? "text-label-disable" : undefined}
-                    onClick={() => goToStep(active - 1)}
-                  />
-                  <IconButton
-                    variant="secondary"
-                    label="다음 단계"
-                    icon="arrows-right"
-                    className="landing-tour-arrow"
-                    data-side="next"
-                    disabled={active === STEPS.length - 1}
-                    iconClassName={active === STEPS.length - 1 ? "text-label-disable" : undefined}
-                    onClick={() => goToStep(active + 1)}
-                  />
                   {/* 누르면 멈춤 / 이어 보기 */}
                   <div
                     ref={windowRef}
@@ -520,7 +498,6 @@ export function Landing() {
                       clockRef={clockRef}
                     />
                   </div>
-                  </div>
                   {/* 재생 막대: 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 */}
                   <div
                     ref={barRef}
@@ -553,6 +530,27 @@ export function Landing() {
                       const now = Number(barRef.current?.style.getPropertyValue("--landing-play") || 0);
                       seekTo(Math.min(1, Math.max(0, now + (event.key === "ArrowRight" ? 0.1 : -0.1))));
                     }}
+                  />
+                </div>
+                {/* 이전·다음 단계. 넘길 단계가 없으면 Disable */}
+                <div className="landing-tour-nav">
+                  <IconButton
+                    variant="secondary"
+                    label="이전 단계"
+                    icon="arrows-left"
+                    className="landing-tour-arrow"
+                    disabled={active === 0}
+                    iconClassName={active === 0 ? "text-label-disable" : undefined}
+                    onClick={() => goToStep(active - 1)}
+                  />
+                  <IconButton
+                    variant="secondary"
+                    label="다음 단계"
+                    icon="arrows-right"
+                    className="landing-tour-arrow"
+                    disabled={active === STEPS.length - 1}
+                    iconClassName={active === STEPS.length - 1 ? "text-label-disable" : undefined}
+                    onClick={() => goToStep(active + 1)}
                   />
                 </div>
               </div>

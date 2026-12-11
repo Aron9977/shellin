@@ -466,6 +466,8 @@
   display: block;
   width: calc(100% - 20px);
   height: 2px;
+  /* 화면 창 아래 모서리에 붙어 보이지 않게 띄운다 */
+  margin-top: var(--space-md);
   border-radius: var(--radius-full);
   background: var(--line-normal);
   cursor: pointer;
@@ -497,22 +499,9 @@
 .landing-play[data-paused="true"]::after {
   opacity: 0.6;
 }
-/* 화면 창 + 양옆 이전·다음 버튼 (버튼은 창 바깥, 세로 가운데) */
-.landing-window-row {
-  position: relative;
-  width: 100%;
-}
-.landing-tour-arrow {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  z-index: 2;
-}
-.landing-tour-arrow[data-side="prev"] {
-  right: calc(100% + var(--space-md));
-}
-.landing-tour-arrow[data-side="next"] {
-  left: calc(100% + var(--space-md));
+.landing-tour-nav {
+  display: flex;
+  gap: var(--space-sm);
 }
 .landing-tour-arrow:disabled {
   cursor: not-allowed;
@@ -1288,18 +1277,6 @@
 
 /* 좁은 화면: 사용 흐름은 화면 창 위·글 아래로 쌓고, 첫 화면·마무리 그림은 줄인다 */
 @media (max-width: 1020px) {
-  /* 좁은 화면은 창 바깥에 자리가 없어 버튼을 창 안쪽 양끝에 띄운다 */
-  .landing-tour-arrow[data-side="prev"] {
-    right: auto;
-    left: var(--space-sm);
-  }
-  .landing-tour-arrow[data-side="next"] {
-    left: auto;
-    right: var(--space-sm);
-  }
-  .landing-tour-arrow {
-    background: var(--background-elevated);
-  }
   .landing-tour-track {
     height: auto;
     margin-top: 0;
