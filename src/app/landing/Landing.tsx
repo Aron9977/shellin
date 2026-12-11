@@ -59,7 +59,8 @@ const HOLD = 700;
 const TEXT_FIRST_MS = 1200;
 // 화면 창이 나타난 뒤 처음 모습을 보여 주며 기다렸다가 시연을 시작한다
 const PLAY_AFTER_MS = 2000;
-const HOLD_STEP = 1600;
+// 한 단계의 시연이 끝나면 이만큼(초) 세고 다음 단계로 넘어간다. 화면 창 오른쪽 아래에 남은 초를 띄운다
+const NEXT_STEP_SECONDS = 3;
 /** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
 const NO_HOLD_AFTER: readonly number[] = [0, 1];
 /** 재생 막대가 한 장면을 채우는 데 걸리는 시간의 첫 추정값(ms). 한 번 재생하면 실제로 걸린 시간으로 바뀐다 */
@@ -107,6 +108,8 @@ export function Landing() {
   // 스크롤로 단계를 고를 때 지금 단계를 바로 읽는다. 버튼·휠로 옮겨 가는 동안에는 가는 곳(targetStep)을 기억해 지나가는 단계를 건너뛴다
   const activeRef = useRef(0);
   const targetStep = useRef<number | null>(null);
+  // 이 시각까지 들어오는 휠은 받지 않는다 (단계를 넘긴 직후의 트랙패드 관성)
+  const wheelLock = useRef(0);
   const windowRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const sceneMs = useRef<number[]>([...SCENE_MS_GUESS]);
@@ -182,18 +185,18 @@ export function Landing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView]);
 
-  // 자동 재생: 한 장면이 끝나면 잠깐 뒤 다음 장면으로. 안 보이는 동안에는 넘기지 않는다.
-  // 구간이 화면에 붙어 있으면(스크롤로 단계를 넘김) 단계 안에서만 이어 가고, 붙지 않는 좁은 화면은 마지막 다음 처음으로 되풀이한다
+  // 자동 재생: 한 장면이 끝나면 잠깐 뒤 같은 단계의 다음 장면으로. 안 보이거나 멈춘 동안에는 넘기지 않는다.
+  // 단계의 마지막 장면이 끝나면 아래 카운트다운이 다음 단계로 넘긴다
   useEffect(() => {
     if (!live || !done || scene < 0) return;
     const next = ((scene + 1) % LANDING_SCENE_COUNT) as LandingDemoScene;
-    if (stepSpan(trackRef.current, tourRef.current) && stepOf(next) !== stepOf(scene)) return;
+    if (stepOf(next) !== stepOf(scene)) return;
     const timer = setTimeout(
       () => {
         setDone(false);
         setScene(next);
       },
-      NO_HOLD_AFTER.includes(scene) ? 0 : stepOf(next) === stepOf(scene) ? HOLD : HOLD_STEP,
+      NO_HOLD_AFTER.includes(scene) ? 0 : HOLD,
     );
     return () => clearTimeout(timer);
   }, [live, scene, done]);
@@ -262,13 +265,43 @@ export function Landing() {
     goToScene(STEPS[i].scenes[0]);
     if (!span) return;
     targetStep.current = i;
+    wheelLock.current = performance.now() + 800;
     window.scrollTo({ top: span.top + (span.travel * i) / (STEPS.length - 1), behavior: "smooth" });
   };
+  const goToStepRef = useRef(goToStep);
+  useEffect(() => {
+    goToStepRef.current = goToStep;
+  });
+  // 단계의 시연이 끝나면 3초를 세고 다음 단계로 (구간이 붙어 있으면 그 단계 자리로 스크롤도 옮긴다).
+  // 구간이 붙어 있을 때 4단계 다음은 없다(더 내리면 다음 구간). 좁은 화면은 4단계 다음 1단계로. 멈추거나 단계를 옮기면 센 것을 버린다
+  const [countdown, setCountdown] = useState<number | null>(null);
+  useEffect(() => {
+    if (!live || !done || scene < 0) return;
+    const step = stepOf(scene);
+    const scenes = STEPS[step].scenes as readonly number[];
+    if (scene !== scenes[scenes.length - 1]) return;
+    if (stepSpan(trackRef.current, tourRef.current) && step === STEPS.length - 1) return;
+    let left = NEXT_STEP_SECONDS;
+    setCountdown(left);
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left > 0) {
+        setCountdown(left);
+        return;
+      }
+      clearInterval(timer);
+      setCountdown(null);
+      goToStepRef.current(step + 1);
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+      setCountdown(null);
+    };
+  }, [live, done, scene]);
 
   // 스크롤로 단계 넘기기: 구간이 붙어 있는 동안 휠 한 번에 한 단계씩 그 위치로 딱 옮긴다(스냅).
   // 첫 단계에서 위로, 마지막 단계에서 아래로 굴리면 평소처럼 구간을 벗어난다. 스크롤 막대·키보드로 옮기면 위치에 맞는 단계를 보여 준다
   useEffect(() => {
-    let lockUntil = 0;
     let clearTarget: ReturnType<typeof setTimeout> | undefined;
     const show = (i: number) => {
       activeRef.current = i;
@@ -326,25 +359,28 @@ export function Landing() {
       // 첫 화면에서 내려오다 사용 흐름이 화면 반쯤 들어오면, 다음 휠에 구간으로 딱 붙는다(도착)
       if (down && y >= first - window.innerHeight * 0.5 && y < first - 2) {
         event.preventDefault();
-        if (now < lockUntil) {
-          lockUntil = Math.max(lockUntil, now + 160);
+        if (now < wheelLock.current) {
+          wheelLock.current = Math.max(wheelLock.current, now + 160);
           return;
         }
-        lockUntil = now + 900;
+        wheelLock.current = now + 900;
         window.scrollTo({ top: first, behavior: "smooth" });
         return;
       }
       if (y < first - 2 || y > last + 2) return;
-      if (down ? y >= last - 2 : y <= first + 2) return;
-      event.preventDefault();
-      // 한 번 넘긴 뒤 이어지는 휠(트랙패드 관성)은 멈출 때까지 받지 않는다
-      if (now < lockUntil) {
-        lockUntil = Math.max(lockUntil, now + 160);
+      // 한 번 넘긴 뒤 이어지는 휠(트랙패드 관성)은 멈출 때까지 받지 않는다.
+      // 4단계(또는 1단계)에 막 도착했을 때도 마찬가지라, 관성으로 구간이 풀려 화면이 밀리지 않는다
+      if (now < wheelLock.current) {
+        event.preventDefault();
+        wheelLock.current = Math.max(wheelLock.current, now + 160);
         return;
       }
+      // 끝 단계에서 새로 한 번 더 굴려야 구간을 벗어난다 (4단계에서 아래로 → 다음 구간, 1단계에서 위로 → 첫 화면)
+      if (down ? y >= last - 2 : y <= first + 2) return;
+      event.preventDefault();
       if (Math.abs(event.deltaY) < 4) return;
       const i = Math.min(STEPS.length - 1, Math.max(0, activeRef.current + (down ? 1 : -1)));
-      lockUntil = now + 800;
+      wheelLock.current = now + 800;
       targetStep.current = i;
       clearTimeout(clearTarget);
       clearTarget = setTimeout(() => (targetStep.current = null), 1400);
@@ -434,6 +470,12 @@ export function Landing() {
                     <span className="landing-play-toggle" aria-hidden>
                       <Icon name={userPaused ? "play-circle" : "pause-circle"} size={24} />
                     </span>
+                    {/* 단계가 끝나면 오른쪽 아래에 다음 단계까지 남은 초 */}
+                    {countdown !== null && (
+                      <span className="landing-next-notice" role="status">
+                        {countdown}초 뒤 다음 스텝이 재생됩니다
+                      </span>
+                    )}
                     <LandingDemo
                       scene={scene}
                       replay={replay}
