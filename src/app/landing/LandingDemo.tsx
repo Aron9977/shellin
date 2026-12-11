@@ -3,10 +3,12 @@
 
 import { DndContext } from "@dnd-kit/core";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
+import { createPortal } from "react-dom";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
 import { TodayPanel } from "@/components/TodayPanel";
+import { TodayRow } from "@/components/TodayRow";
 import { CATEGORIES, SAMPLE_TASKS, TODAY, WEEK_START, type Task } from "@/data/sample";
 import { gridRange, timeRangeLabel, todayCaption, toMinutes, weekDates } from "@/lib/schedule";
 import { ALL_STATUSES, allCategories, carryOver, parseTaskInput, type TaskDraft } from "@/lib/tasks";
@@ -111,7 +113,7 @@ const SCENES: Array<{ start: Task[]; end: Task[]; endDay?: string; lit: Lit; say
   { start: BASE, end: AFTER_DUMP, lit: { gnb: true, today: false, timetable: false }, says: [] },
   { start: AFTER_DUMP, end: AFTER_TODAY, lit: { gnb: true, today: true, timetable: false }, says: ["회의 자료 준비는 오늘 하자"] },
   { start: AFTER_TODAY, end: AFTER_TODAY, lit: ALL, says: ["오늘 할 일 완성!"] },
-  { start: AFTER_TODAY, end: AFTER_BLOCK, lit: { gnb: false, today: true, timetable: true }, says: ["오후 2시 비네, 그때 하자", "한 시간으론 모자라겠는데?"] },
+  { start: AFTER_TODAY, end: AFTER_BLOCK, lit: { gnb: false, today: true, timetable: true }, says: ["오후 2시 비네, 그때 하자", "한 시간으론 모자라겠는데?", "됐다! 1시간 반 동안 하자"] },
   { start: AFTER_BLOCK, end: AFTER_SHIFT, lit: { gnb: false, today: true, timetable: true }, says: ["이건 내일 오후 1시에 하자"] },
   { start: AFTER_SHIFT, end: AFTER_CHECK, lit: { gnb: false, today: true, timetable: true }, says: ["시안 정리, 시작!", "끝! 하나 지웠다"] },
   { start: AFTER_CHECK, end: AFTER_CARRY, endDay: TOMORROW, lit: { gnb: false, today: true, timetable: false }, says: ["발표 준비는 내일 마저 하자", "어제 하던 거, 그대로 있네"] },
@@ -215,6 +217,11 @@ export function LandingDemo({
   const [focusedIds, setFocusedIds] = useState<string[]>([]);
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const [guide, setGuide] = useState<Box | null>(null);
+  // 투데이 그룹에 끌어다 놓을 자리 (실제 화면처럼 회색 칸 Today Row Empty가 펼쳐진다). 그룹 안에 붙인 칸에 그린다
+  const [slotHost, setSlotHost] = useState<HTMLElement | null>(null);
+  // 장면 사이에 잠깐 띄우는 검은 화면 (예: "다음 날")
+  // 사라지는 동안에도 글이 남아 있게 글과 보이기를 따로 둔다
+  const [interlude, setInterlude] = useState<{ text: string; show: boolean }>({ text: "", show: false });
   const [camera, setCamera] = useState<Box | null>(null);
   const [say, setSay] = useState<Say | null>(null);
   // 투데이 패널에 빛이 한 번 지나간다 ("오늘 할 일" 패널이 여기라는 표시)
@@ -296,6 +303,8 @@ export function LandingDemo({
     setSay(null);
     setShine(false);
     setUndim(false);
+    setSlotHost(null);
+    setInterlude((prev) => ({ ...prev, show: false }));
     cursor.dataset.visible = "false";
     cursor.dataset.down = "false";
     const input = stage.querySelector<HTMLTextAreaElement>("textarea");
@@ -424,27 +433,23 @@ export function LandingDemo({
           const f = box(field);
           return { x: gnb.x, y: f.y - 300, w: gnb.w + 320, h: f.h + 320, left: true };
         }
-        case 2: {
-          // 목록 위로: 인박스 목록의 맨 위
+        case 2:
+        case 3: {
+          // 목록 위로 올라온 뒤(2)와 인박스 → 투데이(3)는 같은 자리: 1단계에서 2단계로 넘어갈 때 화면이 옮겨 가거나 확대·축소되지 않는다.
+          // 인박스 목록 맨 위부터, 인박스 ~ 투데이 오른쪽 끝까지 창 너비에 꽉 맞춘다 (오른쪽에 틈이 없게)
           const list = stage.querySelector('[data-demo="gnb"] ul');
           if (!list) return null;
           const l = box(list);
-          return { x: gnb.x, y: l.y - 120, w: gnb.w + 260, h: 380, left: true };
-        }
-        case 3: {
-          const row = byText('[data-demo="gnb"] ul > li', ENTRIES[0].text);
-          const group = categoryGroup(MOVE_CATEGORY);
-          if (!row || !group) return null;
-          const r = box(row);
-          const g = box(group);
-          // 인박스 ~ 투데이 오른쪽 끝까지 창 너비에 꽉 맞춘다 (오른쪽에 틈이 없게)
-          return { x: gnb.x, y: Math.min(r.y, g.y) - 80, w: today.x + today.w - gnb.x, h: Math.max(r.y + r.h, g.y + g.h) - Math.min(r.y, g.y) + 160, left: true, fitWidth: true };
+          return { x: gnb.x, y: l.y - 120, w: today.x + today.w - gnb.x, h: 380, left: true, fitWidth: true };
         }
         case 5: {
+          // GNB 없이 투데이 ~ 시간표만: 투데이 왼쪽 끝을 창 왼쪽에 맞추고, 옮길 행부터 늘어난 블록까지 들어오게 크게
           const row = todayRow(ENTRIES[0].text);
           const slot = slotOf(TODAY, BLOCK.start, BLOCK.steps[BLOCK.steps.length - 1]);
           if (!row || !slot) return null;
-          return union(56, box(row), slot, { ...slot, x: slot.x + slot.w * 0.6 });
+          const r = box(row);
+          const top = r.y - 40;
+          return { x: today.x, y: top, w: slot.x + slot.w * 1.6 - today.x, h: slot.y + slot.h + 40 - top, left: true };
         }
         case 6: {
           // 오늘·내일 두 열을 요일 머리(Day Label)부터 옮겨 놓을 시각까지
@@ -530,22 +535,35 @@ export function LandingDemo({
       setTasks(next);
       await release();
     };
-    // 인박스 맨 위에 새로 넣은 행이 위에서 미끄러져 들어온다
-    const enter = async (title: string) => {
-      await wait(20);
-      const row = byText('[data-demo="gnb"] ul > li', title);
-      if (!row) return;
-      row.setAttribute("data-landing-enter", "true");
-      restore.push(() => row.removeAttribute("data-landing-enter"));
-    };
-    // fast: 여러 건을 연달아 적을 때는 더 빨리 친다
+    // 인박스 맨 위에 새로 넣은 행이 위에서 미끄러져 들어온다.
+    // 행이 그려지는 그 순간(첫 프레임 전)에 표시를 붙여야 제자리에 한 번 보였다가 움직이는 끊김이 없다
+    const entering = new Set<string>();
+    const gnbPanel = stage.querySelector('[data-demo="gnb"]');
+    const enterObserver = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement)) return;
+          const rows = node.tagName === "LI" ? [node] : Array.from(node.querySelectorAll("li"));
+          for (const row of rows) {
+            const title = [...entering].find((t) => row.textContent?.includes(t));
+            if (!title) continue;
+            entering.delete(title);
+            row.setAttribute("data-landing-enter", "true");
+            restore.push(() => row.removeAttribute("data-landing-enter"));
+          }
+        });
+      }
+    });
+    if (gnbPanel) enterObserver.observe(gnbPanel, { childList: true, subtree: true });
+    const expectEntry = (title: string) => entering.add(title);
+    // 첫 건은 천천히 보여 주고, 이어서 적는 건은 조금 빠르게 친다
     const typeEntry = async (field: HTMLTextAreaElement, text: string, fast = false) => {
       let i = 0;
       for (const frame of typingFrames(text)) {
         setInputValue(field, frame);
-        await wait(fast ? 12 + (i++ % 3) * 4 : 22 + (i++ % 4) * 6);
+        await wait(fast ? 10 + (i++ % 3) * 3 : 46 + (i++ % 4) * 10);
       }
-      await wait(fast ? 120 : 220);
+      await wait(fast ? 100 : 700);
       field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     };
 
@@ -565,21 +583,23 @@ export function LandingDemo({
         // 글을 치는 동안에는 커서를 숨긴다 (글을 가리지 않게). 숨기는 동안 바로 치기 시작한다
         void leave();
         speak(0);
+        // 자막을 읽을 틈을 두고 친다
+        await wait(500);
         await typeEntry(field, ENTRIES[0].text);
       },
       // 2 목록 위로 올라온 뒤: 방금 적은 일정이 맨 위로 들어온다. 네 건을 빠르게 더 적으면 그 위로 차례로 들어온다
       async () => {
         const first = entryTask(ENTRIES[0]);
+        expectEntry(first.title);
         setTasks((prev) => (prev.some((t) => t.id === first.id) ? prev : [first, ...prev]));
         flash([first.id], REVEAL_DURATION);
-        await enter(first.title);
-        await wait(REVEAL_DURATION - 200);
+        await wait(REVEAL_DURATION);
         const field = stage.querySelector<HTMLTextAreaElement>("textarea");
         if (!field) return;
         for (const entry of ENTRIES.slice(1)) {
+          expectEntry(entryTask(entry).title);
           await typeEntry(field, entry.text, true);
-          await enter(entryTask(entry).title);
-          await wait(240);
+          await wait(200);
         }
         await wait(500);
       },
@@ -593,9 +613,21 @@ export function LandingDemo({
         await appear(from.x + from.w * 0.7, from.y + 110);
         speak(0);
         await grab(row, "inbox", moving, 0.3);
+        // 투데이에 들어서면 그룹 끝에 놓을 자리(회색 칸)가 펼쳐지고, 그 자리로 간다
         const to = box(group);
-        await glide(to.x + to.w * 0.42, to.y + to.h + 6, 1000);
-        await wait(220);
+        await glide(panel("today").x + 40, to.y + to.h - 6, 700);
+        const host = document.createElement("div");
+        host.className = "grid animate-inbox-filter motion-reduce:animate-none";
+        group.appendChild(host);
+        setSlotHost(host);
+        restore.push(() => {
+          setSlotHost(null);
+          host.remove();
+        });
+        await wait(80);
+        const spot = box(host);
+        await glide(spot.x + spot.w * 0.42, spot.y + spot.h / 2, 520);
+        await wait(260);
         await drop(AFTER_TODAY);
         setUndim(true);
         await wait(500);
@@ -639,7 +671,8 @@ export function LandingDemo({
           await wait(200);
         }
         await release();
-        await wait(400);
+        speak(2);
+        await wait(1400);
         await leave();
       },
       // 6 타임블록을 다음 날로 (길이 그대로)
@@ -690,11 +723,20 @@ export function LandingDemo({
         speak(0);
         await wait(1100);
         await leave();
-        // 다음 날: 진행중인 일정이 시간이 비워진 채 오늘 목록(완료 바로 위)으로 옮겨 온다
+        // 다음 날: 검은 화면에 "다음 날"을 잠깐 띄우는 동안 날짜를 넘긴다.
+        // 진행중인 일정이 시간이 비워진 채 오늘 목록(완료 바로 위)으로 옮겨 온다
+        setSay(null);
+        setInterlude({ text: "다음 날", show: true });
+        await wait(600);
         setDay(TOMORROW);
         setTasks(AFTER_CARRY);
         await wait(80);
+        stage.style.transitionDuration = "0ms, 0ms";
         setCamera(cameraFor(8));
+        await wait(1000);
+        stage.style.transitionDuration = "";
+        setInterlude((prev) => ({ ...prev, show: false }));
+        await wait(500);
         const carried = todayRow("인터랙션 과제 발표 준비");
         carried?.setAttribute("data-landing-new", "true");
         restore.push(() => carried?.removeAttribute("data-landing-new"));
@@ -759,6 +801,7 @@ export function LandingDemo({
 
     return () => {
       cancelled = true;
+      enterObserver.disconnect();
       control.current = null;
       timers.forEach(clearTimeout);
       pending.forEach((p) => clearTimeout(p.timer));
@@ -875,6 +918,20 @@ export function LandingDemo({
           <span className="landing-cursor-ring" />
           <img src="/assets/landing/cursor.svg" alt="" className="landing-cursor-arrow" />
         </div>
+      </div>
+
+      {/* 놓을 자리: 투데이 그룹 끝에 붙인 칸 안에 그린다 (실제 화면의 Today Row Empty) */}
+      {slotHost &&
+        createPortal(
+          <div className="min-h-0 overflow-clip">
+            <TodayRow variant="empty" />
+          </div>,
+          slotHost,
+        )}
+
+      {/* 장면 사이 검은 화면 (예: "다음 날") */}
+      <div className="landing-interlude" data-show={interlude.show} aria-hidden>
+        {interlude.text}
       </div>
 
       {/* 자막: 이 장면에서 사용자가 할 법한 말 */}

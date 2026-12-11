@@ -420,6 +420,26 @@
 .landing-window-wrap[data-paused="true"]::after {
   opacity: 0.32;
 }
+/* 장면 사이 검은 화면: 가운데 글(예: "다음 날")과 함께 천천히 덮였다가 걷힌다 */
+.landing-interlude {
+  position: absolute;
+  inset: 0;
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--static-black);
+  color: var(--static-white);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease-in-out;
+}
+.landing-interlude[data-show="true"] {
+  opacity: 1;
+}
 /* 단계가 끝나면 화면 창 오른쪽 아래에 다음 단계까지 남은 초를 띄운다 */
 .landing-next-notice {
   position: absolute;
