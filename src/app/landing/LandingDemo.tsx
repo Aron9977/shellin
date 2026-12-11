@@ -624,7 +624,8 @@ export function LandingDemo({
     const s = Math.max(fit.scale, Math.min(fit.winW / cam.w, fit.winH / cam.h));
     const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
     const tx = clamp(fit.winW / 2 - (cam.x + cam.w / 2) * s, fit.winW - fit.stageW * s);
-    const ty = clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - fit.stageH * s);
+    // 시연 없는 미리보기는 위를 맞춘다(가운데에 맞추면 GNB 위쪽이 잘린다. 아래는 옅어지며 가려진다)
+    const ty = !camera && scene < 0 ? 0 : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - fit.stageH * s);
     transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   }
   const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? Math.min(fit.winW / camera.w, fit.winH / camera.h) : 0))) : 1;

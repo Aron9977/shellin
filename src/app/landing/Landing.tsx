@@ -223,7 +223,9 @@ export function Landing() {
                 <IconButton variant="secondary" label="다음 단계" icon="arrows-right" onClick={() => goToStep(active + 1)} />
               </div>
             </div>
-            <div className="landing-tour-text" data-active={inView}>
+            <div className="landing-tour-text">
+              {/* 세로선: 단계가 바뀔 때마다 새로 그려져 다시 내려온다 */}
+              {inView && <span key={`line-${active}`} className="landing-tour-line" aria-hidden />}
               <div key={active} className="landing-tour-head">
                 <h2 className="landing-tour-title">
                   {current.title[0]}
