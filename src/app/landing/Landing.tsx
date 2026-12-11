@@ -33,23 +33,43 @@ function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
   const travel = track.offsetHeight - window.innerHeight;
   return travel > 0 ? { top: track.getBoundingClientRect().top + window.scrollY, travel } : null;
 }
+/** 단계 안에서 장면 scene의 ms째가 단계 전체의 몇 %인지 (재생 막대) */
+function stepFraction(sceneMs: number[], scene: number, ms: number) {
+  const list = STEPS[stepOf(scene)].scenes as readonly number[];
+  const total = list.reduce((sum, s) => sum + sceneMs[s], 0);
+  const before = list.slice(0, list.indexOf(scene)).reduce((sum, s) => sum + sceneMs[s], 0);
+  return Math.min(1, (before + Math.min(ms, sceneMs[scene])) / total);
+}
+/** 단계 안의 위치(0~1) → 장면과 장면 안 ms (재생 막대로 옮길 때) */
+function sceneAt(sceneMs: number[], step: number, fraction: number) {
+  const list = STEPS[step].scenes as readonly number[];
+  let left = fraction * list.reduce((sum, s) => sum + sceneMs[s], 0);
+  for (const s of list) {
+    if (left < sceneMs[s] || s === list[list.length - 1]) {
+      return { scene: s as LandingDemoScene, ms: Math.max(0, Math.round(Math.min(left, sceneMs[s] - 300))) };
+    }
+    left -= sceneMs[s];
+  }
+  return { scene: list[0] as LandingDemoScene, ms: 0 };
+}
 const stepOf = (scene: number) => Math.max(0, STEPS.findIndex((s) => (s.scenes as readonly number[]).includes(scene)));
 /** 장면이 끝난 뒤 다음 장면으로 넘어가기까지 (끝 모습을 잠깐 보여 준다). 단계가 바뀔 때는 조금 더 길게 */
 const HOLD = 700;
 // 사용 흐름에 도착하면 세로선 → 제목·단계 목록 → 화면 창(시연) 순서로 나타난다. 이만큼 뒤에 화면 창을 보이고 시연을 시작한다
 const TEXT_FIRST_MS = 1200;
+// 화면 창이 나타난 뒤 처음 모습을 보여 주며 기다렸다가 시연을 시작한다
+const PLAY_AFTER_MS = 2000;
 const HOLD_STEP = 1600;
 /** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
 const NO_HOLD_AFTER: readonly number[] = [0, 1];
 /** 재생 막대가 한 장면을 채우는 데 걸리는 시간의 첫 추정값(ms). 한 번 재생하면 실제로 걸린 시간으로 바뀐다 */
 const SCENE_MS_GUESS = [1300, 3600, 7200, 6400, 3600, 7400, 5200, 6200, 5400];
 
-/** 시작하기 버튼 (Figma Solid Button Primary · Large, Google 아이콘). 약관·개인정보처리방침 안내는 아래 줄에 둔다 */
+/** 시작하기 버튼 (Figma Solid Button Primary · Large, 아이콘 없음). 약관·개인정보처리방침 안내는 아래 줄에 둔다 */
 function StartAction({ className }: { className?: string }) {
   const { signIn } = useSettings();
   return (
     <button type="button" onClick={() => void signIn()} className={`landing-start interaction ${className ?? ""}`}>
-      <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-lg" />
       <span className="typo-body-2-bold">Google로 시작하기</span>
     </button>
   );
@@ -88,9 +108,14 @@ export function Landing() {
   const activeRef = useRef(0);
   const targetStep = useRef<number | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const sceneMs = useRef<number[]>([...SCENE_MS_GUESS]);
-  const sceneStart = useRef(0);
+  // 시연 화면의 시계 (지금 장면에서 몇 ms째인지). 재생 막대가 읽는다
+  const clockRef = useRef<(() => number) | null>(null);
+  // 화면 창을 눌러 멈췄는지, 재생 막대로 옮긴 장면 안 위치(ms), 막대를 끄는 중인지
+  const [userPaused, setUserPaused] = useState(false);
+  const [startAt, setStartAt] = useState(0);
+  const dragging = useRef(false);
   const [scene, setScene] = useState<LandingDemoScene>(-1);
   const [replay, setReplay] = useState(0);
   // 화면 창이 보이는지(seen), 구간에 도착해 화면에 딱 붙었는지(arrived), 지금 장면의 시연이 끝났는지.
@@ -111,6 +136,17 @@ export function Landing() {
     return () => clearTimeout(timer);
   }, [arrived]);
   const inView = seen && arrived && shown;
+  // 화면 창이 나타나고 PLAY_AFTER_MS 뒤부터 시연한다 (그 전에는 장면의 처음 모습에서 멈춰 둔다)
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!shown) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => setPlaying(true), PLAY_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  const live = inView && playing && !userPaused;
   // 사용 흐름에 닿기 전까지는 화면 아래 ↓를 계속 띄워 스크롤을 이끈다
   const [beforeTour, setBeforeTour] = useState(true);
   const beforeTourRef = useRef(true);
@@ -149,7 +185,7 @@ export function Landing() {
   // 자동 재생: 한 장면이 끝나면 잠깐 뒤 다음 장면으로. 안 보이는 동안에는 넘기지 않는다.
   // 구간이 화면에 붙어 있으면(스크롤로 단계를 넘김) 단계 안에서만 이어 가고, 붙지 않는 좁은 화면은 마지막 다음 처음으로 되풀이한다
   useEffect(() => {
-    if (!inView || !done || scene < 0) return;
+    if (!live || !done || scene < 0) return;
     const next = ((scene + 1) % LANDING_SCENE_COUNT) as LandingDemoScene;
     if (stepSpan(trackRef.current, tourRef.current) && stepOf(next) !== stepOf(scene)) return;
     const timer = setTimeout(
@@ -160,35 +196,58 @@ export function Landing() {
       NO_HOLD_AFTER.includes(scene) ? 0 : stepOf(next) === stepOf(scene) ? HOLD : HOLD_STEP,
     );
     return () => clearTimeout(timer);
-  }, [inView, scene, done]);
+  }, [live, scene, done]);
 
-  // 재생 막대: 1 → 4단계 전체에서 지금 어디쯤인지 하얀 선이 옆으로 채워진다. 멈추면 선도 멈춘다
+  // 재생 막대: 지금 단계 안에서 어디쯤인지 하얀 선이 옆으로 채워진다. 단계가 바뀌면 처음(왼쪽)부터. 멈추면 선도 멈춘다
   useEffect(() => {
     const bar = barRef.current;
     if (!bar || scene < 0) return;
-    const at = (fraction: number) => bar.style.setProperty("--landing-play", ((scene + fraction) / LANDING_SCENE_COUNT).toFixed(4));
+    const at = (ms: number) => {
+      if (!dragging.current) bar.style.setProperty("--landing-play", stepFraction(sceneMs.current, scene, ms).toFixed(4));
+    };
     if (done) {
-      at(1);
+      at(Infinity);
       return;
     }
-    if (!inView) return;
-    sceneStart.current = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      at(Math.min(0.97, (now - sceneStart.current) / sceneMs.current[scene]));
+    const clock = () => Math.min(clockRef.current?.() ?? 0, sceneMs.current[scene] * 0.97);
+    at(clock());
+    if (!live) return;
+    let frame = requestAnimationFrame(function tick() {
+      at(clock());
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [scene, replay, inView, done]);
+  }, [scene, replay, live, done, startAt]);
 
   const onSceneDone = (finished: LandingDemoScene) => {
-    if (finished >= 0) sceneMs.current[finished] = Math.max(1000, performance.now() - sceneStart.current);
+    if (finished >= 0) sceneMs.current[finished] = Math.max(1000, clockRef.current?.() ?? sceneMs.current[finished]);
     setDone(true);
   };
   // 단계 번호·이전·다음을 누르면 그 단계의 처음부터 보여 주고, 거기서부터 다시 자동으로 이어 간다
   const goToScene = (index: number) => {
     setDone(false);
+    setUserPaused(false);
+    setStartAt(0);
     setScene(index as LandingDemoScene);
     setReplay((n) => n + 1);
+  };
+  // 재생 막대로 옮기기: 지금 단계 안의 그 위치(장면, 장면 안 ms)부터 보여 준다. 멈춰 있었으면 그 자리에서 멈춘 채로
+  const seekTo = (fraction: number) => {
+    if (scene < 0) return;
+    const { scene: target, ms } = sceneAt(sceneMs.current, stepOf(scene), fraction);
+    setDone(false);
+    setScene(target);
+    setStartAt(ms);
+    setReplay((n) => n + 1);
+  };
+  const barFraction = (clientX: number) => {
+    const rect = barRef.current!.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  };
+  // 화면 창을 누르면 멈추고, 다시 누르면 이어 간다 (시작 전에 누르면 바로 시작)
+  const togglePlay = () => {
+    if (!playing) setPlaying(true);
+    else setUserPaused((p) => !p);
   };
   const active = stepOf(scene);
   const current = STEPS[active];
@@ -214,6 +273,8 @@ export function Landing() {
     const show = (i: number) => {
       activeRef.current = i;
       setDone(false);
+      setUserPaused(false);
+      setStartAt(0);
       setScene(STEPS[i].scenes[0] as LandingDemoScene);
       setReplay((n) => n + 1);
     };
@@ -221,7 +282,11 @@ export function Landing() {
       if (arrivedRef.current === value) return;
       arrivedRef.current = value;
       setArrived(value);
-      if (value) setArriveKey((n) => n + 1);
+      if (value) {
+        setArriveKey((n) => n + 1);
+        // 새로 도착하면 멈춰 뒀던 것도 풀고 다시 재생한다
+        setUserPaused(false);
+      }
     };
     const setBefore = (value: boolean) => {
       if (beforeTourRef.current === value) return;
@@ -238,7 +303,8 @@ export function Landing() {
       setBefore(window.scrollY < span.top - 4);
       // 구간에 딱 붙으면 도착. 위(첫 화면 쪽)나 아래로 멀리 벗어나면 다음에 다시 도착하게 한다
       const y = window.scrollY;
-      if (y >= span.top - 4 && y <= span.top + span.travel + 4) arrive(true);
+      // 딱 붙기 직전에 멈춰도(부드러운 스크롤이 끊김 등) 도착으로 본다
+      if (y >= span.top - window.innerHeight * 0.1 && y <= span.top + span.travel + 4) arrive(true);
       else if (y < span.top - window.innerHeight * 0.5 || y > span.top + span.travel + window.innerHeight) arrive(false);
       const progress = (window.scrollY - span.top) / span.travel;
       if (progress < -0.02 || progress > 1.02) return;
@@ -346,18 +412,64 @@ export function Landing() {
             <div className="landing-tour-grid">
               <div className="landing-tour-visual" data-shown={shown}>
                 <div className="landing-tour-screen">
-                  <div ref={windowRef} className="landing-window-wrap">
-                    <LandingDemo scene={scene} replay={replay} onDone={onSceneDone} />
+                  {/* 누르면 멈춤 / 이어 보기 */}
+                  <div
+                    ref={windowRef}
+                    className="landing-window-wrap"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={userPaused ? "시연 이어 보기" : "시연 멈추기"}
+                    aria-pressed={userPaused}
+                    data-paused={userPaused}
+                    onClick={togglePlay}
+                    onKeyDown={(event) => {
+                      if (event.key !== " " && event.key !== "Enter") return;
+                      event.preventDefault();
+                      togglePlay();
+                    }}
+                  >
+                    <LandingDemo
+                      scene={scene}
+                      replay={replay}
+                      onDone={onSceneDone}
+                      hold={!(inView && playing)}
+                      paused={userPaused}
+                      startAt={startAt}
+                      clockRef={clockRef}
+                    />
                   </div>
-                  <span
+                  {/* 재생 막대: 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 */}
+                  <div
                     ref={barRef}
                     className="landing-play"
-                    data-paused={!inView}
-                    role="progressbar"
-                    aria-label="시연 재생"
+                    data-paused={!live}
+                    role="slider"
+                    tabIndex={0}
+                    aria-label={`${current.tab} 시연 위치`}
                     aria-valuemin={0}
-                    aria-valuemax={STEPS.length}
-                    aria-valuenow={active + 1}
+                    aria-valuemax={100}
+                    aria-valuenow={0}
+                    onPointerDown={(event) => {
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      dragging.current = true;
+                      event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
+                    }}
+                    onPointerMove={(event) => {
+                      if (!dragging.current) return;
+                      event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
+                    }}
+                    onPointerUp={(event) => {
+                      if (!dragging.current) return;
+                      dragging.current = false;
+                      seekTo(barFraction(event.clientX));
+                    }}
+                    onPointerCancel={() => (dragging.current = false)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                      event.preventDefault();
+                      const now = Number(barRef.current?.style.getPropertyValue("--landing-play") || 0);
+                      seekTo(Math.min(1, Math.max(0, now + (event.key === "ArrowRight" ? 0.1 : -0.1))));
+                    }}
                   />
                 </div>
                 <div className="landing-tour-nav">

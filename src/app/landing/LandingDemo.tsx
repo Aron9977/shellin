@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- 커서는 고정 그림(SVG)이라 next/image 최적화가 필요 없다 */
 
 import { DndContext } from "@dnd-kit/core";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
 import { TimeTable } from "@/components/TimeTable";
@@ -170,6 +170,10 @@ export function LandingDemo({
   replay = 0,
   onDone,
   tab = "inbox",
+  hold = false,
+  paused = false,
+  startAt = 0,
+  clockRef,
 }: {
   scene: LandingDemoScene;
   /** GNB에 펼쳐 둘 탭. 첫 화면의 홈 미리보기는 컨트롤 탭(미니 캘린더·현황·필터)을 보여 준다. 시연은 인박스 탭 */
@@ -178,7 +182,23 @@ export function LandingDemo({
   replay?: number;
   /** 장면의 시연이 끝났을 때 */
   onDone?: (scene: LandingDemoScene) => void;
+  /** true면 장면의 처음 모습에서 멈춰 둔다. false가 되면 그 처음부터 시연한다 */
+  hold?: boolean;
+  /** true면 시연을 지금 모습 그대로 멈춘다. false가 되면 이어서 한다 */
+  paused?: boolean;
+  /** 장면을 이 시각(ms)부터 보여 준다. 그 앞은 빠르게 건너뛴다 (재생 막대로 옮길 때) */
+  startAt?: number;
+  /** 지금 장면에서 몇 ms째인지 읽는 시계 (재생 막대용). 멈추면 시계도 멈춘다 */
+  clockRef?: MutableRefObject<(() => number) | null>;
 }) {
+  // 멈춤은 장면을 다시 시작하지 않고 남은 기다림만 멈췄다가 잇는다
+  const pausedRef = useRef(paused);
+  const control = useRef<{ pause: () => void; resume: () => void } | null>(null);
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) control.current?.pause();
+    else control.current?.resume();
+  }, [paused]);
   const windowRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -275,14 +295,71 @@ export function LandingDemo({
     let cancelled = false;
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const restore: Array<() => void> = [];
+    // 시계: 장면에서 몇 ms째인지. startAt 앞은 빠르게 건너뛰고(skipping), 멈추면 남은 기다림과 시계를 같이 멈춘다
+    const skip = hold ? 0 : startAt;
+    let skipping = skip > 0;
+    let spent = 0;
+    let clockBase = 0;
+    let clockSince = performance.now();
+    let frozenAt: number | null = null;
+    type Pending = { resolve: () => void; left: number; started: number; timer?: ReturnType<typeof setTimeout> };
+    const pending = new Set<Pending>();
+    const run = (p: Pending) => {
+      p.started = performance.now();
+      p.timer = setTimeout(() => {
+        pending.delete(p);
+        if (!cancelled) p.resolve();
+      }, p.left);
+    };
+    const endSkip = () => {
+      skipping = false;
+      clockBase = skip;
+      clockSince = performance.now();
+      stage.style.transitionDuration = scene === 2 ? `${CAMERA_FAST_MS}ms, 400ms` : "";
+      if (pausedRef.current) frozenAt = clockSince;
+    };
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
-        const timer = setTimeout(() => {
-          timers.delete(timer);
-          if (!cancelled) resolve();
-        }, ms);
-        timers.add(timer);
+        if (skipping && spent + ms <= skip) {
+          spent += ms;
+          // 건너뛰는 동안은 그리기만 기다린다 (짧은 기다림은 바로)
+          const timer = setTimeout(() => {
+            timers.delete(timer);
+            if (!cancelled) resolve();
+          }, ms < 40 ? 0 : 16);
+          timers.add(timer);
+          return;
+        }
+        let left = ms;
+        if (skipping) {
+          left -= skip - spent;
+          spent = skip;
+          endSkip();
+        }
+        const p: Pending = { resolve, left, started: 0 };
+        pending.add(p);
+        if (frozenAt === null) run(p);
       });
+    control.current = {
+      pause: () => {
+        if (frozenAt !== null || skipping) return;
+        frozenAt = performance.now();
+        pending.forEach((p) => {
+          clearTimeout(p.timer);
+          p.left = Math.max(0, p.left - (frozenAt! - p.started));
+        });
+      },
+      resume: () => {
+        if (frozenAt === null) return;
+        const now = performance.now();
+        clockBase += frozenAt - clockSince;
+        clockSince = now;
+        frozenAt = null;
+        pending.forEach(run);
+      },
+    };
+    if (clockRef) clockRef.current = hold ? () => 0 : () => (skipping ? spent : clockBase + ((frozenAt ?? performance.now()) - clockSince));
+    if (pausedRef.current && !skipping) frozenAt = clockSince;
 
     // 화면 좌표 → 무대 좌표 (무대는 줄이고 옮긴 채로 그려진다)
     const box = (el: Element): Box => {
@@ -386,7 +463,7 @@ export function LandingDemo({
 
     // 커서
     const glide = (x: number, y: number, ms: number) => {
-      cursor.style.transitionDuration = `${ms}ms, 200ms`;
+      cursor.style.transitionDuration = skipping ? "0ms, 0ms" : `${ms}ms, 200ms`;
       cursor.style.transform = `translate(${x}px, ${y}px)`;
       return wait(ms);
     };
@@ -620,9 +697,14 @@ export function LandingDemo({
         onDoneRef.current?.(scene);
         return;
       }
+      // 멈춰 둘 때는 카메라만 그 장면 자리에 두고 시연은 시작하지 않는다
+      if (hold) {
+        setCamera(cameraFor(scene));
+        return;
+      }
       // 0은 처음 모습과 같은 전체 화면이라 카메라를 기다리지 않는다 (인박스가 빨리 켜지게). 2는 입력창에서 목록으로 빠르게 올라간다
       const cameraMs = scene === 0 ? 0 : scene === 2 ? CAMERA_FAST_MS : CAMERA_MS;
-      stage.style.transitionDuration = scene === 2 ? `${CAMERA_FAST_MS}ms, 400ms` : "";
+      stage.style.transitionDuration = skipping ? "0ms, 0ms" : scene === 2 ? `${CAMERA_FAST_MS}ms, 400ms` : "";
       setCamera(cameraFor(scene));
       await wait(cameraMs);
       await scripts[scene]();
@@ -635,10 +717,14 @@ export function LandingDemo({
 
     return () => {
       cancelled = true;
+      control.current = null;
       timers.forEach(clearTimeout);
+      pending.forEach((p) => clearTimeout(p.timer));
       restore.forEach((fn) => fn());
     };
-  }, [scene, replay, flash]);
+    // clockRef는 바뀌지 않는 ref라 넣지 않는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, replay, flash, hold, startAt]);
 
   const inbox = tasks.filter((t) => !t.date);
   const scheduled = tasks.filter((t) => t.date);
@@ -663,7 +749,7 @@ export function LandingDemo({
   const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? Math.min(fit.winW / camera.w, fit.winH / camera.h) : 0))) : 1;
 
   return (
-    <div ref={windowRef} className="landing-window" aria-hidden inert>
+    <div ref={windowRef} className="landing-window" aria-hidden inert data-paused={paused}>
       <div
         ref={stageRef}
         className="landing-stage"
