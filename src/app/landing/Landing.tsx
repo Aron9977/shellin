@@ -510,40 +510,41 @@ export function Landing() {
                       startAt={startAt}
                       clockRef={clockRef}
                     />
+                    {/* 재생 막대: 화면 창 안 바닥에서 8px 위. 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 (화면 창의 멈춤으로 올라가지 않게) */}
+                    <div
+                      ref={barRef}
+                      className="landing-play"
+                      data-paused={!live}
+                      role="slider"
+                      tabIndex={0}
+                      aria-label={`${current.tab} 시연 위치`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={0}
+                      onClick={(event) => event.stopPropagation()}
+                      onPointerDown={(event) => {
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        dragging.current = true;
+                        event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
+                      }}
+                      onPointerMove={(event) => {
+                        if (!dragging.current) return;
+                        event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
+                      }}
+                      onPointerUp={(event) => {
+                        if (!dragging.current) return;
+                        dragging.current = false;
+                        seekTo(barFraction(event.clientX));
+                      }}
+                      onPointerCancel={() => (dragging.current = false)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                        event.preventDefault();
+                        const now = Number(barRef.current?.style.getPropertyValue("--landing-play") || 0);
+                        seekTo(Math.min(1, Math.max(0, now + (event.key === "ArrowRight" ? 0.1 : -0.1))));
+                      }}
+                    />
                   </div>
-                  {/* 재생 막대: 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 */}
-                  <div
-                    ref={barRef}
-                    className="landing-play"
-                    data-paused={!live}
-                    role="slider"
-                    tabIndex={0}
-                    aria-label={`${current.tab} 시연 위치`}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={0}
-                    onPointerDown={(event) => {
-                      event.currentTarget.setPointerCapture(event.pointerId);
-                      dragging.current = true;
-                      event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
-                    }}
-                    onPointerMove={(event) => {
-                      if (!dragging.current) return;
-                      event.currentTarget.style.setProperty("--landing-play", barFraction(event.clientX).toFixed(4));
-                    }}
-                    onPointerUp={(event) => {
-                      if (!dragging.current) return;
-                      dragging.current = false;
-                      seekTo(barFraction(event.clientX));
-                    }}
-                    onPointerCancel={() => (dragging.current = false)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                      event.preventDefault();
-                      const now = Number(barRef.current?.style.getPropertyValue("--landing-play") || 0);
-                      seekTo(Math.min(1, Math.max(0, now + (event.key === "ArrowRight" ? 0.1 : -0.1))));
-                    }}
-                  />
                 </div>
                 {/* 이전·다음 단계. 넘길 단계가 없으면 Disable */}
                 <div className="landing-tour-nav">

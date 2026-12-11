@@ -121,9 +121,9 @@ const SCENES: Array<{ start: Task[]; end: Task[]; endDay?: string; lit: Lit; say
 const FOCUS_DURATION = 600;
 const REVEAL_DURATION = 600;
 /** 카메라가 옮겨 가는 시간 (landing.css .landing-stage transition과 같다) */
-const CAMERA_MS = 900;
+const CAMERA_MS = 1300;
 /** 입력창에서 목록 위로 올라갈 때는 빠르게 (슉) */
-const CAMERA_FAST_MS = 520;
+const CAMERA_FAST_MS = 800;
 
 /** 한글은 실제로 치는 것처럼 초성 → 초성+중성 → 받침 순서로 보여 준다 */
 const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -478,7 +478,9 @@ export function LandingDemo({
     const speak = (index: number) => setSay({ text: def.says[index], key: ++sayCount });
 
     // 커서
-    const glide = (x: number, y: number, ms: number) => {
+    const glide = (x: number, y: number, base: number) => {
+      // 보기 편하게 커서는 조금 천천히 (짧은 따라가기는 그대로)
+      const ms = base >= 300 ? Math.round(base * 1.25) : base;
       cursor.style.transitionDuration = skipping ? "0ms, 0ms" : `${ms}ms, 200ms`;
       cursor.style.transform = `translate(${x}px, ${y}px)`;
       return wait(ms);
@@ -702,9 +704,32 @@ export function LandingDemo({
       },
     ];
 
+    // 목록이 들어오는 움직임 같은 짧은 애니메이션이 끝난 뒤에 잰다.
+    // 움직이는 중에 재면 카메라 자리가 어긋나, 재생을 시작할 때 화면이 한 번 더 옮겨 간다
+    const settled = async () => {
+      if (skipping) return;
+      const moving = stage
+        .getAnimations({ subtree: true })
+        .filter(
+          (a) =>
+            // 화면 이동(전환)이 아니라 들어오는 애니메이션만
+            typeof CSSAnimation !== "undefined" &&
+            a instanceof CSSAnimation &&
+            a.effect?.getTiming().iterations !== Infinity &&
+            a.playState === "running",
+        );
+      if (!moving.length) return;
+      await Promise.race([
+        Promise.all(moving.map((a) => a.finished.catch(() => undefined))),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+    };
+
     void (async () => {
       // 처음 모습이 그려진 뒤 카메라를 옮기고, 다 옮겨 가면 시작한다
       await wait(60);
+      await settled();
+      if (cancelled) return;
       if (reduced) {
         setTasks(def.end);
         if (def.endDay) setDay(def.endDay);

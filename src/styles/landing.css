@@ -10,6 +10,8 @@
   --landing-stage-h: 900px;
   --landing-gutter: clamp(16px, 4vw, 40px);
   --landing-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 화면 창 카메라(확대·축소·옮김): 천천히 출발해 천천히 멈춘다. 한쪽으로 쏠리면 뚝 끊겨 보인다 */
+  --landing-camera-ease: cubic-bezier(0.65, 0, 0.35, 1);
   --landing-glow: color-mix(in srgb, var(--primary-normal) 30%, transparent);
 
   position: relative;
@@ -417,7 +419,7 @@
 .landing-next-notice {
   position: absolute;
   right: 16px;
-  bottom: 14px;
+  bottom: 20px;
   z-index: 62;
   color: var(--static-white);
   font-size: 0.8125rem;
@@ -462,14 +464,16 @@
  * 누르거나 끌어서 옮긴다. 누르기 쉽게 위아래로 넓게 잡히고, 올리면 굵어진다 */
 .landing-play {
   --landing-play: 0;
-  position: relative;
+  /* 화면 창 안, 바닥에서 8px 위. 둥근 모서리를 피해 양끝을 들인다 */
+  position: absolute;
+  right: var(--radius-lg);
+  bottom: var(--space-xs);
+  left: var(--radius-lg);
+  z-index: 63;
   display: block;
-  width: calc(100% - 20px);
   height: 2px;
-  /* 화면 창 아래 모서리에 붙어 보이지 않게 띄운다 */
-  margin-top: var(--space-md);
   border-radius: var(--radius-full);
-  background: var(--line-normal);
+  background: color-mix(in srgb, var(--static-white) 24%, transparent);
   cursor: pointer;
   touch-action: none;
   outline: none;
@@ -492,7 +496,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--label-neutral);
+  background: var(--static-white);
   transform: scaleX(var(--landing-play));
   transform-origin: left center;
 }
@@ -696,7 +700,7 @@
 .landing-stage[data-ready="true"] {
   opacity: 1;
   transition:
-    transform 900ms var(--landing-ease),
+    transform 1300ms var(--landing-camera-ease),
     opacity 400ms ease-out;
 }
 /* 패널 하나. 지금 단계와 상관없는 패널은 어둡게 가라앉힌다 */
