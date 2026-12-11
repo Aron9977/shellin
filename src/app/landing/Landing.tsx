@@ -82,6 +82,8 @@ export function Landing() {
   const [inView, setInView] = useState(false);
   const [done, setDone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // 제목 위 세로선은 처음 보일 때 한 번만 그린다
+  const [lineShown, setLineShown] = useState(false);
 
   // 위쪽 막대: 맨 위가 아니면 경계선·그림자
   useEffect(() => {
@@ -101,6 +103,7 @@ export function Landing() {
   }, []);
   useEffect(() => {
     if (!inView) return;
+    setLineShown(true);
     setDone(false);
     if (scene < 0) setScene(0);
     else setReplay((n) => n + 1);
@@ -224,8 +227,8 @@ export function Landing() {
               </div>
             </div>
             <div className="landing-tour-text">
-              {/* 세로선: 단계가 바뀔 때마다 새로 그려져 다시 내려온다 */}
-              {inView && <span key={`line-${active}`} className="landing-tour-line" aria-hidden />}
+              {/* 세로선: 처음 보일 때 한 번 내려오고 사라진다 (그 뒤로는 다시 그리지 않는다) */}
+              {lineShown && <span className="landing-tour-line" aria-hidden />}
               <div key={active} className="landing-tour-head">
                 <h2 className="landing-tour-title">
                   {current.title[0]}
