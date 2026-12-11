@@ -78,9 +78,10 @@
 .landing-spot-title {
   position: absolute;
   top: 189px;
-  left: 50%;
-  translate: -50% 0;
+  right: 0;
+  left: 0;
   width: max-content;
+  margin: 0 auto;
 }
 .landing-big-title {
   margin: 0;
@@ -95,8 +96,9 @@
 .landing-spot-action {
   position: absolute;
   top: 389px;
-  left: 50%;
-  translate: -50% 0;
+  right: 0;
+  left: 0;
+  margin: 0 auto;
 }
 .landing-first-spot {
   margin-top: 10px;
@@ -119,8 +121,8 @@
 }
 .landing-start[data-size="medium"] {
   width: auto;
-  height: 40px;
-  padding: 0 var(--space-lg);
+  height: var(--size-control-md);
+  padding: 0 var(--space-md);
 }
 .landing-start:focus-visible {
   outline: 2px solid var(--primary-normal);
@@ -130,10 +132,11 @@
 .landing-first-preview {
   position: absolute;
   top: 590px;
-  left: 50%;
+  right: 0;
+  left: 0;
   width: min(1000px, calc(100% - 2 * var(--landing-gutter)));
   aspect-ratio: 1000 / 504;
-  translate: -50% 0;
+  margin: 0 auto;
 }
 .landing-first-preview .landing-window {
   border-radius: 15px;
@@ -161,8 +164,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 80px;
-  padding: 0 var(--space-2xl);
+  height: 60px;
+  padding: 0 var(--space-xl);
   background: transparent;
   box-shadow: 0 1px 0 transparent;
   animation: landing-fade 600ms ease-out 700ms both;
@@ -182,11 +185,11 @@
 .landing-header-logo {
   display: inline-flex;
   align-items: center;
-  height: 40px;
+  height: var(--size-control-md);
   cursor: pointer;
 }
 .landing-header-logo img {
-  height: 28px;
+  height: 22px;
   width: auto;
 }
 .landing-header-logo:focus-visible {
@@ -349,6 +352,7 @@
   position: relative;
   padding-top: var(--space-2xl);
 }
+/* 세로선: 구간이 보이면 위에서 아래로 한 번 그어져 제목으로 시선을 모으고 사라진다 */
 .landing-tour-text::before {
   content: "";
   position: absolute;
@@ -356,7 +360,26 @@
   left: 10px;
   width: 1px;
   height: 239px;
-  background: linear-gradient(to bottom, transparent, var(--line-alternative));
+  background: linear-gradient(to bottom, transparent, var(--label-alternative));
+  transform-origin: top center;
+  opacity: 0;
+}
+.landing-tour-text[data-active="true"]::before {
+  animation: landing-line-draw 1800ms var(--landing-ease) 200ms both;
+}
+@keyframes landing-line-draw {
+  0% {
+    opacity: 1;
+    scale: 1 0;
+  }
+  55% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
 }
 .landing-tour-text::after {
   content: "";
@@ -595,7 +618,7 @@
 .landing-scenes {
   --landing-scene-hour: 46px;
   position: sticky;
-  top: 96px;
+  top: 80px;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -932,7 +955,14 @@
   animation: landing-rise 700ms var(--landing-ease) 820ms both;
 }
 .landing-first-preview {
-  animation: landing-rise 900ms var(--landing-ease) 1000ms both;
+  animation: landing-preview-in 1100ms var(--landing-ease) 1000ms both;
+}
+/* 홈 미리보기: 아래에서 위로 떠오르며 나타난다 */
+@keyframes landing-preview-in {
+  from {
+    opacity: 0;
+    translate: 0 80px;
+  }
 }
 @keyframes landing-objects-in {
   from {
@@ -944,7 +974,7 @@
 @keyframes landing-title-in {
   from {
     opacity: 0;
-    translate: -50% 24px;
+    translate: 0 24px;
     filter: blur(8px);
   }
 }
