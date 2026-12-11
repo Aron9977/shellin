@@ -110,7 +110,7 @@ const SCENES: Array<{ start: Task[]; end: Task[]; endDay?: string; lit: Lit; say
   { start: BASE, end: BASE, lit: { gnb: true, today: false, timetable: false }, says: ["까먹기 전에 다 적어 두자"] },
   { start: BASE, end: AFTER_DUMP, lit: { gnb: true, today: false, timetable: false }, says: [] },
   { start: AFTER_DUMP, end: AFTER_TODAY, lit: { gnb: true, today: true, timetable: false }, says: ["회의 자료 준비는 오늘 하자"] },
-  { start: AFTER_TODAY, end: AFTER_TODAY, lit: { gnb: false, today: true, timetable: false }, says: ["오늘 할 일 완성!"] },
+  { start: AFTER_TODAY, end: AFTER_TODAY, lit: ALL, says: ["오늘 할 일 완성!"] },
   { start: AFTER_TODAY, end: AFTER_BLOCK, lit: { gnb: false, today: true, timetable: true }, says: ["오후 2시 비네, 그때 하자", "한 시간으론 모자라겠는데?"] },
   { start: AFTER_BLOCK, end: AFTER_SHIFT, lit: { gnb: false, today: true, timetable: true }, says: ["이건 내일 오후 1시에 하자"] },
   { start: AFTER_SHIFT, end: AFTER_CHECK, lit: { gnb: false, today: true, timetable: true }, says: ["시안 정리, 시작!", "끝! 하나 지웠다"] },
@@ -153,7 +153,8 @@ function setInputValue(el: HTMLTextAreaElement, value: string) {
 
 type Ghost = { type: "inbox" | "today" | "timeblock"; task: Task; width: number; height?: number; grabX: number; grabY: number };
 /** left: 창 가운데 대신 왼쪽 끝에 맞춘다 (GNB부터 보여 줄 때 창 왼쪽에 무대 바깥 틈이 보이지 않게) */
-type Box = { x: number; y: number; w: number; h: number; left?: boolean };
+/** left: 왼쪽 끝을 창 왼쪽에 맞춘다. fitWidth: 너비를 창에 꽉 맞춘다 (오른쪽 틈 없이) */
+type Box = { x: number; y: number; w: number; h: number; left?: boolean; fitWidth?: boolean };
 type Say = { text: string; key: number };
 
 /** 상자들을 모두 담는 상자 (pad만큼 넓혀서) */
@@ -215,6 +216,8 @@ export function LandingDemo({
   const [say, setSay] = useState<Say | null>(null);
   // 투데이 패널에 빛이 한 번 지나간다 ("오늘 할 일" 패널이 여기라는 표시)
   const [shine, setShine] = useState(false);
+  // 일정을 옮겨 놓은 뒤에는 어둡게 했던 둘레를 풀어 화면 전체를 밝게 한다
+  const [undim, setUndim] = useState(false);
   // 창 크기에 맞춘 배율. 재기 전에는 무대를 숨겨 둔다
   const [fit, setFit] = useState<{ scale: number; winW: number; winH: number; stageW: number; stageH: number } | null>(null);
 
@@ -281,6 +284,7 @@ export function LandingDemo({
     setFocusedIds([]);
     setSay(null);
     setShine(false);
+    setUndim(false);
     cursor.dataset.visible = "false";
     cursor.dataset.down = "false";
     const input = stage.querySelector<HTMLTextAreaElement>("textarea");
@@ -422,7 +426,8 @@ export function LandingDemo({
           if (!row || !group) return null;
           const r = box(row);
           const g = box(group);
-          return { x: gnb.x, y: Math.min(r.y, g.y) - 80, w: today.x + today.w - gnb.x + 16, h: Math.max(r.y + r.h, g.y + g.h) - Math.min(r.y, g.y) + 160, left: true };
+          // 인박스 ~ 투데이 오른쪽 끝까지 창 너비에 꽉 맞춘다 (오른쪽에 틈이 없게)
+          return { x: gnb.x, y: Math.min(r.y, g.y) - 80, w: today.x + today.w - gnb.x, h: Math.max(r.y + r.h, g.y + g.h) - Math.min(r.y, g.y) + 160, left: true, fitWidth: true };
         }
         case 5: {
           const row = todayRow(ENTRIES[0].text);
@@ -579,10 +584,11 @@ export function LandingDemo({
         await glide(to.x + to.w * 0.42, to.y + to.h + 6, 1000);
         await wait(220);
         await drop(AFTER_TODAY);
+        setUndim(true);
         await wait(500);
         await leave();
       },
-      // 4 전체 화면으로 돌아와 투데이만 밝게
+      // 4 전체 화면으로 돌아와 투데이에 하얀 빛이 한 번 지나간다 (둘레는 밝은 채로)
       async () => {
         setShine(true);
         speak(0);
@@ -728,7 +734,7 @@ export function LandingDemo({
 
   const inbox = tasks.filter((t) => !t.date);
   const scheduled = tasks.filter((t) => t.date);
-  const lit = scene < 0 ? ALL : SCENES[scene].lit;
+  const lit = scene < 0 || undim ? ALL : SCENES[scene].lit;
   const colorOf = (id?: string) => {
     const category = CATEGORIES.find((c) => c.id === id);
     return category && `var(--${category.color})`;
@@ -739,14 +745,14 @@ export function LandingDemo({
   let transform = "none";
   if (fit) {
     const cam = camera ?? { x: 0, y: 0, w: fit.stageW, h: fit.stageH };
-    const s = Math.max(fit.scale, Math.min(fit.winW / cam.w, fit.winH / cam.h));
+    const s = Math.max(fit.scale, cam.fitWidth ? fit.winW / cam.w : Math.min(fit.winW / cam.w, fit.winH / cam.h));
     const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
     const tx = clamp(cam.left ? -cam.x * s : fit.winW / 2 - (cam.x + cam.w / 2) * s, fit.winW - fit.stageW * s);
     // 시연 없는 미리보기는 위를 맞춘다(가운데에 맞추면 GNB 위쪽이 잘린다. 아래는 옅어지며 가려진다)
     const ty = !camera && scene < 0 ? 0 : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - fit.stageH * s);
     transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   }
-  const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? Math.min(fit.winW / camera.w, fit.winH / camera.h) : 0))) : 1;
+  const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? (camera.fitWidth ? fit.winW / camera.w : Math.min(fit.winW / camera.w, fit.winH / camera.h)) : 0))) : 1;
 
   return (
     <div ref={windowRef} className="landing-window" aria-hidden inert data-paused={paused}>

@@ -423,11 +423,17 @@ export function Landing() {
                     data-paused={userPaused}
                     onClick={togglePlay}
                     onKeyDown={(event) => {
+                      // 시연 안의 입력창이 보내는 Enter가 올라와 멈추지 않게, 화면 창 자체에서 누른 키만 받는다
+                      if (event.target !== event.currentTarget) return;
                       if (event.key !== " " && event.key !== "Enter") return;
                       event.preventDefault();
                       togglePlay();
                     }}
                   >
+                    {/* 멈추면 재생 아이콘, 재생 중에 올리면 멈춤 아이콘 (Figma Icon Resource > Media & devices) */}
+                    <span className="landing-play-toggle" aria-hidden>
+                      <Icon name={userPaused ? "play-circle" : "pause-circle"} size={24} />
+                    </span>
                     <LandingDemo
                       scene={scene}
                       replay={replay}

@@ -413,6 +413,30 @@
 .landing-window-wrap[data-paused="true"]::after {
   opacity: 0.32;
 }
+/* 가운데 재생·멈춤 아이콘: 멈추면 재생 아이콘이 보이고, 재생 중에 올리면 멈춤 아이콘이 옅게 보인다 */
+.landing-play-toggle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 61;
+  display: flex;
+  color: var(--static-white);
+  translate: -50% -50%;
+  scale: 2.6;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--static-black) 40%, transparent));
+  transition:
+    opacity 200ms ease-out,
+    scale 200ms ease-out;
+  pointer-events: none;
+}
+.landing-window-wrap:hover .landing-play-toggle {
+  opacity: 0.7;
+}
+.landing-window-wrap[data-paused="true"] .landing-play-toggle {
+  opacity: 1;
+  scale: 3;
+}
 .landing-window[data-paused="true"] *,
 .landing-window[data-paused="true"] *::before,
 .landing-window[data-paused="true"] *::after {
@@ -677,8 +701,8 @@
     no-repeat;
   background-size: 260% 100%;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--primary-normal) 80%, transparent),
-    0 0 48px color-mix(in srgb, var(--primary-normal) 35%, transparent);
+    inset 0 0 0 2px color-mix(in srgb, var(--static-white) 80%, transparent),
+    0 0 48px color-mix(in srgb, var(--static-white) 24%, transparent);
   pointer-events: none;
   animation: landing-shine 2000ms var(--landing-ease) 150ms both;
 }
@@ -745,7 +769,6 @@
 }
 .landing-ghost {
   position: absolute;
-  rotate: -1.2deg;
   animation: landing-pick 180ms var(--landing-ease) both;
 }
 /* 시간표에 놓일 자리 (실제 화면의 놓일 자리 표시와 같은 뜻) */
