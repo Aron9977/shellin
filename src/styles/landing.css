@@ -394,6 +394,9 @@
   position: relative;
   width: 100%;
   aspect-ratio: 800 / 452;
+  /* 바닥의 재생 막대 양끝이 화면 창 모서리를 따라 잘리게 */
+  overflow: hidden;
+  border-radius: var(--radius-lg);
   /* 누르면 멈춤 / 이어 보기 */
   cursor: pointer;
   outline: none;
@@ -466,22 +469,22 @@
  * 누르거나 끌어서 옮긴다. 누르기 쉽게 위아래로 넓게 잡히고, 올리면 굵어진다 */
 .landing-play {
   --landing-play: 0;
-  /* 화면 창 안, 바닥에서 8px 위. 둥근 모서리를 피해 양끝을 들인다 */
+  /* 화면 창 안 바닥에 꽉 차게 붙인다 (양끝은 화면 창의 둥근 모서리가 자른다) */
   position: absolute;
-  right: var(--radius-lg);
-  bottom: var(--space-xs);
-  left: var(--radius-lg);
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 63;
   display: block;
   height: 2px;
-  border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--static-white) 24%, transparent);
   cursor: pointer;
   touch-action: none;
   outline: none;
   transition: height 150ms ease-out;
 }
-.landing-play:hover,
+/* 화면 창이나 막대에 마우스를 올리면 조금 두꺼워진다 */
+.landing-window-wrap:hover .landing-play,
 .landing-play:focus-visible {
   height: 4px;
 }

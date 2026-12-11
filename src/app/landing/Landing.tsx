@@ -510,7 +510,7 @@ export function Landing() {
                       startAt={startAt}
                       clockRef={clockRef}
                     />
-                    {/* 재생 막대: 화면 창 안 바닥에서 8px 위. 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 (화면 창의 멈춤으로 올라가지 않게) */}
+                    {/* 재생 막대: 화면 창 안 바닥에 꽉 차게. 지금 단계 안에서의 위치. 누르거나 끌어서 옮긴다 (화면 창의 멈춤으로 올라가지 않게) */}
                     <div
                       ref={barRef}
                       className="landing-play"
