@@ -565,13 +565,13 @@
   animation: landing-drop 520ms var(--landing-ease) both;
 }
 /* 단계가 바뀔 때(도착 때가 아니라): 제목 두 줄과 문구가 차례로 흐릿함에서 또렷해지며 올라온다 */
-.landing-tour-head[data-after-line="false"] {
+.landing-tour-head[data-in="swap"] {
   animation: none;
 }
 .landing-tour-swap {
   display: block;
 }
-.landing-tour-head[data-after-line="false"] .landing-tour-swap {
+.landing-tour-head[data-in="swap"] .landing-tour-swap {
   animation: landing-swap 720ms var(--landing-ease) both;
   animation-delay: calc(var(--landing-swap) * 110ms);
 }
@@ -705,6 +705,12 @@
   display: flex;
   flex: none;
   height: 100%;
+}
+/* bleed: 패널이 창 끝까지 닿으므로 패널 모서리를 둥글리지 않는다 (창의 둥근 모서리가 대신 자른다. 모서리에 틈이 남지 않게) */
+.landing-window[data-bleed="true"] .landing-panel > *,
+.landing-window[data-bleed="true"] .landing-panel::before,
+.landing-window[data-bleed="true"] .landing-panel::after {
+  border-radius: 0;
 }
 .landing-panel[data-fill="true"] {
   flex: 1 1 0;

@@ -172,6 +172,7 @@ export function LandingDemo({
   onDone,
   tab = "inbox",
   hold = false,
+  bleed = false,
   paused = false,
   startAt = 0,
   clockRef,
@@ -185,6 +186,8 @@ export function LandingDemo({
   onDone?: (scene: LandingDemoScene) => void;
   /** true면 장면의 처음 모습에서 멈춰 둔다. false가 되면 그 처음부터 시연한다 */
   hold?: boolean;
+  /** 무대 둘레 여백을 잘라 패널이 창 끝까지 닿게 한다 (창 모서리에 틈이 남지 않게). 사용 흐름 화면 창 */
+  bleed?: boolean;
   /** true면 시연을 지금 모습 그대로 멈춘다. false가 되면 이어서 한다 */
   paused?: boolean;
   /** 장면을 이 시각(ms)부터 보여 준다. 그 앞은 빠르게 건너뛴다 (재생 막대로 옮길 때) */
@@ -219,7 +222,14 @@ export function LandingDemo({
   // 일정을 옮겨 놓은 뒤에는 어둡게 했던 둘레를 풀어 화면 전체를 밝게 한다
   const [undim, setUndim] = useState(false);
   // 창 크기에 맞춘 배율. 재기 전에는 무대를 숨겨 둔다
-  const [fit, setFit] = useState<{ scale: number; winW: number; winH: number; stageW: number; stageH: number } | null>(null);
+  const [fit, setFit] = useState<{
+    scale: number;
+    winW: number;
+    winH: number;
+    stageW: number;
+    stageH: number;
+    pad: number;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const win = windowRef.current;
@@ -233,6 +243,7 @@ export function LandingDemo({
         winH: win.clientHeight,
         stageW: stage.offsetWidth,
         stageH: stage.offsetHeight,
+        pad: parseFloat(getComputedStyle(stage).paddingLeft) || 0,
       });
     };
     measure();
@@ -744,18 +755,30 @@ export function LandingDemo({
   // 무대 밖이 보이지 않게 끝에서는 멈춘다
   let transform = "none";
   if (fit) {
-    const cam = camera ?? { x: 0, y: 0, w: fit.stageW, h: fit.stageH };
-    const s = Math.max(fit.scale, cam.fitWidth ? fit.winW / cam.w : Math.min(fit.winW / cam.w, fit.winH / cam.h));
-    const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
-    const tx = clamp(cam.left ? -cam.x * s : fit.winW / 2 - (cam.x + cam.w / 2) * s, fit.winW - fit.stageW * s);
+    // bleed면 무대 둘레 여백(패널 사이 간격과 같은 값)을 창 밖으로 잘라 보이는 범위에서 뺀다
+    const pad = bleed ? fit.pad : 0;
+    const innerW = fit.stageW - pad * 2;
+    const innerH = fit.stageH - pad * 2;
+    const base = Math.max(fit.winW / innerW, fit.winH / innerH);
+    const cam = camera ?? { x: pad, y: pad, w: innerW, h: innerH };
+    const s = Math.max(base, cam.fitWidth ? fit.winW / cam.w : Math.min(fit.winW / cam.w, fit.winH / cam.h));
+    const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+    const tx = clamp(
+      cam.left ? -cam.x * s : fit.winW / 2 - (cam.x + cam.w / 2) * s,
+      fit.winW - (fit.stageW - pad) * s,
+      -pad * s,
+    );
     // 시연 없는 미리보기는 위를 맞춘다(가운데에 맞추면 GNB 위쪽이 잘린다. 아래는 옅어지며 가려진다)
-    const ty = !camera && scene < 0 ? 0 : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - fit.stageH * s);
+    const ty =
+      !camera && scene < 0
+        ? -pad * s
+        : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - (fit.stageH - pad) * s, -pad * s);
     transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   }
   const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? (camera.fitWidth ? fit.winW / camera.w : Math.min(fit.winW / camera.w, fit.winH / camera.h)) : 0))) : 1;
 
   return (
-    <div ref={windowRef} className="landing-window" aria-hidden inert data-paused={paused}>
+    <div ref={windowRef} className="landing-window" aria-hidden inert data-paused={paused} data-bleed={bleed}>
       <div
         ref={stageRef}
         className="landing-stage"

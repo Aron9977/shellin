@@ -156,6 +156,10 @@ export function Landing() {
   const [pastTour, setPastTour] = useState(false);
   const beforeTourRef = useRef(true);
   const [done, setDone] = useState(false);
+  // 제목·문구가 나타나는 방식. 나타날 때 정하고 그 뒤에는 바꾸지 않는다(바꾸면 애니메이션이 다시 돌아 제목이 두 번 뜬다).
+  // drop: 도착할 때 세로선을 따라 위에서 내려옴. swap: 단계가 바뀔 때 차례로 또렷해지며 올라옴
+  const [headIn, setHeadIn] = useState<"drop" | "swap">("drop");
+  const justArrived = useRef(false);
   const [scrolled, setScrolled] = useState(false);
 
   // 위쪽 막대: 맨 위가 아니면 경계선·그림자
@@ -230,6 +234,7 @@ export function Landing() {
   };
   // 단계 번호·이전·다음을 누르면 그 단계의 처음부터 보여 주고, 거기서부터 다시 자동으로 이어 간다
   const goToScene = (index: number) => {
+    if (!justArrived.current) setHeadIn("swap");
     setDone(false);
     setUserPaused(false);
     setStartAt(0);
@@ -313,6 +318,7 @@ export function Landing() {
   useEffect(() => {
     let clearTarget: ReturnType<typeof setTimeout> | undefined;
     const show = (i: number) => {
+      if (!justArrived.current) setHeadIn("swap");
       activeRef.current = i;
       setDone(false);
       setUserPaused(false);
@@ -326,6 +332,12 @@ export function Landing() {
       setArrived(value);
       if (value) {
         setArriveKey((n) => n + 1);
+        setHeadIn("drop");
+        // 도착과 같은 때에 단계가 정해져도 도착 방식(drop)으로 나타나게 한다
+        justArrived.current = true;
+        setTimeout(() => {
+          justArrived.current = false;
+        }, 0);
         // 새로 도착하면 멈춰 뒀던 것도 풀고 다시 재생한다
         setUserPaused(false);
       }
@@ -493,6 +505,7 @@ export function Landing() {
                       replay={replay}
                       onDone={onSceneDone}
                       hold={!(inView && playing)}
+                      bleed
                       paused={userPaused}
                       startAt={startAt}
                       clockRef={clockRef}
@@ -558,7 +571,7 @@ export function Landing() {
                 {/* 세로선: 도착할 때 한 번 내려오고 사라진다 (단계를 넘길 때는 다시 그리지 않는다) */}
                 {arriveKey > 0 && <span key={arriveKey} className="landing-tour-line" aria-hidden />}
                 {/* 도착 직후(화면 창이 아직 안 보일 때)는 세로선이 내려온 뒤에 나타난다 */}
-                <div key={`${active}-${arriveKey}`} className="landing-tour-head" data-after-line={!shown}>
+                <div key={`${active}-${arriveKey}`} className="landing-tour-head" data-in={headIn} data-after-line={!shown}>
                   {/* 단계가 바뀌면 제목 두 줄과 문구가 차례로 흐릿함에서 또렷해지며 올라온다 */}
                   <h2 className="landing-tour-title">
                     <span className="landing-tour-swap" style={{ "--landing-swap": 0 } as CSSProperties}>
