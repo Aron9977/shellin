@@ -145,6 +145,12 @@
     0 -24px 38px -10px color-mix(in srgb, var(--static-black) 12%, transparent),
     0 -10px 15px -5px color-mix(in srgb, var(--static-black) 10%, transparent);
 }
+/* 움직이지 않는 홈 미리보기(첫 화면 · 장점 1)는 안쪽 전환을 끈다.
+ * 무대가 처음 크기를 잴 때의 확대·축소와 GNB가 인박스 → 컨트롤 탭으로 바뀌며 넓어지는 움직임이 옆에서 밀려 들어오는 것처럼 보였다 */
+.landing-first-preview *,
+.landing-scene-home * {
+  transition: none !important;
+}
 /* 아래로 옅어져 다음 구간 바탕(background/alternative)으로 이어진다 */
 .landing-first-fade {
   position: absolute;
