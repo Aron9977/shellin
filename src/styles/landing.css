@@ -37,6 +37,52 @@
   translate: -50% -50%;
   scale: var(--landing-first-scale);
 }
+/* 캐치프레이즈: 로그인 화면 로고(--login-logo-*)의 가운데 높이에 가로 가운데로 둔다 */
+.landing-hero-title {
+  position: absolute;
+  top: calc(var(--login-logo-y) + var(--login-logo-h) / 2);
+  left: 0;
+  right: 0;
+  margin: 0;
+  translate: 0 -50%;
+  text-align: center;
+  font-size: 4.25rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+  color: var(--label-strong);
+}
+
+/* ── 위쪽 막대: 로고 · 시작하기. 스크롤해도 위에 붙어 있고, 뒤 내용은 흐리게 비친다 ── */
+.landing-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 var(--landing-gutter);
+  background: color-mix(in srgb, var(--background-normal) 72%, transparent);
+  backdrop-filter: blur(16px);
+  animation: landing-fade 600ms ease-out 480ms both;
+}
+.landing-header-logo {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  cursor: pointer;
+}
+.landing-header-logo img {
+  height: 30px;
+  width: auto;
+}
+.landing-header-logo:focus-visible {
+  outline: 2px solid var(--primary-normal);
+  outline-offset: 3px;
+}
+
 /* 버튼 + 안내 문구: 무대 좌표(--login-action-y)와 같은 자리. 좁은 화면에서 무대가 줄어도 버튼 크기는 그대로 둔다 */
 .landing-first-action {
   position: absolute;

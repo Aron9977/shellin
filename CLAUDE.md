@@ -102,7 +102,7 @@ PRD 5장 "구현 전에 정할 것"에 남은 항목은 추측해서 구현하�
 - `src/app/globals.css`: 토큰을 Tailwind 유틸리티로 연결(`@theme inline`), 텍스트 스타일(`typo-*`), 인터랙션 레이어(`interaction`)
 - `src/components/ui/`: 디자인 시스템 공용 컴포넌트 (IconButton, SolidButton, TextButton, Checkbox, ResourceCheckbox, ListCell, SegmentedControl, Divider, Avatar, TextField, ScrollBar, NumberBadge, FavoriteButton, Icon, 설정 화면용 Switch, Select, Menu, ResourceContent, ResourceActionArea, ResourceOutline, Alert, Toast, ListSection). Figma Home에서 쓰는 variant만 만든다.
 - `src/app/page.tsx`: 홈 주소(`/`). 로그인하지 않았으면 랜딩 페이지, 했으면 홈을 보여 준다. 홈 화면 자체는 `src/app/Home.tsx`
-- `src/app/landing/`: 랜딩 페이지. `Landing.tsx`(페이지. 첫 화면은 로그인 화면 디자인을 그대로 쓴다), `LandingDemo.tsx`(실제 홈 화면 컴포넌트로 사용 흐름을 자동으로 시연하는 화면 창), `LandingScenes.tsx`(장점 세 가지 카드), `page.tsx`(`/landing`, 늘 랜딩을 보여 주는 확인용 주소). 값은 `src/styles/landing.css`, 스토리는 `src/stories/Landing.stories.tsx`
+- `src/app/landing/`: 랜딩 페이지. `Landing.tsx`(페이지. 위쪽 막대 + 첫 화면은 로그인 화면 디자인에 로고 자리만 캐치프레이즈), `LandingDemo.tsx`(실제 홈 화면 컴포넌트로 사용 흐름을 자동으로 시연하는 화면 창), `LandingScenes.tsx`(장점 세 가지 카드), `page.tsx`(`/landing`, 늘 랜딩을 보여 주는 확인용 주소). 값은 `src/styles/landing.css`, 스토리는 `src/stories/Landing.stories.tsx`
 - `src/app/login/page.tsx`: 로그인 페이지 (Figma Login 402:101862, 그림은 `public/assets/login`). 로그인하지 않으면 홈 주소(`/`)를 뺀 모든 화면이 여기로 온다 (`settings-store`의 `SettingsProvider`).
 - `src/app/privacy/page.tsx`: 개인정보처리방침 (임시, 구글 앱 게시용). 로그인 없이 볼 수 있다.
 - `src/app/settings/`: 설정 화면. `SettingsShell.tsx`(GNB + 컨트롤 탭 설정 메뉴 + 오른쪽 패널), `layout.tsx`(주소와 연결), `sections.ts`(설정 항목 목록), `SettingsSections.tsx`(항목별 내용), `[section]/page.tsx`. 스토리는 `src/stories/Settings.stories.tsx`

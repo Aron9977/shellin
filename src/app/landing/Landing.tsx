@@ -11,7 +11,7 @@ import { LandingScenes } from "./LandingScenes";
 /**
  * 랜딩 페이지 (2026-12-10 최종본, PRD 5장 "랜딩 페이지". Figma 시안 없음 — Claude Design 와이어프레임 "최종본 · 랜딩 페이지")
  * 로그인하지 않고 홈 주소(/)로 오면 홈 대신 이 화면을 보여 준다 (app/page.tsx). /landing은 로그인 여부와 상관없이 늘 이 화면(디자인 확인용).
- * 구성: 첫 화면(로그인 화면 디자인 그대로, "SHALL WE"만 뺌) → 사용 흐름(번호 단계 버튼 + 네모 하나에 단계 제목·문구·화면 창·장면 점.
+ * 구성: 위쪽 막대(로고 · 시작하기) / 첫 화면(로그인 화면 디자인에 로고 자리에 캐치프레이즈, "SHALL WE"는 뺌) →사용 흐름(번호 단계 버튼 + 네모 하나에 단계 제목·문구·화면 창·장면 점.
  *   화면 창은 실제 홈 화면이 장면마다 동작하는 곳을 확대해 자동으로 시연한다) → 장점 세 가지(LandingScenes) → 마무리(시작하기) → 아래 줄
  *   시작하기 = 구글 로그인(lib/settings-store signIn). 로그인하면 홈으로 간다.
  * 첫 화면은 app/login/page.tsx와 같은 그림·좌표·등장 모션을 쓴다 (component-values.css --login-*, globals.css animate-login-*).
@@ -51,6 +51,21 @@ function StartAction({ className }: { className?: string }) {
         을 확인한 것으로 간주합니다.
       </p>
     </div>
+  );
+}
+
+/** 위쪽 막대의 작은 시작하기 버튼 (첫 화면 버튼과 같은 모양을 작게) */
+function HeaderStart() {
+  const { signIn } = useSettings();
+  return (
+    <button
+      type="button"
+      onClick={() => void signIn()}
+      className="interaction flex h-control-md cursor-pointer items-center gap-6 overflow-clip rounded-md bg-fill-normal px-sm backdrop-blur-[var(--blur-chrome)]"
+    >
+      <img src="/assets/login/google.svg" alt="" aria-hidden className="size-icon-sm" />
+      <span className="typo-label-1-medium text-label-neutral">시작하기</span>
+    </button>
   );
 }
 
@@ -102,7 +117,20 @@ export function Landing() {
 
   return (
     <main className="landing">
-      {/* 첫 화면: 로그인 화면 디자인 그대로 (app/login/page.tsx와 같은 레이어·좌표·등장 모션, "SHALL WE"만 뺌) */}
+      {/* 위쪽 막대: 왼쪽 로고(누르면 맨 위로), 오른쪽 시작하기. 스크롤해도 따라온다 */}
+      <header className="landing-header">
+        <button
+          type="button"
+          className="landing-header-logo"
+          aria-label="맨 위로"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <img src="/assets/login/logo.svg" alt="Shellin" />
+        </button>
+        <HeaderStart />
+      </header>
+
+      {/* 첫 화면: 로그인 화면 디자인 (빛·3D 그림·버튼·등장 모션). 로고 자리에 캐치프레이즈를 두고, "SHALL WE"는 뺌 */}
       <section className="landing-first">
         <div className="landing-first-stage">
           <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -129,8 +157,11 @@ export function Landing() {
             aria-hidden
             className="pointer-events-none absolute top-[var(--login-glow-y)] left-[var(--login-glow-x)] h-[var(--login-glow-h)] w-[var(--login-glow-w)] max-w-none animate-login-objects"
           />
-          <h1 className="absolute top-[var(--login-logo-y)] left-[var(--login-logo-x)] m-0 animate-login-logo">
-            <img src="/assets/login/logo.svg" alt="Shellin" className="h-[var(--login-logo-h)] w-[var(--login-logo-w)] max-w-none" />
+          {/* 로고 대신 캐치프레이즈를 먼저 보여 준다 (로고는 위쪽 막대로). 자리·등장 모션은 로그인 화면의 로고와 같다 */}
+          <h1 className="landing-hero-title animate-login-logo">
+            한 곳에서 빠르게
+            <br />
+            정리하는 일정 관리
           </h1>
         </div>
         <StartAction className="landing-first-action animate-login-action" />
