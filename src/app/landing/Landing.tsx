@@ -14,8 +14,8 @@ import { LandingScenes } from "./LandingScenes";
  * 로그인하지 않고 홈 주소(/)로 오면 홈 대신 이 화면을 보여 준다 (app/page.tsx). /landing은 로그인 여부와 상관없이 늘 이 화면(디자인 확인용).
  * 구성: 위쪽 막대(로고 · 시작하기. 늘 고정, 스크롤하면 경계선·그림자)
  *   / 첫 화면(3D 그림 + 캐치프레이즈 + 시작하기, 아래에 실제 홈 화면이 걸쳐 있다가 아래로 옅어진다. 맨 아래 ↓)
- *   → 사용 흐름(왼쪽 화면 창 + 재생 막대 + 이전·다음, 오른쪽 제목·문구·번호 단계. 화면에 보이면 1 → 4단계를 저절로 재생하고,
- *     안 보이면 멈춘다)
+ *   → 사용 흐름(왼쪽 화면 창 + 재생 막대 + 이전·다음, 오른쪽 제목·문구·번호 단계. 구간이 화면에 붙어 있는 동안
+ *     스크롤 한 번에 한 단계씩 딱 넘어간다(1 → 4, 4단계 다음 스크롤은 아래 구간으로). 단계 안 장면은 저절로 재생하고, 안 보이면 멈춘다)
  *   → 장점 세 가지(LandingScenes, 아코디언. 스크롤할수록 위에서부터 하나씩 펼쳐진다)
  *   → 마무리(첫 화면과 같은 3D 그림 + 문구 + 시작하기, 뒤에 옅은 동심원) → 아래 줄(© · 개인정보처리방침)
  *   시작하기 = 구글 로그인(lib/settings-store signIn). 로그인하면 홈으로 간다.
@@ -27,6 +27,12 @@ const STEPS = [
   { tab: "시간 정하기", title: ["언제 하지?", "빈 시간에 툭 놓기"], body: "놓으면 계획 끝. 길면 쭉 늘리고, 미루면 옮기면 돼요", scenes: [5, 6] },
   { tab: "체크", title: ["하는 중이면 진행중,", "끝나면 체크!"], body: "못 끝낸 일은 내일로 따라와요. 놓칠 걱정 없이", scenes: [7, 8] },
 ] as const;
+/** 사용 흐름이 화면에 붙는 길의 시작 위치와 길이(스크롤). 좁은 화면처럼 붙지 않으면 null */
+function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
+  if (!track || !tour || getComputedStyle(tour).position !== "sticky") return null;
+  const travel = track.offsetHeight - window.innerHeight;
+  return travel > 0 ? { top: track.getBoundingClientRect().top + window.scrollY, travel } : null;
+}
 const stepOf = (scene: number) => Math.max(0, STEPS.findIndex((s) => (s.scenes as readonly number[]).includes(scene)));
 /** 장면이 끝난 뒤 다음 장면으로 넘어가기까지 (끝 모습을 잠깐 보여 준다). 단계가 바뀔 때는 조금 더 길게 */
 const HOLD = 700;
@@ -74,6 +80,10 @@ function Spotlight({ title, className, children }: { title: ReactNode; className
 
 export function Landing() {
   const tourRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  // 스크롤로 단계를 고를 때 지금 단계를 바로 읽는다. 버튼·휠로 옮겨 가는 동안에는 가는 곳(targetStep)을 기억해 지나가는 단계를 건너뛴다
+  const activeRef = useRef(0);
+  const targetStep = useRef<number | null>(null);
   const windowRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const sceneMs = useRef<number[]>([...SCENE_MS_GUESS]);
@@ -113,10 +123,12 @@ export function Landing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView]);
 
-  // 자동 재생: 한 장면이 끝나면 잠깐 뒤 다음 장면으로 (마지막 다음은 처음). 안 보이는 동안에는 넘기지 않는다
+  // 자동 재생: 한 장면이 끝나면 잠깐 뒤 다음 장면으로. 안 보이는 동안에는 넘기지 않는다.
+  // 구간이 화면에 붙어 있으면(스크롤로 단계를 넘김) 단계 안에서만 이어 가고, 붙지 않는 좁은 화면은 마지막 다음 처음으로 되풀이한다
   useEffect(() => {
     if (!inView || !done || scene < 0) return;
     const next = ((scene + 1) % LANDING_SCENE_COUNT) as LandingDemoScene;
+    if (stepSpan(trackRef.current, tourRef.current) && stepOf(next) !== stepOf(scene)) return;
     const timer = setTimeout(
       () => {
         setDone(false);
@@ -157,7 +169,76 @@ export function Landing() {
   };
   const active = stepOf(scene);
   const current = STEPS[active];
-  const goToStep = (index: number) => goToScene(STEPS[(index + STEPS.length) % STEPS.length].scenes[0]);
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+  // 단계 번호·이전·다음: 그 단계로 가고, 구간이 붙어 있으면 그 단계의 스크롤 위치로 옮긴다
+  const goToStep = (index: number) => {
+    const span = stepSpan(trackRef.current, tourRef.current);
+    const i = span ? Math.min(STEPS.length - 1, Math.max(0, index)) : (index + STEPS.length) % STEPS.length;
+    activeRef.current = i;
+    goToScene(STEPS[i].scenes[0]);
+    if (!span) return;
+    targetStep.current = i;
+    window.scrollTo({ top: span.top + (span.travel * i) / (STEPS.length - 1), behavior: "smooth" });
+  };
+
+  // 스크롤로 단계 넘기기: 구간이 붙어 있는 동안 휠 한 번에 한 단계씩 그 위치로 딱 옮긴다(스냅).
+  // 첫 단계에서 위로, 마지막 단계에서 아래로 굴리면 평소처럼 구간을 벗어난다. 스크롤 막대·키보드로 옮기면 위치에 맞는 단계를 보여 준다
+  useEffect(() => {
+    let lockUntil = 0;
+    let clearTarget: ReturnType<typeof setTimeout> | undefined;
+    const show = (i: number) => {
+      activeRef.current = i;
+      setDone(false);
+      setScene(STEPS[i].scenes[0] as LandingDemoScene);
+      setReplay((n) => n + 1);
+    };
+    const onScroll = () => {
+      const span = stepSpan(trackRef.current, tourRef.current);
+      if (!span) return;
+      const progress = (window.scrollY - span.top) / span.travel;
+      if (progress < -0.02 || progress > 1.02) return;
+      const i = Math.round(Math.min(1, Math.max(0, progress)) * (STEPS.length - 1));
+      if (targetStep.current !== null) {
+        if (i === targetStep.current) targetStep.current = null;
+        return;
+      }
+      if (i !== activeRef.current) show(i);
+    };
+    const onWheel = (event: WheelEvent) => {
+      const span = stepSpan(trackRef.current, tourRef.current);
+      if (!span || event.ctrlKey) return;
+      const y = window.scrollY;
+      const first = span.top;
+      const last = span.top + span.travel;
+      const down = event.deltaY > 0;
+      if (y < first - 2 || y > last + 2) return;
+      if (down ? y >= last - 2 : y <= first + 2) return;
+      event.preventDefault();
+      const now = performance.now();
+      // 한 번 넘긴 뒤 이어지는 휠(트랙패드 관성)은 멈출 때까지 받지 않는다
+      if (now < lockUntil) {
+        lockUntil = Math.max(lockUntil, now + 160);
+        return;
+      }
+      if (Math.abs(event.deltaY) < 4) return;
+      const i = Math.min(STEPS.length - 1, Math.max(0, activeRef.current + (down ? 1 : -1)));
+      lockUntil = now + 800;
+      targetStep.current = i;
+      clearTimeout(clearTarget);
+      clearTarget = setTimeout(() => (targetStep.current = null), 1400);
+      show(i);
+      window.scrollTo({ top: first + (span.travel * i) / (STEPS.length - 1), behavior: "smooth" });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      clearTimeout(clearTarget);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, []);
 
   return (
     <main className="landing">
@@ -197,7 +278,7 @@ export function Landing() {
           className="landing-scroll-cue"
           data-hidden={scrolled}
           aria-label="사용 방법 보기"
-          onClick={() => tourRef.current?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() => trackRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
           <Icon name="mini-arrow-down" size={20} />
         </button>
@@ -205,58 +286,61 @@ export function Landing() {
 
       {/* 사용 흐름 + 장점 세 가지: 한 바탕(background/alternative) 위에 */}
       <div className="landing-middle">
-        <section ref={tourRef} className="landing-tour" aria-label="사용 방법">
-          <div className="landing-tour-grid">
-            <div className="landing-tour-visual">
-              <div className="landing-tour-screen">
-                <div ref={windowRef} className="landing-window-wrap">
-                  <LandingDemo scene={scene} replay={replay} onDone={onSceneDone} />
+        {/* 사용 흐름: 단계 수만큼 긴 길(track) 위에서 구간이 화면에 붙어 있고, 스크롤 한 번에 한 단계씩 넘어간다 */}
+        <div ref={trackRef} className="landing-tour-track">
+          <section ref={tourRef} className="landing-tour" aria-label="사용 방법">
+            <div className="landing-tour-grid">
+              <div className="landing-tour-visual">
+                <div className="landing-tour-screen">
+                  <div ref={windowRef} className="landing-window-wrap">
+                    <LandingDemo scene={scene} replay={replay} onDone={onSceneDone} />
+                  </div>
+                  <span
+                    ref={barRef}
+                    className="landing-play"
+                    data-paused={!inView}
+                    role="progressbar"
+                    aria-label="시연 재생"
+                    aria-valuemin={0}
+                    aria-valuemax={STEPS.length}
+                    aria-valuenow={active + 1}
+                  />
                 </div>
-                <span
-                  ref={barRef}
-                  className="landing-play"
-                  data-paused={!inView}
-                  role="progressbar"
-                  aria-label="시연 재생"
-                  aria-valuemin={0}
-                  aria-valuemax={STEPS.length}
-                  aria-valuenow={active + 1}
-                />
+                <div className="landing-tour-nav">
+                  <IconButton variant="secondary" label="이전 단계" icon="arrows-left" onClick={() => goToStep(active - 1)} />
+                  <IconButton variant="secondary" label="다음 단계" icon="arrows-right" onClick={() => goToStep(active + 1)} />
+                </div>
               </div>
-              <div className="landing-tour-nav">
-                <IconButton variant="secondary" label="이전 단계" icon="arrows-left" onClick={() => goToStep(active - 1)} />
-                <IconButton variant="secondary" label="다음 단계" icon="arrows-right" onClick={() => goToStep(active + 1)} />
+              <div className="landing-tour-text">
+                {/* 세로선: 처음 보일 때 한 번 내려오고 사라진다 (그 뒤로는 다시 그리지 않는다) */}
+                {lineShown && <span className="landing-tour-line" aria-hidden />}
+                <div key={active} className="landing-tour-head">
+                  <h2 className="landing-tour-title">
+                    {current.title[0]}
+                    <br />
+                    {current.title[1]}
+                  </h2>
+                  <p className="landing-tour-body">{current.body}</p>
+                </div>
+                <ol className="landing-steps" aria-label="사용 단계">
+                  {STEPS.map((s, index) => (
+                    <li key={s.tab}>
+                      <button
+                        type="button"
+                        className="landing-step"
+                        aria-current={index === active ? "step" : undefined}
+                        onClick={() => goToStep(index)}
+                      >
+                        <span className="landing-step-no">{index + 1}</span>
+                        <span className="landing-step-label">{s.tab}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
-            <div className="landing-tour-text">
-              {/* 세로선: 처음 보일 때 한 번 내려오고 사라진다 (그 뒤로는 다시 그리지 않는다) */}
-              {lineShown && <span className="landing-tour-line" aria-hidden />}
-              <div key={active} className="landing-tour-head">
-                <h2 className="landing-tour-title">
-                  {current.title[0]}
-                  <br />
-                  {current.title[1]}
-                </h2>
-                <p className="landing-tour-body">{current.body}</p>
-              </div>
-              <ol className="landing-steps" aria-label="사용 단계">
-                {STEPS.map((s, index) => (
-                  <li key={s.tab}>
-                    <button
-                      type="button"
-                      className="landing-step"
-                      aria-current={index === active ? "step" : undefined}
-                      onClick={() => goToStep(index)}
-                    >
-                      <span className="landing-step-no">{index + 1}</span>
-                      <span className="landing-step-label">{s.tab}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <section className="landing-moments" aria-label="장점">
           <LandingScenes />

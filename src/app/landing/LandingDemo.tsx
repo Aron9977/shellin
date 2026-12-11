@@ -62,7 +62,8 @@ const SHIFT = { date: TOMORROW, start: "13:00", end: "14:00" };
 const CHECK_ID = "demo-home";
 const CARRY_ID = "demo-presentation";
 
-const BASE: Task[] = [
+/** 시연 없는 미리보기(첫 화면·장점 1)의 모습: 일정이 가득 찬 실제 홈 */
+const PREVIEW: Task[] = [
   // 인박스
   task({ id: "demo-research", title: "경쟁 서비스 UX 리서치", isStarred: true }),
   task({ id: "demo-portfolio", title: "포트폴리오 소개글 다듬기" }),
@@ -78,6 +79,9 @@ const BASE: Task[] = [
   // 같은 주의 다른 날 (홈 더미 데이터 그대로)
   ...SAMPLE_TASKS.filter((t) => t.date && t.date !== TODAY),
 ];
+/** 사용 흐름 시연의 처음 모습: 헷갈리지 않게 시연에 쓰는 일정만 둔다 (인박스는 비어 있고, 적은 일정만 쌓인다) */
+const DEMO_IDS = [CHECK_ID, SHIFT_ID, CARRY_ID];
+const BASE: Task[] = PREVIEW.filter((t) => DEMO_IDS.includes(t.id));
 
 const entryTask = (entry: (typeof ENTRIES)[number]): Task => task({ id: entry.id, title: entry.text, ...parseTaskInput(entry.text) });
 const patch = (tasks: Task[], id: string, change: Partial<Task>) => tasks.map((t) => (t.id === id ? { ...t, ...change } : t));
@@ -148,7 +152,8 @@ function setInputValue(el: HTMLTextAreaElement, value: string) {
 }
 
 type Ghost = { type: "inbox" | "today" | "timeblock"; task: Task; width: number; height?: number; grabX: number; grabY: number };
-type Box = { x: number; y: number; w: number; h: number };
+/** left: 창 가운데 대신 왼쪽 끝에 맞춘다 (GNB부터 보여 줄 때 창 왼쪽에 무대 바깥 틈이 보이지 않게) */
+type Box = { x: number; y: number; w: number; h: number; left?: boolean };
 type Say = { text: string; key: number };
 
 /** 상자들을 모두 담는 상자 (pad만큼 넓혀서) */
@@ -181,7 +186,7 @@ export function LandingDemo({
   useEffect(() => {
     onDoneRef.current = onDone;
   }, [onDone]);
-  const [tasks, setTasks] = useState<Task[]>(BASE);
+  const [tasks, setTasks] = useState<Task[]>(scene < 0 ? PREVIEW : BASE);
   const [day, setDay] = useState(TODAY);
   const [focusedIds, setFocusedIds] = useState<string[]>([]);
   const [ghost, setGhost] = useState<Ghost | null>(null);
@@ -249,7 +254,7 @@ export function LandingDemo({
 
     const def = scene < 0 ? null : SCENES[scene];
     holdAdds.current = scene === 1;
-    setTasks(def ? def.start : BASE);
+    setTasks(def ? def.start : PREVIEW);
     setDay(TODAY);
     setGhost(null);
     setGuide(null);
@@ -325,14 +330,14 @@ export function LandingDemo({
           const field = stage.querySelector("textarea");
           if (!field) return null;
           const f = box(field);
-          return { x: gnb.x, y: f.y - 300, w: gnb.w + 320, h: f.h + 320 };
+          return { x: gnb.x, y: f.y - 300, w: gnb.w + 320, h: f.h + 320, left: true };
         }
         case 2: {
           // 목록 위로: 인박스 목록의 맨 위
           const list = stage.querySelector('[data-demo="gnb"] ul');
           if (!list) return null;
           const l = box(list);
-          return { x: gnb.x, y: l.y - 120, w: gnb.w + 260, h: 380 };
+          return { x: gnb.x, y: l.y - 120, w: gnb.w + 260, h: 380, left: true };
         }
         case 3: {
           const row = byText('[data-demo="gnb"] ul > li', ENTRIES[0].text);
@@ -340,7 +345,7 @@ export function LandingDemo({
           if (!row || !group) return null;
           const r = box(row);
           const g = box(group);
-          return { x: gnb.x, y: Math.min(r.y, g.y) - 80, w: today.x + today.w - gnb.x + 16, h: Math.max(r.y + r.h, g.y + g.h) - Math.min(r.y, g.y) + 160 };
+          return { x: gnb.x, y: Math.min(r.y, g.y) - 80, w: today.x + today.w - gnb.x + 16, h: Math.max(r.y + r.h, g.y + g.h) - Math.min(r.y, g.y) + 160, left: true };
         }
         case 5: {
           const row = todayRow(ENTRIES[0].text);
@@ -650,7 +655,7 @@ export function LandingDemo({
     const cam = camera ?? { x: 0, y: 0, w: fit.stageW, h: fit.stageH };
     const s = Math.max(fit.scale, Math.min(fit.winW / cam.w, fit.winH / cam.h));
     const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
-    const tx = clamp(fit.winW / 2 - (cam.x + cam.w / 2) * s, fit.winW - fit.stageW * s);
+    const tx = clamp(cam.left ? -cam.x * s : fit.winW / 2 - (cam.x + cam.w / 2) * s, fit.winW - fit.stageW * s);
     // 시연 없는 미리보기는 위를 맞춘다(가운데에 맞추면 GNB 위쪽이 잘린다. 아래는 옅어지며 가려진다)
     const ty = !camera && scene < 0 ? 0 : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - fit.stageH * s);
     transform = `translate(${tx}px, ${ty}px) scale(${s})`;

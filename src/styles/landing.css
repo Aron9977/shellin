@@ -306,8 +306,20 @@
   background: var(--background-alternative);
 }
 /* 사용 흐름 (Figma 1159 = 화면 800 + 간격 64 + 글 295): 왼쪽 화면 창 + 재생 막대 + 이전·다음, 오른쪽 제목·문구 → 번호 단계 */
+/* 단계 수만큼 긴 길. 그 위에서 구간이 화면에 붙어 있고 스크롤 한 번에 한 단계씩 넘어간다 (Landing.tsx) */
+.landing-tour-track {
+  position: relative;
+  height: calc(100dvh + 3 * 60dvh);
+  margin-top: clamp(40px, 10dvh, 140px);
+}
 .landing-tour {
-  padding: clamp(200px, 36dvh, 383px) var(--landing-gutter) 0;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100dvh;
+  padding: 60px var(--landing-gutter) 0;
 }
 .landing-tour-grid {
   display: grid;
@@ -1076,6 +1088,15 @@
 
 /* 좁은 화면: 사용 흐름은 화면 창 위·글 아래로 쌓고, 첫 화면·마무리 그림은 줄인다 */
 @media (max-width: 1020px) {
+  .landing-tour-track {
+    height: auto;
+    margin-top: 0;
+  }
+  .landing-tour {
+    position: static;
+    height: auto;
+    padding-top: clamp(200px, 36dvh, 383px);
+  }
   .landing-tour-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xl);
