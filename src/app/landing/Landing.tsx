@@ -31,8 +31,10 @@ const stepOf = (scene: number) => Math.max(0, STEPS.findIndex((s) => (s.scenes a
 /** 장면이 끝난 뒤 다음 장면으로 넘어가기까지 (끝 모습을 잠깐 보여 준다). 단계가 바뀔 때는 조금 더 길게 */
 const HOLD = 700;
 const HOLD_STEP = 1600;
+/** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
+const NO_HOLD_AFTER: readonly number[] = [0, 1];
 /** 재생 막대가 한 장면을 채우는 데 걸리는 시간의 첫 추정값(ms). 한 번 재생하면 실제로 걸린 시간으로 바뀐다 */
-const SCENE_MS_GUESS = [5200, 7600, 5200, 6400, 3200, 7400, 5200, 6200, 5400];
+const SCENE_MS_GUESS = [1300, 3600, 7200, 6400, 3600, 7400, 5200, 6200, 5400];
 
 /** 시작하기 버튼 (Figma Solid Button Primary · Large, Google 아이콘). 약관·개인정보처리방침 안내는 아래 줄에 둔다 */
 function StartAction({ className }: { className?: string }) {
@@ -120,7 +122,7 @@ export function Landing() {
         setDone(false);
         setScene(next);
       },
-      stepOf(next) === stepOf(scene) ? HOLD : HOLD_STEP,
+      NO_HOLD_AFTER.includes(scene) ? 0 : stepOf(next) === stepOf(scene) ? HOLD : HOLD_STEP,
     );
     return () => clearTimeout(timer);
   }, [inView, scene, done]);
@@ -167,7 +169,7 @@ export function Landing() {
           aria-label="맨 위로"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          <img src="/assets/login/logo.svg" alt="Shellin" />
+          <img src="/assets/landing/logo.svg" alt="Shellin" />
         </button>
         <HeaderStart />
       </header>

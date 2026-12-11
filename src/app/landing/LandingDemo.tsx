@@ -19,10 +19,10 @@ import { ALL_STATUSES, allCategories, carryOver, parseTaskInput, type TaskDraft 
  * scene (Landing이 정한다: 화면에 보이면 0부터 차례로 자동 재생하고, 단계 버튼·장면 점을 누르면 그 장면으로 간다)
  *   -1 처음 모습 (시연 없음, 전체 화면)
  *   1단계 일단 적기     0 전체 화면, 인박스만 밝게
- *                       1 입력창 확대: 한 건을 적고 Enter
- *                       2 목록 위로: 맨 위에 쌓인 일정을 보여 주고 두 건 더 ("제목/설명" 나눔 포함)
+ *                       1 입력창 확대: 한 건을 적고 Enter (아직 목록에 넣지 않는다)
+ *                       2 목록 위로 슉 올라간 뒤, 방금 적은 일정이 맨 위로 들어온다. 이어서 네 건 더 빠르게 ("제목/설명" 나눔 포함)
  *   2단계 하루의 시작   3 인박스 일정을 투데이의 업무 그룹에 끌어다 놓는다
- *                       4 전체 화면으로 돌아와 투데이만 밝게 ("오늘 할 일 완성!")
+ *                       4 전체 화면으로 돌아와 투데이만 밝게, 투데이 패널에 빛이 한 번 지나간다 ("오늘 할 일 완성!")
  *   3단계 시간 정하기   5 투데이 일정을 시간표 14:00에 놓고 아래 끝을 당겨 15:30까지
  *                       6 타임블록을 다음 날 13:00으로 옮긴다 (길이 그대로, 오늘 목록에서 빠짐)
  *   4단계 체크          7 체크박스로 진행중 → 완료. 투데이와 시간표가 같이 바뀐다
@@ -50,6 +50,8 @@ const ENTRIES = [
   { id: "demo-meeting", text: "주간 회의 자료 준비" },
   { id: "demo-cake", text: "엄마 생신 케이크 예약/토요일 픽업" },
   { id: "demo-book", text: "희수한테 책 돌려주기" },
+  { id: "demo-coat", text: "세탁소 코트 찾기" },
+  { id: "demo-return", text: "택배 반품 접수/금요일까지" },
 ];
 /** 2·3단계에서 옮기는 일정, 다른 날로 옮기는 블록, 4단계에서 체크하는 일정과 이월하는 일정 */
 const MOVE_ID = "demo-meeting";
@@ -81,7 +83,6 @@ const entryTask = (entry: (typeof ENTRIES)[number]): Task => task({ id: entry.id
 const patch = (tasks: Task[], id: string, change: Partial<Task>) => tasks.map((t) => (t.id === id ? { ...t, ...change } : t));
 
 /** 장면이 끝난 모습 */
-const AFTER_FIRST: Task[] = [entryTask(ENTRIES[0]), ...BASE];
 const AFTER_DUMP: Task[] = [...ENTRIES.map(entryTask).reverse(), ...BASE];
 const AFTER_TODAY: Task[] = [
   ...AFTER_DUMP.filter((t) => t.id !== MOVE_ID),
@@ -102,9 +103,9 @@ const ALL: Lit = { gnb: true, today: true, timetable: true };
  */
 const SCENES: Array<{ start: Task[]; end: Task[]; endDay?: string; lit: Lit; says: string[] }> = [
   { start: BASE, end: BASE, lit: { gnb: true, today: false, timetable: false }, says: [] },
-  { start: BASE, end: AFTER_FIRST, lit: { gnb: true, today: false, timetable: false }, says: ["까먹기 전에 다 적어 두자"] },
-  { start: AFTER_FIRST, end: AFTER_DUMP, lit: { gnb: true, today: false, timetable: false }, says: [] },
-  { start: AFTER_DUMP, end: AFTER_TODAY, lit: { gnb: true, today: true, timetable: false }, says: ["회의 자료는 오늘 하자"] },
+  { start: BASE, end: BASE, lit: { gnb: true, today: false, timetable: false }, says: ["까먹기 전에 다 적어 두자"] },
+  { start: BASE, end: AFTER_DUMP, lit: { gnb: true, today: false, timetable: false }, says: [] },
+  { start: AFTER_DUMP, end: AFTER_TODAY, lit: { gnb: true, today: true, timetable: false }, says: ["회의 자료 준비는 오늘 하자"] },
   { start: AFTER_TODAY, end: AFTER_TODAY, lit: { gnb: false, today: true, timetable: false }, says: ["오늘 할 일 완성!"] },
   { start: AFTER_TODAY, end: AFTER_BLOCK, lit: { gnb: false, today: true, timetable: true }, says: ["오후 2시 비네, 그때 하자", "한 시간으론 모자라겠는데?"] },
   { start: AFTER_BLOCK, end: AFTER_SHIFT, lit: { gnb: false, today: true, timetable: true }, says: ["이건 내일 오후 1시에 하자"] },
@@ -114,9 +115,11 @@ const SCENES: Array<{ start: Task[]; end: Task[]; endDay?: string; lit: Lit; say
 
 /** 새 일정을 잠깐 강조하는 시간 (홈과 같다). 목록 위로 옮겨 가서 보여 줄 때는 조금 더 길게 */
 const FOCUS_DURATION = 600;
-const REVEAL_DURATION = 1400;
+const REVEAL_DURATION = 600;
 /** 카메라가 옮겨 가는 시간 (landing.css .landing-stage transition과 같다) */
 const CAMERA_MS = 900;
+/** 입력창에서 목록 위로 올라갈 때는 빠르게 (슉) */
+const CAMERA_FAST_MS = 520;
 
 /** 한글은 실제로 치는 것처럼 초성 → 초성+중성 → 받침 순서로 보여 준다 */
 const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -185,6 +188,8 @@ export function LandingDemo({
   const [guide, setGuide] = useState<Box | null>(null);
   const [camera, setCamera] = useState<Box | null>(null);
   const [say, setSay] = useState<Say | null>(null);
+  // 투데이 패널에 빛이 한 번 지나간다 ("오늘 할 일" 패널이 여기라는 표시)
+  const [shine, setShine] = useState(false);
   // 창 크기에 맞춘 배율. 재기 전에는 무대를 숨겨 둔다
   const [fit, setFit] = useState<{ scale: number; winW: number; winH: number; stageW: number; stageH: number } | null>(null);
 
@@ -223,8 +228,11 @@ export function LandingDemo({
     focusTimers.current.add(timer);
   }, []);
   // Task Input에서 Enter: 실제 홈처럼 인박스 맨 위에 넣는다. id는 장면의 끝 모습과 같게 맞춘다
+  // 1번 장면에서는 Enter를 눌러도 아직 넣지 않는다. 화면이 목록 위로 올라간 뒤(2번 장면) 넣어서 들어오는 모습을 보여 준다
+  const holdAdds = useRef(false);
   const addTask = useCallback(
     (draft: TaskDraft) => {
+      if (holdAdds.current) return;
       const entry = ENTRIES.find((e) => parseTaskInput(e.text)?.title === draft.title);
       const id = entry?.id ?? `demo-${draft.title}`;
       setTasks((prev) => (prev.some((t) => t.id === id) ? prev : [task({ id, ...draft }), ...prev]));
@@ -240,12 +248,14 @@ export function LandingDemo({
     if (!stage || !cursor) return;
 
     const def = scene < 0 ? null : SCENES[scene];
+    holdAdds.current = scene === 1;
     setTasks(def ? def.start : BASE);
     setDay(TODAY);
     setGhost(null);
     setGuide(null);
     setFocusedIds([]);
     setSay(null);
+    setShine(false);
     cursor.dataset.visible = "false";
     cursor.dataset.down = "false";
     const input = stage.querySelector<HTMLTextAreaElement>("textarea");
@@ -420,20 +430,29 @@ export function LandingDemo({
       setTasks(next);
       await release();
     };
-    const typeEntry = async (field: HTMLTextAreaElement, text: string) => {
+    // 인박스 맨 위에 새로 넣은 행이 위에서 미끄러져 들어온다
+    const enter = async (title: string) => {
+      await wait(20);
+      const row = byText('[data-demo="gnb"] ul > li', title);
+      if (!row) return;
+      row.setAttribute("data-landing-enter", "true");
+      restore.push(() => row.removeAttribute("data-landing-enter"));
+    };
+    // fast: 여러 건을 연달아 적을 때는 더 빨리 친다
+    const typeEntry = async (field: HTMLTextAreaElement, text: string, fast = false) => {
       let i = 0;
       for (const frame of typingFrames(text)) {
         setInputValue(field, frame);
-        await wait(26 + (i++ % 4) * 8);
+        await wait(fast ? 12 + (i++ % 3) * 4 : 22 + (i++ % 4) * 6);
       }
-      await wait(320);
+      await wait(fast ? 120 : 220);
       field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
     };
 
     const scripts: Array<() => Promise<void>> = [
       // 0 전체 화면: 인박스만 밝게
       async () => {
-        await wait(1400);
+        await wait(600);
       },
       // 1 입력창 확대: 한 건을 적고 Enter
       async () => {
@@ -441,24 +460,28 @@ export function LandingDemo({
         if (!field) return;
         const target = box(field);
         await appear(target.x + 150, target.y - 90);
-        await glide(target.x + 60, target.y + target.h / 2, 600);
+        await glide(target.x + 60, target.y + target.h / 2, 380);
         await click();
-        // 글을 치는 동안에는 커서를 숨긴다 (글을 가리지 않게)
-        await leave();
+        // 글을 치는 동안에는 커서를 숨긴다 (글을 가리지 않게). 숨기는 동안 바로 치기 시작한다
+        void leave();
         speak(0);
         await typeEntry(field, ENTRIES[0].text);
-        await wait(500);
       },
-      // 2 목록 위로: 방금 적은 일정이 맨 위에 있다. 두 건 더 적으면 그 위로 쌓인다
+      // 2 목록 위로 올라온 뒤: 방금 적은 일정이 맨 위로 들어온다. 네 건을 빠르게 더 적으면 그 위로 차례로 들어온다
       async () => {
-        flash([ENTRIES[0].id], REVEAL_DURATION);
-        await wait(REVEAL_DURATION);
+        const first = entryTask(ENTRIES[0]);
+        setTasks((prev) => (prev.some((t) => t.id === first.id) ? prev : [first, ...prev]));
+        flash([first.id], REVEAL_DURATION);
+        await enter(first.title);
+        await wait(REVEAL_DURATION - 200);
         const field = stage.querySelector<HTMLTextAreaElement>("textarea");
         if (!field) return;
         for (const entry of ENTRIES.slice(1)) {
-          await typeEntry(field, entry.text);
-          await wait(700);
+          await typeEntry(field, entry.text, true);
+          await enter(entryTask(entry).title);
+          await wait(240);
         }
+        await wait(500);
       },
       // 3 인박스 → 투데이
       async () => {
@@ -479,6 +502,7 @@ export function LandingDemo({
       },
       // 4 전체 화면으로 돌아와 투데이만 밝게
       async () => {
+        setShine(true);
         speak(0);
         await wait(2600);
       },
@@ -591,8 +615,11 @@ export function LandingDemo({
         onDoneRef.current?.(scene);
         return;
       }
+      // 0은 처음 모습과 같은 전체 화면이라 카메라를 기다리지 않는다 (인박스가 빨리 켜지게). 2는 입력창에서 목록으로 빠르게 올라간다
+      const cameraMs = scene === 0 ? 0 : scene === 2 ? CAMERA_FAST_MS : CAMERA_MS;
+      stage.style.transitionDuration = scene === 2 ? `${CAMERA_FAST_MS}ms, 400ms` : "";
       setCamera(cameraFor(scene));
-      await wait(CAMERA_MS);
+      await wait(cameraMs);
       await scripts[scene]();
       // 찾지 못한 요소가 있어 시연을 건너뛰었어도 끝 모습은 맞춘다
       if (cancelled) return;
@@ -660,7 +687,7 @@ export function LandingDemo({
               }}
             />
           </div>
-          <div className="landing-panel" data-demo="today" data-dim={!lit.today}>
+          <div className="landing-panel" data-demo="today" data-dim={!lit.today} data-shine={shine}>
             <TodayPanel date={day} today={day} categories={CATEGORIES} tasks={scheduled.filter((t) => t.date === day)} />
           </div>
           <div className="landing-panel" data-demo="timetable" data-fill="true" data-dim={!lit.timetable}>
