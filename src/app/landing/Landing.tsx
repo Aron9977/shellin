@@ -36,8 +36,8 @@ function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
 const stepOf = (scene: number) => Math.max(0, STEPS.findIndex((s) => (s.scenes as readonly number[]).includes(scene)));
 /** 장면이 끝난 뒤 다음 장면으로 넘어가기까지 (끝 모습을 잠깐 보여 준다). 단계가 바뀔 때는 조금 더 길게 */
 const HOLD = 700;
-// 사용 흐름에 도착하면 글(제목·문구)이 먼저 내려오고, 이만큼 뒤에 화면 창이 나타나며 시연을 시작한다
-const TEXT_FIRST_MS = 480;
+// 사용 흐름에 도착하면 세로선 → 제목·단계 목록 → 화면 창(시연) 순서로 나타난다. 이만큼 뒤에 화면 창을 보이고 시연을 시작한다
+const TEXT_FIRST_MS = 1200;
 const HOLD_STEP = 1600;
 /** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
 const NO_HOLD_AFTER: readonly number[] = [0, 1];
@@ -116,8 +116,6 @@ export function Landing() {
   const beforeTourRef = useRef(true);
   const [done, setDone] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // 제목 위 세로선은 처음 보일 때 한 번만 그린다
-  const [lineShown, setLineShown] = useState(false);
 
   // 위쪽 막대: 맨 위가 아니면 경계선·그림자
   useEffect(() => {
@@ -141,7 +139,6 @@ export function Landing() {
   }, []);
   useEffect(() => {
     if (!inView) return;
-    setLineShown(true);
     setDone(false);
     if (scene < 0) setScene(0);
     else setReplay((n) => n + 1);
@@ -369,9 +366,10 @@ export function Landing() {
                 </div>
               </div>
               <div className="landing-tour-text">
-                {/* 세로선: 처음 보일 때 한 번 내려오고 사라진다 (그 뒤로는 다시 그리지 않는다) */}
-                {lineShown && <span className="landing-tour-line" aria-hidden />}
-                <div key={`${active}-${arriveKey}`} className="landing-tour-head">
+                {/* 세로선: 도착할 때 한 번 내려오고 사라진다 (단계를 넘길 때는 다시 그리지 않는다) */}
+                {arriveKey > 0 && <span key={arriveKey} className="landing-tour-line" aria-hidden />}
+                {/* 도착 직후(화면 창이 아직 안 보일 때)는 세로선이 내려온 뒤에 나타난다 */}
+                <div key={`${active}-${arriveKey}`} className="landing-tour-head" data-after-line={!shown}>
                   <h2 className="landing-tour-title">
                     {current.title[0]}
                     <br />

@@ -23,6 +23,8 @@
 /* ── 첫 화면 (Figma 479:191498, 1400×1080): 3D 그림 · 캐치프레이즈 · 시작하기, 그 아래 실제 홈 화면이 걸쳐 있다가 아래로 옅어진다 ── */
 .landing-first {
   position: relative;
+  /* overflow-x: clip은 안쪽 여백을 가두지 않아서 첫 요소의 위 여백이 페이지 맨 위 틈(10px)으로 샜다 */
+  display: flow-root;
   z-index: 1;
   height: clamp(860px, 100dvh, 1080px);
   /* 옆으로만 자른다. 홈 미리보기는 아래 구간까지 걸쳐 내려가며 옅어진다 */
@@ -355,10 +357,17 @@
     opacity 700ms var(--landing-ease),
     translate 700ms var(--landing-ease);
 }
-/* 도착 전에는 글과 화면 창을 숨긴다. 도착하면 글이 먼저 내려오고, 그다음 화면 창이 떠오르며 시연이 시작된다 */
+/* 도착 전에는 글·단계 목록·화면 창을 숨긴다. 도착하면 세로선 → 제목·단계 목록 → 화면 창(시연) 순서로 나타난다 */
 .landing-tour[data-arrived="false"] .landing-tour-head,
+.landing-tour[data-arrived="false"] .landing-steps,
 .landing-tour-visual[data-shown="false"] {
   opacity: 0;
+}
+.landing-tour[data-arrived="true"] .landing-steps {
+  transition: opacity 520ms var(--landing-ease) 600ms;
+}
+.landing-tour-head[data-after-line="true"] {
+  animation-delay: 600ms;
 }
 .landing-tour-visual[data-shown="false"] {
   translate: 0 24px;
