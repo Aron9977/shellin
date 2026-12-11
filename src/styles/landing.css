@@ -328,7 +328,7 @@
   position: relative;
   height: calc(100dvh + 3 * 60dvh);
   /* 첫 화면에서 넘어오는 길: 미리보기가 옅어지고 바탕이 어두워지는 동안 충분히 띄운다 */
-  margin-top: clamp(520px, 75dvh, 820px);
+  margin-top: clamp(280px, 40dvh, 440px);
 }
 .landing-tour {
   position: sticky;
@@ -348,6 +348,9 @@
   margin: 0 auto;
 }
 .landing-tour-visual {
+  /* 글 뒤 하얀 빛 번짐(.landing-tour-text::after)보다 위에 (빛이 화면 창을 덮지 않게) */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -360,10 +363,12 @@
 /* 도착 전에는 글·단계 목록·화면 창을 숨긴다. 도착하면 세로선 → 제목·단계 목록 → 화면 창(시연) 순서로 나타난다 */
 .landing-tour[data-arrived="false"] .landing-tour-head,
 .landing-tour[data-arrived="false"] .landing-steps,
+.landing-tour[data-arrived="false"] .landing-tour-text::after,
 .landing-tour-visual[data-shown="false"] {
   opacity: 0;
 }
-.landing-tour[data-arrived="true"] .landing-steps {
+.landing-tour[data-arrived="true"] .landing-steps,
+.landing-tour[data-arrived="true"] .landing-tour-text::after {
   transition: opacity 520ms var(--landing-ease) 600ms;
 }
 .landing-tour-head[data-after-line="true"] {
