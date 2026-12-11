@@ -379,7 +379,7 @@
   opacity: 0;
 }
 .landing-tour-text[data-active="true"]::before {
-  animation: landing-line-draw 1800ms var(--landing-ease) 200ms both;
+  animation: landing-line-draw 1200ms var(--landing-ease) 100ms both;
 }
 @keyframes landing-line-draw {
   0% {
