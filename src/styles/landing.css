@@ -137,15 +137,6 @@
   outline-offset: 3px;
 }
 
-/* 시작하기 아래 안내 문구: 로그인 화면보다 조금 작게 */
-.landing-legal {
-  margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 400;
-  line-height: var(--leading-login-legal);
-  letter-spacing: 0;
-}
-
 /* ── 구간 머리: 큰 제목 + 한 줄 설명 ── */
 .landing-intro {
   display: flex;
@@ -210,47 +201,52 @@
   animation: landing-say-in 420ms var(--landing-ease) both;
 }
 
-/* ── 사용 흐름 (버전 C): 화면 창과 글이 화면에 붙어 있고, 스크롤이 다음 단계 위치에 닿으면 글이 바뀌고 그 단계 장면을 처음부터 재생한다 ──
- * 구간 높이 = 붙어 있는 화면 높이 × 4. 스크롤 진행(0~1)을 4등분해 단계를 정한다 (Landing.tsx). 내릴수록 배경이 조금씩 어두워진다 */
+/* ── 사용 흐름: 왼쪽 화면 창 + 재생 막대, 오른쪽 제목·문구 → 번호 단계. 화면에 보이면 저절로 재생하고 안 보이면 멈춘다 ──
+ * 들어올 때 배경이 조금 어두워지고, 아래로 넉넉히 간격을 두며 다시 옅어진다 (그라디언트) */
 .landing-tour {
-  --landing-header-h: 64px;
-  --landing-tour-sticky-h: calc(100dvh - var(--landing-header-h));
-  --landing-tour-progress: 0;
-  position: relative;
-  height: calc(var(--landing-tour-sticky-h) * 4);
-}
-.landing-tour-sticky {
-  position: sticky;
-  top: var(--landing-header-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--landing-tour-sticky-h);
-  padding: 0 var(--landing-gutter);
-  box-sizing: border-box;
-}
-.landing-tour-sticky::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--landing-header-h) * -1) 0 0;
-  background: var(--static-black);
-  opacity: calc(var(--landing-tour-progress) * 0.45);
-  pointer-events: none;
+  --landing-tour-dark: color-mix(in srgb, var(--background-normal) 55%, var(--static-black));
+  padding: clamp(140px, 22dvh, 240px) var(--landing-gutter) clamp(200px, 30dvh, 320px);
+  background: linear-gradient(
+    to bottom,
+    var(--background-normal) 0,
+    var(--landing-tour-dark) clamp(120px, 18dvh, 200px),
+    var(--landing-tour-dark) calc(100% - clamp(320px, 45dvh, 480px)),
+    var(--background-normal) 100%
+  );
 }
 .landing-tour-grid {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(240px, 360px) auto;
+  grid-template-columns: auto minmax(240px, 360px);
   gap: clamp(32px, 5vw, 72px);
   align-items: center;
-  width: min(100%, 1400px);
   justify-content: center;
+  width: min(100%, 1400px);
+  margin: 0 auto;
 }
+.landing-tour-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: landing-rise 420ms var(--landing-ease) both;
+}
+.landing-tour-head .landing-title {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+}
+.landing-tour-body {
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+  color: var(--label-neutral);
+}
+/* 번호 단계: 제목·문구 아래 */
 .landing-steps {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 0 0 clamp(28px, 5dvh, 44px);
+  margin: clamp(32px, 5dvh, 48px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -293,50 +289,42 @@
   color: var(--inverse-label);
   box-shadow: none;
 }
-.landing-tour-head {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: landing-rise 420ms var(--landing-ease) both;
-}
-.landing-tour-head .landing-title {
-  font-size: clamp(1.75rem, 3vw, 2.625rem);
-}
-.landing-tour-body {
-  margin: 0;
-  font-size: clamp(1rem, 1.4vw, 1.1875rem);
-  font-weight: 500;
-  line-height: 1.55;
-  letter-spacing: -0.015em;
-  word-break: keep-all;
-  color: var(--label-neutral);
-}
 .landing-tour-visual {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 18px;
+  align-items: stretch;
+  gap: 20px;
 }
-/* 4단계에 오면 화면 창 아래에 "스크롤 ↓" (누르면 장점 구간으로). 다른 단계에서는 자리만 차지한다 */
-.landing-tour-next {
-  visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity 400ms ease-out,
-    visibility 0ms 400ms;
-}
-.landing-tour-next[data-visible="true"] {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 400ms ease-out;
-}
-/* 화면 창: 무대 비율 그대로. 붙어 있는 화면 높이에 장면 점·스크롤 표시까지 들어오게 너비를 정한다 */
+/* 화면 창: 무대 비율 그대로. 화면 높이에 재생 막대까지 들어오게 너비를 정한다 */
 .landing-window-wrap {
   position: relative;
   flex: none;
-  width: min(calc(100vw - 2 * var(--landing-gutter) - 360px - 72px), 980px, calc((var(--landing-tour-sticky-h) - 150px) * 1594 / 900));
+  width: min(calc(100vw - 2 * var(--landing-gutter) - 360px - 72px), 980px, calc((100dvh - 64px - 140px) * 1594 / 900));
   min-width: 480px;
   aspect-ratio: 1594 / 900;
+}
+/* 재생 막대: 옅은 선 위로 하얀 선이 옆으로 채워진다 (--landing-play 0~1, Landing.tsx) */
+.landing-play {
+  --landing-play: 0;
+  position: relative;
+  display: block;
+  height: 2px;
+  margin: 0 clamp(8px, 2%, 24px);
+  border-radius: 9999px;
+  background: var(--fill-strong);
+  overflow: hidden;
+}
+.landing-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--label-strong);
+  transform: scaleX(var(--landing-play));
+  transform-origin: left center;
+}
+.landing-play[data-paused="true"]::after {
+  opacity: 0.6;
 }
 .landing-window-glow {
   position: absolute;
@@ -497,24 +485,52 @@
 .landing-scenes {
   --landing-scene-hour: 46px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  width: min(100%, 1180px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: min(100%, 1080px);
   margin: clamp(36px, 6dvh, 64px) auto 0;
   padding: 0 var(--landing-gutter);
   box-sizing: border-box;
 }
+/* 가로로 긴 상자: 왼쪽 번호·제목, 오른쪽 작은 화면. 스크롤 위치의 상자만 밝고(data-focus), 나머지는 어둡게 멈춘다 */
 .landing-scene {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(24px, 4vw, 56px);
+  row-gap: 12px;
+  align-items: start;
   min-width: 0;
-  padding: 28px 24px 24px;
-  border-radius: 24px;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: 28px;
   background: var(--background-elevated);
   box-shadow: inset 0 0 0 1px var(--line-alternative);
   overflow: clip;
+  opacity: 0.35;
+  scale: 0.97;
+  transition:
+    opacity 500ms ease-out,
+    scale 600ms var(--landing-ease);
+}
+.landing-scene[data-focus="true"] {
+  opacity: 1;
+  scale: 1;
+}
+.landing-scene-no {
+  grid-column: 1;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-assistive);
+}
+.landing-scene > .landing-scene-title {
+  grid-column: 1;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+.landing-scene > .landing-scene-view {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 .landing-scene-title {
   margin: 0;
@@ -726,7 +742,8 @@
   flex-direction: column;
   align-items: center;
   gap: 40px;
-  padding: clamp(120px, 20dvh, 220px) var(--landing-gutter) clamp(96px, 16dvh, 180px);
+  margin-top: clamp(120px, 18dvh, 220px);
+  padding: clamp(160px, 26dvh, 280px) var(--landing-gutter) clamp(140px, 22dvh, 240px);
   overflow: clip;
   text-align: center;
 }
@@ -760,6 +777,10 @@
 }
 .landing-footer a:hover {
   color: var(--label-neutral);
+}
+/* 개인정보처리방침: 다른 글과 구별되게 굵게 (개인정보 보호법 시행령 31조) */
+.landing-footer-privacy {
+  font-weight: 700;
 }
 
 @keyframes landing-rise {
@@ -872,31 +893,7 @@
   }
 }
 
-/* ── 장점 세 가지: 구간이 보이면 제목 → 카드가 한 장씩 페이드인 ── */
-.landing-moments .landing-intro,
-.landing-moments .landing-scene {
-  opacity: 0;
-  translate: 0 24px;
-  transition:
-    opacity 700ms ease-out,
-    translate 700ms var(--landing-ease);
-}
-.landing-moments[data-shown="true"] .landing-intro,
-.landing-moments[data-shown="true"] .landing-scene {
-  opacity: 1;
-  translate: 0 0;
-}
-.landing-moments[data-shown="true"] .landing-scene:nth-child(1) {
-  transition-delay: 350ms;
-}
-.landing-moments[data-shown="true"] .landing-scene:nth-child(2) {
-  transition-delay: 600ms;
-}
-.landing-moments[data-shown="true"] .landing-scene:nth-child(3) {
-  transition-delay: 850ms;
-}
-
-/* ── 마무리: 가운데(제목·버튼)로 모이는 빛 번짐 + 동심원. 천천히 숨 쉬듯 커졌다 작아진다 ── */
+/* ── 마무리: 가운데(제목·버튼)로 모이는 빛 번짐 + 가운데에서 천천히 퍼져 나가는 옅은 동심원 ── */
 .landing-outro-glow {
   animation: landing-breathe 7s ease-in-out infinite;
 }
@@ -911,11 +908,15 @@
   background: repeating-radial-gradient(
     circle at center,
     transparent 0 88px,
-    color-mix(in srgb, var(--label-normal) 12%, transparent) 88px 89px
+    color-mix(in srgb, var(--label-normal) 6%, transparent) 88px 89px
   );
-  mask-image: radial-gradient(closest-side, #000 20%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 15%, transparent 100%);
   pointer-events: none;
-  animation: landing-breathe 7s ease-in-out infinite;
+  opacity: 0;
+  animation: landing-ripple 12s linear infinite;
+}
+.landing-outro-rings[data-late="true"] {
+  animation-delay: -6s;
 }
 .landing-outro > :not(.landing-outro-glow, .landing-outro-rings) {
   position: relative;
@@ -926,27 +927,44 @@
     opacity: 0.8;
   }
 }
+@keyframes landing-ripple {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
 
-/* 사용 흐름: 좁은 화면에서는 글 위, 화면 창 아래로 쌓은 채 함께 붙어 있다 */
+/* 좁은 화면: 사용 흐름은 화면 창 위·글 아래로, 장점 상자는 작은 화면을 아래로 */
 @media (max-width: 1020px) {
   .landing-tour-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 28px;
     justify-items: center;
   }
-  .landing-tour-text,
-  .landing-tour-visual {
+  .landing-tour-visual,
+  .landing-tour-text {
     width: 100%;
   }
   .landing-tour-text {
     text-align: center;
+  }
+  .landing-tour-head {
+    align-items: center;
+    gap: 10px;
   }
   .landing-steps {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px 16px;
-    margin-bottom: 16px;
+    margin-top: 20px;
   }
   .landing-step-label {
     display: none;
@@ -954,18 +972,21 @@
   .landing-step[aria-current="step"] .landing-step-label {
     display: inline;
   }
-  .landing-tour-head {
-    align-items: center;
-    gap: 10px;
-  }
   .landing-window-wrap {
-    width: min(100%, calc((var(--landing-tour-sticky-h) - 330px) * 1594 / 900));
+    width: 100%;
     min-width: 0;
   }
+  .landing-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-scene > .landing-scene-view {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
+
 @media (max-width: 720px) {
   .landing-window-wrap {
-    width: min(100%, calc(var(--landing-tour-sticky-h) - 330px));
     aspect-ratio: 1 / 1;
   }
 }

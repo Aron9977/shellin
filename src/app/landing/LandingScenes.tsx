@@ -17,7 +17,8 @@ import type { TaskStatus } from "@/types/task";
  *   1. 모든 일정을 한눈에: 인박스·투데이·시간표가 한 화면에, 현황 숫자(중요 · 마감 임박 · 미시작)
  *   2. 쉬운 일정 조정: 블록을 끌어 다른 날·시간으로 옮기고, 아래 끝을 당겨 15분씩 늘인다
  *   3. 확실한 일정 팔로우업: 미완료 → 진행중 → (다음 날 목록에 따라옴) → 완료
- * 화면에 보일 때만 움직인다. 움직임을 줄이는 설정이면 마지막 모습만 보여 준다.
+ * 가로로 긴 상자 세 개를 위에서 아래로 둔다. 스크롤 위치(화면 가운데)에 있는 상자 하나만 밝게 처음부터 움직이고, 나머지는 어둡게 멈춘다.
+ * 움직임을 줄이는 설정이면 마지막 모습만 보여 준다.
  * 값·모양은 styles/landing.css
  */
 
@@ -28,41 +29,36 @@ const ROUTINE = "var(--denotives-yellow)";
 
 type CursorState = "off" | "over" | "down";
 
-/** 정해진 시간표대로 장면을 넘긴다 (끝나면 처음으로). 카드가 화면에 보일 때만 돈다 */
-function useFrames(durations: number[]) {
-  const ref = useRef<HTMLElement>(null);
+/** 정해진 시간표대로 장면을 넘긴다 (끝나면 처음으로). 포커스된 상자일 때만 돌고, 포커스를 받으면 처음부터 */
+function useFrames(durations: number[], playing: boolean) {
   const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setFrame(durations.length - 1);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => setPlaying(entry.isIntersecting), { threshold: 0.4 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [durations.length]);
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  useEffect(() => {
+    setFrame(reduced ? durations.length - 1 : 0);
+  }, [playing, reduced, durations.length]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || reduced) return;
     const timer = setTimeout(() => setFrame((f) => (f + 1) % durations.length), durations[frame]);
     return () => clearTimeout(timer);
-  }, [playing, frame, durations]);
+  }, [playing, reduced, frame, durations]);
 
-  return [ref, frame] as const;
+  return frame;
 }
 
 function Cursor({ state, x, y }: { state: CursorState; x: number | string; y: number | string }) {
   return <img src="/assets/landing/cursor.svg" alt="" className="landing-scene-cursor" data-state={state} style={{ left: x, top: y }} />;
 }
 
-/** 제목 한 줄 → 작은 화면 */
-function Scene({ sceneRef, title, children }: { sceneRef?: React.Ref<HTMLElement>; title: string; children: ReactNode }) {
+/** 가로로 긴 상자: 왼쪽 번호·제목, 오른쪽 작은 화면 */
+function Scene({ no, focus, title, children }: { no: number; focus: boolean; title: string; children: ReactNode }) {
   return (
-    <article ref={sceneRef} className="landing-scene">
+    <article className="landing-scene" data-focus={focus}>
+      <span className="landing-scene-no">{String(no).padStart(2, "0")}</span>
       <h3 className="landing-scene-title">{title}</h3>
       <div className="landing-scene-view" aria-hidden inert>
         {children}
@@ -74,11 +70,11 @@ function Scene({ sceneRef, title, children }: { sceneRef?: React.Ref<HTMLElement
 /* ── 1. 모든 일정을 한눈에: 인박스 → 투데이 → 시간표 → 현황 숫자를 차례로 비춘다 ── */
 const GLANCE_MS = [1300, 1300, 1300, 1900];
 
-function SceneGlance() {
-  const [ref, frame] = useFrames(GLANCE_MS);
+function SceneGlance({ focus }: { focus: boolean }) {
+  const frame = useFrames(GLANCE_MS, focus);
   const lit = (index: number) => frame === index || frame === GLANCE_MS.length - 1;
   return (
-    <Scene sceneRef={ref} title="모든 일정을 한눈에">
+    <Scene no={1} focus={focus} title="모든 일정을 한눈에">
       <div className="landing-scene-home">
         <div className="landing-scene-pane" data-lit={lit(0)}>
           <p className="landing-scene-pane-title">인박스</p>
@@ -152,8 +148,8 @@ const ADJUST: Array<{ at: 0 | 1; end: string; held: boolean; grip: "move" | "edg
 ];
 const ADJUST_MS = ADJUST.map((f) => f.ms);
 
-function SceneAdjust() {
-  const [ref, frame] = useFrames(ADJUST_MS);
+function SceneAdjust({ focus }: { focus: boolean }) {
+  const frame = useFrames(ADJUST_MS, focus);
   const { at, end, held, grip, cursor } = ADJUST[frame];
   const spot = ADJUST_SPOTS[at];
   // 옮기는 중에는 길이를 그대로 두고(1시간), 다 옮긴 뒤 끝 시각만 바뀐다
@@ -162,7 +158,7 @@ function SceneAdjust() {
   const top = (time: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(time) - ADJUST_FIRST_HOUR * 60) / 60})`;
   const tall = (from: string, to: string) => `calc(var(--landing-scene-hour) * ${(toMinutes(to) - toMinutes(from)) / 60})`;
   return (
-    <Scene sceneRef={ref} title="쉬운 일정 조정">
+    <Scene no={2} focus={focus} title="쉬운 일정 조정">
       <div className="landing-scene-days">
         <div className="landing-scene-day-labels">
           <DayLabel state="active" date="22" day="목" today />
@@ -221,8 +217,8 @@ const FOLLOW_DAYS = [
   { date: "10월 23일", note: "다음 날", other: { title: "병원 예약 확인", status: "not_started" as TaskStatus } },
 ];
 
-function SceneFollow() {
-  const [ref, frame] = useFrames(FOLLOW_MS);
+function SceneFollow({ focus }: { focus: boolean }) {
+  const frame = useFrames(FOLLOW_MS, focus);
   const { day, status, cursor } = FOLLOW[frame];
   const { date, note, other } = FOLLOW_DAYS[day];
   // 다음 날로 넘어와 아직 체크하기 전에는 따라온 일정을 잠깐 강조한다
@@ -236,7 +232,7 @@ function SceneFollow() {
     </div>
   );
   return (
-    <Scene sceneRef={ref} title="확실한 일정 팔로우업">
+    <Scene no={3} focus={focus} title="확실한 일정 팔로우업">
       <div className="landing-scene-list">
         <p key={date} className="landing-scene-date">
           {date} <span>{note}</span>
@@ -262,11 +258,47 @@ function SceneFollow() {
 }
 
 export function LandingScenes() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState(-1);
+
+  // 화면 가운데에 가장 가까운 상자 하나에 포커스. 목록이 화면 밖이면 아무것도 움직이지 않는다
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const cards = Array.from(listRef.current?.children ?? []);
+      const middle = window.innerHeight * 0.5;
+      let best = -1;
+      let bestGap = Infinity;
+      cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        const gap = Math.abs(rect.top + rect.height / 2 - middle);
+        if (gap < bestGap) {
+          bestGap = gap;
+          best = index;
+        }
+      });
+      setFocus(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <div className="landing-scenes">
-      <SceneGlance />
-      <SceneAdjust />
-      <SceneFollow />
+    <div ref={listRef} className="landing-scenes">
+      <SceneGlance focus={focus === 0} />
+      <SceneAdjust focus={focus === 1} />
+      <SceneFollow focus={focus === 2} />
     </div>
   );
 }
