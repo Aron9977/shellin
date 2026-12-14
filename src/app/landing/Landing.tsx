@@ -23,9 +23,9 @@ import { LandingScenes } from "./LandingScenes";
  */
 const STEPS = [
   { tab: "일단 적기", title: ["머릿속이 복잡할 땐,", "일단 쏟아내기"], body: "떠오르는 대로 적고 Enter", scenes: [0, 1, 2] },
-  { tab: "하루의 시작", title: ["오늘 뭐 하지?", "골라서 쏙 옮기기"], body: "끌어다 놓기만 하면 오늘 할 일이 돼요", scenes: [3, 4] },
-  { tab: "시간 정하기", title: ["언제 하지?", "빈 시간에 툭 놓기"], body: "놓으면 계획 끝. 길면 쭉 늘리고, 미루면 옮기면 돼요", scenes: [5, 6] },
-  { tab: "체크", title: ["하는 중이면 진행중,", "끝나면 체크!"], body: "못 끝낸 일은 내일로 따라와요. 놓칠 걱정 없이", scenes: [7, 8] },
+  { tab: "하루의 시작", title: ["오늘 뭐 하지?", "골라서 쏙 옮기기"], body: "오늘 투두에 끌어다 놔 하루를 완성해요", scenes: [3, 4] },
+  { tab: "시간 정하기", title: ["언제 하지?", "빈 시간에 툭 놓기"], body: "언제 할지도 한눈에 보며 조정해요", scenes: [5, 6] },
+  { tab: "체크", title: ["진행중인 일정까지", "팔로우업"], body: "못 끝낸 일은 내일로 따라와요", scenes: [7, 8] },
 ] as const;
 /** 사용 흐름이 화면에 붙는 길의 시작 위치와 길이(스크롤). 좁은 화면처럼 붙지 않으면 null */
 function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
@@ -445,7 +445,7 @@ export function Landing() {
             <h1 className="landing-big-title">
               한 곳에서 빠르게
               <br />
-              정리하는 일정 관리
+              끝내는 일정 관리
             </h1>
           }
         />
