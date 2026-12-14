@@ -178,9 +178,12 @@ export function SettingsProvider({
     });
   }, []);
 
+  // 로그아웃하면 로그인 페이지가 아니라 홈 주소(랜딩 페이지)로 간다 (2026-12-14)
+  const [signedOut, setSignedOut] = useState(false);
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
+    setSignedOut(true);
     await supabase.auth.signOut();
   }, []);
 
@@ -211,10 +214,22 @@ export function SettingsProvider({
   const isPublic = PUBLIC_PATHS.includes(pathname);
   const onHome = pathname === HOME_PATH;
   const redirectTo =
-    !requireLogin || isPublic || !configured || !ready ? null : !user && !onLogin && !onHome ? LOGIN_PATH : user && onLogin ? HOME_PATH : null;
+    !requireLogin || isPublic || !configured || !ready
+      ? null
+      : !user && !onLogin && !onHome
+        ? signedOut
+          ? HOME_PATH
+          : LOGIN_PATH
+        : user && onLogin
+          ? HOME_PATH
+          : null;
   useEffect(() => {
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
+  // 홈 주소에 닿으면 로그아웃 표시를 지운다 (그 뒤 다른 화면으로 가면 다시 로그인 페이지로)
+  useEffect(() => {
+    if (onHome && signedOut) setSignedOut(false);
+  }, [onHome, signedOut]);
   const hidden = (requireLogin && !isPublic && configured && !ready) || redirectTo !== null;
 
   return <SettingsContext.Provider value={value}>{hidden ? null : children}</SettingsContext.Provider>;
