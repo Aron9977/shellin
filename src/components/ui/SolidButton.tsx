@@ -14,6 +14,8 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Disable=True면 배경 fill/disable, 글자 label/disable
  * - Variant=Secondary, Size=Large (Alert의 Main Action, 2026-12-09): Tertiary와 같은 배경(fill/normal + 배경 흐림), 글자 primary/normal.
  *   Figma의 Color 레이어는 칠이 꺼져 있어 그리지 않는다
+ * - Variant=Primary (2026-12-14, Figma에 아직 없음 → 코드 먼저): 배경 primary/normal, 글자 static/white, Bold. 판 아래 버튼 줄의 주 동작(Task Detail 저장·추가).
+ *   Disable=True면 배경 fill/disable, 글자 label/disable
  * - Negative (2026-12-09, Figma에 아직 없음 → 코드 먼저): 글자 status/negative. Alert의 삭제 버튼
  * - flush (코드 전용, 2026-12-09): 판에 붙여 쓰는 버튼(Alert 아래 버튼 줄). 모서리가 각지고(판이 자른다) 글자는 Label 2/Bold
  *   (Figma Alert 안의 Solid Button 인스턴스 그대로: 높이 48, 글자 Label 2/Bold)
@@ -26,7 +28,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * Figma의 Icon/Color/… (예: Icon/Color/Google)는 여러 색이라 currentColor 단색 레지스트리(src/icons)에 넣을 수 없어
  * 그림 요소(<img>)로 넘긴다.
  */
-export type SolidButtonVariant = "assistive" | "tertiary" | "secondary";
+export type SolidButtonVariant = "assistive" | "tertiary" | "secondary" | "primary";
 export type SolidButtonSize = "small" | "large";
 
 type SolidButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
@@ -54,8 +56,8 @@ const SIZE_CLASS: Record<SolidButtonSize, string> = {
 
 /** 글자: 크기는 Size(Small Label 2, Large Body 2), 굵기는 Variant(Assistive Regular, Tertiary Medium) (2026-12-08, Figma와 다름) */
 const TEXT_CLASS: Record<SolidButtonSize, Record<SolidButtonVariant, string>> = {
-  small: { assistive: "typo-label-2-regular", tertiary: "typo-label-2-medium", secondary: "typo-label-2-bold" },
-  large: { assistive: "typo-body-2-regular", tertiary: "typo-body-2-medium", secondary: "typo-body-2-bold" },
+  small: { assistive: "typo-label-2-regular", tertiary: "typo-label-2-medium", secondary: "typo-label-2-bold", primary: "typo-label-2-bold" },
+  large: { assistive: "typo-body-2-regular", tertiary: "typo-body-2-medium", secondary: "typo-body-2-bold", primary: "typo-body-2-bold" },
 };
 function textClass(variant: SolidButtonVariant, size: SolidButtonSize) {
   return TEXT_CLASS[size][variant];
@@ -75,6 +77,10 @@ const VARIANT_CLASS: Record<SolidButtonVariant, { enabled: string; disabled: str
     enabled: "bg-fill-normal backdrop-blur-[var(--blur-chrome)]",
     disabled: "bg-fill-disable text-label-disable",
   },
+  primary: {
+    enabled: "bg-primary-normal",
+    disabled: "bg-fill-disable text-label-disable",
+  },
 };
 
 /** Variant별 글자색 (Disable=False). Negative면 status/negative */
@@ -82,6 +88,7 @@ const TEXT_COLOR: Record<SolidButtonVariant, string> = {
   assistive: "text-label-neutral",
   tertiary: "text-label-neutral",
   secondary: "text-primary-normal",
+  primary: "text-static-white",
 };
 
 export function SolidButton({

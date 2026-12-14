@@ -1,10 +1,11 @@
 import { cn } from "@/lib/cn";
-import { NumberButton } from "./ui/NumberButton";
 
 /**
  * Day Label (Figma: Day Label, 16:39440)
- * 시간표 요일 헤더의 날짜·요일 표시. 오늘이면 "오늘" 배지를 붙인다.
- * 구조: Day Label > Date · Weekday + (Today일 때) Number Button(Selected=False, Disable=True, "오늘")
+ * 시간표 요일 헤더의 날짜·요일 표시. 오늘이면 날짜 옆에 "오늘" 글자를 붙인다.
+ * 구조: Day Label > Date · Weekday + (Today일 때) "오늘"
+ *   "오늘": 날짜·요일과 같은 글자 스타일(Caption 1/Tabular - Regular, Active면 Medium), 색 label/alternative, 날짜 글자와 space/xs
+ *   (2026-12-14: 이전에는 Number Button(Selected=False, Disable=True) 배지였다)
  * Active(회색 박스)는 투데이 패널이 보고 있는 날짜다. 누르면(onClick) 투데이가 그 날짜로 옮겨 간다
  * variant 속성 (PRD 6장): State = Default | Active
  * 컴포넌트 속성: Today, Date, Day
@@ -24,6 +25,8 @@ type DayLabelProps = {
 
 export function DayLabel({ state = "default", date, day, today = false, onClick }: DayLabelProps) {
   const active = state === "active";
+  // 날짜·요일과 "오늘"이 같이 쓰는 글자 스타일
+  const typo = active ? "typo-caption-1-tabular-medium" : "typo-caption-1-tabular-regular";
 
   return (
     <button
@@ -31,7 +34,7 @@ export function DayLabel({ state = "default", date, day, today = false, onClick 
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "interaction flex h-day-label items-center gap-1 pl-1",
+        "interaction flex h-day-label items-center gap-xs pl-1",
         "[--interaction-inset:calc(-1*var(--space-3xs))] [--interaction-radius:var(--radius-md)]",
       )}
     >
@@ -46,19 +49,16 @@ export function DayLabel({ state = "default", date, day, today = false, onClick 
       <span
         className={cn(
           "relative flex items-center gap-1 whitespace-nowrap",
-          active
-            ? "typo-caption-1-tabular-medium text-label-normal"
-            : "typo-caption-1-tabular-regular text-label-neutral",
+          typo,
+          active ? "text-label-normal" : "text-label-neutral",
         )}
       >
         <span>{date}</span>
         <span>{day}</span>
       </span>
       {today && (
-        // Number Button 인스턴스: Selected=False, Disable=True (칸 없음, 회색 글자)
-        <NumberButton selected={false} disable className="relative">
-          오늘
-        </NumberButton>
+        // 날짜·요일과 같은 글자 스타일, 색만 label/alternative. 날짜 글자와의 간격은 버튼의 gap(space/xs)
+        <span className={cn("relative whitespace-nowrap text-label-alternative", typo)}>오늘</span>
       )}
     </button>
   );

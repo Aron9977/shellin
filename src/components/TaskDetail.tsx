@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { cn } from "@/lib/cn";
-import { fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } from "@/lib/schedule";
+import { durationMinutes, fromMinutes, formatTime, newBlockMinutes, SLOT_MINUTES, toMinutes } from "@/lib/schedule";
 import type { TaskStatus } from "@/types/task";
 import { DatePicker } from "./DatePicker";
 import { ColorSwatch } from "./ui/ColorSwatch";
@@ -27,12 +27,16 @@ import { TextButton } from "./ui/TextButton";
  * 구성 (디자인 시스템 부품만, 판은 Popover. 2026-12-10 저녁에 다시 짰다: Divider 없음, 글 입력은 상자 없이). 안쪽 space/md, 묶음 사이 space/sm
  *   제목 · 설명: 리소스 Text(TextField 안의 글자)를 바로 놓는다. 평소에는 글자만 보이고, 포커스가 안에 있을 때만 상자가 나타난다
  *     (fill/alternative + 테두리 line/neutral, radius/md. 글자가 아래 줄 이름과 같은 선에서 시작하게 상자는 space/xs만큼 바깥으로 나간다)
- *     제목 Text(40px Medium, 오른쪽 끝 Favorite Toggle) + 설명 Text(32px Regular, Wrap). 제목이 비어 저장하면 상자 테두리 status/negative
+ *     제목 Text(40px Medium, 오른쪽 끝 Favorite Toggle) + 설명 Text(32px Regular, Wrap), 둘 사이 space/3xs (2026-12-14). 제목이 비어 저장하면 상자 테두리 status/negative
+ *     Create로 뜨면 제목에 바로 포커스가 간다 (2026-12-14). Edit는 포커스를 옮기지 않는다
  *   Rows: 이름(Label 1/Medium label/alternative, 열 너비 space/5xl) + 입력(남는 너비), 줄 사이 space/xs
  *     상태 Select(Small: 미완료·진행중·완료, Leading Content = Status Toggle Read Only, 색은 카테고리 색)
+ *       고른 값이 미완료면 Select의 값 왼쪽에는 Status Toggle을 보이지 않는다 (목록의 항목에는 그대로, 2026-12-14)
  *     카테고리 Select(Small, "기본" = 카테고리 없음, Leading Content = Color Swatch Small)
  *     날짜 Date Picker(디자인 시스템 Calendar_Small, 비우면 인박스) / 시간 Select 2개(15분 단위, "없음")
- *     마감: 값이 없으면 + (Icon Button Assistive)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
+ *       종료 시간 목록 (2026-12-14): 시작 15분 뒤부터 24시간 뒤까지만 나오고, 항목마다 시작부터의 길이를 붙인다 — "16:30 (1시간 15분)".
+ *       자정을 넘는 시각은 "다음 날 00:15 (9시간)". 저장 값은 그대로 "HH:MM"이고, 종료가 시작보다 이르거나 같으면 다음 날이다 (schedule.ts durationMinutes와 같은 규칙)
+ *     마감: 값이 없으면 + (Icon Button Assistive, 아이콘 plus-fill opacity/52: 투두리스트 카테고리 이름 옆 + 와 같다)만 보이고, 누르면 Date Picker + 옆 X(Icon Button Assistive, 마감 지우기)
  *   메모: 줄 이름 "메모" 아래 Text(40px Regular, Wrap, 3줄부터 8줄까지 늘고 넘으면 안에서 스크롤). 제목처럼 포커스 때만 상자
  *   Action Area: Resource/Action Area — 왼쪽 삭제(Text Button, status/negative), 오른쪽 취소(Text Button)·저장(Solid Button)
  * 키보드: 제목·설명에서 Enter, 어디서든 ⌘/Ctrl+Enter로 저장. Esc·바깥 클릭은 저장하지 않고 닫는다(Popover)
@@ -74,6 +78,31 @@ function timeOptions(): MenuItem[] {
   return options;
 }
 
+/** 길이 글자: 15 → "15분", 120 → "2시간", 150 → "2시간 30분" */
+function durationLabel(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h}시간` : "", m ? `${m}분` : ""].filter(Boolean).join(" ");
+}
+
+/**
+ * 종료 시간 고르기: 시작 뒤의 시각만 (시작 + 15분 ~ 시작 + 24시간). 시작이 없으면 하루 96칸 그대로.
+ *   label(목록의 항목): "16:30 (1시간 15분)", 자정을 넘으면 "다음 날 00:15 (9시간)"
+ *   text(Select에 보이는 값 · 검색): 길이를 뺀 "16:30", "다음 날 00:15"
+ * 값은 "HH:MM" 그대로다. 종료가 시작보다 이르거나 같으면 다음 날 (durationMinutes와 같은 규칙)
+ */
+function endTimeOptions(start?: string): MenuItem[] {
+  if (!start) return timeOptions();
+  const options: MenuItem[] = [{ value: NO_TIME, label: "없음", text: "없음" }];
+  const from = toMinutes(start);
+  for (let length = SLOT_MINUTES; length <= 24 * 60; length += SLOT_MINUTES) {
+    const time = fromMinutes(from + length);
+    const text = `${from + length >= 24 * 60 ? "다음 날 " : ""}${formatTime(time)}`;
+    options.push({ value: time, label: `${text} (${durationLabel(length)})`, text });
+  }
+  return options;
+}
+
 export function TaskDetail({
   mode = "edit",
   task,
@@ -91,6 +120,14 @@ export function TaskDetail({
   const [showDue, setShowDue] = useState(Boolean(task.dueDate));
   const set = (patch: Partial<TaskDetailValues>) => setValues((v) => ({ ...v, ...patch }));
   const times = timeOptions();
+  const endTimes = endTimeOptions(values.startTime);
+  // Create(일정 추가)로 뜨면 제목에 바로 포커스. Popover는 자리를 잡기 전까지 숨겨져 있어(invisible) 다음 프레임에 옮긴다
+  const titleRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mode !== "create") return;
+    const frame = requestAnimationFrame(() => titleRef.current?.querySelector("input")?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
   // 카테고리: 왼쪽에 카테고리 색(Color Swatch Small). 고른 카테고리의 색은 Select의 값 왼쪽에도 보인다
   const categoryOptions: MenuItem[] = [
     { value: "", label: "기본", text: "기본", leadingContent: <ColorSwatch size="small" color={DEFAULT_COLOR} /> },
@@ -118,9 +155,7 @@ export function TaskDetail({
     if (!start) return set({ startTime: undefined, endTime: undefined });
     // 처음 시작을 고르면 종료는 시작 + 기본 일정 길이. 이미 길이가 있으면 그 길이를 지킨다
     const length =
-      values.startTime && values.endTime
-        ? (toMinutes(values.endTime) - toMinutes(values.startTime) + 24 * 60) % (24 * 60) || newBlockMinutes()
-        : newBlockMinutes();
+      values.startTime && values.endTime ? durationMinutes(values.startTime, values.endTime) : newBlockMinutes();
     set({ startTime: start, endTime: fromMinutes(toMinutes(start) + length) });
   };
   const setEnd = (end: string) => {
@@ -161,8 +196,8 @@ export function TaskDetail({
       <div onKeyDown={handleKeyDown} className="flex w-[var(--size-task-detail-w)] flex-col">
         <div className="flex flex-col gap-sm p-md">
           {/* 제목 · 설명: 리소스 Text를 바로 놓는다. 평소에는 글자만, 둘 중 하나에 포커스가 있을 때만 상자가 나타난다 */}
-          <FocusBox error={titleError}>
-            <div className="flex items-center gap-xs">
+          <FocusBox error={titleError} gap>
+            <div ref={titleRef} className="flex items-center gap-xs">
               <Text
                 size="40px"
                 weight="medium"
@@ -199,6 +234,8 @@ export function TaskDetail({
               options={statusOptions}
               value={values.status}
               onChange={(status) => set({ status: status as TaskStatus })}
+              // 미완료는 빈 체크박스라 값 왼쪽에 보이지 않는다 (목록의 항목에는 그대로)
+              valueLeadingContent={values.status !== "not_started"}
             />
             </Row>
             <Row label="카테고리">
@@ -231,7 +268,9 @@ export function TaskDetail({
                 ariaLabel="종료 시간"
                 searchTab
                 disable={!values.date}
-                options={times}
+                options={endTimes}
+                // 항목 글자("다음 날 00:15 (9시간)")가 길어 목록은 Menu 기본 너비로, 오른쪽 끝에 맞춰 판 안에 둔다
+                menuPlacement="end"
                 value={values.endTime ?? NO_TIME}
                 onChange={setEnd}
               />
@@ -254,7 +293,13 @@ export function TaskDetail({
             ) : (
               // 다른 줄의 입력과 같은 높이(Select Small)로 둬 줄 간격이 흔들리지 않게 한다
               <div className="flex h-control-md items-center">
-                <IconButton variant="assistive" icon="plus" ariaLabel="마감 추가" onClick={() => setShowDue(true)} />
+                <IconButton
+                  variant="assistive"
+                  icon="plus-fill"
+                  iconClassName="opacity-[var(--opacity-52)]"
+                  ariaLabel="마감 추가"
+                  onClick={() => setShowDue(true)}
+                />
               </div>
             )}
             </Row>
@@ -293,7 +338,7 @@ export function TaskDetail({
               <TextButton variant="assistive" onClick={onClose}>
                 취소
               </TextButton>
-              <SolidButton onClick={save}>{mode === "create" ? "추가" : "저장"}</SolidButton>
+              <SolidButton variant="primary" onClick={save}>{mode === "create" ? "추가" : "저장"}</SolidButton>
             </div>
           }
         />
@@ -305,13 +350,14 @@ export function TaskDetail({
 /**
  * 글 입력(리소스 Text)을 감싸는 자리. 평소에는 아무것도 그리지 않아 글자만 보이고, 안에 포커스가 있을 때만 상자가 나타난다
  * (fill/alternative + 안쪽 1px line/neutral, radius/md). Error면 포커스와 상관없이 테두리 status/negative.
- * 글자가 줄 이름과 같은 선에서 시작하도록 상자는 좌우 space/xs만큼 바깥으로 나간다
+ * 글자가 줄 이름과 같은 선에서 시작하도록 상자는 좌우 space/xs만큼 바깥으로 나간다. gap: 안의 줄 사이 space/3xs (제목 · 설명)
  */
-function FocusBox({ error = false, children }: { error?: boolean; children: ReactNode }) {
+function FocusBox({ error = false, gap = false, children }: { error?: boolean; gap?: boolean; children: ReactNode }) {
   return (
     <div
       className={cn(
         "-mx-xs flex flex-col rounded-md px-xs py-2xs ring-1 ring-inset focus-within:bg-fill-alternative",
+        gap && "gap-3xs",
         error ? "ring-status-negative" : "ring-transparent focus-within:ring-line-neutral",
       )}
     >

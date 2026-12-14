@@ -3,7 +3,10 @@ import { useArgs } from "storybook/preview-api";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { StatusToggle } from "./StatusToggle";
 
-/** Figma: Status Toggle (7:25112, 이전 이름 Resource/Check box). Size · State · Tight · Disable */
+/**
+ * Figma: Status Toggle (7:25112, 이전 이름 Resource/Check box). Size · State · Tight · Disable
+ * 완료 효과: Default에서 State 컨트롤을 Checked로 바꾸거나 체크박스를 눌러 Checked가 되는 순간 원이 퍼지며 사라진다 (Complete Effect로 끈다)
+ */
 /** Checked 채움 색: 카테고리 색 8개 (src/lib/tasks.ts CATEGORY_COLORS 순서, GNB 카테고리 필터·Task Item) */
 const COLORS = {
   "denotives/violet": "var(--denotives-violet)",
@@ -29,6 +32,7 @@ const meta = {
     tight: { name: "Tight", control: "boolean" },
     disable: { name: "Disable", control: "boolean" },
     readOnly: { name: "Read Only (누를 수 없는 표시)", control: "boolean" },
+    completeEffect: { name: "Complete Effect (Checked로 바뀌는 순간 원이 퍼짐)", control: "boolean" },
     color: {
       name: "Color (Checked 채움, 시맨틱 컬러)",
       options: Object.values(COLORS),
@@ -36,7 +40,7 @@ const meta = {
     },
     ariaLabel: { name: "ariaLabel (스크린리더)" },
   },
-  args: { size: "small", state: "unchecked", tight: true, disable: false, readOnly: false, color: "var(--primary-normal)", ariaLabel: "상태 바꾸기" },
+  args: { size: "small", state: "unchecked", tight: true, disable: false, readOnly: false, completeEffect: true, color: "var(--primary-normal)", ariaLabel: "상태 바꾸기" },
 } satisfies Meta<typeof StatusToggle>;
 
 export default meta;

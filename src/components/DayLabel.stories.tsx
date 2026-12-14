@@ -4,7 +4,7 @@ import { DayLabel } from "./DayLabel";
 
 /**
  * Figma: Day Label (16:39440). State = Default | Active / 컴포넌트 속성: Today, Date, Day
- * Active(회색 박스) = 투데이가 보는 날짜, Today = "오늘" 배지. 시간표에서는 누르면 투데이가 그 날짜로 옮겨 간다
+ * Active(회색 박스) = 투데이가 보는 날짜, Today = 날짜 옆 "오늘" 글자(날짜와 같은 글자 스타일, label/alternative). 시간표에서는 누르면 투데이가 그 날짜로 옮겨 간다
  */
 const meta = {
   title: "Components/Time Table/Resource/Day Label",

@@ -67,13 +67,19 @@ const meta = {
     supportingText: { name: "┗ Supporting Text 글자", control: "text", if: { arg: "showSupportingText" } },
     leadingIcon: { name: "Leading Icon", options: [undefined, ...iconNames], control: { type: "select" } },
     leadingContent: { name: "Leading Content (항목의)", options: Object.keys(OPTION_SETS), control: { type: "radio" } },
+    valueLeadingContent: { name: "┗ 값 왼쪽에도 보이기 (valueLeadingContent)", control: "boolean" },
     searchTab: { name: "Menu Search Tab", control: "boolean" },
+    menuPlacement: {
+      name: "Menu Placement",
+      options: ["fill", "start", "end"],
+      control: { type: "radio", labels: { fill: "Fill", start: "Start", end: "End" } },
+    },
     placeholder: { name: "Placeholder", control: "text" },
     options: { table: { disable: true } },
     onChange: { table: { disable: true } },
     ariaLabel: { table: { disable: true } },
   },
-  args: { size: "medium", options: OPTIONS, placeholder: "Placeholder", ariaLabel: "Select", leadingContent: "없음" },
+  args: { size: "medium", options: OPTIONS, placeholder: "Placeholder", ariaLabel: "Select", leadingContent: "없음", valueLeadingContent: true, menuPlacement: "fill" },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -172,18 +178,39 @@ export const AllVariants: Story = {
         </VariantGrid>
       </VariantSection>
       <VariantSection title="Leading Content (항목이 갖고 있는 것. 고른 항목의 것이 값 왼쪽에 보인다)">
-        <VariantGrid columns={4}>
+        <VariantGrid columns={5}>
           {(
             [
-              ["Size=Small, Leading Content=Color Swatch", "small", CATEGORY_OPTIONS, false],
-              ["Size=Small, Leading Content=Status Toggle", "small", STATUS_OPTIONS, false],
-              ["Size=Medium, Leading Content=Color Swatch", "medium", CATEGORY_OPTIONS, false],
-              ["Size=Small, Leading Content=Color Swatch, Disable=True", "small", CATEGORY_OPTIONS, true],
+              ["Size=Small, Leading Content=Color Swatch", "small", CATEGORY_OPTIONS, false, true],
+              ["Size=Small, Leading Content=Status Toggle", "small", STATUS_OPTIONS, false, true],
+              // 값 왼쪽에는 보이지 않고 목록의 항목에만 보인다 (Task Detail 상태 = 미완료)
+              ["Size=Small, Leading Content=Status Toggle, valueLeadingContent=False", "small", STATUS_OPTIONS, false, false],
+              ["Size=Medium, Leading Content=Color Swatch", "medium", CATEGORY_OPTIONS, false, true],
+              ["Size=Small, Leading Content=Color Swatch, Disable=True", "small", CATEGORY_OPTIONS, true, true],
             ] as const
-          ).map(([cellLabel, size, options, disable]) => (
+          ).map(([cellLabel, size, options, disable, valueLeadingContent]) => (
             <VariantCell key={cellLabel} label={cellLabel}>
               <div className="w-[var(--size-menu-w)]">
-                <Select size={size} options={[...options]} value="long" disable={disable} ariaLabel="Select" />
+                <Select size={size} options={[...options]} value="long" disable={disable} valueLeadingContent={valueLeadingContent} ariaLabel="Select" />
+              </div>
+            </VariantCell>
+          ))}
+        </VariantGrid>
+      </VariantSection>
+      <VariantSection title="Menu Placement (좁은 Select에서 열린 목록의 너비와 놓이는 쪽)">
+        <VariantGrid columns={3}>
+          {(
+            [
+              ["fill", "Fill"],
+              ["start", "Start"],
+              ["end", "End"],
+            ] as const
+          ).map(([menuPlacement, name]) => (
+            <VariantCell key={menuPlacement} label={`Size=Small, Menu Placement=${name}`} className="pb-[var(--size-menu-max-h)]">
+              <div className="flex w-[var(--size-menu-w)] justify-end">
+                <div className="w-[var(--size-menu-min-w)]">
+                  <Select size="small" options={OPTIONS} value="v" ariaLabel="Select" menuPlacement={menuPlacement} focus />
+                </div>
               </div>
             </VariantCell>
           ))}

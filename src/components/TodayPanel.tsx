@@ -181,7 +181,7 @@ export function TodayPanel({
       <div className="relative min-h-0 flex-1">
         <div ref={listRef} onScroll={measure} className="h-full overflow-y-auto [scrollbar-width:none]">
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
-          <TaskList key={date} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
+          <TaskList key={date} today={today} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
           {/* 빈 상태 (2026-12-10): 이 날짜에 일정이 하나도 없으면 카테고리 그룹 아래에 안내 문구.
               그룹(이름 옆 +, 끌어 놓을 자리)은 그대로 둔다 */}
           {tasks.length === 0 && (

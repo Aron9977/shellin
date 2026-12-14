@@ -12,6 +12,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
+import { taskCaption } from "@/lib/task-caption";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
 import { TodayDateContext } from "@/components/TaskList";
@@ -28,7 +29,7 @@ import {
   type DragData,
   type DropData,
 } from "@/lib/drag";
-import { addDays, shiftView, timeRangeLabel, todayCaption, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
+import { addDays, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
 import { applyPanelWidth, useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
@@ -346,7 +347,7 @@ export function Home() {
             type="inbox"
             interaction="pressed"
             title={dragging.task.title}
-            caption={dragging.task.description}
+            caption={taskCaption(dragging.task, TODAY)}
             favorite={dragging.task.isStarred}
             className="cursor-grabbing"
           />
@@ -358,7 +359,7 @@ export function Home() {
             interaction="pressed"
             status={dragging.task.status}
             title={dragging.task.title}
-            caption={todayCaption(dragging.task)}
+            caption={taskCaption(dragging.task, TODAY)}
             favorite={dragging.task.isStarred}
             color={draggingColor}
             className="cursor-grabbing"

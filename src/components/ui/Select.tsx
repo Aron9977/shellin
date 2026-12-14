@@ -17,7 +17,10 @@ import { ResourceOutline } from "./ResourceOutline";
  *   Disable → disable, Overflow → overflow (True면 값이 줄바꿈, False면 한 줄 말줄임)
  *   Heading·Required·Supporting Text·Leading Icon → heading·required·supportingText·leadingIcon (주면 보임)
  *   Leading Content (2026-12-10, 코드 먼저): 고른 항목(options)의 leadingContent를 값 왼쪽에 보여 준다. 목록의 항목 왼쪽에도 같은 것이 보인다
- *     (카테고리 색 Color Swatch, 상태 Status Toggle 등. Select에 따로 주는 prop은 없다: 항목이 갖고 있다)
+ *     (카테고리 색 Color Swatch, 상태 Status Toggle 등. 내용은 항목이 갖고 있다)
+ *   menuPlacement (코드 전용, 2026-12-14): 열린 목록의 너비와 놓이는 쪽. Fill(기본) = Select 너비에 맞춘다 / Start · End = Menu 기본 너비(320)로, Select의 왼쪽 · 오른쪽 끝에 맞춘다
+ *     (좁은 Select인데 항목 글자가 길 때: Task Detail 종료 시간 "다음 날 00:15 (9시간)". Tiny는 늘 Menu 기본 너비라 Fill도 왼쪽 끝에 맞춘 320이다)
+ *     valueLeadingContent (코드 전용, 2026-12-14): False면 값 왼쪽에는 보이지 않는다 (목록의 항목에는 그대로). Task Detail 상태가 미완료일 때
  * Figma 레이어
  *   Heading: Label 1/Medium label/neutral, Required "*" status/negative(space/3xs만큼 위로, 2026-12-10 요청), 아래 간격 space/xs
  *   Container: 라운드 radius/md(8, 모든 Size 같음. 2026-12-09 결정: 이전에는 Large·Medium radius/sm, Small radius/lg, Tiny radius/xs), 배경 background/elevated, 테두리 Resource/Outline
@@ -34,6 +37,7 @@ import { ResourceOutline } from "./ResourceOutline";
  * 동작: 누르거나 ↓·Enter·Space로 열고, 바깥 클릭·Esc로 닫는다. 열린 목록은 ↑↓·Enter로 고른다.
  */
 export type SelectSize = "large" | "medium" | "small" | "tiny";
+export type SelectMenuPlacement = "fill" | "start" | "end";
 
 type SelectProps = {
   size?: SelectSize;
@@ -53,8 +57,12 @@ type SelectProps = {
   supportingText?: string;
   /** Figma "Leading Icon" — 등록된 아이콘 이름 (24) */
   leadingIcon?: IconName;
+  /** 고른 항목의 Leading Content를 값 왼쪽에 보일지 (기본 True). False여도 목록의 항목에는 보인다 */
+  valueLeadingContent?: boolean;
   /** Menu의 Search Tab (기본 꺼짐: 항목이 적은 설정 목록) */
   searchTab?: boolean;
+  /** 열린 목록의 너비·놓이는 쪽. fill = Select 너비 / start · end = Menu 기본 너비로 Select의 왼쪽 · 오른쪽 끝에 맞춘다 */
+  menuPlacement?: SelectMenuPlacement;
   /** 스크린리더용 이름 (heading이 없을 때) */
   ariaLabel?: string;
 };
@@ -79,7 +87,9 @@ export function Select({
   required = false,
   supportingText,
   leadingIcon,
+  valueLeadingContent = true,
   searchTab = false,
+  menuPlacement = "fill",
   ariaLabel,
 }: SelectProps) {
   const id = useId();
@@ -152,7 +162,7 @@ export function Select({
           <span className={cn("relative flex min-w-0 flex-1 items-center", s.content)}>
             {leadingIcon && <Icon name={leadingIcon} size={24} className="text-label-normal" />}
             {/* 고른 항목의 Leading Content. 글자와 같은 좌우 여백(space/2xs)만큼 안쪽에서 시작한다 */}
-            {selected?.leadingContent && (
+            {valueLeadingContent && selected?.leadingContent && (
               <span className={cn("flex shrink-0 items-center", !tiny && "pl-2xs", disable && "opacity-[var(--opacity-43)]")}>
                 {selected.leadingContent}
               </span>
@@ -194,7 +204,7 @@ export function Select({
             }}
             onClose={close}
             // 버튼과 목록 사이는 Menu가 가진 위쪽 여백(space/xs) 그대로 (2026-12-10 요청: 이전에는 space/2xs만큼 끌어올려 Menu와 달랐다)
-            className={cn("absolute top-full left-0 z-30", !tiny && "!w-full")}
+            className={cn("absolute top-full z-30", menuPlacement === "end" ? "right-0" : "left-0", !tiny && menuPlacement === "fill" && "!w-full")}
           />
         )}
       </div>

@@ -3,7 +3,7 @@
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
-import { todayCaption } from "@/lib/schedule";
+import { taskCaption } from "@/lib/task-caption";
 import { dragId, TODAY_DROP_PREFIX, useCopyHeld, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { useFlip, useOpenOnce } from "@/lib/flip";
 import { useInlineTitleEdit, useTaskActions, useTaskPointer } from "@/lib/task-actions";
@@ -48,13 +48,16 @@ type TaskListProps = {
   tasks: Task[];
   /** 이 목록의 날짜 (+ 로 만드는 일정의 날짜). 없으면 목록 일정의 날짜 */
   date?: string;
+  /** 오늘 날짜 (행 보조 문구의 마감기한 D-day 계산). 없으면 기기의 오늘 */
+  today?: string;
   /** 체크박스를 눌렀을 때 (다음 상태는 부모가 정한다: 미완료 → 진행중 → 완료 → 미완료) */
   onStatusClick?: (id: string) => void;
   /** 별을 눌렀을 때 (중요 표시 켜고 끄기) */
   onToggleStar?: (id: string) => void;
 };
 
-export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar }: TaskListProps) {
+export function TaskList({ categories, tasks, date, today: todayProp, onStatusClick, onToggleStar }: TaskListProps) {
+  const today = todayProp ?? new Date().toLocaleDateString("sv-SE");
   const rootRef = useRef<HTMLDivElement>(null);
   const actions = useTaskActions();
   // 더블클릭으로 제목을 고치는 중인 일정
@@ -217,7 +220,7 @@ export function TaskList({ categories, tasks, date, onStatusClick, onToggleStar 
                     interaction={task.id === movingId || task.id === actions?.activeTaskId ? "focused" : "default"}
                     status={task.status}
                     title={task.title}
-                    caption={todayCaption(task)}
+                    caption={taskCaption(task, today)}
                     favorite={task.isStarred}
                     color={category.color && `var(--${category.color})`}
                     onStatusClick={() => onStatusClick?.(task.id)}

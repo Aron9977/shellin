@@ -14,8 +14,8 @@ const meta = {
   argTypes: {
     variant: {
       name: "Variant",
-      options: ["assistive", "tertiary", "secondary"],
-      control: { type: "radio", labels: { assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary" } },
+      options: ["assistive", "tertiary", "secondary", "primary"],
+      control: { type: "radio", labels: { assistive: "Assistive", tertiary: "Tertiary", secondary: "Secondary", primary: "Primary" } },
     },
     size: {
       name: "Size",
@@ -92,6 +92,22 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Secondary, Size=Large, Disable=False">
         <SolidButton variant="secondary" size="large">
           확인
+        </SolidButton>
+      </VariantCell>
+      {/* Primary (2026-12-14): 판 아래 버튼 줄의 주 동작. Task Detail 저장·추가 */}
+      <VariantCell label="Variant=Primary, Size=Small, Disable=False (Task Detail 저장)">
+        <SolidButton variant="primary" size="small">
+          저장
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Primary, Size=Small, Disable=True">
+        <SolidButton variant="primary" size="small" disable>
+          저장
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Primary, Size=Large, Disable=False">
+        <SolidButton variant="primary" size="large">
+          저장
         </SolidButton>
       </VariantCell>
     </VariantGrid>

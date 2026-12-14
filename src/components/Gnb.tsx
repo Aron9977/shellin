@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Task } from "@/data/sample";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
+import { taskCaption } from "@/lib/task-caption";
 import { dragId, INBOX_DROP_ID, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
 import { useFlip, useOpenOnce } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
@@ -673,7 +674,7 @@ export function Gnb({
                         <TaskItem
                           type="inbox"
                           title={highlight(task.title, matches(task.title), searching)}
-                          caption={task.description && highlight(task.description, matches(task.description), searching)}
+                          caption={taskCaption(task, control?.today ?? new Date().toLocaleDateString("sv-SE"), task.description && highlight(task.description, matches(task.description), searching))}
                           favorite={task.isStarred}
                           onFavoriteChange={() => onToggleStar?.(task.id)}
                         />

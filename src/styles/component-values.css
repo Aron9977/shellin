@@ -313,7 +313,7 @@
   /* Status Toggle 완료 순간 (2026-12-14): 체크박스 바깥으로 fill/alternative 원이 빠르게 퍼졌다 사라진다. 원의 끝 지름 */
   --duration-status-complete: 420ms;
   --ease-status-complete: cubic-bezier(0.22, 1, 0.36, 1);
-  --size-status-complete-ring: 44px;
+  --size-status-complete-ring: 32px;
   /* 화면 가운데 뜨는 전체 일정 검색(Task Search): 너비와 최대 높이 */
   --size-task-search-w: 520px;
   --size-task-search-max-h: 480px;
