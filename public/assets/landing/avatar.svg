@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="6" x2="86" y2="92" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD7B8"/>
+      <stop offset="1" stop-color="#F59FB3"/>
+    </linearGradient>
+    <linearGradient id="top" x1="48" y1="66" x2="48" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5A6CF0"/>
+      <stop offset="1" stop-color="#3F4FD1"/>
+    </linearGradient>
+    <clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <path d="M26 44c0-17 9.5-26 22-26s22 9 22 26v22H26V44Z" fill="#2B2220"/>
+    <path d="M14 96c1-17 14.5-28 34-28s33 11 34 28H14Z" fill="url(#top)"/>
+    <path d="M41 58h14v12c0 3.9-3.1 7-7 7s-7-3.1-7-7V58Z" fill="#E9A985"/>
+    <ellipse cx="48" cy="45" rx="15" ry="17" fill="#F6C4A1"/>
+    <path d="M32 42c2-12 9-17 17-17 9 0 15 6 16 15-6-1-12-4-16-9-3 6-9 10-17 11Z" fill="#2B2220"/>
+    <circle cx="42.5" cy="47" r="1.7" fill="#2B2220"/>
+    <circle cx="53.5" cy="47" r="1.7" fill="#2B2220"/>
+    <path d="M44 54.5c2.2 2 5.8 2 8 0" stroke="#B5664A" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="39" cy="52" r="2.6" fill="#F59FB3" fill-opacity=".55"/>
+    <circle cx="57" cy="52" r="2.6" fill="#F59FB3" fill-opacity=".55"/>
+  </g>
+</svg>

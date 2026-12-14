@@ -7,7 +7,6 @@ import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { useSettings } from "@/lib/settings-store";
 import { LANDING_SCENE_COUNT, LandingDemo, type LandingDemoScene } from "./LandingDemo";
-import { LandingScenes } from "./LandingScenes";
 
 /**
  * 랜딩 페이지 (PRD 5장 "랜딩 페이지". Figma 479:213110, 2026-12-11)
@@ -16,7 +15,7 @@ import { LandingScenes } from "./LandingScenes";
  *   / 첫 화면(3D 그림 + 캐치프레이즈 + 시작하기, 아래에 실제 홈 화면이 걸쳐 있다가 아래로 옅어진다. 맨 아래 ↓)
  *   → 사용 흐름(왼쪽 화면 창 + 재생 막대 + 이전·다음, 오른쪽 제목·문구·번호 단계. 구간이 화면에 붙어 있는 동안
  *     스크롤 한 번에 한 단계씩 딱 넘어간다(1 → 4, 4단계 다음 스크롤은 아래 구간으로). 단계 안 장면은 저절로 재생하고, 안 보이면 멈춘다)
- *   → 장점 세 가지(LandingScenes, 아코디언. 스크롤할수록 위에서부터 하나씩 펼쳐진다)
+ *   (장점 세 가지 LandingScenes는 다듬는 중이라 지금은 그리지 않는다)
  *   → 마무리(첫 화면과 같은 3D 그림 + 문구 + 시작하기, 뒤에 옅은 동심원) → 아래 줄(© · 개인정보처리방침)
  *   시작하기 = 구글 로그인(lib/settings-store signIn). 로그인하면 홈으로 간다.
  * 색은 시맨틱 토큰, 글꼴은 Pretendard. 크기·모션은 styles/landing.css (이 화면 전용 값)
@@ -25,7 +24,7 @@ const STEPS = [
   { tab: "일단 적기", title: ["머릿속이 복잡할 땐,", "일단 쏟아내기"], body: "떠오르는 대로 적고 Enter", scenes: [0, 1, 2] },
   { tab: "하루의 시작", title: ["오늘 뭐 하지?", "골라서 쏙 옮기기"], body: "오늘 투두에 끌어다 놔 하루를 완성해요", scenes: [3, 4] },
   { tab: "시간 정하기", title: ["언제 하지?", "빈 시간에 툭 놓기"], body: "언제 할지도 한눈에 보며 조정해요", scenes: [5, 6] },
-  { tab: "체크", title: ["진행중인 일정까지", "팔로우업"], body: "못 끝낸 일은 내일로 따라와요", scenes: [7, 8] },
+  { tab: "체크", title: ["진행 중인 일정까지", "팔로우업"], body: "못 끝낸 일은 내일로 따라와요", scenes: [7, 8] },
 ] as const;
 /** 사용 흐름이 화면에 붙는 길의 시작 위치와 길이(스크롤). 좁은 화면처럼 붙지 않으면 null */
 function stepSpan(track: HTMLElement | null, tour: HTMLElement | null) {
@@ -63,8 +62,10 @@ const PLAY_AFTER_MS = 2000;
 const NEXT_STEP_SECONDS = 3;
 /** 이 장면 뒤에는 쉬지 않고 바로 다음 장면으로 (1단계: 인박스 켜기 → 입력 → 적은 일정이 목록 맨 위에 뜨는 것까지 끊김 없이) */
 const NO_HOLD_AFTER: readonly number[] = [0, 1];
-/** 재생 막대가 한 장면을 채우는 데 걸리는 시간의 첫 추정값(ms). 한 번 재생하면 실제로 걸린 시간으로 바뀐다 */
-const SCENE_MS_GUESS = [1300, 3600, 7200, 6400, 3600, 7400, 5200, 6200, 5400];
+/** 재생 막대가 한 장면을 채우는 데 걸리는 시간(ms). 2026-12-14 실제로 재생해 잰 값이다 (한 번 재생하면 그때 걸린 시간으로 다시 맞춘다).
+ * 예전 추정값은 4단계 8번 장면(다음 날 넘어가기)을 3초쯤 짧게 잡아, 화면은 아직 재생 중인데 막대가 끝에서 멈춰 있었다.
+ * LandingDemo의 장면 시연(기다림·커서 이동 시간)을 바꾸면 다시 재서 맞춘다 */
+const SCENE_MS_GUESS = [700, 5100, 5700, 5600, 4000, 8800, 5800, 5300, 8600];
 
 /** 시작하기 버튼 (Figma Solid Button Primary · Large, 아이콘 없음). 약관·개인정보처리방침 안내는 아래 줄에 둔다 */
 function StartAction({ className }: { className?: string }) {
@@ -161,6 +162,17 @@ export function Landing() {
   const [headIn, setHeadIn] = useState<"drop" | "swap">("drop");
   const justArrived = useRef(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // 새로고침하면 브라우저가 기억한 스크롤 자리 대신 늘 맨 위(첫 화면)부터 보여 준다
+  useEffect(() => {
+    if (!("scrollRestoration" in history)) return window.scrollTo(0, 0);
+    const before = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    return () => {
+      history.scrollRestoration = before;
+    };
+  }, []);
 
   // 위쪽 막대: 맨 위가 아니면 경계선·그림자
   useEffect(() => {
@@ -283,7 +295,7 @@ export function Landing() {
   // 구간이 붙어 있을 때 4단계 다음은 없다(더 내리면 다음 구간). 좁은 화면은 4단계 다음 1단계로. 멈추거나 단계를 옮기면 센 것을 버린다
   const [countdown, setCountdown] = useState<number | null>(null);
   // 구간이 붙어 있을 때 4단계 시연이 다 끝났는지 (↓로 다음 구간을 이끈다)
-  const momentsRef = useRef<HTMLElement>(null);
+  const outroRef = useRef<HTMLElement>(null);
   const lastScene = STEPS[STEPS.length - 1].scenes[STEPS[STEPS.length - 1].scenes.length - 1];
   const [finished, setFinished] = useState(false);
   useEffect(() => {
@@ -443,7 +455,7 @@ export function Landing() {
           className="landing-first-spot"
           title={
             <h1 className="landing-big-title">
-              한 곳에서 빠르게
+              한곳에서 빠르게
               <br />
               끝내는 일정 관리
             </h1>
@@ -451,6 +463,8 @@ export function Landing() {
         />
         <div className="landing-first-preview" aria-hidden>
           <LandingDemo scene={-1} tab="inbox" />
+          {/* 꾸밈: 화면 위에 올려 둔 맥 커서 (움직이지 않는다) */}
+          <img src="/assets/landing/cursor.svg" alt="" className="landing-first-pointer" />
         </div>
         {/* 아래에 내용이 더 있다는 표시. 누르면 사용 흐름으로 내려간다 */}
         <button
@@ -460,11 +474,13 @@ export function Landing() {
           aria-label="사용 방법 보기"
           onClick={() => trackRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
+          {/* 글은 고정, 화살표만 위아래로 움직인다 */}
+          <span className="landing-scroll-cue-label typo-label-2-medium">사용법 보기</span>
           <Icon name="mini-arrow-down" size={20} />
         </button>
       </section>
 
-      {/* 사용 흐름 + 장점 세 가지: 한 바탕(background/alternative) 위에 */}
+      {/* 사용 흐름: background/alternative 바탕 위에. 장점 세 가지(LandingScenes)는 다듬는 중이라 배포에서 뺐다 (2026-12-14) */}
       <div className="landing-middle">
         {/* 사용 흐름: 단계 수만큼 긴 길(track) 위에서 구간이 화면에 붙어 있고, 스크롤 한 번에 한 단계씩 넘어간다 */}
         <div ref={trackRef} className="landing-tour-track">
@@ -609,19 +625,16 @@ export function Landing() {
           type="button"
           className="landing-scroll-cue"
           data-hidden={!finished || pastTour}
-          aria-label="장점 보기"
+          aria-label="다음으로"
           tabIndex={finished && !pastTour ? 0 : -1}
-          onClick={() => momentsRef.current?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() => outroRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
           <Icon name="mini-arrow-down" size={20} />
         </button>
-        <section ref={momentsRef} className="landing-moments" aria-label="장점">
-          <LandingScenes />
-        </section>
       </div>
 
       {/* 마무리: 첫 화면과 같은 3D 그림 + 문구 + 시작하기. 뒤에 옅은 동심원이 천천히 퍼진다 */}
-      <section className="landing-outro">
+      <section ref={outroRef} className="landing-outro">
         <Spotlight
           className="landing-outro-spot"
           title={

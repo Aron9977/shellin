@@ -9,7 +9,8 @@ import { TaskItem } from "@/components/TaskItem";
 import { TimeblockPanel } from "@/components/TimeblockPanel";
 import { TodayPanel } from "@/components/TodayPanel";
 import { TodayRow } from "@/components/TodayRow";
-import { CATEGORIES, SAMPLE_TASKS, TODAY, WEEK_START, type Task } from "@/data/sample";
+import { CATEGORIES, TODAY, WEEK_START, type Task } from "@/data/sample";
+import { SettingsOverride } from "@/lib/settings-store";
 import { gridRange, timeRangeLabel, todayCaption, toMinutes, weekDates } from "@/lib/schedule";
 import { ALL_STATUSES, allCategories, carryOver, parseTaskInput, type TaskDraft } from "@/lib/tasks";
 
@@ -64,26 +65,64 @@ const SHIFT = { date: TOMORROW, start: "13:00", end: "14:00" };
 const CHECK_ID = "demo-home";
 const CARRY_ID = "demo-presentation";
 
-/** 시연 없는 미리보기(첫 화면·장점 1)의 모습: 일정이 가득 찬 실제 홈 */
-const PREVIEW: Task[] = [
-  // 인박스
-  task({ id: "demo-research", title: "경쟁 서비스 UX 리서치", isStarred: true }),
-  task({ id: "demo-portfolio", title: "포트폴리오 소개글 다듬기" }),
-  task({ id: "demo-hospital", title: "병원 예약 확인" }),
-  task({ id: "demo-reading", title: "책 읽기 20페이지" }),
-  // 투데이
-  task({ id: CHECK_ID, title: "서비스 홈 화면 시안 정리", description: "홈 시안 2종 정리", categoryId: "work", date: TODAY, startTime: "09:30", endTime: "11:00", isStarred: true }),
-  task({ id: SHIFT_ID, title: "클라이언트 피드백 반영", description: "수정 요청 3건", categoryId: "work", date: TODAY, startTime: "11:30", endTime: "12:30" }),
-  task({ id: CARRY_ID, title: "인터랙션 과제 발표 준비", description: "발표 자료와 시연", categoryId: "study", date: TODAY, startTime: "16:00", endTime: "17:30", dueDate: "2026-10-24" }),
-  task({ id: "demo-expense", title: "이번 달 지출 내역 정리", categoryId: "personal", date: TODAY }),
-  task({ id: "demo-gym", title: "헬스", categoryId: "routine", date: TODAY, startTime: "19:00", endTime: "20:00" }),
-  task({ id: "demo-walk", title: "아침 산책하며 생각 정리", categoryId: "routine", date: TODAY, startTime: "07:30", endTime: "08:00", status: "completed" }),
-  // 같은 주의 다른 날 (홈 더미 데이터 그대로)
-  ...SAMPLE_TASKS.filter((t) => t.date && t.date !== TODAY),
+/** 시연에 쓰는 일정 (사용 흐름의 처음 모습과 첫 화면 미리보기가 같이 쓴다) */
+const CHECK_TASK = task({ id: CHECK_ID, title: "서비스 홈 화면 시안 정리", description: "홈 시안 2종 정리", categoryId: "work", date: TODAY, startTime: "09:30", endTime: "11:00", isStarred: true });
+const SHIFT_TASK = task({ id: SHIFT_ID, title: "클라이언트 피드백 반영", description: "수정 요청 3건", categoryId: "work", date: TODAY, startTime: "11:30", endTime: "12:30" });
+const CARRY_TASK = task({ id: CARRY_ID, title: "인터랙션 과제 발표 준비", description: "발표 자료와 시연", categoryId: "study", date: TODAY, startTime: "16:00", endTime: "17:30", dueDate: "2026-10-24" });
+
+/** 첫 화면 미리보기에만 더하는 카테고리 (시간표가 알록달록하게). 사용 흐름 시연은 홈과 같은 CATEGORIES */
+const PREVIEW_CATEGORIES = [
+  ...CATEGORIES,
+  { id: "workout", name: "운동", color: "status-positive" },
+  { id: "meet", name: "약속", color: "denotives-orange" },
 ];
+const dayOf = (n: number) => `2026-10-${String(n).padStart(2, "0")}`;
+/** 시연 없는 미리보기(첫 화면)의 모습: 설명·중요 표시가 붙은 인박스, 여러 색의 타임블록이 꽉 찬 한 주 */
+const PREVIEW: Task[] = [
+  // 인박스: 설명이 붙은 일정과 중요 표시가 섞여 있다
+  task({ id: "p-research", title: "경쟁 서비스 UX 리서치", description: "캘린더 앱 3곳 온보딩 비교", isStarred: true }),
+  task({ id: "p-cake", title: "엄마 생신 케이크 예약", description: "토요일 오후 픽업", isStarred: true }),
+  task({ id: "p-portfolio", title: "포트폴리오 소개글 다듬기", description: "첫 문단을 한 줄로 줄이기" }),
+  task({ id: "p-trip", title: "주말 여행 숙소 알아보기", description: "강릉 바다 보이는 곳", isStarred: true }),
+  task({ id: "p-token", title: "디자인 시스템 토큰 점검", description: "컬러·간격 변수 정리" }),
+  task({ id: "p-hospital", title: "병원 예약 확인", description: "금요일 오전 되는지" }),
+  task({ id: "p-book", title: "책 읽기 20페이지" }),
+  task({ id: "p-gift", title: "집들이 선물 고르기", description: "디퓨저나 와인", isStarred: true }),
+  // 투데이 (10/22)
+  CHECK_TASK,
+  SHIFT_TASK,
+  CARRY_TASK,
+  task({ id: "p-weekly", title: "팀 주간 회의", description: "이번 주 일정 공유", categoryId: "work", date: TODAY, startTime: "14:00", endTime: "15:00", isStarred: true }),
+  task({ id: "p-lunch", title: "희수랑 점심", description: "성수 파스타", categoryId: "meet", date: TODAY, startTime: "12:30", endTime: "13:45", isStarred: true }),
+  task({ id: "p-pilates", title: "필라테스", categoryId: "workout", date: TODAY, startTime: "07:30", endTime: "08:30", status: "completed" }),
+  task({ id: "p-expense", title: "이번 달 지출 내역 정리", categoryId: "personal", date: TODAY }),
+  task({ id: "p-walk", title: "아침 산책하며 생각 정리", categoryId: "routine", date: TODAY, status: "completed" }),
+  // 같은 주의 다른 날: 여러 색이 고르게 섞이게
+  task({ id: "p-mon-plan", title: "주간 계획 세우기", categoryId: "work", date: dayOf(19), startTime: "09:00", endTime: "10:30" }),
+  task({ id: "p-mon-class", title: "UX 리서치 수업", categoryId: "study", date: dayOf(19), startTime: "11:00", endTime: "12:30" }),
+  task({ id: "p-mon-run", title: "한강 러닝", categoryId: "workout", date: dayOf(19), startTime: "07:30", endTime: "08:30" }),
+  task({ id: "p-mon-lunch", title: "팀 점심", categoryId: "meet", date: dayOf(19), startTime: "13:00", endTime: "14:00" }),
+  task({ id: "p-tue-draft", title: "시안 작업", categoryId: "work", date: dayOf(20), startTime: "09:30", endTime: "12:00", isStarred: true }),
+  task({ id: "p-tue-eng", title: "영어 회화", categoryId: "study", date: dayOf(20), startTime: "13:00", endTime: "14:00" }),
+  task({ id: "p-tue-bank", title: "은행 업무", categoryId: "personal", date: dayOf(20), startTime: "14:30", endTime: "15:30" }),
+  task({ id: "p-wed-interview", title: "사용자 인터뷰", categoryId: "work", date: dayOf(21), startTime: "10:00", endTime: "11:30", isStarred: true }),
+  task({ id: "p-wed-lunch", title: "😎 희수랑 점심", categoryId: "meet", date: dayOf(21), startTime: "12:00", endTime: "13:30" }),
+  task({ id: "p-wed-study", title: "스터디 발제", categoryId: "study", date: dayOf(21), startTime: "15:00", endTime: "16:30" }),
+  task({ id: "p-wed-yoga", title: "요가", categoryId: "workout", date: dayOf(21), startTime: "07:30", endTime: "08:30" }),
+  task({ id: "p-fri-dev", title: "홈 화면 개발 세션", categoryId: "work", date: dayOf(23), startTime: "09:30", endTime: "12:00" }),
+  task({ id: "p-fri-dentist", title: "치과 검진", categoryId: "personal", date: dayOf(23), startTime: "12:30", endTime: "13:30" }),
+  task({ id: "p-fri-rehearsal", title: "발표 리허설", categoryId: "study", date: dayOf(23), startTime: "14:00", endTime: "15:30", isStarred: true }),
+  task({ id: "p-fri-pilates", title: "필라테스", categoryId: "workout", date: dayOf(23), startTime: "07:30", endTime: "08:30" }),
+  task({ id: "p-sat-brunch", title: "브런치 약속", categoryId: "meet", date: dayOf(24), startTime: "10:30", endTime: "12:30", isStarred: true }),
+  task({ id: "p-sat-show", title: "전시 보러 가기", categoryId: "personal", date: dayOf(24), startTime: "14:00", endTime: "16:00" }),
+  task({ id: "p-sun-read", title: "카페에서 책 읽기", categoryId: "routine", date: dayOf(25), startTime: "10:00", endTime: "11:30" }),
+  task({ id: "p-sun-hike", title: "북한산 등산", categoryId: "workout", date: dayOf(25), startTime: "13:00", endTime: "15:30", isStarred: true }),
+];
+/** 첫 화면 미리보기의 프로필 사진 (로그인하지 않아도 보이게) */
+const PREVIEW_PROFILE = { avatarUrl: "/assets/landing/avatar.svg" };
+const NO_OVERRIDE = {};
 /** 사용 흐름 시연의 처음 모습: 헷갈리지 않게 시연에 쓰는 일정만 둔다 (인박스는 비어 있고, 적은 일정만 쌓인다) */
-const DEMO_IDS = [CHECK_ID, SHIFT_ID, CARRY_ID];
-const BASE: Task[] = PREVIEW.filter((t) => DEMO_IDS.includes(t.id));
+const BASE: Task[] = [CHECK_TASK, SHIFT_TASK, CARRY_TASK];
 
 const entryTask = (entry: (typeof ENTRIES)[number]): Task => task({ id: entry.id, title: entry.text, ...parseTaskInput(entry.text) });
 const patch = (tasks: Task[], id: string, change: Partial<Task>) => tasks.map((t) => (t.id === id ? { ...t, ...change } : t));
@@ -822,6 +861,8 @@ export function LandingDemo({
   // 카메라: 보여 줄 곳이 창에 다 들어오는 배율(창을 꽉 채우는 배율보다 작지 않게)로 키우고 가운데에 둔다.
   // 무대 밖이 보이지 않게 끝에서는 멈춘다
   let transform = "none";
+  // 무대 배율. 창의 둥근 모서리를 안쪽 패널 모서리와 맞출 때 쓴다 (landing.css --landing-stage-scale)
+  let stageScale = 1;
   if (fit) {
     // bleed면 무대 둘레 여백(패널 사이 간격과 같은 값)을 창 밖으로 잘라 보이는 범위에서 뺀다
     const pad = bleed ? fit.pad : 0;
@@ -842,11 +883,22 @@ export function LandingDemo({
         ? -pad * s
         : clamp(fit.winH / 2 - (cam.y + cam.h / 2) * s, fit.winH - (fit.stageH - pad) * s, -pad * s);
     transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    stageScale = s;
   }
+  // 첫 화면 미리보기만 카테고리를 더 쓰고(알록달록하게), 프로필 사진을 보여 준다
+  const categories = scene < 0 ? PREVIEW_CATEGORIES : CATEGORIES;
   const cursorScale = fit ? Math.min(2.4, Math.max(0.7, 0.85 / Math.max(fit.scale, camera ? (camera.fitWidth ? fit.winW / camera.w : Math.min(fit.winW / camera.w, fit.winH / camera.h)) : 0))) : 1;
 
   return (
-    <div ref={windowRef} className="landing-window" aria-hidden inert data-paused={paused} data-bleed={bleed}>
+    <div
+      ref={windowRef}
+      className="landing-window"
+      aria-hidden
+      inert
+      data-paused={paused}
+      data-bleed={bleed}
+      style={{ ["--landing-stage-scale" as string]: stageScale }}
+    >
       <div
         ref={stageRef}
         className="landing-stage"
@@ -857,6 +909,7 @@ export function LandingDemo({
           ["--landing-cursor-scale" as string]: cursorScale,
         }}
       >
+        <SettingsOverride value={scene < 0 ? PREVIEW_PROFILE : NO_OVERRIDE}>
         <DndContext id="landing-demo">
           <div className="landing-panel" data-demo="gnb" data-dim={!lit.gnb}>
             <Gnb
@@ -869,19 +922,20 @@ export function LandingDemo({
                 today: day,
                 selectedDate: day,
                 tasks,
-                categories: CATEGORIES,
+                categories,
                 statusFilter: ALL_STATUSES,
-                categoryFilter: allCategories(CATEGORIES),
+                categoryFilter: allCategories(categories),
               }}
             />
           </div>
           <div className="landing-panel" data-demo="today" data-dim={!lit.today} data-shine={shine}>
-            <TodayPanel date={day} today={day} categories={CATEGORIES} tasks={scheduled.filter((t) => t.date === day)} />
+            <TodayPanel date={day} today={day} categories={categories} tasks={scheduled.filter((t) => t.date === day)} />
           </div>
           <div className="landing-panel" data-demo="timetable" data-fill="true" data-dim={!lit.timetable}>
-            <TimeblockPanel weekStart={WEEK_START} today={day} categories={CATEGORIES} tasks={scheduled} now={NOW[day]} selectedDate={day} />
+            <TimeblockPanel weekStart={WEEK_START} today={day} categories={categories} tasks={scheduled} now={NOW[day]} selectedDate={day} />
           </div>
         </DndContext>
+        </SettingsOverride>
 
         {guide && <div className="landing-guide" style={{ left: guide.x, top: guide.y, width: guide.w, height: guide.h }} />}
 

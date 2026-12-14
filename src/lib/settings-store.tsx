@@ -264,3 +264,12 @@ export function useSettings(): SettingsStore {
   if (!store) throw new Error("useSettings는 SettingsProvider 안에서만 쓴다");
   return store;
 }
+
+/**
+ * 안쪽 화면에서만 몇 값을 바꿔 보여 준다 (저장하지 않는다). 랜딩의 홈 미리보기가 로그인하지 않아도 프로필 사진을 보여 줄 때 쓴다
+ */
+export function SettingsOverride({ value, children }: { value: Partial<SettingsStore>; children: ReactNode }) {
+  const store = useSettings();
+  const merged = useMemo(() => ({ ...store, ...value }), [store, value]);
+  return <SettingsContext.Provider value={merged}>{children}</SettingsContext.Provider>;
+}
