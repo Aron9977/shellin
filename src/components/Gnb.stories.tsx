@@ -26,7 +26,7 @@ import { ResizeHandle } from "./ui/ResizeHandle";
  *   - 인박스 행을 끌어 순서 바꾸기: 놓을 자리는 회색 칸(Inbox Row Empty), 다른 행은 미끄러져 비켜 준다
  *     (끄는 동안 손에는 Task Item Inbox Pressed. 4px 움직여야 시작해 별은 그대로 눌린다)
  *   - 인박스 탭일 때 오른쪽 끝(Resize Handle)을 끌어 너비 넓히기, 더블클릭하면 기본 너비 (Default 스토리).
- *     손잡이는 GNB가 아니라 홈(src/app/page.tsx)이 패널 사이 간격에 놓는 것이라, 스토리에서도 GNB 옆에 따로 놓았다
+ *     손잡이는 GNB가 아니라 홈(src/app/Home.tsx)이 패널 사이 간격에 놓는 것이라, 스토리에서도 GNB 옆에 따로 놓았다
  *   - Status List 컨트롤: 컨트롤 탭의 현황 메뉴(중요 일정 · 마감기한 임박 일정 · 미시작 일정)를 눌렀을 때 나오는 목록 페이지를
  *     바로 열어 본다 (고르면 컨트롤 탭으로 바뀐다). 스토리 안에서 현황 메뉴를 누르거나 뒤로가기를 눌러도 컨트롤이 따라 바뀐다
  * 설정 화면의 GNB (All Variants 설정 칸): activeMenu="setting", drawerDisable(Drawer Disable=True),

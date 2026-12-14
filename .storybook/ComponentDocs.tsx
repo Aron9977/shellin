@@ -3,16 +3,16 @@ import { Controls, Description, Primary, Source, Stories, Subtitle, Title, useOf
 /**
  * 컴포넌트마다 생기는 Docs 페이지 틀 (preview.tsx의 docs.page).
  * 기본 내용(설명, 첫 스토리, 컨트롤, 모든 스토리) 아래에 그 컴포넌트의 실제 코드를 붙인다.
- * 스토리 파일 이름에서 컴포넌트 파일을 찾는다: TaskItem.stories.tsx → TaskItem.tsx (Home은 src/app/page.tsx)
+ * 스토리 파일 이름에서 컴포넌트 파일을 찾는다: TaskItem.stories.tsx → TaskItem.tsx (Home은 src/app/Home.tsx)
  */
 const sources = import.meta.glob(
-  ["../src/components/**/*.tsx", "!../src/components/**/*.stories.tsx", "../src/app/page.tsx"],
+  ["../src/components/**/*.tsx", "!../src/components/**/*.stories.tsx", "../src/app/Home.tsx"],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 
 function sourceOf(storyFile: string): { path: string; code: string } | null {
   const file = storyFile.replace(/^\.\//, "");
-  const path = file.endsWith("Screens.stories.tsx") ? "src/app/page.tsx" : file.replace(/\.stories\.tsx$/, ".tsx");
+  const path = file.endsWith("Screens.stories.tsx") ? "src/app/Home.tsx" : file.replace(/\.stories\.tsx$/, ".tsx");
   const code = sources[`../${path}`];
   return code ? { path, code } : null;
 }

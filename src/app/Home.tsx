@@ -1,0 +1,318 @@
+"use client";
+
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Gnb, type GnbTab } from "@/components/Gnb";
+import { ResizeHandle } from "@/components/ui/ResizeHandle";
+import { TaskItem } from "@/components/TaskItem";
+import { TodayDateContext } from "@/components/TaskList";
+import { TimeblockPanel } from "@/components/TimeblockPanel";
+import { TodayPanel } from "@/components/TodayPanel";
+import {
+  applyDrop,
+  endCopyDrag,
+  hasTimeConflict,
+  isCopyHeld,
+  pointerInside,
+  startCopyDrag,
+  TIME_CONFLICT_MESSAGE,
+  type DragData,
+  type DropData,
+} from "@/lib/drag";
+import { addDays, shiftView, timeRangeLabel, todayCaption, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
+import { applyPanelWidth, useSettings } from "@/lib/settings-store";
+import { useTaskStore } from "@/lib/task-store";
+import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
+
+
+/**
+ * Home (Figma: Home 126:82378)
+ * GNB · Today Panel · Timeblock Panel을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
+ * 일정은 공용 저장소(lib/task-store) 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
+ * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
+ */
+export function Home() {
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
+  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus, notify } =
+    useTaskStore();
+  // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
+  const { settings, updateSettings } = useSettings();
+
+  // 패널 너비 조절 (2026-12-04): GNB(인박스 탭일 때만)·투두리스트의 오른쪽 끝을 끌어 넓힌다.
+  // 기본 너비가 최소, 넓힌 만큼 타임블록이 줄어들고 타임블록은 --layout-timetable-min-width 아래로 줄지 않는다.
+  // 끄는 동안은 CSS 변수만 바꾸고(다시 그리지 않음), 놓으면 설정(inboxWidth·todayWidth)에 저장한다
+  const mainRef = useRef<HTMLElement>(null);
+  const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
+  const [resizing, setResizing] = useState(false);
+  const resize = useRef<{ start: number; min: number; max: number; width: number } | null>(null);
+  type PanelKey = "inbox" | "today";
+  const PANEL = {
+    inbox: { cssVar: "--layout-gnb-width", minVar: "--layout-gnb-min-width", setting: "inboxWidth", el: () => mainRef.current?.querySelector<HTMLElement>(":scope > aside") },
+    today: { cssVar: "--layout-today-width", minVar: "--layout-today-min-width", setting: "todayWidth", el: () => mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[0] },
+  } as const;
+  const measure = (key: PanelKey) => {
+    const root = getComputedStyle(document.documentElement);
+    const px = (name: string) => parseFloat(root.getPropertyValue(name)) || 0;
+    const start = PANEL[key].el()?.getBoundingClientRect().width ?? 0;
+    const timetable = mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[1]?.getBoundingClientRect().width ?? 0;
+    const min = px(PANEL[key].minVar);
+    // 타임블록이 최소 너비까지 줄어드는 만큼만 넓힐 수 있다
+    return { start, min, max: Math.max(min, start + timetable - px("--layout-timetable-min-width")), width: start };
+  };
+  const clampWidth = (w: number, r: { min: number; max: number }) => Math.round(Math.min(r.max, Math.max(r.min, w)));
+  const save = (key: PanelKey, w: number, min: number) => updateSettings({ [PANEL[key].setting]: w <= min ? 0 : w });
+  const handleProps = (key: PanelKey) => ({
+    onResizeStart: () => {
+      resize.current = measure(key);
+      setResizing(true);
+    },
+    onResize: (dx: number) => {
+      const r = resize.current;
+      if (!r) return;
+      r.width = clampWidth(r.start + dx, r);
+      applyPanelWidth(PANEL[key].cssVar, r.width);
+    },
+    onResizeEnd: () => {
+      const r = resize.current;
+      resize.current = null;
+      setResizing(false);
+      if (r) save(key, r.width, r.min);
+    },
+    onStep: (dx: number) => {
+      const r = measure(key);
+      const w = clampWidth(r.start + dx, r);
+      applyPanelWidth(PANEL[key].cssVar, w);
+      save(key, w, r.min);
+    },
+    // 더블클릭: 기본(최소) 너비로
+    onReset: () => {
+      applyPanelWidth(PANEL[key].cssVar, 0);
+      updateSettings({ [PANEL[key].setting]: 0 });
+    },
+  });
+
+  // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 기간을 보여 준다 (PRD 5장)
+  const [selectedDate, setDate] = useState(TODAY);
+  // 타임블록 보기: 3일·5일·주·월 (2026-12-04). 처음은 설정 > 화면 > 기본 캘린더 뷰
+  const [view, setViewState] = useState<TimelineView>(settings.view);
+  useEffect(() => setViewState(settings.view), [settings.view]);
+  // 타임블록이 보여 주는 기간의 첫날 (일수는 보기가 정한다). 투데이 날짜와 따로 움직일 수 있다 (타임블록의 이전/다음)
+  // 미니 캘린더로 날짜를 고르면 타임블록도 그 날짜가 든 기간으로 따라간다. 투데이 헤더의 이전·다음·오늘은 투데이만 옮긴다
+  const [timelineStart, setTimelineStart] = useState(() => viewStart(settings.view, TODAY));
+  // 로그인해 오늘이 실제 날짜로 바뀌면(데모 → 사용자 데이터) 투데이·타임블록도 오늘로 옮긴다
+  useEffect(() => {
+    setDate(TODAY);
+    setTimelineStart(viewStart(view, TODAY));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [TODAY]);
+  // 보기를 바꾸면 투데이 날짜가 든 기간으로 다시 맞춘다
+  useEffect(() => {
+    setTimelineStart(viewStart(view, selectedDate));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+  const setSelectedDate = (next: string | ((date: string) => string)) => {
+    const date = typeof next === "function" ? next(selectedDate) : next;
+    setDate(date);
+    setTimelineStart(viewStart(view, date));
+  };
+  const timelineDays = viewDays(view, timelineStart);
+  // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
+  // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
+  const [filterOverrides, setCategoryFilter] = useState<CategoryFilter>({});
+  const categoryFilter: CategoryFilter = { ...allCategories(CATEGORIES), ...filterOverrides };
+
+  const inbox = tasks.filter((t) => !t.date);
+  const scheduled = tasks.filter((t) => t.date && passesFilters(t, statusFilter, categoryFilter));
+  const dayTasks = scheduled.filter((t) => t.date === selectedDate);
+  const visibleCategories = CATEGORIES.filter((c) => categoryFilter[c.id] !== false);
+
+  // 드래그 (PRD 5장 드래그 규칙): 인박스 행을 투데이의 카테고리 그룹이나 타임블록에 놓는다.
+  // 조금(4px) 움직여야 드래그가 시작돼, 별 같은 버튼은 그대로 누를 수 있다
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const [dragging, setDragging] = useState<DragData | null>(null);
+  const handleDragStart = (event: DragStartEvent) => {
+    startCopyDrag();
+    setDragging((event.active.data.current as DragData | undefined) ?? null);
+  };
+  const draggingCategory = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
+  const draggingColor = draggingCategory && `var(--${draggingCategory.color})`;
+  const handleDragEnd = (event: DragEndEvent) => {
+    setDragging(null);
+    const copyHeld = isCopyHeld();
+    endCopyDrag();
+    const drop = event.over?.data.current as DropData | undefined;
+    const from = (event.active.data.current as DragData | undefined)?.from;
+    // 어디서 끈 일정이든 어느 영역에나 놓을 수 있다 (규칙은 lib/drag applyDrop)
+    if (!drop) return;
+    const id = (event.active.data.current as DragData | undefined)?.task.id;
+    if (!id) return;
+    // 투두리스트·타임블록 일정을 Alt/Option을 누른 채 놓으면 복사한다 (원래 일정은 그대로)
+    // 설정 > 일정 > 인박스 일정 남기기를 켜면, 인박스에서 투두리스트·타임블록으로 옮길 때도 인박스에 그대로 남긴다(복사)
+    const copy =
+      ((from === "today" || from === "timeblock" || from === "month") && copyHeld) ||
+      (from === "inbox" && drop.kind !== "inbox" && settings.keepInboxOnDrop);
+    const next = applyDrop(tasks, id, drop, selectedDate, { copy, from });
+    // 같은 날 다른 일정과 시간이 겹치면 놓지 않고 알린다
+    if (hasTimeConflict(tasks, next)) {
+      notify(TIME_CONFLICT_MESSAGE);
+      return;
+    }
+    setTasks(next);
+  };
+
+  return (
+    <DndContext
+      id="home"
+      sensors={sensors}
+      // 놓을 자리: 실제 커서가 들어 있는 자리를 지금 화면 위치로 잰다 (lib/drag pointerInside)
+      collisionDetection={pointerInside}
+      // 끌면서 가장자리에 가면 패널 안(타임블록·목록)만 세로로 스크롤한다.
+      // 페이지 전체가 밀리면 놓으려던 그룹·날짜가 포인터 밑에서 빠져나가 버린다
+      autoScroll={{
+        threshold: { x: 0, y: 0.2 },
+        canScroll: (el) => el !== document.scrollingElement && el !== document.body,
+      }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => {
+        endCopyDrag();
+        setDragging(null);
+      }}
+    >
+    <main ref={mainRef} className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
+      <Gnb
+        inbox={inbox}
+        // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다
+        defaultTab={settings.firstTab}
+        // 아이콘 메뉴: 홈은 캘린더가 Active. 설정을 누르면 설정 화면으로 간다
+        activeMenu={leaving ? "setting" : "calendar"}
+        onMenuSelect={(menu) => {
+          if (menu !== "setting") return;
+          // 설정 화면이 뜨기 전에 아이콘 선택부터 옮긴다 (누른 즉시 반응)
+          setLeaving(true);
+          router.push("/settings/account");
+        }}
+        focusedIds={justAddedIds}
+        onAddTask={addTask}
+        onToggleStar={toggleStar}
+        onPanelChange={setGnbPanel}
+        // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게)
+        className={resizing ? "!transition-none" : undefined}
+        control={{
+          today: TODAY,
+          selectedDate,
+          onSelectDate: setSelectedDate,
+          timelineStart,
+          timelineDays,
+          tasks,
+          categories: CATEGORIES,
+          statusFilter,
+          onStatusFilterChange: setStatusFilter,
+          categoryFilter,
+          onCategoryFilterChange: setCategoryFilter,
+          // 카테고리 "관리": 설정 > 카테고리로 간다
+          onManageCategories: () => {
+            setLeaving(true);
+            router.push("/settings/category");
+          },
+        }}
+      />
+      {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정) */}
+      <ResizeHandle ariaLabel="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
+      {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
+      <TodayDateContext.Provider value={selectedDate}>
+      <TodayPanel
+        // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
+        className="animate-panel-enter"
+        date={selectedDate}
+        today={TODAY}
+        categories={visibleCategories}
+        tasks={dayTasks}
+        // 투데이 헤더(이전·다음·오늘)는 투데이 날짜만 옮긴다. 타임블록이 보는 주는 그대로 둔다 (2026-12-02 결정)
+        onPrev={() => setDate((d) => addDays(d, -1))}
+        onNext={() => setDate((d) => addDays(d, 1))}
+        onToday={() => setDate(TODAY)}
+        onStatusClick={cycleStatus}
+        onToggleStar={toggleStar}
+      />
+      </TodayDateContext.Provider>
+      {/* 투두리스트 오른쪽 끝 */}
+      <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />
+      <TimeblockPanel
+        // 인박스·투두리스트를 넓혀도 이 너비 아래로 줄지 않는다
+        className="animate-panel-enter !min-w-[var(--layout-timetable-min-width)]"
+        weekStart={timelineStart}
+        view={view}
+        onViewChange={setViewState}
+        onPickDate={setSelectedDate}
+        today={TODAY}
+        categories={CATEGORIES}
+        tasks={scheduled}
+        now={now}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
+        onToday={() => setTimelineStart(viewStart(view, TODAY))}
+        onPrevWeek={() => setTimelineStart((d) => shiftView(view, d, -1))}
+        onNextWeek={() => setTimelineStart((d) => shiftView(view, d, 1))}
+        // 길이 조절도 같은 날 다른 일정과 겹치면 바꾸지 않고 알린다 (드래그·상세와 같은 규칙, 2026-12-04)
+        onResizeTask={(id, endTime) => {
+          const next = tasks.map((t) => (t.id === id ? { ...t, endTime } : t));
+          if (hasTimeConflict(tasks, next)) return notify(TIME_CONFLICT_MESSAGE);
+          setTasks(next);
+        }}
+      />
+      {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
+      <DragOverlay dropAnimation={null}>
+        {dragging?.from === "inbox" && (
+          <TaskItem
+            type="inbox"
+            interaction="pressed"
+            title={dragging.task.title}
+            caption={dragging.task.description}
+            favorite={dragging.task.isStarred}
+            className="cursor-grabbing"
+          />
+        )}
+        {/* 투데이 행·월 뷰 일정: Task Item Today Pressed (Figma 16:28899) */}
+        {(dragging?.from === "today" || dragging?.from === "month") && (
+          <TaskItem
+            type="today"
+            interaction="pressed"
+            status={dragging.task.status}
+            title={dragging.task.title}
+            caption={todayCaption(dragging.task)}
+            favorite={dragging.task.isStarred}
+            color={draggingColor}
+            className="cursor-grabbing"
+          />
+        )}
+        {/* 시간표 블록: Task Item Timeblock Pressed (Figma 16:39799). 크기는 원래 블록 그대로 */}
+        {dragging?.from === "timeblock" && (
+          <TaskItem
+            type="timeblock"
+            interaction="pressed"
+            status={dragging.task.status}
+            title={dragging.task.title}
+            caption={timeRangeLabel(dragging.task.startTime ?? "", dragging.task.endTime ?? "")}
+            favorite={dragging.task.isStarred}
+            color={draggingColor}
+            className="cursor-grabbing"
+          />
+        )}
+      </DragOverlay>
+    </main>
+    </DndContext>
+  );
+}

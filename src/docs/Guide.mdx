@@ -15,7 +15,7 @@ import { Meta } from "@storybook/addon-docs/blocks";
   <tbody>
     <tr><td>Components</td><td>기본 컴포넌트. 컴포넌트마다 하나이고, 맨 위 <strong>Docs</strong>에 설명·스토리·컨트롤과 실제 코드가 있습니다. 스토리는 <strong>Default</strong>(Controls로 값을 바꿔 봄)와 <strong>All Variants</strong>(Figma variant 조합을 한 화면에) 두 개이고, 컨트롤 이름·값은 Figma 속성 이름과 같습니다. 한 컴포넌트 안에서만 쓰는 리소스는 그 컴포넌트 폴더의 <strong>Resource</strong> 안에 있습니다</td></tr>
     <tr><td>Compositions</td><td>화면 단위 컴포넌트. 컴포넌트가 섞여 화면의 한 영역이나 팝업이 되는 것 (GNB, Today Panel(리소스 Task List), Timeblock Panel(리소스 Period Picker), Task Detail). Timeblock Panel은 Components의 Time Table과 Month Grid를 품습니다</td></tr>
-    <tr><td>Screens</td><td>화면. Login은 로그인 화면, Home은 실제 홈 화면(<code>src/app/page.tsx</code>)을 그대로 그린 화면이고 모든 동작이 들어 있습니다. Settings는 설정 화면, Proposals는 시안입니다</td></tr>
+    <tr><td>Screens</td><td>화면. Login은 로그인 화면, Home은 실제 홈 화면(<code>src/app/Home.tsx</code>)을 그대로 그린 화면이고 모든 동작이 들어 있습니다. Settings는 설정 화면, Proposals는 시안입니다</td></tr>
     <tr><td>Plan</td><td>기획 문서(PRD, 작업 규칙, 시안 정리, 작업 보고). <code>docs/</code>의 파일을 그대로 읽어 보여 줍니다. 사이드바 맨 아래.</td></tr>
     <tr><td>Foundations</td><td>토큰 견본(Color, Scale, Typography, Shadow, Icons). 토큰 파일을 그대로 읽어 그리므로 파일을 고치면 바로 바뀝니다. 그 아래 Guides(이 페이지)와 Code(규칙과 계산 <code>src/lib</code>, 가짜 데이터의 실제 코드)가 있습니다</td></tr>
   </tbody>
@@ -140,7 +140,7 @@ Segmented Control, Divider, Avatar, TextField, Scroll Bar, Number Button, Favori
 <table>
   <thead><tr><th>무엇</th><th>파일</th></tr></thead>
   <tbody>
-    <tr><td>홈 화면 상태와 드래그 연결</td><td><code>src/app/page.tsx</code></td></tr>
+    <tr><td>홈 화면 상태와 드래그 연결</td><td><code>src/app/Home.tsx</code></td></tr>
     <tr><td>가짜 데이터 (4단계에서 Supabase로)</td><td><code>src/data/sample.ts</code></td></tr>
     <tr><td>일정 규칙 (상태 순서, 정렬, 이월, 필터, 현황)</td><td><code>src/lib/tasks.ts</code></td></tr>
     <tr><td>드래그 규칙, 복사, 놓을 자리 판단</td><td><code>src/lib/drag.ts</code></td></tr>

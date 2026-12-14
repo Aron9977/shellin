@@ -14,7 +14,7 @@ import { TasksProvider } from "../src/lib/task-store";
  * semantic.css가 <html data-theme>에 따라 값을 바꾸므로 같은 방식으로 전환한다.
  */
 /**
- * 드래그를 쓰는 컴포넌트를 따로 볼 때의 DndContext. 앱(src/app/page.tsx)과 같게 4px 움직여야 끌기가 시작된다.
+ * 드래그를 쓰는 컴포넌트를 따로 볼 때의 DndContext. 앱(src/app/Home.tsx)과 같게 4px 움직여야 끌기가 시작된다.
  * 이 설정이 없으면 누르는 순간 끌기가 시작돼, 끌 수 있는 행 안의 체크박스·별 클릭이 먹힌다.
  */
 function StoryDndContext({ children }: { children: ReactNode }) {
@@ -82,7 +82,7 @@ const preview: Preview = {
         const order = {
           Components: ["Icon", "Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Number", "Number Button", "Calendar_Small", "Segmented Control", "List Cell", "List Section", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
           Compositions: ["GNB", "Today Panel", "Timeblock Panel", "Task Detail"],
-          Screens: ["Login", "Home", "Settings", "Proposals"],
+          Screens: ["Landing", "Login", "Home", "Settings", "Proposals"],
           Foundations: ["Color", "Scale", "Typography", "Shadow", "Icons", "Guides", "Code"],
           Plan: ["PRD (프로젝트 정의서)", "작업 규칙 (CLAUDE.md)", "팝업 디자인 개선 시안", "스토리북 정리 보고", "README"],
         };

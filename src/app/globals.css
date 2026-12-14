@@ -6,6 +6,8 @@
 @import "../styles/tokens/typography.css";
 @import "../styles/tokens/shadow.css";
 @import "../styles/component-values.css";
+/* 랜딩 페이지 전용 값 (디자인 탐색 중, 2026-12-10) */
+@import "../styles/landing.css";
 
 /*
  * 토큰(tokens.css)을 Tailwind 유틸리티 이름에 연결한다.

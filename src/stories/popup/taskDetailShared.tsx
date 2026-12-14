@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from "react";
-import HomePage from "@/app/page";
+import { Home as HomePage } from "@/app/Home";
 import { TaskDetail } from "@/components/TaskDetail";
 import { elementAnchor, pointAnchor, type PopoverAnchor } from "@/components/ui/Popover";
 import { CATEGORIES, TODAY } from "@/data/sample";
