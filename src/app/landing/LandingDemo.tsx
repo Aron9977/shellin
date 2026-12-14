@@ -117,10 +117,24 @@ const PREVIEW: Task[] = [
   task({ id: "p-sat-show", title: "전시 보러 가기", categoryId: "personal", date: dayOf(24), startTime: "14:00", endTime: "16:00" }),
   task({ id: "p-sun-read", title: "카페에서 책 읽기", categoryId: "routine", date: dayOf(25), startTime: "10:00", endTime: "11:30" }),
   task({ id: "p-sun-hike", title: "북한산 등산", categoryId: "workout", date: dayOf(25), startTime: "13:00", endTime: "15:30", isStarred: true }),
+  // 저녁 6시 이후 (퇴근 뒤 일정도 꽉 차 보이게)
+  task({ id: "p-mon-dinner", title: "가족 저녁 식사", categoryId: "meet", date: dayOf(19), startTime: "18:30", endTime: "20:00" }),
+  task({ id: "p-mon-diary", title: "하루 회고 쓰기", categoryId: "routine", date: dayOf(19), startTime: "22:00", endTime: "22:30" }),
+  task({ id: "p-tue-gym", title: "헬스", categoryId: "workout", date: dayOf(20), startTime: "19:00", endTime: "20:30", isStarred: true }),
+  task({ id: "p-tue-side", title: "사이드 프로젝트", categoryId: "work", date: dayOf(20), startTime: "21:00", endTime: "23:00" }),
+  task({ id: "p-wed-class", title: "온라인 강의 수강", categoryId: "study", date: dayOf(21), startTime: "19:30", endTime: "21:00" }),
+  task({ id: "p-thu-gym", title: "헬스", categoryId: "workout", date: TODAY, startTime: "18:30", endTime: "19:30" }),
+  task({ id: "p-thu-read", title: "잠들기 전 독서", categoryId: "routine", date: TODAY, startTime: "22:00", endTime: "22:30" }),
+  task({ id: "p-fri-party", title: "동기 모임", categoryId: "meet", date: dayOf(23), startTime: "19:00", endTime: "22:00", isStarred: true }),
+  task({ id: "p-sat-movie", title: "영화 보기", categoryId: "personal", date: dayOf(24), startTime: "18:00", endTime: "20:30" }),
+  task({ id: "p-sun-plan", title: "다음 주 계획 세우기", categoryId: "work", date: dayOf(25), startTime: "20:00", endTime: "21:00", isStarred: true }),
 ];
 /** 첫 화면 미리보기의 프로필 사진 (로그인하지 않아도 보이게) */
 const PREVIEW_PROFILE = { avatarUrl: "/assets/landing/avatar.svg" };
 const NO_OVERRIDE = {};
+/** 첫 화면 미리보기: 시간표 맨 위 시각과 현재 시각 선 */
+const PREVIEW_SCROLL_FROM = "12:00";
+const PREVIEW_NOW = "17:40";
 /** 사용 흐름 시연의 처음 모습: 헷갈리지 않게 시연에 쓰는 일정만 둔다 (인박스는 비어 있고, 적은 일정만 쌓인다) */
 const BASE: Task[] = [CHECK_TASK, SHIFT_TASK, CARRY_TASK];
 
@@ -297,6 +311,16 @@ export function LandingDemo({
     observer.observe(win);
     return () => observer.disconnect();
   }, []);
+
+  // 첫 화면 미리보기의 시간표는 오후부터 보여 준다 (아래는 옅어져 가려지므로, 저녁 6시 이후 일정까지 보이게).
+  // 시간표가 처음 그릴 때 정하는 스크롤(아침, 자식 useEffect)보다 뒤에 맞춘다. 끝까지 내려도 12시가 맨 위라 그보다 늦으면 끝에서 멈춘다
+  useEffect(() => {
+    if (scene >= 0) return;
+    const scroller = stageRef.current?.querySelector<HTMLElement>('[data-demo="timetable"] .overflow-y-auto');
+    if (!scroller) return;
+    const hour = parseFloat(getComputedStyle(scroller).getPropertyValue("--layout-hour-height"));
+    if (hour) scroller.scrollTop = ((toMinutes(PREVIEW_SCROLL_FROM) - gridRange().start) / 60) * hour;
+  }, [scene]);
 
   // 새 일정을 잠깐 강조한다 (실제 홈의 Task Input과 같다)
   const focusTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -932,7 +956,7 @@ export function LandingDemo({
             <TodayPanel date={day} today={day} categories={categories} tasks={scheduled.filter((t) => t.date === day)} />
           </div>
           <div className="landing-panel" data-demo="timetable" data-fill="true" data-dim={!lit.timetable}>
-            <TimeblockPanel weekStart={WEEK_START} today={day} categories={categories} tasks={scheduled} now={NOW[day]} selectedDate={day} />
+            <TimeblockPanel weekStart={WEEK_START} today={day} categories={categories} tasks={scheduled} now={scene < 0 ? PREVIEW_NOW : NOW[day]} selectedDate={day} />
           </div>
         </DndContext>
         </SettingsOverride>

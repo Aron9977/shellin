@@ -345,7 +345,14 @@
 .landing-middle {
   /* 안쪽 첫 구간의 위 여백이 바깥으로 새지 않게 (새면 그 사이에 바깥 바탕색 띠가 보인다) */
   display: flow-root;
-  background: var(--background-alternative);
+  /* 아래 끝은 마무리 구간 바탕(background/normal)으로 그라데이션으로 빠진다. 사용 흐름 뒤에 그만큼 띄운다 */
+  --landing-middle-fade: clamp(200px, 30dvh, 340px);
+  padding-bottom: var(--landing-middle-fade);
+  background: linear-gradient(
+    to bottom,
+    var(--background-alternative) calc(100% - var(--landing-middle-fade)),
+    var(--background-normal)
+  );
 }
 /* 사용 흐름 (Figma 1159 = 화면 800 + 간격 64 + 글 295): 왼쪽 화면 창 + 재생 막대 + 이전·다음, 오른쪽 제목·문구 → 번호 단계 */
 /* 단계 수만큼 긴 길. 그 위에서 구간이 화면에 붙어 있고 스크롤 한 번에 한 단계씩 넘어간다 (Landing.tsx) */

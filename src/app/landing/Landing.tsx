@@ -475,7 +475,7 @@ export function Landing() {
           onClick={() => trackRef.current?.scrollIntoView({ behavior: "smooth" })}
         >
           {/* 글은 고정, 화살표만 위아래로 움직인다 */}
-          <span className="landing-scroll-cue-label typo-label-2-medium">사용법 보기</span>
+          <span className="landing-scroll-cue-label typo-label-2-medium">사용법</span>
           <Icon name="mini-arrow-down" size={20} />
         </button>
       </section>
