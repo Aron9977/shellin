@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { Alert } from "@/components/ui/Alert";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { elementAnchor, Popover, type PopoverAnchor } from "@/components/ui/Popover";
@@ -22,7 +23,7 @@ import { ListSection } from "@/components/ui/ListSection";
 import { Toast } from "@/components/ui/Toast";
 import { CharacterNumber } from "@/components/ui/CharacterNumber";
 import { Divider } from "@/components/ui/Divider";
-import { useTaskStore } from "@/lib/task-store";
+import { TRASH_DAYS, useTaskStore, type TrashedTask } from "@/lib/task-store";
 import { CATEGORY_COLORS } from "@/lib/tasks";
 import { cn } from "@/lib/cn";
 import {
@@ -41,14 +42,23 @@ import type { SettingsSectionId } from "./sections";
  * 설정 항목별 페이지 내용. 1차: 화면 구성만 — 값은 그 페이지 안에서만 바뀌고 저장하지 않는다.
  * Color Picker(카테고리 색)는 2026-12-04 디자인 시스템 컬러로 만들었다 (components/ui/ColorPicker).
  */
-export function SettingsSection({ id }: { id: SettingsSectionId }) {
+export function SettingsSection({
+  id,
+  addCategory = false,
+}: {
+  id: SettingsSectionId;
+  /** 카테고리: 들어오자마자 "카테고리 추가" 이름 입력란을 연다. 앱에서는 주소 /settings/category?add=1이 같은 일을 한다 (Storybook에서 그 상태를 보려고 둔다) */
+  addCategory?: boolean;
+}) {
   switch (id) {
     case "account":
       return <AccountSettings />;
     case "display":
       return <DisplaySettings />;
     case "category":
-      return <CategorySettings />;
+      return <CategorySettings autoAdd={addCategory} />;
+    case "trash":
+      return <TrashSettings />;
     case "rules":
       return <RuleSettings />;
   }
@@ -443,11 +453,14 @@ function SelectRow({
  *   색: 색 견본을 누르면 Popover 안 Color Picker. 고르면 바로 바뀐다 (투두리스트·타임블록 색도 함께)
  *   더보기: Popover 안 Menu(Width=Min, Flush). List Section이 안쪽을 잘라 줄 안에 띄우지 않는다
  *   카테고리 추가: "새 카테고리"를 만들고 바로 이름 고치기 상태로
+ *   자동으로 열기 (2026-12-14): 주소가 /settings/category?add=1이면(홈 투두리스트 "새 카테고리 추가") 들어오자마자
+ *     "카테고리 추가"를 누른 것과 같은 상태가 된다. 연 뒤에는 주소에서 ?add=1을 지워 새로고침 때 다시 열리지 않는다
  *   이름 바꾸기: 이름 자리가 TextField(32px)로. Enter·바깥 클릭 저장, Esc 취소. 비었거나 같은 이름이 있으면 Toast로 알리고 되돌린다
  *   삭제: 확인 창(Alert Negative) → 일정이 있으면 한 번 더 묻는다(Alert Vertical): '기본'으로 옮기기 / 일정도 모두 삭제
  */
-function CategorySettings() {
-  const { tasks, categories: CATEGORIES, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
+function CategorySettings({ autoAdd = false }: { autoAdd?: boolean }) {
+  const { tasks, categories: CATEGORIES, mode, addCategory, updateCategory, deleteCategory, notify } = useTaskStore();
+  const router = useRouter();
   // 더보기 메뉴: 어느 카테고리의 메뉴를 어디(… 버튼 아래)에 띄울지. List Section이 안쪽을 잘라 메뉴는 Popover로 띄운다
   const [menuFor, setMenuFor] = useState<{ id: string; anchor: PopoverAnchor } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -472,6 +485,24 @@ function CategorySettings() {
     const category = addCategory(name, color);
     setRenamingId(category.id);
   };
+  // 자동으로 열기: 주소 ?add=1(앱) 또는 autoAdd(Storybook). useSearchParams는 Suspense 경계가 없으면 빌드 오류가 나서 주소를 직접 읽는다.
+  // 카테고리를 다 읽은 뒤(mode가 loading이 아닐 때)에 연다 — 읽는 중에 만들면 읽어 온 목록이 덮어쓴다.
+  // autoAdd가 꺼졌다 다시 켜지면 한 번 더 연다. 개발 모드의 effect 두 번 실행에는 한 번만 (opened)
+  const opened = useRef(false);
+  useEffect(() => {
+    if (mode === "loading") return;
+    const fromUrl = new URLSearchParams(window.location.search).get("add") === "1";
+    if (!autoAdd && !fromUrl) {
+      opened.current = false;
+      return;
+    }
+    if (opened.current) return;
+    opened.current = true;
+    add();
+    if (fromUrl) router.replace("/settings/category");
+    // add는 렌더마다 새로 만들어져서 의존성에 넣지 않는다 (열 때 한 번만 부른다)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, autoAdd]);
   const rename = (id: string, value: string) => {
     setRenamingId(null);
     const name = value.trim();
@@ -664,6 +695,127 @@ function RenameField({ name, onDone, onCancel }: { name: string; onDone: (value:
         if (e.key === "Escape") finish(false);
       }}
     />
+  );
+}
+
+/** 휴지통 줄의 보조 문구: "오늘 삭제 · 인박스", "3일 전 삭제 · 10월 22일". 날짜가 없는 일정은 인박스 */
+function trashCaption({ task, deletedAt }: TrashedTask): string {
+  // 지운 날부터 오늘까지 지난 날 수 (이 기기의 달력 날짜 기준. 시각은 버린다)
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.max(0, Math.round((day(new Date()) - day(new Date(deletedAt))) / (24 * 60 * 60 * 1000)));
+  const when = days === 0 ? "오늘 삭제" : `${days}일 전 삭제`;
+  if (!task.date) return `${when} · 인박스`;
+  const [, month, date] = task.date.split("-").map(Number);
+  return `${when} · ${month}월 ${date}일`;
+}
+
+/**
+ * 휴지통 (2026-12-14): 지운 일정(단건 삭제·인박스 선택 삭제)이 TRASH_DAYS일 동안 머무는 곳. 데이터는 lib/task-store의 trash
+ *   저장은 기기별이다(localStorage, 계정별 키). 다른 기기에서 지운 일정은 여기 보이지 않는다 — 화면 안내 문구에는 넣지 않는다
+ * 구성: 카테고리 설정과 같은 열(최대 너비 --layout-setting-column-width)
+ *   위: 안내 문구 + 오른쪽 Text Button "휴지통 비우기"(비었으면 Disable)
+ *   목록: List Section 안 List Cell(Fill Width, 위아래 8px, 가운데 정렬)을 Divider로 나눈다. 최근에 지운 것이 맨 위
+ *     한 줄: 제목 = 일정 제목(한 줄 말줄임) · 보조 문구 = 지운 때 · 있던 곳 · Trailing Content = Text Button "복원" + "삭제"(Negative)
+ *   복원: 바로 되돌리고 Toast. 삭제(완전 삭제)·휴지통 비우기: 되돌릴 수 없어 확인 창(Alert Negative)을 거친다
+ */
+function TrashSettings() {
+  const { trash, restoreTask, purgeTask, emptyTrash, notify } = useTaskStore();
+  // 확인 창: 완전히 지울 일정의 id, 또는 "all"(휴지통 비우기)
+  const [confirm, setConfirm] = useState<{ purge: string } | "all" | null>(null);
+  const close = () => setConfirm(null);
+  return (
+    <div className="flex w-full max-w-[var(--layout-setting-column-width)] flex-col gap-xs pt-xs">
+      <div className="flex items-center justify-between gap-xs px-2xs">
+        <p className="min-w-0 typo-label-2-medium text-label-alternative">지운 일정은 {TRASH_DAYS}일 동안 보관돼요.</p>
+        <TextButton variant="assistive" disable={trash.length === 0} onClick={() => setConfirm("all")}>
+          휴지통 비우기
+        </TextButton>
+      </div>
+      {trash.length === 0 ? (
+        <>
+          {/* 빈 상태: EmptyView로 바꿀 자리 */}
+          <div className="flex items-center justify-center py-2xl">
+            <p className="typo-label-1-bold text-label-alternative">휴지통이 비어 있어요</p>
+          </div>
+        </>
+      ) : (
+        <ListSection>
+          {trash.map((item, index) => (
+            <Fragment key={item.task.id}>
+              {index > 0 && <Divider />}
+              <ListCell
+                fillWidth
+                verticalPadding="8px"
+                verticalAlign="center"
+                interactive={false}
+                textEllipsis
+                label={item.task.title}
+                caption={trashCaption(item)}
+                trailingContent={
+                  // 제목과 붙지 않게 왼쪽 space/xs, 두 버튼 사이 space/sm
+                  <span className="flex items-center gap-sm pl-xs">
+                    <TextButton
+                      variant="assistive"
+                      aria-label={`${item.task.title} 복원`}
+                      onClick={() => {
+                        restoreTask(item.task.id);
+                        notify("일정을 복원했어요.");
+                      }}
+                    >
+                      복원
+                    </TextButton>
+                    <TextButton
+                      variant="assistive"
+                      negative
+                      aria-label={`${item.task.title} 완전히 삭제`}
+                      onClick={() => setConfirm({ purge: item.task.id })}
+                    >
+                      삭제
+                    </TextButton>
+                  </span>
+                }
+              />
+            </Fragment>
+          ))}
+        </ListSection>
+      )}
+      {/* 완전 삭제 확인 */}
+      {confirm !== null && confirm !== "all" && (
+        <Alert
+          modal
+          variant="double-action"
+          negative
+          title="일정을 완전히 삭제할까요?"
+          description="삭제하면 되돌릴 수 없어요."
+          subAction="취소"
+          mainAction="삭제"
+          onSubAction={close}
+          onMainAction={() => {
+            purgeTask(confirm.purge);
+            close();
+          }}
+          onClose={close}
+        />
+      )}
+      {/* 휴지통 비우기 확인 */}
+      {confirm === "all" && (
+        <Alert
+          modal
+          variant="double-action"
+          negative
+          title="휴지통을 비울까요?"
+          description={`일정 ${trash.length}개가 완전히 삭제돼요.`}
+          subAction="취소"
+          mainAction="비우기"
+          onSubAction={close}
+          onMainAction={() => {
+            emptyTrash();
+            close();
+          }}
+          onClose={close}
+        />
+      )}
+    </div>
   );
 }
 

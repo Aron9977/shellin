@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Toast, ToastAction } from "@/components/ui/Toast";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Category, type Task } from "@/data/sample";
 import { categorySnapshotOf, loadUserData, snapshotOf, syncCategories, syncTasks, type SyncedCategories, type SyncedTasks } from "@/lib/db";
+import { cssDuration } from "@/lib/motion";
 import { useSettings } from "@/lib/settings-store";
 import { getSupabase } from "@/lib/supabase";
 import { carryOver, createInboxTask, NEXT_STATUS, type TaskDraft } from "@/lib/tasks";
@@ -21,6 +22,25 @@ const SYNC_DELAY = 300;
  *   user: 로그인함. Supabase에서 읽고, 바꾸면 바로 저장한다 (오늘 = 실제 날짜)
  */
 export type DataMode = "loading" | "demo" | "user";
+
+/** 휴지통에 든 일정 (2026-12-14). 지운 일정은 바로 사라지지 않고 여기로 온다 (설정 > 휴지통에서 되돌리거나 완전히 지운다) */
+export type TrashedTask = { task: Task; /** 지운 때 (ISO) */ deletedAt: string };
+/** 휴지통에 두는 기간(일). 지나면 다음에 읽을 때 비운다 */
+export const TRASH_DAYS = 30;
+/** 첫 로그인 환영 일정 (인박스 맨 위, 2026-12-14) */
+export const WELCOME_TASK = { title: "쉘린에 오신 것을 환영합니다.", description: "일정을 쏟아내 보세요" } as const;
+
+/** 휴지통 저장 자리: 이 기기(localStorage), 계정별. DB에는 아직 열이 없다 (tasks.deleted_at을 더하면 서버로 옮긴다) */
+const trashKey = (userId: string) => `shellin.trash.${userId}`;
+function readTrash(userId: string): TrashedTask[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(trashKey(userId)) ?? "[]") as TrashedTask[];
+    const limit = Date.now() - TRASH_DAYS * 24 * 60 * 60 * 1000;
+    return saved.filter((item) => item?.task?.id && new Date(item.deletedAt).getTime() >= limit);
+  } catch {
+    return [];
+  }
+}
 
 /** Toast 오른쪽 버튼 (예: 일정 삭제 뒤 "취소") */
 export type ToastActionSpec = { label: string; onClick: () => void };
@@ -48,8 +68,23 @@ type TaskStore = {
   notify: (message: string, action?: ToastActionSpec) => void;
   /** 일정 하나의 값을 바꾼다 (Task Detail 저장, 더블클릭 제목 고치기. 2026-12-04) */
   updateTask: (id: string, patch: Partial<Omit<Task, "id">>) => void;
-  /** 일정을 지운다 (Task Menu·Task Detail의 삭제) */
+  /** 일정을 지운다 (Task Menu·Task Detail의 삭제). 휴지통으로 간다 */
   deleteTask: (id: string) => void;
+  /** 일정 여러 개를 한 번에 지운다 (인박스 선택 삭제). 휴지통으로 간다 */
+  deleteTasks: (ids: string[]) => void;
+  /** 휴지통 (최근에 지운 것이 맨 위) */
+  trash: TrashedTask[];
+  /** 휴지통의 일정을 되돌린다. index를 주면 그 자리(목록 순서)로, 없으면 목록 맨 앞으로 */
+  restoreTask: (id: string, index?: number) => void;
+  /** 휴지통에서 완전히 지운다 */
+  purgeTask: (id: string) => void;
+  emptyTrash: () => void;
+  /**
+   * 다른 화면에서 찾아간 일정 (현황 목록의 "이동", 전체 검색 결과). 그 일정이 있는 곳(인박스 / 그 날짜의 투두리스트)을 열고
+   * --duration-task-reveal 동안 Focused로 보여 준다 (2026-12-14)
+   */
+  revealedId: string | null;
+  revealTask: (id: string) => void;
   /** 값을 다 정한 새 일정 (카테고리 그룹 + → Task Detail 만들기). 목록 맨 뒤에 붙는다 */
   createTask: (task: Omit<Task, "id">) => Task;
   /** 카테고리 추가·바꾸기·지우기 (설정 > 카테고리). 지우면 그 일정은 카테고리를 비워 "기본"으로 간다 */
@@ -72,7 +107,7 @@ function localToday(): string {
  * 4단계(2026-12-03): 로그인하면 계정별로 Supabase tasks·categories에 저장한다 (lib/db). 로그인하지 않으면 더미 데이터.
  */
 export function TasksProvider({ children }: { children: ReactNode }) {
-  const { ready, user, settings } = useSettings();
+  const { ready, user, settings, updateSettings } = useSettings();
   const userId = user?.id ?? null;
   const [mode, setMode] = useState<DataMode>("loading");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -106,6 +141,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       setToday(TODAY);
       setCategories(CATEGORIES);
       setTasks(carry ? carryOver(SAMPLE_TASKS, TODAY) : SAMPLE_TASKS);
+      setTrash([]);
       return;
     }
     let cancelled = false;
@@ -120,8 +156,12 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         synced.current = snapshotOf(data.tasks);
         syncedCategories.current = categorySnapshotOf(data.categories);
         setCategories(data.categories);
+        // 첫 로그인(일정이 하나도 없는 새 계정): 인박스에 환영 일정 하나를 넣는다. 한 번만 (settings.welcomed)
+        const welcome = !settings.welcomed && data.tasks.length === 0 ? [createInboxTask({ ...WELCOME_TASK })] : [];
+        if (!settings.welcomed) updateSettings({ welcomed: true });
         // 이월로 바뀐 일정은 아래 저장 단계가 서버에 반영한다
-        setTasks(carry ? carryOver(data.tasks, date) : data.tasks);
+        setTasks([...welcome, ...(carry ? carryOver(data.tasks, date) : data.tasks)]);
+        setTrash(readTrash(userId));
         setMode("user");
       })
       .catch(() => {
@@ -172,6 +212,21 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [saveError, toastAction, toastKey]);
 
+  // 휴지통: 로그인했으면 이 기기에 계정별로 남긴다 (데모는 새로고침 전까지만)
+  const [trash, setTrash] = useState<TrashedTask[]>([]);
+  useEffect(() => {
+    if (mode !== "user" || !userId) return;
+    try {
+      window.localStorage.setItem(trashKey(userId), JSON.stringify(trash));
+    } catch {
+      // 저장 공간이 없거나 막혀 있으면 이 화면에서만 유지한다
+    }
+  }, [trash, mode, userId]);
+  // 찾아간 일정 강조
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+  const revealTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(revealTimer.current), []);
+
   // 연달아 추가해도 앞 일정의 강조를 끊지 않는다 (일정마다 타이머가 따로 돈다)
   const [justAddedIds, setJustAddedIds] = useState<string[]>([]);
   const focusTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -196,7 +251,34 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
   const updateTask = (id: string, patch: Partial<Omit<Task, "id">>) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
-  const deleteTask = (id: string) => setTasks((prev) => prev.filter((t) => t.id !== id));
+  // 지우기: 목록에서 빼고 휴지통 맨 위에 넣는다
+  const deleteTasks = (ids: string[]) => {
+    const removing = new Set(ids);
+    const removed = tasks.filter((t) => removing.has(t.id));
+    if (removed.length === 0) return;
+    const deletedAt = new Date().toISOString();
+    setTasks((prev) => prev.filter((t) => !removing.has(t.id)));
+    setTrash((prev) => [...removed.map((task) => ({ task, deletedAt })), ...prev.filter((item) => !removing.has(item.task.id))]);
+  };
+  const deleteTask = (id: string) => deleteTasks([id]);
+  const restoreTask = (id: string, index?: number) => {
+    const item = trash.find((entry) => entry.task.id === id);
+    if (!item) return;
+    setTrash((prev) => prev.filter((entry) => entry.task.id !== id));
+    setTasks((prev) => {
+      if (prev.some((t) => t.id === id)) return prev;
+      const next = [...prev];
+      next.splice(Math.min(Math.max(index ?? 0, 0), next.length), 0, item.task);
+      return next;
+    });
+  };
+  const purgeTask = (id: string) => setTrash((prev) => prev.filter((entry) => entry.task.id !== id));
+  const emptyTrash = () => setTrash([]);
+  const revealTask = (id: string) => {
+    setRevealedId(id);
+    clearTimeout(revealTimer.current);
+    revealTimer.current = setTimeout(() => setRevealedId(null), cssDuration("--duration-task-reveal") || 1600);
+  };
   const createTask = (draft: Omit<Task, "id">) => {
     const task: Task = { ...draft, id: crypto.randomUUID() };
     setTasks((prev) => [...prev, task]);
@@ -234,6 +316,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         notify,
         updateTask,
         deleteTask,
+        deleteTasks,
+        trash,
+        restoreTask,
+        purgeTask,
+        emptyTrash,
+        revealedId,
+        revealTask,
         createTask,
         addCategory,
         updateCategory,

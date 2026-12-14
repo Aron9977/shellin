@@ -13,18 +13,45 @@ import { Home as HomePage } from "@/app/Home";
  * 규칙 전체는 사이드바 Foundations의 "Guides / 디자인 시스템 점검"에 정리했다.
  * Figma Home 크기(1594×960)로 보여 준다.
  */
+/** Width: 홈이 놓이는 가로. 값을 줄여 가며 화면 가로에 따른 배치(타임블록 줄어듦·잘림·숨김, GNB Overlay, 투두리스트 Fluid)를 본다 */
+type Args = { width: "figma" | "fit" | "1100" | "900" | "760" | "717" | "600" | "440" };
+
 const meta = {
   title: "Screens/Home",
-  parameters: { layout: "fullscreen", controls: { disable: true } },
-} satisfies Meta;
+  parameters: { layout: "fullscreen" },
+  argTypes: {
+    width: {
+      name: "Width (화면 가로)",
+      options: ["figma", "fit", "1100", "900", "760", "717", "600", "440"],
+      control: {
+        type: "select",
+        labels: {
+          figma: "Figma 1594",
+          fit: "창 너비에 맞춤",
+          "1100": "1100 (타임블록 줄어듦)",
+          "900": "900 (Time Cell 최소 40, 오른쪽 잘림)",
+          "760": "760 (타임블록 숨김, 투두리스트 Fluid)",
+          "717": "717 (718 미만: GNB 접힘·Overlay)",
+          "600": "600",
+          "440": "440 (타임블록 숨김)",
+        },
+      },
+    },
+  },
+  args: { width: "figma" },
+} satisfies Meta<Args>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Args>;
 
 export const Home: Story = {
   name: "Home",
-  render: () => (
-    <div className="h-[var(--layout-home-height)] w-[var(--layout-home-width)]">
+  render: ({ width }) => (
+    <div
+      className={width === "figma" ? "h-[var(--layout-home-height)] w-[var(--layout-home-width)]" : "h-[var(--layout-home-height)]"}
+      // 스토리에서 고른 가로. 앱에서는 브라우저 창 너비다
+      style={width === "figma" || width === "fit" ? undefined : { width: `${width}px` }}
+    >
       <HomePage />
     </div>
   ),

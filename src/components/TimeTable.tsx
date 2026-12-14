@@ -124,7 +124,8 @@ export function TimeTable({
   const cols = dates.length;
   const colWidth = `calc(100% / ${cols})`;
   const colLeft = (i: number) => `calc(100% / ${cols} * ${i})`;
-  const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
+  // 열은 Time Cell 최소 너비(40) 아래로 줄지 않는다. 패널이 더 좁아지면 오른쪽 열부터 잘려 보인다 (2026-12-14)
+  const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(var(--size-time-cell-min-w), 1fr))` };
   const todayIndex = dates.indexOf(today);
   const now = useNow(fixedNow);
   const nowMinutes = gridMinutes(now);
@@ -304,7 +305,8 @@ export function TimeTable({
 
       {/* Grid */}
       <div className="relative min-h-0 flex-1">
-        <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto [scrollbar-width:none]">
+        {/* 가로로 넘친 열(최소 너비)은 스크롤하지 않고 자른다 */}
+        <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-x-hidden overflow-y-auto [scrollbar-width:none]">
           <div className="relative flex" style={{ height: hours(gridRange().rows * 60) }}>
             {/* Time Axis */}
             <div className="relative w-time-axis shrink-0">

@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
  * 시간표의 1시간 칸. 15분 단위 Quarter Slot 4개로 나뉜다.
  * variant 속성 (PRD 6장): State = Default | Highlighted | Guide
  * 컴포넌트 속성: Weekend (주말 칸은 fill-alternative 16%를 덮는다)
+ * 최소 가로 너비 --size-time-cell-min-w(40). 놓인 곳이 더 좁아지면 줄지 않고 넘친다(시간표가 오른쪽부터 자른다, 2026-12-14)
  *   Guide: 테두리가 진해지고 15분 구분선이 보인다 (드래그 중 놓을 위치 안내)
  *   Highlighted: Figma에서는 주말 배경이 한 겹 더 덮인다
  */
@@ -65,7 +66,8 @@ export function TimeCell({
         })
       }
       className={cn(
-        "relative flex w-full flex-col border-solid outline-none",
+        // 최소 가로 너비 40: 시간표가 좁아지면 칸이 여기까지 줄고, 그 뒤로는 시간표가 오른쪽부터 잘린다 (2026-12-14)
+        "relative flex w-full min-w-[var(--size-time-cell-min-w)] flex-col border-solid outline-none",
         onClick && "cursor-pointer",
         // Guide는 놓을 자리라 이어 붙인 칸에서도 네 변을 다 그린다
         EDGES[guide ? "all" : edges],

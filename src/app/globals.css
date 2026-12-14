@@ -78,6 +78,18 @@
       translate: 0 var(--space-2xs);
     }
   }
+  /* Status Toggle 완료: 체크박스 가운데에서 fill/alternative 원이 퍼지며 사라진다 */
+  --animate-status-complete: status-complete var(--duration-status-complete) var(--ease-status-complete) both;
+  @keyframes status-complete {
+    from {
+      opacity: 1;
+      scale: 0.3;
+    }
+    to {
+      opacity: 0;
+      scale: 1;
+    }
+  }
   --animate-inbox-filter-out: inbox-filter-out var(--duration-inbox-filter) var(--ease-inbox-filter) both;
   @keyframes inbox-filter-out {
     from {

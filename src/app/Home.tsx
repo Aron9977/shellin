@@ -9,7 +9,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
@@ -39,6 +39,12 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
  * GNB · Today Panel · Timeblock Panel을 space/xs 간격으로 나란히 놓는다. 배경 background/alternative
  * 일정은 공용 저장소(lib/task-store) 한 곳(tasks)에 두고, 세 영역은 값으로 걸러 보여 준다 (PRD 4장). 바꾸면 세 영역에 바로 반영된다.
  * 3단계: 아직 저장하지 않는다. 가짜 데이터로 시작하고, 4단계에서 Supabase로 바꾼다.
+ * 화면 가로에 따른 배치 (2026-12-14, 모바일 화면은 만들지 않는다):
+ *   --layout-compact-width(718 = GNB 최소 + 간격 + 투두리스트 최소) 이상: GNB·투두리스트는 가로 고정, 타임블록이 남는 가로를 채운다.
+ *     타임블록은 Time Cell이 최소 너비(40)가 될 때까지 줄고, 그 뒤로는 오른쪽부터 잘린다. 시간 축 + 칸 하나도 못 보일 만큼 좁으면 숨긴다
+ *   그보다 좁으면: GNB가 스스로 접히고, 펼치면 Dimmer 위에 뜬다(GNB Overlay). 인박스 일정을 끌기 시작하면 잠깐 접었다가 놓으면 다시 편다.
+ *     뜬 GNB의 너비는 화면 가로 - --layout-gnb-overlay-margin(32)까지 넓힐 수 있다
+ *   타임블록을 숨긴 뒤에는 투두리스트가 남는 가로를 채우고 최소 너비까지 줄어든다 (Today Panel Fluid)
  */
 export function Home() {
   const router = useRouter();
@@ -54,11 +60,43 @@ export function Home() {
   // 끄는 동안은 CSS 변수만 바꾸고(다시 그리지 않음), 놓으면 설정(inboxWidth·todayWidth)에 저장한다
   const mainRef = useRef<HTMLElement>(null);
   const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
+  // 화면 가로에 따른 배치: compact(좁은 화면, GNB Overlay), timeblock(타임블록을 보일 자리가 있는지)
+  const [layout, setLayout] = useState({ compact: false, timeblock: true });
+  // GNB 접힘: 넓은 화면에서 사용자가 정한 값(wide)과 좁은 화면에서의 값(compact, 기본 접힘)을 따로 기억한다
+  const [gnbCollapsed, setGnbCollapsed] = useState({ wide: false, compact: true });
+  // Overlay로 뜬 인박스에서 일정을 끄는 동안: Dimmer를 걷고 잠깐 접는다. 놓으면 다시 편다
+  const [dragCollapsed, setDragCollapsed] = useState(false);
+  const collapsed = dragCollapsed || (layout.compact ? gnbCollapsed.compact : gnbCollapsed.wide);
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const px = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+    const update = () => {
+      // 홈이 놓인 가로(보통 화면 가로)로 정한다. 고정 너비 무대(스토리·랜딩 시연) 안에서는 그 무대 너비를 따른다
+      const compact = main.clientWidth < px("--layout-compact-width");
+      const gap = px("--layout-panel-gap");
+      // GNB가 차지하는 자리(Overlay면 접힌 너비)와 투두리스트의 정해진 너비를 빼고 남는 가로
+      const gnb = main.firstElementChild?.getBoundingClientRect().width ?? 0;
+      const free = main.clientWidth - gap * 4 - gnb - px("--layout-today-width");
+      const timeblock = free >= px("--layout-time-axis-width") + px("--size-time-cell-min-w");
+      setLayout((prev) => (prev.compact === compact && prev.timeblock === timeblock ? prev : { compact, timeblock }));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(main);
+    // GNB 너비(탭 전환·접기)와 투두리스트 너비(손잡이)가 바뀔 때도 다시 잰다
+    for (const child of main.children) observer.observe(child);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const [resizing, setResizing] = useState(false);
   const resize = useRef<{ start: number; min: number; max: number; width: number } | null>(null);
   type PanelKey = "inbox" | "today";
   const PANEL = {
-    inbox: { cssVar: "--layout-gnb-width", minVar: "--layout-gnb-min-width", setting: "inboxWidth", el: () => mainRef.current?.querySelector<HTMLElement>(":scope > aside") },
+    inbox: { cssVar: "--layout-gnb-width", minVar: "--layout-gnb-min-width", setting: "inboxWidth", el: () => mainRef.current?.querySelector<HTMLElement>("aside") },
     today: { cssVar: "--layout-today-width", minVar: "--layout-today-min-width", setting: "todayWidth", el: () => mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[0] },
   } as const;
   const measure = (key: PanelKey) => {
@@ -67,8 +105,11 @@ export function Home() {
     const start = PANEL[key].el()?.getBoundingClientRect().width ?? 0;
     const timetable = mainRef.current?.querySelectorAll<HTMLElement>(":scope > section")[1]?.getBoundingClientRect().width ?? 0;
     const min = px(PANEL[key].minVar);
-    // 타임블록이 최소 너비까지 줄어드는 만큼만 넓힐 수 있다
-    return { start, min, max: Math.max(min, start + timetable - px("--layout-timetable-min-width")), width: start };
+    // Overlay로 뜬 GNB: 화면 가로에서 --layout-gnb-overlay-margin을 뺀 너비까지
+    if (key === "inbox" && layout.compact)
+      return { start, min, max: Math.max(min, (mainRef.current?.clientWidth ?? window.innerWidth) - px("--layout-gnb-overlay-margin")), width: start };
+    // 타임블록이 최소 너비까지 줄어드는 만큼만 넓힐 수 있다 (이미 그보다 좁으면 넓힐 수 없고 줄일 수만 있다)
+    return { start, min, max: Math.max(min, start + Math.max(0, timetable - px("--layout-timetable-min-width"))), width: start };
   };
   const clampWidth = (w: number, r: { min: number; max: number }) => Math.round(Math.min(r.max, Math.max(r.min, w)));
   const save = (key: PanelKey, w: number, min: number) => updateSettings({ [PANEL[key].setting]: w <= min ? 0 : w });
@@ -144,12 +185,17 @@ export function Home() {
   const [dragging, setDragging] = useState<DragData | null>(null);
   const handleDragStart = (event: DragStartEvent) => {
     startCopyDrag();
-    setDragging((event.active.data.current as DragData | undefined) ?? null);
+    const data = (event.active.data.current as DragData | undefined) ?? null;
+    setDragging(data);
+    // Overlay로 뜬 인박스에서 끌기 시작: Dimmer를 걷고 GNB를 접어 투두리스트·타임블록에 놓을 수 있게 한다
+    if (layout.compact && data?.from === "inbox") setDragCollapsed(true);
   };
   const draggingCategory = CATEGORIES.find((c) => c.id === dragging?.task.categoryId);
   const draggingColor = draggingCategory && `var(--${draggingCategory.color})`;
   const handleDragEnd = (event: DragEndEvent) => {
     setDragging(null);
+    // 놓으면 Dimmer와 인박스가 돌아온다
+    setDragCollapsed(false);
     const copyHeld = isCopyHeld();
     endCopyDrag();
     const drop = event.over?.data.current as DropData | undefined;
@@ -189,9 +235,10 @@ export function Home() {
       onDragCancel={() => {
         endCopyDrag();
         setDragging(null);
+        setDragCollapsed(false);
       }}
     >
-    <main ref={mainRef} className="flex h-dvh min-h-[var(--layout-home-height)] min-w-[var(--layout-home-width)] gap-panel-gap bg-background-alternative p-panel-gap">
+    <main ref={mainRef} className="relative flex h-dvh min-h-[var(--layout-home-height)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
         // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다
@@ -208,6 +255,12 @@ export function Home() {
         onAddTask={addTask}
         onToggleStar={toggleStar}
         onPanelChange={setGnbPanel}
+        // 화면이 좁으면 접힌 채로 시작하고, 펼치면 Dimmer 위에 뜬다
+        overlay={layout.compact}
+        collapsed={collapsed}
+        onCollapsedChange={(next) =>
+          setGnbCollapsed((prev) => (layout.compact ? { ...prev, compact: next } : { ...prev, wide: next }))
+        }
         // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게)
         className={resizing ? "!transition-none" : undefined}
         control={{
@@ -229,13 +282,24 @@ export function Home() {
           },
         }}
       />
-      {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정) */}
-      <ResizeHandle ariaLabel="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
+      {/* GNB 오른쪽 끝: 인박스 탭일 때만 너비를 바꾼다 (컨트롤 탭·접힘이면 고정).
+          Overlay로 뜬 GNB는 자리를 차지하지 않으니, 손잡이를 뜬 패널의 오른쪽 끝에 겹쳐 놓는다 */}
+      {layout.compact ? (
+        gnbPanel === "inbox" && (
+          <div className="absolute inset-y-panel-gap left-[calc(var(--layout-panel-gap)*2+var(--layout-gnb-width))] z-40 flex">
+            <ResizeHandle ariaLabel="인박스 너비" {...handleProps("inbox")} />
+          </div>
+        )
+      ) : (
+        <ResizeHandle ariaLabel="인박스 너비" disable={gnbPanel !== "inbox"} {...handleProps("inbox")} />
+      )}
       {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
       <TodayDateContext.Provider value={selectedDate}>
       <TodayPanel
         // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
         className="animate-panel-enter"
+        // 타임블록을 숨긴 뒤에는 남는 가로를 채우고 최소 너비까지 줄어든다
+        fluid={!layout.timeblock}
         date={selectedDate}
         today={TODAY}
         categories={visibleCategories}
@@ -248,11 +312,12 @@ export function Home() {
         onToggleStar={toggleStar}
       />
       </TodayDateContext.Provider>
-      {/* 투두리스트 오른쪽 끝 */}
-      <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />
+      {/* 투두리스트 오른쪽 끝. 타임블록을 숨겼으면 투두리스트가 가로를 채우니 손잡이도 없다 */}
+      {layout.timeblock && <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />}
+      {/* 타임블록: 남는 가로를 채운다. 시간 축 + Time Cell 하나(40)도 못 보일 만큼 좁으면 그리지 않는다 */}
+      {layout.timeblock && (
       <TimeblockPanel
-        // 인박스·투두리스트를 넓혀도 이 너비 아래로 줄지 않는다
-        className="animate-panel-enter !min-w-[var(--layout-timetable-min-width)]"
+        className="animate-panel-enter"
         weekStart={timelineStart}
         view={view}
         onViewChange={setViewState}
@@ -273,6 +338,7 @@ export function Home() {
           setTasks(next);
         }}
       />
+      )}
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (

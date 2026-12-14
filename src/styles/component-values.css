@@ -310,6 +310,17 @@
   );
   /* GNB 스크롤 바가 나타나고 사라지는 시간 (Figma 값 없음, 코드에서 정함) */
   --duration-scrollbar: 200ms;
+  /* Status Toggle 완료 순간 (2026-12-14): 체크박스 바깥으로 fill/alternative 원이 빠르게 퍼졌다 사라진다. 원의 끝 지름 */
+  --duration-status-complete: 420ms;
+  --ease-status-complete: cubic-bezier(0.22, 1, 0.36, 1);
+  --size-status-complete-ring: 44px;
+  /* 화면 가운데 뜨는 전체 일정 검색(Task Search): 너비와 최대 높이 */
+  --size-task-search-w: 520px;
+  --size-task-search-max-h: 480px;
+  /* 온보딩 안내 말풍선(Coach Mark) 너비 */
+  --size-coach-mark-w: 280px;
+  /* 다른 화면에서 찾아간 일정(이동·검색 결과)을 Focused로 보여 주는 시간 */
+  --duration-task-reveal: 1600ms;
   /* Inbox Row Focused 배경이 사라질 때: 빠르게 흐려지기 시작해 끝에서 부드럽게 멈춘다 */
   /* 투데이 일정의 자리가 바뀔 때(상태를 바꿔 미완료 → 진행중 → 완료 순으로 다시 놓일 때) 미끄러지는 속도 */
   --duration-today-reorder: 360ms;
@@ -371,6 +382,13 @@
   --layout-timetable-min-width: 600px;
   --layout-timetable-width: 852px;
   --layout-panel-gap: 8px;
+  /* 홈 화면 반응형 (2026-12-14): 화면 가로가 이 값(GNB 최소 368 + 간격 8 + 투두리스트 최소 342)보다 좁으면
+     GNB가 스스로 접히고, 펼치면 Dimmer 위에 뜬다(Overlay). 모바일 화면은 만들지 않는다 */
+  --layout-compact-width: 718px;
+  /* Overlay로 뜬 GNB를 넓힐 수 있는 한계: 화면 가로에서 이만큼 뺀 너비까지 */
+  --layout-gnb-overlay-margin: 32px;
+  /* Time Cell 최소 가로 너비: 타임블록이 좁아지면 칸이 여기까지 줄고, 그 뒤로는 오른쪽부터 잘린다 */
+  --size-time-cell-min-w: 40px;
   --layout-hour-height: 50px;
   --layout-time-axis-width: 42px;
 

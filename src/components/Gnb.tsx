@@ -98,6 +98,18 @@ type GnbProps = {
   defaultTab?: GnbTab;
   /** 처음에 패널을 접어 둘지 (Figma Variant=GNB, 스토리용) */
   defaultCollapsed?: boolean;
+  /**
+   * 패널을 접을지 바깥에서 정한다 (2026-12-14). 주지 않으면 GNB가 스스로 기억한다(Drawer 버튼).
+   * 홈은 화면이 좁아지면 스스로 접고, Overlay에서 인박스 일정을 끄는 동안 잠깐 접었다가 놓으면 다시 편다
+   */
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /**
+   * Overlay = True | False (2026-12-14, 화면 가로가 --layout-compact-width보다 좁을 때).
+   * True면 GNB는 접힌 너비만큼만 자리를 차지하고, 펼친 패널은 화면에 Dimmer(overlay/dimmer)를 깔고 투두리스트·타임블록 위에 뜬다.
+   * 위치는 그대로(왼쪽 위). Dimmer를 누르거나 Esc를 누르면 접힌다
+   */
+  overlay?: boolean;
   /** 패널 접기·펼치기(Drawer) 버튼을 Disable로. 설정 화면은 패널을 늘 펼쳐 둔다 */
   drawerDisable?: boolean;
   /**
@@ -165,6 +177,9 @@ export function Gnb({
   enterTab,
   drawerDisable = false,
   defaultCollapsed = false,
+  collapsed,
+  onCollapsedChange,
+  overlay = false,
   activeMenu = "calendar",
   onMenuSelect,
   controlPanel,
@@ -204,7 +219,16 @@ export function Gnb({
     const id = requestAnimationFrame(() => setTab(enterTab));
     return () => cancelAnimationFrame(id);
   }, [enterTab]);
-  const [open, setOpen] = useState(!defaultCollapsed);
+  // 접힘: collapsed를 주면 바깥 값을 따르고, 바뀔 때마다 onCollapsedChange로 알린다
+  const [ownOpen, setOwnOpen] = useState(!defaultCollapsed);
+  const open = collapsed !== undefined ? !collapsed : ownOpen;
+  const setOpen = (next: boolean | ((current: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(openRef.current) : next;
+    if (collapsed === undefined) setOwnOpen(value);
+    onCollapsedChange?.(!value);
+  };
+  const setOpenRef = useRef(setOpen);
+  setOpenRef.current = setOpen;
   const onPanelChangeRef = useRef(onPanelChange);
   onPanelChangeRef.current = onPanelChange;
   useEffect(() => {
@@ -273,6 +297,8 @@ export function Gnb({
   const { setNodeRef: setListDropRef } = useDroppable({
     id: INBOX_DROP_ID,
     data: { kind: "inbox", beforeId: slot !== null ? (slottable[slot]?.id ?? null) : null } satisfies DropData,
+    // 접혀 있거나 컨트롤 탭이면 놓을 수 없다. 접힌 패널은 잘려 안 보일 뿐 제 너비로 남아 있어, 켜 두면 투두리스트 위에서 인박스가 잡힌다
+    disabled: !open || tab !== "inbox",
   });
   useDndMonitor({
     onDragStart(event) {
@@ -346,11 +372,21 @@ export function Gnb({
       if (openRef.current) {
         tabTouched.current = true;
         setTab((current) => (current === "inbox" ? "control" : "inbox"));
-      } else setOpen(true);
+      } else setOpenRef.current(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+  // Overlay로 떠 있을 때 Esc: 패널을 접는다 (열린 팝업·입력 취소가 먼저 Esc를 썼으면 건드리지 않는다)
+  useEffect(() => {
+    if (!overlay || !open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      setOpenRef.current(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [overlay, open]);
   // 처음 그릴 때는 포커스하지 않는다 (입력창이 저절로 펼쳐지지 않게). 탭을 바꿨을 때만
   const tabChanged = useRef(false);
   useEffect(() => {
@@ -376,11 +412,13 @@ export function Gnb({
     listRef.current?.scrollTo({ top: 0 });
   };
 
-  return (
+  const aside = (
     <aside
       data-scrolled={scrolled}
       className={[
-        "relative isolate flex h-full shrink-0 overflow-clip bg-background-elevated shadow-xlarge",
+        "isolate flex h-full shrink-0 overflow-clip bg-background-elevated shadow-xlarge",
+        // Overlay: 자리(접힌 너비) 위에 떠서 오른쪽으로 펼쳐진다. 화면 가로에서 --layout-gnb-overlay-margin을 뺀 너비를 넘지 않는다
+        overlay ? "absolute inset-y-0 left-0 max-w-[calc(100vw-var(--layout-gnb-overlay-margin))]" : "relative",
         "transition-[width,border-radius] duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none",
         // 접히면 라운드 radius/lg(12), 펼치면 radius/2xl(20)
         // 현황 목록 페이지가 열리면 투두리스트 너비(w-today)로 넓어지고, 뒤로 가면 컨트롤 탭 너비로 돌아온다
@@ -513,6 +551,9 @@ export function Gnb({
         className={[
           "flex shrink-0 flex-col gap-md pt-2xl",
           tab === "control" ? (statusPageOpen ? "w-gnb-status-panel" : "w-gnb-control-panel") : "w-gnb-panel",
+          // Overlay: 화면보다 넓어지지 않게 패널도 같이 줄인다 (GNB 최대 너비 - 아이콘 메뉴 - 세로 선)
+          overlay &&
+            "max-w-[calc(100vw-var(--layout-gnb-overlay-margin)-var(--layout-gnb-collapsed-width)-var(--size-hairline))]",
         ].join(" ")}
       >
         <header className="flex items-center justify-between px-sm">
@@ -712,6 +753,22 @@ export function Gnb({
         </div>
       </section>
     </aside>
+  );
+  if (!overlay) return aside;
+  return (
+    // Overlay: 접힌 너비만큼만 자리를 차지한다. Dimmer와 패널은 다른 패널(투두리스트·타임블록)과 그 사이 손잡이보다 위
+    <div className="relative z-40 h-full w-gnb-collapsed shrink-0">
+      {/* Dimmer: 펼쳤을 때만. 누르면 접힌다. 접히는 동안 흐려지며 사라진다 */}
+      <div
+        aria-hidden
+        onClick={() => setOpen(false)}
+        className={cn(
+          "fixed inset-0 bg-overlay-dimmer transition-opacity duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      {aside}
+    </div>
   );
 }
 

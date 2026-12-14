@@ -42,6 +42,11 @@ type TodayPanelProps = {
   onToggleStar?: (id: string) => void;
   /** Figma "Scroll". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
   scroll?: boolean;
+  /**
+   * Fluid = True | False (2026-12-14). False(기본): 가로 고정(w-today). True: 남는 가로를 채우고 최소 너비(--layout-today-min-width)까지 줄어든다.
+   * 홈은 화면이 좁아 타임블록을 숨긴 뒤에 True로 바꾼다
+   */
+  fluid?: boolean;
   className?: string;
 };
 
@@ -59,6 +64,7 @@ export function TodayPanel({
   onStatusClick,
   onToggleStar,
   scroll: scrollProp,
+  fluid = false,
   className,
 }: TodayPanelProps) {
   const { month, date: day } = dateParts(date);
@@ -99,7 +105,8 @@ export function TodayPanel({
     <section
       data-scroll={scrolled}
       className={cn(
-        "relative isolate flex h-full w-today shrink-0 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge",
+        "relative isolate flex h-full flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge",
+        fluid ? "min-w-[var(--layout-today-min-width)] flex-1" : "w-today shrink-0",
         className,
       )}
     >
