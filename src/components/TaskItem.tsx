@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode 
 import { cn } from "@/lib/cn";
 import type { TaskStatus } from "@/types/task";
 import { StatusToggle, type StatusToggleState } from "./ui/StatusToggle";
+import { Checkbox } from "./ui/Checkbox";
 import { Icon } from "./ui/Icon";
 import { ColorSwatch } from "./ui/ColorSwatch";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
@@ -30,7 +31,7 @@ import { ListCell } from "./ui/ListCell";
 export type TaskItemType = "inbox" | "today" | "timeblock" | "month";
 export type TaskItemInteraction = "default" | "hover" | "pressed" | "focused";
 
-type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "onSelect"> & {
   type: TaskItemType;
   status?: TaskStatus;
   /**
@@ -44,6 +45,14 @@ type TaskItemProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   favorite?: boolean;
   /** 별 버튼을 보일지 (기본 True). False면 별 자리를 비운다: 현황 목록 "중요 일정"처럼 목록 전체가 중요 일정일 때 (2026-12-10, type="today"만) */
   showFavorite?: boolean;
+  /**
+   * Selectable = True | False (2026-12-14, type="inbox"). True면 List Cell의 Leading Content에 Checkbox가 보이고 더보기 버튼은 숨는다.
+   * 인박스 선택 모드(여러 일정을 골라 한 번에 삭제)의 행
+   */
+  selectable?: boolean;
+  /** Selected = True | False: Selectable일 때 Checkbox의 State (True = Checked) */
+  selected?: boolean;
+  onSelect?: (selected: boolean) => void;
   /** 타임블록 아래쪽 가장자리 선 (Figma Edge) */
   edge?: boolean;
   /** 카테고리 색 토큰. 예: "var(--denotives-violet)" */
@@ -74,6 +83,9 @@ function ListItem({
   caption,
   favorite = false,
   showFavorite = true,
+  selectable = false,
+  selected = false,
+  onSelect,
   color = "var(--primary-normal)",
   onStatusClick,
   onFavoriteChange,
@@ -135,6 +147,12 @@ function ListItem({
               color={color}
               onClick={onStatusClick}
             />
+          ) : selectable ? (
+            <Checkbox
+              ariaLabel="일정 선택"
+              state={selected ? "checked" : "unchecked"}
+              onClick={() => onSelect?.(!selected)}
+            />
           ) : undefined
         }
       />
@@ -145,7 +163,7 @@ function ListItem({
       */}
       <div className="relative flex shrink-0 items-center gap-xs pt-favorite-top">
         {/* 보이기·숨기기는 감싼 요소에 건다 (버튼의 inline-flex와 hidden이 부딪히지 않게) */}
-        <span className={hoverOnly}>
+        <span className={selectable ? "hidden" : hoverOnly}>
           <IconButton
             variant="assistive"
             ariaLabel="더보기"
@@ -180,8 +198,14 @@ function TimeblockItem({
   onFavoriteChange: _onFavoriteChange,
   className,
   style,
+  selectable: _selectable,
+  selected: _selected,
+  onSelect: _onSelect,
   ...rest
 }: TaskItemProps) {
+  void _selectable;
+  void _selected;
+  void _onSelect;
   void _type;
   void _onStatusClick;
   void _onFavoriteChange;
@@ -296,8 +320,14 @@ function MonthItem({
   onStatusClick: _onStatusClick,
   onFavoriteChange: _onFavoriteChange,
   className,
+  selectable: _selectable,
+  selected: _selected,
+  onSelect: _onSelect,
   ...rest
 }: TaskItemProps) {
+  void _selectable;
+  void _selected;
+  void _onSelect;
   void _type;
   void _favorite;
   void _edge;

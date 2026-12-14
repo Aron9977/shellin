@@ -12,6 +12,10 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
+import { useTaskActions } from "@/lib/task-actions";
+import { Onboarding, ONBOARDING_STEPS } from "@/components/Onboarding";
+import type { Task } from "@/data/sample";
+import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
@@ -47,11 +51,23 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
  *     뜬 GNB의 너비는 화면 가로 - --layout-gnb-overlay-margin(32)까지 넓힐 수 있다
  *   타임블록을 숨긴 뒤에는 투두리스트가 남는 가로를 채우고 최소 너비까지 줄어든다 (Today Panel Fluid)
  */
-export function Home() {
+/** 처음 로그인하면 만들어 주는 기본 카테고리 이름 (lib/db seedCategories). 이 밖의 이름이 있으면 사용자가 직접 더한 것이다 */
+const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
+
+type HomeProps = {
+  /**
+   * 온보딩(Compositions/Onboarding)을 보일지 (2026-12-14). 주지 않으면 로그인한 사용자가 아직 끝내지 않았을 때(설정 onboardingDone)만 보인다.
+   * true면 늘 처음 단계부터 보여 준다(스토리용)
+   */
+  onboarding?: boolean;
+};
+
+export function Home({ onboarding }: HomeProps = {}) {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
+  const taskActions = useTaskActions();
   // 일정 데이터는 화면 공용 저장소(lib/task-store)에 있다. 설정 화면 GNB 인박스와 같은 데이터를 쓴다
-  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus, notify } =
+  const { tasks, setTasks, categories: CATEGORIES, today: TODAY, now, justAddedIds, addTask, toggleStar, cycleStatus, notify, revealedId, mode } =
     useTaskStore();
   // 설정(Supabase user_metadata): 바뀌면 홈 전체를 다시 그려 정렬·시각 표기·시간표 범위 등에 바로 반영한다
   const { settings, updateSettings } = useSettings();
@@ -61,6 +77,53 @@ export function Home() {
   // 끄는 동안은 CSS 변수만 바꾸고(다시 그리지 않음), 놓으면 설정(inboxWidth·todayWidth)에 저장한다
   const mainRef = useRef<HTMLElement>(null);
   const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
+  /**
+   * 온보딩 (2026-12-14): 첫 사용자가 직접 해 보게 한다. 한 번에 한 단계, 그 동작을 하면 다음으로 넘어간다.
+   *   tab: Tab 키로 컨트롤 ↔ 인박스 → inbox: 인박스에 일정 적기 → drag: 인박스 일정을 투두리스트·타임블록에 놓기
+   *   → progress: 체크박스로 진행중 → resize: 타임블록 길이 바꾸기. 건너뛰거나 다 하면 설정(onboardingDone)에 남긴다.
+   *   GNB 도움말(?)을 누르면 처음부터 다시 본다
+   */
+  const [onboardingIndex, setOnboardingIndex] = useState<number | null>(null);
+  const wantsOnboarding = onboarding ?? (mode === "user" && !settings.onboardingDone);
+  useEffect(() => {
+    if (wantsOnboarding) setOnboardingIndex((current) => current ?? 0);
+  }, [wantsOnboarding]);
+  const finishOnboarding = () => {
+    setOnboardingIndex(null);
+    if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
+  };
+  const nextOnboarding = () => {
+    if (onboardingIndex === null) return;
+    if (onboardingIndex + 1 >= ONBOARDING_STEPS.length) finishOnboarding();
+    else setOnboardingIndex(onboardingIndex + 1);
+  };
+  // 단계에 들어올 때의 모습을 기억해 두고, 그 뒤 바뀐 것으로 "했다"를 가린다
+  const onboardingStep = onboardingIndex !== null ? ONBOARDING_STEPS[onboardingIndex]?.id : undefined;
+  const onboardingBase = useRef<{ step?: string; panel: string; tasks: Task[] }>({ panel: gnbPanel, tasks });
+  useEffect(() => {
+    const base = onboardingBase.current;
+    if (base.step !== onboardingStep) {
+      onboardingBase.current = { step: onboardingStep, panel: gnbPanel, tasks };
+      return;
+    }
+    if (!onboardingStep) return;
+    const before = new Map(base.tasks.map((t) => [t.id, t]));
+    const done =
+      onboardingStep === "tab"
+        ? gnbPanel !== base.panel && gnbPanel !== "collapsed"
+        : onboardingStep === "inbox"
+          ? tasks.some((t) => !t.date && !before.has(t.id))
+          : onboardingStep === "drag"
+            ? tasks.some((t) => t.date && before.has(t.id) && !before.get(t.id)!.date)
+            : onboardingStep === "progress"
+              ? tasks.some((t) => t.status === "in_progress" && before.get(t.id)?.status === "not_started")
+              : tasks.some((t) => {
+                  const prev = before.get(t.id);
+                  return !!prev?.endTime && prev.startTime === t.startTime && prev.date === t.date && prev.endTime !== t.endTime;
+                });
+    if (done) nextOnboarding();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingStep, gnbPanel, tasks]);
   // 화면 가로에 따른 배치: compact(좁은 화면, GNB Overlay), timeblock(타임블록을 보일 자리가 있는지)
   const [layout, setLayout] = useState({ compact: false, timeblock: true });
   // GNB 접힘: 넓은 화면에서 사용자가 정한 값(wide)과 좁은 화면에서의 값(compact, 기본 접힘)을 따로 기억한다
@@ -146,6 +209,7 @@ export function Home() {
 
   // 투데이가 보고 있는 날짜. 미니 캘린더·투데이 헤더(이전/다음/오늘)로 바꾸고, 타임블록은 그 날짜가 든 기간을 보여 준다 (PRD 5장)
   const [selectedDate, setDate] = useState(TODAY);
+  // 찾아가기: 날짜가 있는 일정이면 투두리스트와 타임블록을 그 날짜로 옮긴다 (행·블록은 잠깐 Focused로 보인다)
   // 타임블록 보기: 3일·5일·주·월 (2026-12-04). 처음은 설정 > 화면 > 기본 캘린더 뷰
   const [view, setViewState] = useState<TimelineView>(settings.view);
   useEffect(() => setViewState(settings.view), [settings.view]);
@@ -158,6 +222,14 @@ export function Home() {
     setTimelineStart(viewStart(view, TODAY));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [TODAY]);
+  // 찾아가기: 날짜가 있는 일정이면 투두리스트와 타임블록을 그 날짜로 옮긴다 (행·블록은 잠깐 Focused로 보인다)
+  const revealDate = revealedId ? tasks.find((t) => t.id === revealedId)?.date : undefined;
+  useEffect(() => {
+    if (!revealDate) return;
+    setDate(revealDate);
+    setTimelineStart(viewStart(view, revealDate));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealDate]);
   // 보기를 바꾸면 투데이 날짜가 든 기간으로 다시 맞춘다
   useEffect(() => {
     setTimelineStart(viewStart(view, selectedDate));
@@ -252,7 +324,14 @@ export function Home() {
           setLeaving(true);
           router.push("/settings/account");
         }}
+        onHelp={() => setOnboardingIndex(0)}
         focusedIds={justAddedIds}
+        // 찾아가기(Task Menu "이동", Task Search): 인박스 일정이면 인박스에서 그 행을 보여 준다
+        revealId={revealedId}
+        // 인박스 선택 모드 (Task Menu "선택"으로 시작, 아래 Action Area의 삭제는 확인 창을 거친다)
+        selection={taskActions?.selection ?? null}
+        onSelectionChange={taskActions?.setSelection}
+        onDeleteSelection={taskActions?.confirmDeleteMany}
         onAddTask={addTask}
         onToggleStar={toggleStar}
         onPanelChange={setGnbPanel}
@@ -301,6 +380,9 @@ export function Home() {
         className="animate-panel-enter"
         // 타임블록을 숨긴 뒤에는 남는 가로를 채우고 최소 너비까지 줄어든다
         fluid={!layout.timeblock}
+        // 사용자가 직접 더한 카테고리가 없을 때만 "새 카테고리 추가"를 보인다. 누르면 설정 > 카테고리에서 추가 입력란이 바로 열린다
+        addCategory={CATEGORIES.every((c) => DEFAULT_CATEGORY_NAMES.includes(c.name))}
+        onAddCategory={() => router.push("/settings/category?add=1")}
         date={selectedDate}
         today={TODAY}
         categories={visibleCategories}
@@ -340,6 +422,12 @@ export function Home() {
         }}
       />
       )}
+      {/* 온보딩: 대상 옆 말풍선. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
+      <Onboarding
+        step={onboardingIndex !== null ? (ONBOARDING_STEPS[onboardingIndex]?.id ?? null) : null}
+        onSkip={finishOnboarding}
+        onNext={nextOnboarding}
+      />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (

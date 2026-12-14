@@ -36,6 +36,10 @@ import { TaskInput } from "./TaskInput";
 import { TaskItem } from "./TaskItem";
 import { Avatar } from "./ui/Avatar";
 import { Checkbox } from "./ui/Checkbox";
+import { CheckboxItem } from "./ui/CheckboxItem";
+import { EmptyView } from "./ui/EmptyView";
+import { ResourceActionArea } from "./ui/ResourceActionArea";
+import { TabMenu } from "./ui/TabMenu";
 import { Divider } from "./ui/Divider";
 import { FavoriteToggle } from "./ui/FavoriteToggle";
 import { Icon } from "./ui/Icon";
@@ -85,6 +89,17 @@ type GnbProps = {
   inbox: Task[];
   /** 강조할 인박스 일정들 (Inbox Row Variant=Focused). 여러 개를 함께 강조할 수 있다 */
   focusedIds?: readonly string[];
+  /**
+   * 인박스 선택 모드 (2026-12-14): 고른 일정의 id들. null이면 선택 모드가 아니다.
+   * 선택 모드면 행의 List Cell Leading Content에 Checkbox가 보이고, 아래 Task Input 자리가 Action Area(전체 선택 · N개 선택 · 취소 · 삭제)로 바뀐다.
+   * 주지 않으면 Task Menu의 "선택"으로 시작한 값(lib/task-actions)을 따른다
+   */
+  selection?: string[] | null;
+  onSelectionChange?: (selection: string[] | null) => void;
+  /** 선택 모드에서 "삭제"를 눌렀을 때. 주지 않으면 삭제 확인 창(lib/task-actions)을 띄운다 */
+  onDeleteSelection?: (ids: string[]) => void;
+  /** 찾아갈 인박스 일정 (Task Menu "이동", Task Search 결과). 바뀌면 패널을 펴고 인박스 탭에서 그 행이 보이게 스크롤한다 */
+  revealId?: string | null;
   /** Task Input에서 Enter(또는 보내기). "제목/설명"은 나눠서 넘긴다. 제목이 비면 부르지 않는다 */
   onAddTask?: (draft: TaskDraft) => void;
   /** 인박스 일정의 별을 눌렀을 때 (중요 표시 켜고 끄기) */
@@ -129,6 +144,8 @@ type GnbProps = {
   controlPanel?: ReactNode;
   /** 아이콘 메뉴 중 Active(Toggle Active=True)로 보일 메뉴. 홈은 캘린더, 설정 화면은 설정 */
   activeMenu?: GnbMenuName;
+  /** 아이콘 메뉴 아래 도움말(?)을 눌렀을 때. 홈은 온보딩을 처음부터 다시 보여 준다 (2026-12-14) */
+  onHelp?: () => void;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
   onMenuSelect?: (menu: GnbMenuName) => void;
   /** 패널 상태가 바뀔 때: 인박스 탭, 컨트롤 탭, 접힘 (홈이 인박스일 때만 너비 손잡이를 켠다, 2026-12-04) */
@@ -144,7 +161,7 @@ export type GnbTab = "control" | "inbox";
  */
 let lastTab: GnbTab | undefined;
 /** GNB 왼쪽 아이콘 메뉴 3개 (캘린더, 보기, 설정) */
-export type GnbMenuName = "calendar" | "view" | "setting";
+export type GnbMenuName = "calendar" | "view" | "search" | "setting";
 
 /** GNB 컨트롤 탭 (미니 캘린더, 현황, 필터) */
 export type GnbControl = {
@@ -170,6 +187,10 @@ export type GnbControl = {
 export function Gnb({
   inbox,
   focusedIds = [],
+  selection: selectionProp,
+  onSelectionChange,
+  onDeleteSelection,
+  revealId = null,
   onAddTask,
   onToggleStar,
   scrolled: scrolledProp,
@@ -183,6 +204,7 @@ export function Gnb({
   overlay = false,
   activeMenu = "calendar",
   onMenuSelect,
+  onHelp,
   controlPanel,
   statusList,
   onStatusListChange,
@@ -260,7 +282,26 @@ export function Gnb({
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
   const rows = useFilterRows(inbox, visibleInbox);
   // Task Detail·Task Menu가 떠 있는 인박스 일정: Inbox Row Focused (2026-12-04)
-  const activeTaskId = useTaskActions()?.activeTaskId ?? null;
+  const taskActions = useTaskActions();
+  const activeTaskId = taskActions?.activeTaskId ?? null;
+  // 선택 모드: prop → Task Menu "선택"으로 시작한 값. 인박스에 없는 id(옮겼거나 지운 일정)는 뺀다
+  const selectionRaw = selectionProp !== undefined ? selectionProp : (taskActions?.selection ?? null);
+  const selection = useMemo(
+    () => selectionRaw && selectionRaw.filter((id) => inbox.some((task) => task.id === id)),
+    [selectionRaw, inbox],
+  );
+  const selecting = selection !== null;
+  const setSelection = (next: string[] | null) => {
+    if (onSelectionChange) onSelectionChange(next);
+    else if (selectionProp === undefined) taskActions?.setSelection(next);
+  };
+  const toggleSelected = (id: string) =>
+    selection && setSelection(selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id]);
+  const deleteSelection = () => {
+    if (!selection?.length) return;
+    if (onDeleteSelection) onDeleteSelection(selection);
+    else taskActions?.confirmDeleteMany(selection);
+  };
   // 더블클릭으로 제목을 고치는 중인 인박스 일정 (2026-12-04)
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -368,6 +409,8 @@ export function Gnb({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.isComposing) return;
+      // 화면을 덮는 창(Task Search, Alert)이 떠 있으면 탭을 바꾸지 않는다
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]')) return;
       event.preventDefault();
       // 접혀 있으면 지금 탭 그대로 연다
       if (openRef.current) {
@@ -400,6 +443,35 @@ export function Gnb({
       document.activeElement.blur();
     }
   }, [tab]);
+
+  // 선택 모드에서 Esc: 선택 모드를 끝낸다 (열린 팝업이 먼저 Esc를 썼으면 건드리지 않는다)
+  const setSelectionRef = useRef(setSelection);
+  setSelectionRef.current = setSelection;
+  useEffect(() => {
+    if (!selecting) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      setSelectionRef.current(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selecting]);
+  // 찾아가기(revealId): 패널을 펴고 인박스 탭으로 와서, 검색·별 필터를 풀고 그 행이 보이게 스크롤한다. 행은 Focused로 보인다(activeTaskId)
+  const inboxRef = useRef(inbox);
+  inboxRef.current = inbox;
+  useEffect(() => {
+    if (!revealId || !inboxRef.current.some((task) => task.id === revealId)) return;
+    setOpenRef.current(true);
+    setTab("inbox");
+    setQuery("");
+    setStarredOnly(false);
+    // 탭이 바뀌고 필터가 풀린 뒤(다음 프레임)에 행을 찾는다
+    const id = requestAnimationFrame(() =>
+      requestAnimationFrame(() => rowRefs.current.get(revealId)?.scrollIntoView({ block: "center", behavior: "smooth" })),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [revealId]);
 
   // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
   const submitDraft = () => {
@@ -500,7 +572,7 @@ export function Gnb({
         <div className="flex flex-col items-center gap-5xl">
           {/* 로그인하면 구글 프로필 사진, 없으면 기본 모양 */}
           <Avatar src={avatarUrl ?? undefined} />
-          {/* Toggle 3개, 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
+          {/* Toggle 4개(캘린더·보기·검색·설정), 간격 space/xl (Figma Home: 캘린더만 Active=True) */}
           <div className="flex flex-col items-center gap-xl">
             {/* 캘린더: 패널이 접혀 있으면 다시 연다. Active는 activeMenu로 정한다 (홈 캘린더, 설정 화면 설정) */}
             <Toggle
@@ -514,6 +586,16 @@ export function Gnb({
               }}
             />
             <Toggle active={activeMenu === "view"} ariaLabel="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
+            {/* 검색 (2026-12-14): 전체 일정 검색(Task Search)을 화면 가운데에 띄운다. 설정 아이콘 위 */}
+            <Toggle
+              active={activeMenu === "search"}
+              ariaLabel="일정 검색"
+              icon="search"
+              onClick={() => {
+                taskActions?.openSearch();
+                onMenuSelect?.("search");
+              }}
+            />
             <Toggle
               active={activeMenu === "setting"}
               ariaLabel="설정"
@@ -537,6 +619,7 @@ export function Gnb({
           <IconButton
             variant="tertiary"
             ariaLabel="도움말"
+            onClick={onHelp}
             icon="question"
             opacity={52}
           />
@@ -559,6 +642,7 @@ export function Gnb({
       >
         <header className="flex items-center justify-between px-sm">
           <SegmentedControl
+            data-onboarding="tab"
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
             ariaLabel="패널 전환"
             value={tab}
@@ -648,6 +732,7 @@ export function Gnb({
                 const items = rows.list.map(({ task, state }) => (
                 <li
                   key={task.id}
+                  data-onboarding="inbox-row"
                   ref={(el) => {
                     if (el) rowRefs.current.set(task.id, el);
                     else rowRefs.current.delete(task.id);
@@ -667,6 +752,27 @@ export function Gnb({
                     <InboxRow>
                       <InlineTitleField task={task} onDone={() => setEditingId(null)} />
                     </InboxRow>
+                  ) : selecting ? (
+                    // 선택 모드: 행 어디를 눌러도 고르고 푼다(별은 그대로 동작). 끌 수 없고 Task Detail·Task Menu도 뜨지 않는다
+                    <div
+                      className="cursor-pointer"
+                      onClick={(e) => {
+                        if (!(e.target as HTMLElement).closest("button, [role=checkbox]")) toggleSelected(task.id);
+                      }}
+                    >
+                      <InboxRow variant={selection.includes(task.id) ? "focused" : "default"}>
+                        <TaskItem
+                          type="inbox"
+                          selectable
+                          selected={selection.includes(task.id)}
+                          onSelect={() => toggleSelected(task.id)}
+                          title={highlight(task.title, matches(task.title), searching)}
+                          caption={taskCaption(task, control?.today ?? new Date().toLocaleDateString("sv-SE"), task.description && highlight(task.description, matches(task.description), searching))}
+                          favorite={task.isStarred}
+                          onFavoriteChange={() => onToggleStar?.(task.id)}
+                        />
+                      </InboxRow>
+                    </div>
                   ) : (
                     // 클릭 → Task Detail(GNB 오른쪽), 우클릭 → Task Menu (lib/task-actions)
                     <InboxRowPointer taskId={task.id} onDoubleClick={() => setEditingId(task.id)}>
@@ -711,14 +817,21 @@ export function Gnb({
             {/* 빈 상태 (2026-12-10): 인박스에 일정이 하나도 없으면 안내 문구. 검색·중요 필터로 거른 결과가 없을 때는 문구가 다르다.
                 목록 위에 겹쳐 놓고 누르는 것을 막지 않는다(끌어 놓을 자리는 목록 그대로) */}
             {rows.list.length === 0 && slot === null && (
-              <div className="pointer-events-none absolute inset-0 flex animate-panel-enter flex-col items-center justify-center gap-2xs px-md pb-5xl text-center">
-                <p className="typo-label-1-bold text-label-alternative">{inbox.length === 0 ? "일정이 없어요" : "찾는 일정이 없어요"}</p>
-                {inbox.length === 0 && (
-                  <p className="typo-label-2-regular text-label-assistive">
-                    떠오른 일을 아래 입력창에 적어 보세요.
-                    <br />
-                    날짜는 나중에 정해도 괜찮아요.
-                  </p>
+              <div className="pointer-events-none absolute inset-0 flex animate-panel-enter flex-col items-center justify-center pb-5xl">
+                {inbox.length === 0 ? (
+                  <EmptyView
+                    variant="empty"
+                    title="일정이 없어요"
+                    description={
+                      <>
+                        떠오른 일을 아래 입력창에 적어 보세요.
+                        <br />
+                        날짜는 나중에 정해도 괜찮아요.
+                      </>
+                    }
+                  />
+                ) : (
+                  <EmptyView variant="no-result" title="찾는 일정이 없어요" />
                 )}
               </div>
             )}
@@ -740,16 +853,46 @@ export function Gnb({
             </div>
           </div>
 
-          <div className="flex flex-col justify-end px-xs pt-xs pb-xl">
-            <TaskInput
-              value={draft}
-              onValueChange={setDraft}
-              onSubmit={submitDraft}
-              inputRef={inputRef}
-              favorite={draftStarred}
-              onFavoriteChange={setDraftStarred}
+          {selecting ? (
+            // 선택 모드 (2026-12-14): Task Input 자리에 Action Area. 전체 선택은 지금 목록에 보이는(검색·별로 거른) 일정을 고른다
+            <ResourceActionArea
+              leadingContent={
+                <div className="flex items-center gap-sm">
+                  <CheckboxItem
+                    size="small"
+                    tight
+                    label="전체 선택"
+                    checked={visibleInbox.length > 0 && visibleInbox.every((task) => selection.includes(task.id))}
+                    onCheckedChange={(checked) => setSelection(checked ? visibleInbox.map((task) => task.id) : [])}
+                  />
+                  {selection.length > 0 && (
+                    <span className="typo-label-2-regular whitespace-nowrap text-label-alternative">{selection.length}개 선택</span>
+                  )}
+                </div>
+              }
+              trailingContent={
+                <div className="flex items-center gap-md">
+                  <TextButton variant="assistive" onClick={() => setSelection(null)}>
+                    취소
+                  </TextButton>
+                  <TextButton variant="assistive" negative disable={selection.length === 0} onClick={deleteSelection}>
+                    삭제
+                  </TextButton>
+                </div>
+              }
             />
-          </div>
+          ) : (
+            <div data-onboarding="input" className="flex flex-col justify-end px-xs pt-xs pb-xl">
+              <TaskInput
+                value={draft}
+                onValueChange={setDraft}
+                onSubmit={submitDraft}
+                inputRef={inputRef}
+                favorite={draftStarred}
+                onFavoriteChange={setDraftStarred}
+              />
+            </div>
+          )}
         </div>
         </div>
       </section>
@@ -804,7 +947,7 @@ function DraggableInboxRow({
 
 /** 인박스 행의 클릭·더블클릭·우클릭 (드래그 손잡이 바깥에서 받는다) */
 function InboxRowPointer({ taskId, onDoubleClick, children }: { taskId: string; onDoubleClick: () => void; children: ReactNode }) {
-  const handlers = useTaskPointer(taskId, { onDoubleClick });
+  const handlers = useTaskPointer(taskId, { onDoubleClick, menuSource: "inbox" });
   return <div {...handlers}>{children}</div>;
 }
 
@@ -941,6 +1084,14 @@ function ControlPanel({
     if (next) setFilter("all");
     onStatusListChange?.(next);
   };
+  // 컨트롤 패널 스크롤: 올라간 만큼 위 빛·페이드가 진해진다 (현황 목록·인박스와 같은 값)
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState({ glow: 0, fade: 0 });
+  const measureScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setScroll({ glow: glowLevel(el.scrollTop, 0, GNB_GLOW_OPACITY.length - 1), fade: fadeAmount(el.scrollTop) });
+  };
   if (page) {
     return (
       <StatusList
@@ -961,7 +1112,25 @@ function ControlPanel({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
+    // 스크롤 효과 (2026-12-14): 인박스 검색창 아래와 같은 위 페이드·은은한 빛(올라간 만큼), 스크롤하는 동안 Scroll Bar
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full -z-10 h-[var(--size-gnb-scroll-glow-area-h)] overflow-clip">
+        <span
+          className={cn(
+            "absolute h-[var(--size-today-header-glow-h)] w-[var(--size-today-header-glow-w)] rounded-full bg-fill-disable blur-[var(--blur-today-header-glow)]",
+            "transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none",
+            GNB_GLOW_OPACITY[scroll.glow],
+          )}
+          style={{ left: "var(--space-today-header-glow-left)", top: "var(--space-today-header-glow-top)" }}
+        />
+      </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)]"
+        style={{ opacity: scroll.fade }}
+      />
+      <ScrollBar target={scrollRef} />
+    <div ref={scrollRef} onScroll={measureScroll} className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
       <CalendarSmall selectedDate={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelectDate={onSelectDate} />
       <Divider opacity={28} />
 
@@ -1021,6 +1190,7 @@ function ControlPanel({
           />
         ))}
       </FilterGroup>
+    </div>
     </div>
   );
 }
@@ -1120,6 +1290,8 @@ function StatusList({
         if (e.key === "Escape" && !e.defaultPrevented) onBack();
       }}
     >
+      {/* 컨트롤·인박스 전환 탭과 제목 사이를 나누는 선 (2026-12-14) */}
+      <Divider opacity={28} />
       <header className="flex items-center gap-xs px-sm">
         <IconButton variant="tertiary" ariaLabel="뒤로" icon="arrows-left" onClick={onBack} autoFocus />
         <h3 className="flex min-w-0 flex-1 items-center gap-2xs typo-body-1-bold text-label-normal">
@@ -1130,12 +1302,14 @@ function StatusList({
         <Number>{items.length}</Number>
       </header>
       {filterable && (
-        <div className="flex px-sm">
-          <SegmentedControl className="w-full" ariaLabel="일정 구분" value={filter} onChange={onFilterChange}>
-            {STATUS_LIST_FILTERS.map(({ value, label }) => (
-              <Segment key={value} value={value} label={label} />
-            ))}
-          </SegmentedControl>
+        // 위 컨트롤·인박스 전환(Segmented Control)과 헷갈리지 않게 Tab Menu를 쓴다 (2026-12-14). 밑줄이 아래 Divider에 닿는다
+        <div className="-mb-xs flex px-md">
+          <TabMenu
+            ariaLabel="일정 구분"
+            value={filter}
+            onChange={onFilterChange}
+            items={STATUS_LIST_FILTERS.map(({ value, label }) => ({ value, label }))}
+          />
         </div>
       )}
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -1152,9 +1326,12 @@ function StatusList({
         </div>
         <Divider opacity={28} className="relative z-20" />
         {items.length === 0 ? (
-          <p className="px-md py-xl text-center typo-label-1-regular text-label-assistive">
-            {STATUS_LIST_FILTERS.find((f) => f.value === shown)?.empty ?? menu.empty}
-          </p>
+          <EmptyView
+            className="py-3xl"
+            variant="empty"
+            icon={false}
+            title={STATUS_LIST_FILTERS.find((f) => f.value === shown)?.empty ?? menu.empty}
+          />
         ) : (
           <div className="relative min-h-0 flex-1">
             {/* 위 페이드: 첫 일정이 Divider에 닿는 순간부터 올라간 만큼 진해진다 (인박스 목록과 같은 값) */}
@@ -1214,7 +1391,8 @@ function StatusListRow({
   onStatusClick: () => void;
   onFavoriteToggle: () => void;
 }) {
-  const pointer = useTaskPointer(task.id);
+  // 우클릭·더보기 메뉴에 "이동"(그 일정이 있는 인박스·투두리스트로)이 더 보인다
+  const pointer = useTaskPointer(task.id, { menuSource: "status-list" });
   const active = useTaskActive(task.id);
   return (
     <div {...pointer} className="cursor-pointer">

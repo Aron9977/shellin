@@ -35,6 +35,8 @@ import { ResizeHandle } from "./ui/ResizeHandle";
 const inbox = SAMPLE_TASKS.filter((t) => !t.date);
 /** empty: 스토리에서 인박스를 비워 빈 상태를 보는 스위치 (GNB의 prop이 아니라 inbox를 빈 배열로 넘긴다) */
 type Args = ComponentProps<typeof Gnb> & { empty?: boolean };
+/** 선택 모드 컨트롤의 "선택 모드 아님" 값 (mapping이 null로 바꾼다) */
+const SELECT_OFF = "off";
 const FOCUS_DURATION = 600;
 
 const meta = {
@@ -69,10 +71,31 @@ const meta = {
     },
     onStatusListFilterChange: { table: { disable: true } },
     defaultCollapsed: { name: "Variant=GNB (접힘)", control: "boolean" },
+    collapsed: {
+      name: "Collapsed (바깥에서 정하는 접힘)",
+      options: [undefined, false, true],
+      control: { type: "radio", labels: { undefined: "없음 (GNB가 스스로)", false: "False", true: "True" } },
+    },
+    onCollapsedChange: { table: { disable: true } },
+    overlay: { name: "Overlay (718 미만 화면: 펼치면 Dimmer 위에 뜸)", control: "boolean" },
+    selection: {
+      name: "Selection (인박스 선택 모드)",
+      options: [SELECT_OFF, "none", "some", "all"],
+      mapping: { [SELECT_OFF]: null, none: [], some: inbox.slice(0, 3).map((t) => t.id), all: inbox.map((t) => t.id) },
+      control: { type: "radio", labels: { [SELECT_OFF]: "False", none: "True, 0개 선택", some: "True, 3개 선택", all: "True, 전체 선택" } },
+    },
+    onSelectionChange: { table: { disable: true } },
+    onDeleteSelection: { table: { disable: true } },
+    revealId: {
+      name: "Reveal (찾아갈 인박스 일정)",
+      options: [undefined, ...inbox.map((t) => t.id)],
+      control: { type: "select", labels: { undefined: "없음", ...Object.fromEntries(inbox.map((t) => [t.id, t.title])) } },
+    },
+    onHelp: { table: { disable: true } },
     activeMenu: {
       name: "Active 메뉴",
-      options: ["calendar", "setting"],
-      control: { type: "radio", labels: { calendar: "Calendar (홈)", setting: "Setting (설정 화면)" } },
+      options: ["calendar", "view", "search", "setting"],
+      control: { type: "radio", labels: { calendar: "Calendar (홈)", view: "View", search: "Search (일정 검색)", setting: "Setting (설정 화면)" } },
     },
     drawerDisable: { name: "Drawer Disable", control: "boolean" },
     controlPanel: { table: { disable: true } },
@@ -103,7 +126,7 @@ const meta = {
     },
   },
   // statusList: 컨트롤의 선택값("none"은 mapping이 null로 바꾼다)
-  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, statusListFilter: "all", empty: false, focusedIds: inbox[0] ? [inbox[0].id] : [] },
+  args: { inbox, activeMenu: "calendar", drawerDisable: false, statusList: "none" as never, statusListFilter: "all", overlay: false, selection: SELECT_OFF as never, empty: false, focusedIds: inbox[0] ? [inbox[0].id] : [] },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -146,6 +169,10 @@ export const Default: Story = {
           onStatusListChange={(next) => updateArgs({ statusList: (next ?? "none") as never })}
           onStatusListFilterChange={(next) => updateArgs({ statusListFilter: next })}
           onPanelChange={setPanel}
+          // 선택 모드: 스토리 안에서 고르면 컨트롤도 따라 바뀌지는 않는다(값은 네 가지 예시). 취소·삭제는 선택 모드를 끈다
+          onSelectionChange={(next) => next === null && updateArgs({ selection: SELECT_OFF as never })}
+          onDeleteSelection={() => updateArgs({ selection: SELECT_OFF as never })}
+          onCollapsedChange={(next) => args.collapsed !== undefined && updateArgs({ collapsed: next })}
           // 너비를 끄는 동안은 GNB 너비 애니메이션을 끈다 (손을 바로 따라오게, 홈과 같다)
           className={resizing ? "!transition-none" : undefined}
           onAddTask={(draft) => {
@@ -241,6 +268,11 @@ const CELLS = [
   { label: "Variant=Control, Status List=마감기한 임박 일정", props: { defaultTab: "control", statusList: "dueSoon" } },
   { label: "Variant=Control, Status List=미시작 일정", props: { defaultTab: "control", statusList: "notStarted" } },
   { label: "Variant=GNB (접힘), Scrolled=False", props: { defaultCollapsed: true } },
+  { label: "Variant=Inbox, Selection=0개 선택", props: { selection: [] as string[] } },
+  { label: "Variant=Inbox, Selection=3개 선택", props: { selection: inbox.slice(0, 3).map((t) => t.id) } },
+  { label: "Variant=Inbox, Selection=전체 선택", props: { selection: inbox.map((t) => t.id) } },
+  { label: "Overlay=True, Collapsed=True (718 미만 화면의 기본)", props: { overlay: true, collapsed: true } },
+  { label: "Overlay=True, Collapsed=False (펼침: Dimmer 위에 뜸)", props: { overlay: true, collapsed: false } },
   {
     label: "Variant=Control, 설정 화면 (Active=Setting, Drawer Disable=True)",
     props: { activeMenu: "setting", drawerDisable: true, enterTab: "control", controlPanel: SETTINGS_PANEL },

@@ -72,6 +72,9 @@ const meta = {
     caption: { name: "Time", control: "text" },
     favorite: { name: "Favorite", control: "boolean" },
     showFavorite: { name: "Show Favorite (별 버튼 보이기, Type=Today)", control: "boolean" },
+    selectable: { name: "Selectable (선택 모드의 Checkbox, Type=Inbox)", control: "boolean", if: { arg: "type", eq: "inbox" } },
+    selected: { name: "┗ Selected", control: "boolean", if: { arg: "selectable" } },
+    onSelect: { table: { disable: true } },
     edge: { name: "Edge (Timeblock)", control: "boolean" },
     color: {
       name: "카테고리 색 (시맨틱 컬러)",
@@ -92,6 +95,8 @@ const meta = {
     caption: "09:30–11:00 · 홈 시안 2종 정리",
     favorite: false,
     showFavorite: true,
+    selectable: false,
+    selected: false,
     edge: false,
     color: "var(--denotives-violet)",
   },
@@ -120,12 +125,13 @@ function Frame({ type, children }: { type: string; children: React.ReactNode }) 
 export const Default: Story = {
   name: "Default",
   render: function Render(args) {
-    const [{ status, favorite }, updateArgs] = useArgs();
+    const [{ status, favorite, selected }, updateArgs] = useArgs();
     const item = (
       <TaskItem
         {...args}
         onStatusClick={() => updateArgs({ status: NEXT[status as TaskStatus] })}
         onFavoriteChange={() => updateArgs({ favorite: !favorite })}
+        onSelect={() => updateArgs({ selected: !selected })}
       />
     );
     return <Frame type={args.type ?? "today"}>{item}</Frame>;
@@ -182,6 +188,14 @@ export const AllVariants: Story = {
           )),
         ),
       )}
+      {/* Selectable=True: 인박스 선택 모드의 행. Leading Content에 Checkbox, 더보기 버튼 없음 (2026-12-14) */}
+      {([false, true] as const).map((selected) => (
+        <VariantCell key={`selectable-${selected}`} label={`Type=Inbox, Selectable=True, Selected=${selected ? "True" : "False"}`}>
+          <Frame type="inbox">
+            <TaskItem type="inbox" selectable selected={selected} title="DS 2차 기획안 제출" caption="D-2 · 프론트팀 민성님" />
+          </Frame>
+        </VariantCell>
+      ))}
       {/* Show Favorite=False: 별 버튼 자리를 비운다 (GNB 현황 목록 "중요 일정"의 행) */}
       {([false, true] as const).map((favorite) => (
         <VariantCell key={`no-favorite-${favorite}`} label={`Type=Today, Favorite=${favorite ? "True" : "False"}, Show Favorite=False`}>

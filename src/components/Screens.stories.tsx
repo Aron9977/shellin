@@ -14,12 +14,13 @@ import { Home as HomePage } from "@/app/Home";
  * Figma Home 크기(1594×960)로 보여 준다.
  */
 /** Width: 홈이 놓이는 가로. 값을 줄여 가며 화면 가로에 따른 배치(타임블록 줄어듦·잘림·숨김, GNB Overlay, 투두리스트 Fluid)를 본다 */
-type Args = { width: "figma" | "fit" | "1100" | "900" | "760" | "717" | "600" | "440" };
+type Args = { onboarding: boolean; width: "figma" | "fit" | "1100" | "900" | "760" | "717" | "600" | "440" };
 
 const meta = {
   title: "Screens/Home",
   parameters: { layout: "fullscreen" },
   argTypes: {
+    onboarding: { name: "Onboarding (첫 사용 안내를 처음 단계부터)", control: "boolean" },
     width: {
       name: "Width (화면 가로)",
       options: ["figma", "fit", "1100", "900", "760", "717", "600", "440"],
@@ -38,7 +39,7 @@ const meta = {
       },
     },
   },
-  args: { width: "figma" },
+  args: { width: "figma", onboarding: false },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -46,13 +47,14 @@ type Story = StoryObj<Args>;
 
 export const Home: Story = {
   name: "Home",
-  render: ({ width }) => (
+  render: ({ width, onboarding }) => (
     <div
       className={width === "figma" ? "h-[var(--layout-home-height)] w-[var(--layout-home-width)]" : "h-[var(--layout-home-height)]"}
       // 스토리에서 고른 가로. 앱에서는 브라우저 창 너비다
       style={width === "figma" || width === "fit" ? undefined : { width: `${width}px` }}
     >
-      <HomePage />
+      {/* Onboarding을 켜고 끌 때마다 처음부터 다시 그린다 */}
+      <HomePage key={String(onboarding)} onboarding={onboarding} />
     </div>
   ),
 };

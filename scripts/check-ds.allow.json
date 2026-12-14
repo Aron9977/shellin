@@ -29,13 +29,8 @@
       "leadingIcon": "Figma 불린 속성 Leading Icon (360:80945)"
     },
     "CheckboxItem": {
-      "size": "Figma variant 속성 Size (7:24980). 제품은 Checkbox Item을 아직 쓰지 않는다(GNB 필터는 List Cell + Checkbox)",
-      "checked": "Figma variant 속성 Variant = Unchecked, Checked (7:24980)",
-      "onCheckedChange": "checked를 바꾸는 짝. Checkbox Item을 제품에서 아직 쓰지 않는다",
-      "tight": "Figma variant 속성 Tight (7:24980)",
       "bold": "Figma variant 속성 Bold (7:24980)",
       "disable": "Figma variant 속성 Disable (7:24980)",
-      "label": "Figma 텍스트 속성 Label (7:24980)",
       "ariaLabel": "글자가 없을 때 스크린리더용 이름",
       "color": "질문 목록: Figma에 없는 속성. 리소스 Checkbox의 color(카테고리 색)를 그대로 넘기는 통로"
     },
@@ -45,9 +40,7 @@
     "FavoriteToggle": {
       "size": "Figma variant 속성 Size = Small (42:77505). 값이 하나뿐"
     },
-    "ListCell": {
-      "textEllipsis": "Figma variant 속성 Text Ellipsis (7:20369)"
-    },
+    "ListCell": {},
     "Menu": {
       "variant": "Figma variant 속성 Variant (363:82266). 코드에는 Normal만 있다",
       "cellPadding": "Figma variant 속성 Cell Padding (363:82266). 12px는 2026-12-09 추가. 제품은 기본값 8px만 쓴다",
@@ -87,7 +80,8 @@
     },
     "StatusToggle": {
       "size": "Figma variant 속성 Size (7:25112). 제품은 기본값만 쓴다",
-      "disable": "Figma variant 속성 Disable (7:25112)"
+      "disable": "Figma variant 속성 Disable (7:25112)",
+      "completeEffect": "2026-12-14 요청: 완료 순간 퍼지는 원을 켜고 끄는 값(테스트 후 조정 예정). 제품은 기본 True만 쓴다"
     },
     "Switch": {
       "disable": "Figma variant 속성 Disable (358:80778)"
@@ -117,6 +111,18 @@
     },
     "TextButton": {
       "leadingIcon": "Figma Leading Icon. 설정 카테고리 추가가 List Cell 줄로 바뀌어(2026-12-10) 지금은 제품에서 쓰는 곳이 없다"
+    },
+    "TaskSearch": {
+      "query": "2026-12-14: 검색어를 스토리 컨트롤(Query)로 넣어 결과 있음·없음을 본다. 제품은 Task Search가 스스로 기억한다",
+      "onQueryChange": "query를 바깥에서 정할 때 짝이 되는 콜백"
+    },
+    "CoachMark": {
+      "highlight": "2026-12-14: 대상 둘레 테두리를 끄는 값. 제품(Onboarding)은 기본 True만 쓴다"
+    },
+    "TabMenu": {
+      "fillWidth": "2026-12-14: 줄을 채워 항목 너비를 같게 하는 모양. 제품(GNB 현황 목록)은 내용 너비만 쓴다",
+      "disable": "2026-12-14: 표준 상태 Disable. 제품에는 아직 막는 경우가 없다",
+      "className": "바깥 여백·위치용. 제품은 아직 넘기지 않는다"
     }
   },
   "spreadProps": {

@@ -11,12 +11,15 @@ const meta = {
   component: TaskList,
   argTypes: {
     date: { name: "날짜", control: "text" },
+    today: { name: "오늘 (마감기한 D-day 계산)", control: "text" },
+    addCategory: { name: "Add Category (새 카테고리 추가 버튼)", control: "boolean" },
+    onAddCategory: { table: { disable: true } },
     categories: { table: { disable: true } },
     tasks: { table: { disable: true } },
     onStatusClick: { table: { disable: true } },
     onToggleStar: { table: { disable: true } },
   },
-  args: { date: TODAY, categories: CATEGORIES, tasks: SAMPLE_TASKS.filter((t) => t.date === TODAY) },
+  args: { date: TODAY, today: TODAY, addCategory: false, categories: CATEGORIES, tasks: SAMPLE_TASKS.filter((t) => t.date === TODAY) },
   render: (args) => (
     <div className="w-today">
       <TaskList {...args} />
@@ -52,9 +55,14 @@ export const AllVariants: Story = {
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
     <VariantGrid>
-      <VariantCell label="Task List (variant 없음)">
+      <VariantCell label="Add Category=False">
         <div className="w-today">
-          <TaskList date={TODAY} categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
+          <TaskList date={TODAY} today={TODAY} categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Add Category=True (직접 더한 카테고리가 없을 때)">
+        <div className="w-today">
+          <TaskList date={TODAY} today={TODAY} addCategory categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
         </div>
       </VariantCell>
     </VariantGrid>

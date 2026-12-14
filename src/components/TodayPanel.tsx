@@ -6,9 +6,11 @@ import { cn } from "@/lib/cn";
 import { GLOW_MAX, GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { dateParts, yearPrefix } from "@/lib/schedule";
 import { TaskList } from "./TaskList";
+import { EmptyView } from "./ui/EmptyView";
 import { IconButton } from "./ui/IconButton";
 import { ScrollBar } from "./ui/ScrollBar";
 import { SolidButton } from "./ui/SolidButton";
+import { TextButton } from "./ui/TextButton";
 
 /**
  * Today Panel (Figma: Today Panel — Home 126:82381)
@@ -40,6 +42,9 @@ type TodayPanelProps = {
   onStatusClick?: (id: string) => void;
   /** 일정의 별을 눌렀을 때 */
   onToggleStar?: (id: string) => void;
+  /** Add Category = True | False (2026-12-14): 목록 맨 아래 "새 카테고리 추가" (Task List의 Add Category 그대로) */
+  addCategory?: boolean;
+  onAddCategory?: () => void;
   /** Figma "Scroll". 주면 그 상태로 고정, 없으면 목록 스크롤로 정한다 */
   scroll?: boolean;
   /**
@@ -64,6 +69,8 @@ export function TodayPanel({
   onStatusClick,
   onToggleStar,
   scroll: scrollProp,
+  addCategory = false,
+  onAddCategory,
   fluid = false,
   className,
 }: TodayPanelProps) {
@@ -181,18 +188,39 @@ export function TodayPanel({
       <div className="relative min-h-0 flex-1">
         <div ref={listRef} onScroll={measure} className="h-full overflow-y-auto [scrollbar-width:none]">
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
-          <TaskList key={date} today={today} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
+          <TaskList key={date} today={today} addCategory={addCategory && !(tasks.length === 0 && categories.length === 0)} onAddCategory={onAddCategory} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
           {/* 빈 상태 (2026-12-10): 이 날짜에 일정이 하나도 없으면 카테고리 그룹 아래에 안내 문구.
               그룹(이름 옆 +, 끌어 놓을 자리)은 그대로 둔다 */}
           {tasks.length === 0 && (
-            <div className="flex animate-panel-enter flex-col items-center gap-2xs px-md py-3xl text-center">
-              <p className="typo-label-1-bold text-label-alternative">일정이 없어요</p>
-              <p className="typo-label-2-regular text-label-assistive">
-                인박스의 일정을 끌어오거나
-                <br />
-                카테고리 옆 +로 추가해 보세요.
-              </p>
-            </div>
+            <EmptyView
+              className="animate-panel-enter py-3xl"
+              variant="empty"
+              title="일정이 없어요"
+              // 추가한 카테고리도 없으면 카테고리를 만들러 갈 수 있게 한다 (아래 "새 카테고리 추가"와 같은 동작)
+              action={
+                categories.length === 0 && addCategory ? (
+                  <TextButton variant="assistive" onClick={onAddCategory}>
+                    새 카테고리 추가
+                  </TextButton>
+                ) : undefined
+              }
+              description={
+                categories.length === 0 ? (
+                  // 일정도, 추가한 카테고리도 없을 때 (2026-12-14)
+                  <>
+                    인박스의 일정을 끌어오거나
+                    <br />
+                    기본 옆 +로 추가해 보세요.
+                  </>
+                ) : (
+                  <>
+                    인박스의 일정을 끌어오거나
+                    <br />
+                    카테고리 옆 +로 추가해 보세요.
+                  </>
+                )
+              }
+            />
           )}
         </div>
         {/* 아래 페이드: 투명 → background/normal (타임블록과 같은 모양·높이). 맨 아래까지 내리면 가릴 내용이 없어 사라진다 */}

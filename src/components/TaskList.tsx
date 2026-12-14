@@ -50,13 +50,19 @@ type TaskListProps = {
   date?: string;
   /** 오늘 날짜 (행 보조 문구의 마감기한 D-day 계산). 없으면 기기의 오늘 */
   today?: string;
+  /**
+   * Add Category = True | False (2026-12-14). True면 목록 맨 아래에 "새 카테고리 추가"(Text Button Assistive, 아이콘 없음)가 보인다.
+   * 누르면 설정 > 카테고리로 가서 추가 입력란이 바로 열린다. 홈은 사용자가 기본 카테고리 말고 직접 더한 카테고리가 없을 때만 켠다
+   */
+  addCategory?: boolean;
+  onAddCategory?: () => void;
   /** 체크박스를 눌렀을 때 (다음 상태는 부모가 정한다: 미완료 → 진행중 → 완료 → 미완료) */
   onStatusClick?: (id: string) => void;
   /** 별을 눌렀을 때 (중요 표시 켜고 끄기) */
   onToggleStar?: (id: string) => void;
 };
 
-export function TaskList({ categories, tasks, date, today: todayProp, onStatusClick, onToggleStar }: TaskListProps) {
+export function TaskList({ categories, tasks, date, today: todayProp, addCategory = false, onAddCategory, onStatusClick, onToggleStar }: TaskListProps) {
   const today = todayProp ?? new Date().toLocaleDateString("sv-SE");
   const rootRef = useRef<HTMLDivElement>(null);
   const actions = useTaskActions();
@@ -205,6 +211,7 @@ export function TaskList({ categories, tasks, date, today: todayProp, onStatusCl
             // 끌고 있는 행은 숨기지 않고 제자리에 Focused로 남긴다 (같은 날 타임블록에 놓으면 투두리스트에 그대로 있으니까).
             // 놓을 자리는 회색 칸이 따로 보여 준다. GNB나 다른 날짜로 옮기면 놓는 순간 데이터가 바뀌어 사라진다
             className="relative"
+            data-onboarding="today-row"
           >
             {editingId === task.id ? (
               // 더블클릭: 행 자리에 TextField(Underline). "제목/설명", 세 줄 넘으면 안에서 스크롤
@@ -272,6 +279,13 @@ export function TaskList({ categories, tasks, date, today: todayProp, onStatusCl
           </CategoryGroup>
         );
       })}
+      {addCategory && (
+        <div className="flex pt-2xs pl-xs">
+          <TextButton variant="assistive" onClick={onAddCategory}>
+            새 카테고리 추가
+          </TextButton>
+        </div>
+      )}
     </div>
   );
 }

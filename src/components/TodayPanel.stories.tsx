@@ -21,7 +21,7 @@ import { TodayPanel } from "./TodayPanel";
  *   - 목록을 내리면 Scroll=True: 헤더 아래 Shadow, 헤더 선 그라데이션, 헤더 빛(16→52%), 스크롤 바. 아래에 더 있으면 아래 페이드
  */
 /** empty: 스토리에서 이 날짜의 일정을 비워 빈 상태를 보는 스위치 (Today Panel의 prop이 아니라 tasks를 빈 배열로 넘긴다) */
-type Args = ComponentProps<typeof TodayPanel> & { empty?: boolean };
+type Args = ComponentProps<typeof TodayPanel> & { empty?: boolean; noCategories?: boolean };
 
 const meta = {
   title: "Compositions/Today Panel",
@@ -35,6 +35,10 @@ const meta = {
       control: { type: "radio", labels: { undefined: "자동 (목록 스크롤)", false: "False", true: "True" } },
     },
     empty: { name: "Empty (이 날짜에 일정 없음)", control: "boolean" },
+    noCategories: { name: "No Categories (추가한 카테고리 없음)", control: "boolean" },
+    addCategory: { name: "Add Category (새 카테고리 추가 버튼)", control: "boolean" },
+    onAddCategory: { table: { disable: true } },
+    fluid: { name: "Fluid (남는 가로를 채움: 타임블록을 숨긴 좁은 화면)", control: "boolean" },
     categories: { table: { disable: true } },
     tasks: { table: { disable: true } },
     onPrev: { table: { disable: true } },
@@ -44,7 +48,7 @@ const meta = {
     onToggleStar: { table: { disable: true } },
     className: { table: { disable: true } },
   },
-  args: { date: TODAY, today: TODAY, empty: false, categories: CATEGORIES, tasks: [] },
+  args: { date: TODAY, today: TODAY, empty: false, noCategories: false, addCategory: false, fluid: false, categories: CATEGORIES, tasks: [] },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -53,17 +57,21 @@ type Story = StoryObj<Args>;
 export const Default: Story = {
   name: "Default",
   render: function Render(args) {
-    const [{ date, empty }, updateArgs] = useArgs<typeof args>();
-    const { empty: _empty, ...panelArgs } = args;
+    const [{ date, empty, noCategories }, updateArgs] = useArgs<typeof args>();
+    const { empty: _empty, noCategories: _noCategories, ...panelArgs } = args;
     void _empty;
+    void _noCategories;
     const [tasks, setTasks] = useState(SAMPLE_TASKS);
     const update = (id: string, change: (t: (typeof tasks)[number]) => Partial<(typeof tasks)[number]>) =>
       setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...change(t) } : t)));
     return (
       <DragHarness setTasks={setTasks} todayDate={date}>
-      <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+      {/* Fluid: 놓인 곳의 가로를 채운다 (스토리 틀은 홈 너비의 절반) */}
+      <div className={args.fluid ? "flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] w-[calc(var(--layout-home-width)/2)]" : "h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]"}>
         <TodayPanel
           {...panelArgs}
+          // No Categories: 사용자가 카테고리를 모두 지운 경우 ("기본" 그룹만 남는다)
+          categories={noCategories ? [] : args.categories}
           // Empty: 이 날짜의 일정을 비워 빈 상태를 본다
           tasks={empty ? [] : tasks.filter((t) => t.date === date)}
           onPrev={() => updateArgs({ date: addDays(date, -1) })}
@@ -93,6 +101,21 @@ export const AllVariants: Story = {
       <VariantCell label="Scroll=False, Empty (일정 없음)">
         <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
           <TodayPanel date={TODAY} today={TODAY} scroll={false} categories={CATEGORIES} tasks={[]} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Scroll=False, Empty, No Categories, Add Category=True (일정도 카테고리도 없음)">
+        <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+          <TodayPanel date={TODAY} today={TODAY} scroll={false} addCategory categories={[]} tasks={[]} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Scroll=False, Add Category=True (직접 더한 카테고리가 없을 때)">
+        <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
+          <TodayPanel date={TODAY} today={TODAY} scroll={false} addCategory categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Scroll=False, Fluid=True (타임블록을 숨긴 좁은 화면: 남는 가로를 채움)">
+        <div className="flex h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)] w-[calc(var(--layout-home-width)/2)]">
+          <TodayPanel date={TODAY} today={TODAY} scroll={false} fluid categories={CATEGORIES} tasks={SAMPLE_TASKS.filter((t) => t.date === TODAY)} />
         </div>
       </VariantCell>
     </VariantGrid>

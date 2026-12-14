@@ -214,6 +214,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
   // 휴지통: 로그인했으면 이 기기에 계정별로 남긴다 (데모는 새로고침 전까지만)
   const [trash, setTrash] = useState<TrashedTask[]>([]);
+  const trashRef = useRef(trash);
+  trashRef.current = trash;
   useEffect(() => {
     if (mode !== "user" || !userId) return;
     try {
@@ -262,7 +264,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   };
   const deleteTask = (id: string) => deleteTasks([id]);
   const restoreTask = (id: string, index?: number) => {
-    const item = trash.find((entry) => entry.task.id === id);
+    // 지운 직후의 Toast "취소"처럼, 지우기 전에 만들어 둔 콜백에서 불러도 지금 휴지통을 본다
+    const item = trashRef.current.find((entry) => entry.task.id === id);
     if (!item) return;
     setTrash((prev) => prev.filter((entry) => entry.task.id !== id));
     setTasks((prev) => {

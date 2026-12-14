@@ -114,7 +114,7 @@ export function Alert({
       aria-modal={modal || undefined}
       aria-label={title}
       onKeyDown={handleKeyDown}
-      className="flex w-fit max-w-[var(--size-alert-max-w)] min-w-[var(--size-alert-min-w)] flex-col overflow-clip rounded-md bg-background-elevated shadow-xlarge"
+      className="flex w-fit max-w-[var(--size-alert-max-w)] min-w-[var(--size-alert-min-w)] flex-col overflow-clip rounded-md border border-line-alternative bg-background-elevated shadow-xlarge"
     >
       <div className="flex w-full flex-col items-center gap-2xs px-lg pt-md pb-lg">
         <div className="flex w-full items-center justify-center gap-2xs">

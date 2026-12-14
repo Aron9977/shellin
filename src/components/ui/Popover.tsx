@@ -143,7 +143,8 @@ export function Popover({
       // 날짜·시간 입력의 브라우저 기본 달력도 어두운 색으로 (앱 기본 Dark)
       className={cn(
         "fixed z-40 [color-scheme:dark]",
-        surface && "rounded-lg bg-background-elevated shadow-large",
+        // 모든 팝업의 외곽선은 line/alternative (2026-12-14)
+        surface && "rounded-lg border border-line-alternative bg-background-elevated shadow-large",
         // 자리를 재기 전에는 숨긴다 (왼쪽 위에서 한 번 깜박이지 않게)
         !pos && "invisible",
       )}
