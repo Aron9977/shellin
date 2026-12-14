@@ -145,7 +145,7 @@ export function Menu({
     >
       <div
         className={cn(
-          "flex max-h-[var(--size-menu-max-h)] w-full flex-1 flex-col overflow-clip rounded-lg bg-background-elevated shadow-large",
+          "flex max-h-[var(--size-menu-max-h)] w-full flex-1 flex-col overflow-clip rounded-lg border border-line-alternative bg-background-elevated shadow-large",
           // Search Tab이 있으면 검색 결과가 없거나 적어도 상자가 200 아래로 줄지 않는다 (2026-12-09)
           searchTab ? "min-h-[var(--size-menu-min-h)]" : "min-h-0",
         )}
