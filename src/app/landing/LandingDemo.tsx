@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Mutable
 import { createPortal } from "react-dom";
 import { Gnb } from "@/components/Gnb";
 import { TaskItem } from "@/components/TaskItem";
-import { TimeTable } from "@/components/TimeTable";
+import { TimeblockPanel } from "@/components/TimeblockPanel";
 import { TodayPanel } from "@/components/TodayPanel";
 import { TodayRow } from "@/components/TodayRow";
 import { CATEGORIES, SAMPLE_TASKS, TODAY, WEEK_START, type Task } from "@/data/sample";
@@ -401,7 +401,7 @@ export function LandingDemo({
     const timeBlock = (title: string) => byText('[data-demo="timetable"] .cursor-grab', title);
     // 시간표의 한 칸 (열 = 날짜, 시작·끝 시각)
     const slotOf = (date: string, start: string, end: string): Box | null => {
-      const columns = stage.querySelector('[data-demo="timetable"] .overflow-y-auto .grid-cols-7');
+      const columns = stage.querySelector('[data-demo="timetable"] .overflow-y-auto .grid');
       const col = weekDates(WEEK_START).indexOf(date);
       if (!columns || col < 0) return null;
       const grid = box(columns);
@@ -879,7 +879,7 @@ export function LandingDemo({
             <TodayPanel date={day} today={day} categories={CATEGORIES} tasks={scheduled.filter((t) => t.date === day)} />
           </div>
           <div className="landing-panel" data-demo="timetable" data-fill="true" data-dim={!lit.timetable}>
-            <TimeTable weekStart={WEEK_START} today={day} categories={CATEGORIES} tasks={scheduled} now={NOW[day]} selectedDate={day} />
+            <TimeblockPanel weekStart={WEEK_START} today={day} categories={CATEGORIES} tasks={scheduled} now={NOW[day]} selectedDate={day} />
           </div>
         </DndContext>
 
