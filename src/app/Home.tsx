@@ -311,7 +311,9 @@ export function Home({ onboarding }: HomeProps = {}) {
         setDragCollapsed(false);
       }}
     >
-    <main ref={mainRef} className="relative flex h-dvh min-h-[var(--layout-home-height)] gap-panel-gap bg-background-alternative p-panel-gap">
+    {/* 세로 (2026-12-15): 창 높이에 맞춰 패널이 늘고 준다(목록·시간표는 안에서 스크롤). --layout-home-min-height보다 낮으면 페이지가 스크롤된다.
+          max-h-full: 높이가 정해진 틀(스토리북 Height) 안에서는 그 높이를 따른다. 앱(body 높이 auto)에서는 효과가 없다 */}
+    <main ref={mainRef} className="relative flex h-dvh max-h-full min-h-[var(--layout-home-min-height)] gap-panel-gap bg-background-alternative p-panel-gap">
       <Gnb
         inbox={inbox}
         // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다

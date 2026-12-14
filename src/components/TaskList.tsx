@@ -31,6 +31,8 @@ import { TextField } from "./ui/TextField";
  */
 /** 완료 일정 아래에 놓은 일정을 제자리로 올리기 전에 머무는 시간 (ms) */
 const SETTLE_DELAY = 400;
+/** 완료한 일정이 제자리에 머무는 시간: 체크박스 원이 퍼지는 동안(--duration-status-complete) 그대로 두었다가 아래로 미끄러진다 (2026-12-15) */
+const COMPLETE_HOLD = 400;
 
 type Slot = { categoryId: string; index: number };
 
@@ -90,9 +92,27 @@ export function TaskList({ categories, tasks, date, today: todayProp, addCategor
   const copying = useCopyHeld();
   const draggingId = copying ? null : movingId;
   // categoryId "" = 기본 (카테고리 없는 일정)
+  // 방금 완료한 일정: COMPLETE_HOLD 동안은 완료 전 자리에 두고(원이 퍼지는 것을 보여 준다), 그 뒤 정렬되며 아래로 미끄러진다(FLIP)
+  const statusKey = tasks.map((t) => `${t.id}:${t.status}`).join(",");
+  const [prevStatus, setPrevStatus] = useState(() => ({ key: statusKey, map: new Map(tasks.map((t) => [t.id, t.status])) }));
+  const [holding, setHolding] = useState<ReadonlySet<string>>(new Set());
+  if (prevStatus.key !== statusKey) {
+    const done = tasks.filter((t) => t.status === "completed" && prevStatus.map.has(t.id) && prevStatus.map.get(t.id) !== "completed");
+    setPrevStatus({ key: statusKey, map: new Map(tasks.map((t) => [t.id, t.status])) });
+    if (done.length > 0) setHolding(new Set([...holding, ...done.map((t) => t.id)]));
+  }
+  useEffect(() => {
+    if (holding.size === 0) return;
+    const timer = setTimeout(() => setHolding(new Set()), COMPLETE_HOLD);
+    return () => clearTimeout(timer);
+  }, [holding]);
   const allItemsOf = (categoryId: string) => {
     const items = tasks.filter((t) => (t.categoryId ?? UNCATEGORIZED) === categoryId);
-    return items.some((t) => t.id === settlingId) ? items : sortTodayTasks(items);
+    if (items.some((t) => t.id === settlingId)) return items;
+    if (holding.size === 0) return sortTodayTasks(items);
+    // 머무는 일정은 아직 완료 전인 것처럼 정렬한다
+    const order = sortTodayTasks(items.map((t) => (holding.has(t.id) ? { ...t, status: "in_progress" as const } : t))).map((t) => t.id);
+    return order.map((id) => items.find((t) => t.id === id)!);
   };
   const itemsOf = (categoryId: string) => allItemsOf(categoryId).filter((t) => t.id !== draggingId);
 

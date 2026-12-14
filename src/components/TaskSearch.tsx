@@ -6,7 +6,6 @@ import { highlight } from "@/lib/highlight";
 import { dateParts } from "@/lib/schedule";
 import { findKeyword } from "@/lib/search";
 import { taskCaption } from "@/lib/task-caption";
-import { Divider } from "./ui/Divider";
 import { EmptyView } from "./ui/EmptyView";
 import { ListCell } from "./ui/ListCell";
 import { ScrollBar } from "./ui/ScrollBar";
@@ -23,14 +22,15 @@ import { TextField } from "./ui/TextField";
  *     Dimmer: overlay/dimmer. 누르면 닫힌다
  *     Panel: 너비 --size-task-search-w(화면보다 넓어지지 않음), background/elevated, radius/lg, Shadow/Xlarge, line/alternative 테두리
  *       Search: TextField(Box, 40px, Leading Icon search). 열리면 바로 포커스
- *       Divider
  *       List: 최대 높이 --size-task-search-max-h, 넘치면 스크롤 + Scroll Bar
- *         행 = List Cell(Fill Width, Vertical Padding 8px, Text Ellipsis)
+ *         행 = List Cell(Fill Width=False, Vertical Padding 8px, Text Ellipsis). 목록 좌우 space/xs 안에 놓여 인터랙션 레이어가 글자 양옆에 space/xs 여백을 둔다
+ *           (2026-12-15: Fill Width=True는 레이어가 글자 끝에 딱 맞아 양옆이 잘려 보였다)
  *           Leading Content: Status Toggle(Read Only, 카테고리 색). 인박스 일정(날짜 없음)은 없다
- *           제목: 검색어가 나온 글자는 denotives/skyblue (GNB 인박스 검색과 같은 표시, lib/highlight)
+ *           제목: 검색어가 나온 글자는 primary/normal (GNB 인박스 검색과 같은 표시, lib/highlight)
  *           보조 문구: 위치("인박스" 또는 "10월 22일 (목)") · 마감기한 · 시간 · 설명 (lib/task-caption)
  *         새로 나타나는 행만 살짝 떠오른다(animate-panel-enter). 검색어가 바뀌어도 남는 행은 다시 그리지 않는다 (key = 일정 id)
- *       빈 상태: 검색어가 없으면 안내 문구, 결과가 없으면 Empty View(No Result)
+ *       빈 상태: 검색어가 없으면 비워 두고, 결과가 없으면 Empty View(No Result)
+ *       판의 최소 높이 --size-task-search-min-h(240). 검색창 아래 Divider는 없다(상자가 두 겹으로 보여 2026-12-15에 뺐다)
  *
  * 키보드: ↑↓ 행 이동(고른 행은 List Cell의 인터랙션 레이어 Focused), Enter 고르기, Esc 닫기.
  *   한글을 조합하는 중의 Enter·Esc는 조합을 끝내는 키라 건드리지 않는다.
@@ -131,7 +131,7 @@ export function TaskSearch({ tasks, categories, today, query: queryProp, onQuery
       {/* Dimmer */}
       <div aria-hidden className="absolute inset-0 bg-overlay-dimmer" onClick={onClose} />
       {/* Panel */}
-      <div className="absolute top-1/5 left-1/2 flex max-h-3/4 w-[var(--size-task-search-w)] max-w-full -translate-x-1/2 flex-col overflow-clip rounded-lg border border-line-alternative bg-background-elevated shadow-xlarge">
+      <div className="absolute top-1/5 left-1/2 flex max-h-3/4 min-h-[var(--size-task-search-min-h)] w-[var(--size-task-search-w)] max-w-full -translate-x-1/2 flex-col overflow-clip rounded-lg border border-line-alternative bg-background-elevated shadow-xlarge">
         {/* Search */}
         <div className="shrink-0 p-sm">
           <TextField
@@ -153,7 +153,6 @@ export function TaskSearch({ tasks, categories, today, query: queryProp, onQuery
             onCompositionEnd={() => setComposing(false)}
           />
         </div>
-        <Divider />
         {results.length > 0 ? (
           // List
           <div className="relative flex min-h-0 flex-col">
@@ -162,7 +161,7 @@ export function TaskSearch({ tasks, categories, today, query: queryProp, onQuery
               id="task-search-list"
               role="listbox"
               aria-label="검색 결과"
-              className="flex max-h-[var(--size-task-search-max-h)] min-h-0 flex-col overflow-y-auto py-xs [scrollbar-width:none]"
+              className="flex max-h-[var(--size-task-search-max-h)] min-h-0 flex-col overflow-y-auto px-xs pb-xs [scrollbar-width:none]"
             >
               {results.map(({ task, title, description }, index) => {
                 const category = categories.find((c) => c.id === task.categoryId);
@@ -174,7 +173,6 @@ export function TaskSearch({ tasks, categories, today, query: queryProp, onQuery
                     aria-selected={index === active}
                     data-interaction={index === active ? "focused" : undefined}
                     className="shrink-0 animate-panel-enter cursor-pointer motion-reduce:animate-none"
-                    fillWidth
                     verticalPadding="8px"
                     textEllipsis
                     leadingContent={
@@ -200,10 +198,8 @@ export function TaskSearch({ tasks, categories, today, query: queryProp, onQuery
             </div>
             <ScrollBar target={listRef} />
           </div>
-        ) : keyword ? (
-          <EmptyView variant="no-result" title="찾는 일정이 없어요" className="py-2xl" />
         ) : (
-          <p className="px-md py-2xl text-center typo-label-2-regular text-label-assistive">일정 제목이나 설명으로 찾아보세요</p>
+          keyword && <EmptyView variant="no-result" title="찾는 일정이 없어요" className="flex-1 justify-center pb-2xl" />
         )}
       </div>
     </div>

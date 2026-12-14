@@ -104,7 +104,7 @@ export function TimeblockPanel({
         </div>
         <div className="flex items-center justify-between pt-sm pr-sm pb-2xs pl-md">
           <div className="flex items-center gap-xs">
-            <h2 className="typo-headline-medium text-label-strong">
+            <h2 className="shrink-0 whitespace-nowrap typo-headline-medium text-label-strong">
               {yearPrefix(weekStart, today)}
               {dateParts(weekStart).month}월
             </h2>

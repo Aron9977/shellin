@@ -263,7 +263,7 @@ export function Gnb({
   // 한글을 조합하는 중이면 마지막 글자를 "그 글자로 시작하는 음절"로 보고 찾는다 (lib/search.ts).
   // "케이크"를 치는 동안 "켕", "케잌"처럼 다음 자음이 받침으로 먼저 붙어도 결과가 빠졌다 돌아오지 않는다
   const [composing, setComposing] = useState(false);
-  // 검색창에 포커스가 있을 때만 일정 안의 검색어를 denotives/skyblue로 칠한다
+  // 검색창에 포커스가 있을 때만 일정 안의 검색어를 primary/normal로 칠한다
   const [searching, setSearching] = useState(false);
   // 검색창 옆 별: 켜면 중요 표시(is_starred)한 일정만 목록에 남긴다
   const [starredOnly, setStarredOnly] = useState(false);
@@ -1007,7 +1007,7 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
 }
 
 /**
- * 문구에서 검색어가 나온 자리(ranges)를 감싼다. active면 denotives/skyblue, 아니면 원래 글자색으로
+ * 문구에서 검색어가 나온 자리(ranges)를 감싼다. active면 primary/normal, 아니면 원래 글자색으로
  * --duration-inbox-filter 동안 부드럽게 바뀐다. 나온 자리가 없으면 문구를 그대로 돌려준다.
  */
 function highlight(text: string, ranges: MatchRange[], active: boolean): ReactNode {
@@ -1021,7 +1021,7 @@ function highlight(text: string, ranges: MatchRange[], active: boolean): ReactNo
         key={start}
         className={[
           "transition-colors duration-[var(--duration-inbox-filter)] ease-[var(--ease-inbox-filter)] motion-reduce:transition-none",
-          active ? "text-denotives-skyblue" : "text-current",
+          active ? "text-primary-normal" : "text-current",
         ].join(" ")}
       >
         {text.slice(start, end)}
@@ -1129,6 +1129,14 @@ function ControlPanel({
         className="pointer-events-none absolute inset-x-0 top-0 z-10 h-3xl bg-[image:var(--gnb-fade-top-shadow),var(--gnb-fade-top-gradient)] [mask-image:var(--gnb-fade-top-mask)]"
         style={{ opacity: scroll.fade }}
       />
+      {/* 스크롤하면 위 그림자가 생기는 자리에 얇은 Divider (2026-12-15). 맨 위에서는 보이지 않는다 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 transition-opacity duration-[var(--duration-scrollbar)] ease-out motion-reduce:transition-none"
+        style={{ opacity: scroll.fade > 0 ? 1 : 0 }}
+      >
+        <Divider opacity={28} />
+      </div>
       <ScrollBar target={scrollRef} />
     <div ref={scrollRef} onScroll={measureScroll} className="flex min-h-0 flex-1 flex-col gap-md overflow-y-auto pb-xl [scrollbar-width:none]">
       <CalendarSmall selectedDate={selectedDate} today={today} rangeStart={timelineStart} rangeDays={timelineDays} onSelectDate={onSelectDate} />

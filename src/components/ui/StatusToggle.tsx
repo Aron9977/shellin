@@ -1,6 +1,7 @@
 "use client";
 
-import { useContext, useState, type ButtonHTMLAttributes } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
 import { InListCellContext } from "./ListCell";
@@ -27,6 +28,7 @@ import { InListCellContext } from "./ListCell";
  *     List Cell 안(Leading Content)에 있으면 셀의 인터랙션 레이어만 쓰고 체크박스 자체 레이어는 없다
  *   Complete Effect (코드 전용, 2026-12-14) → completeEffect: State가 다른 값에서 Checked로 바뀌는 순간(처음 그릴 때는 아님)
  *     Box 가운데에서 fill/alternative 원(44, --size-status-complete-ring)이 바깥으로 퍼지며 사라진다
+ *     원은 화면 맨 위(document.body)에 띄워 그린다: 행·목록이 overflow-clip이라 그 안에 그리면 잘려 보이지 않았다 (2026-12-15)
  *     (animate-status-complete: scale 0.3 → 1, opacity 1 → 0, --duration-status-complete · --ease-status-complete)
  *     원은 Box 뒤에 그리고 누르는 것을 막지 않는다. 끝나면 지운다. 진행중·미완료로 바뀔 때, Read Only·Disable에서는 재생하지 않는다
  *     움직임 줄이기(prefers-reduced-motion)에서는 그리지 않는다
@@ -82,9 +84,18 @@ export function StatusToggle({
     if (play || completeRing.playing) setCompleteRing({ playing: play, count: completeRing.count + (play ? 1 : 0) });
   }
   const showCompleteRing = completeRing.playing && state === "checked" && completeEffect && !readOnly && !disable;
+  // 원을 띄울 자리: Box 가운데의 화면 좌표. 재생이 시작될 때 한 번 잰다
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const [ringAt, setRingAt] = useState<{ x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!showCompleteRing) return;
+    const r = boxRef.current?.getBoundingClientRect();
+    if (r) setRingAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  }, [showCompleteRing, completeRing.count]);
   const progressOpacity = !small && !tight ? "opacity-[var(--opacity-74)]" : "opacity-[var(--opacity-52)]";
   const box = (
     <span
+      ref={boxRef}
       className={cn(
         "relative flex items-center justify-center rounded-sm",
         small ? "size-checkbox-sm" : "size-checkbox-md",
@@ -138,18 +149,20 @@ export function StatusToggle({
       )}
       {...rest}
     >
-      {/* 완료 효과의 원과 Box를 한 자리에 겹친다. 원이 먼저라 Box 뒤에 그려진다 */}
-      <span className="relative flex">
-        {showCompleteRing && (
+      {/* 완료 효과의 원: 행에 잘리지 않게 body에 띄운다. Box 가운데에 맞춘다 */}
+      {showCompleteRing &&
+        ringAt &&
+        createPortal(
           <span
             key={completeRing.count}
             aria-hidden
             onAnimationEnd={() => setCompleteRing((ring) => ({ ...ring, playing: false }))}
-            className="pointer-events-none absolute top-1/2 left-1/2 size-[var(--size-status-complete-ring)] -translate-1/2 animate-status-complete rounded-full bg-fill-alternative motion-reduce:hidden"
-          />
+            style={{ left: ringAt.x, top: ringAt.y }}
+            className="pointer-events-none fixed z-40 size-[var(--size-status-complete-ring)] -translate-1/2 animate-status-complete rounded-full bg-fill-alternative motion-reduce:hidden"
+          />,
+          document.body,
         )}
-        {box}
-      </span>
+      {box}
     </button>
   );
 }

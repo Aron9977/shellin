@@ -80,10 +80,15 @@
   }
   /* Status Toggle 완료: 체크박스 가운데에서 fill/alternative 원이 퍼지며 사라진다 */
   --animate-status-complete: status-complete var(--duration-status-complete) var(--ease-status-complete) both;
+  /* 2026-12-15: 원이 다 퍼질 때까지(60%) 진하게 남았다가 사라진다. 처음부터 옅어지면 원이 거의 보이지 않았다 */
   @keyframes status-complete {
     from {
       opacity: 1;
       scale: 0.3;
+    }
+    60% {
+      opacity: 1;
+      scale: 1;
     }
     to {
       opacity: 0;

@@ -240,14 +240,16 @@ export function TimeTable({
   };
   // 놓일 자리(끄는 중) 또는 만들고 있는 일정의 자리(Task Detail Mode=Create가 떠 있는 동안)를 같은 테두리로 보여 준다
   const creating = actions?.creating;
-  const guide: { date: string; start: number; length: number } | null =
+  // unit: 테두리 안 구분선 간격. 끌어 놓을 때는 15분(놓을 자리가 15분 단위), 칸을 눌러 만들 때는 1시간(한 시간 칸 단위, 2026-12-15)
+  const guide: { date: string; start: number; length: number; unit: number } | null =
     isOver && drop
-      ? { date: drop.date, start: gridMinutes(drop.start), length: blockLength(drop.task) }
+      ? { date: drop.date, start: gridMinutes(drop.start), length: blockLength(drop.task), unit: SLOT_MINUTES }
       : creating?.date && creating.startTime && creating.endTime
         ? {
             date: creating.date,
             start: gridMinutes(creating.startTime),
             length: gridMinutes(creating.endTime) - gridMinutes(creating.startTime),
+            unit: 60,
           }
         : null;
   const guideCol = guide ? dates.indexOf(guide.date) : -1;
@@ -405,12 +407,14 @@ export function TimeTable({
                     height: hours(guide.length),
                   }}
                 >
-                  {Array.from({ length: guide.length / SLOT_MINUTES }, (_, q) => (
+                  {Array.from({ length: Math.ceil(guide.length / guide.unit) }, (_, q) => (
                     <div
                       key={q}
+                      // 마지막 칸은 남은 길이만큼 (예: 1시간 30분이면 1시간 + 30분)
+                      style={{ flexGrow: Math.min(guide.unit, guide.length - q * guide.unit) }}
                       className={cn(
-                        "min-h-0 w-full flex-1",
-                        q < guide.length / SLOT_MINUTES - 1 &&
+                        "min-h-0 w-full basis-0",
+                        q < Math.ceil(guide.length / guide.unit) - 1 &&
                           "border-b-[length:var(--size-timecell-guide)] border-solid border-line-alternative opacity-[var(--opacity-35)]",
                       )}
                     />
