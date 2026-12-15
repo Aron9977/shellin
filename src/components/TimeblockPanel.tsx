@@ -85,6 +85,7 @@ export function TimeblockPanel({
 
   return (
     <section
+      data-onboarding="timeblock-panel"
       className={cn("relative isolate flex h-full min-w-0 flex-1 flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge", className)}
     >
       {/* Header: 배경 background/normal, 헤더 모양으로 잘림. Grid 위(z-20) */}

@@ -1,77 +1,131 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { cn } from "@/lib/cn";
 import { CoachMark, type CoachMarkAnchor, type CoachMarkPlacement } from "./ui/CoachMark";
 
 /**
- * Onboarding (2026-12-14, Figma에 아직 없음 → 코드 먼저)
- * 홈 화면 첫 사용자를 위한 안내. 글로 설명하지 않고 직접 해 보게 한다:
- * 한 번에 한 단계, 대상 옆에 Coach Mark가 뜨고 사용자가 그 동작을 실제로 하면 다음 단계로 넘어간다.
+ * Onboarding (2026-12-14 코드 먼저, 2026-12-15 흐름 다시 정함. PRD 5장 "첫 사용 안내", Figma에 아직 없음)
+ * 홈 화면 첫 사용자 안내 한 단계: Dim + Coach Mark.
+ * 사용자가 적은 일정 하나(주인공, taskId)를 끝까지 따라가며 적기 → 오늘로 → 시간에 → 체크를 직접 해 본다.
  *
- * 이 컴포넌트는 단계 정의와 표시만 맡는다. "동작을 했는지" 판정과 단계 넘기기는 바깥(홈)이 한다.
- *   <Onboarding step={step} onSkip={finish} onNext={goNext} />
+ * 이 컴포넌트는 단계 정의와 표시만 맡는다. 어느 단계인지와 "동작을 했는지" 판정은 바깥(홈)이 한다.
+ *   <Onboarding step={step} taskId={heroId} onSkip={skip} onNext={next} />
  *
- * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다 (ONBOARDING_STEPS의 selector).
- *   대상의 자리를 재서 Coach Mark의 anchor로 넘긴다. 스크롤·창 크기 변화와 0.3초마다 다시 잰다(끌거나 목록이 바뀌어도 따라간다)
- *   대상이 아직 없으면 화면 아래 가운데에 화살표·테두리 없이 보여 준다
+ * 단계 (Step → step)
+ *   start  시작 카드: 화면 가운데, 버튼 나중에(onSkip) · 시작하기(onNext). 화면 전체가 어둡다
+ *   write · today · time · check  동작 단계: 대상 옆 Coach Mark(1/4 ~ 4/4), 버튼은 건너뛰기(onSkip)만.
+ *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
+ *   finish 끝 카드: 화면 가운데, 버튼 완료(onNext). 화면 전체가 어둡다
+ *   help   건너뛴 뒤: GNB 도움말(?) 옆에 버튼 없는 Coach Mark. 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
+ *
+ * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다. 주인공 행은 `data-task-id`까지 맞춘다.
+ *   대상의 자리를 재서 Coach Mark의 anchor와 Dim의 구멍으로 쓴다. 스크롤·창 크기 변화와 0.3초마다 다시 잰다(끌거나 목록이 바뀌어도 따라간다)
+ *   대상이 아직 없으면 Coach Mark를 화면 아래 가운데에 화살표·테두리 없이 보여 준다
  *   대상이 다시 그려지느라 잠깐 사라져도(연속 두 번까지) 자리를 지켜 깜박이지 않는다
+ *
+ * Dim (레이어): 화면을 덮는 overlay/dimmer 막. 밝게 보이는 곳은 그 요소의 모양(radius 포함)대로 뚫린다.
+ *   포인터를 받지 않아 막 위 어디를 눌러도 앱은 그대로 동작한다. 끄는 일정(DragOverlay)은 막보다 위에 그려진다.
+ *   단계가 바뀌어도 막은 다시 그리지 않고 구멍만 옮긴다. 처음 나타날 때 opacity가 duration-inbox-filter 동안 오른다
  */
-type OnboardingStep = {
-  id: string;
+export type OnboardingStepId = "start" | "write" | "today" | "time" | "check" | "finish" | "help";
+
+/** 주인공 행의 selector */
+const inboxRow = (id: string) => `[data-onboarding="inbox-row"][data-task-id="${id}"]`;
+const todayRow = (id: string) => `[data-onboarding="today-row"][data-task-id="${id}"]`;
+
+type StepDef = {
   title: string;
-  description: string;
-  /** 대상 요소를 찾는 selector */
-  selector: string;
-  placement: CoachMarkPlacement;
+  description?: string;
+  /** 동작 단계 번호 (1부터). 없으면 번호를 보이지 않는다 */
+  number?: number;
+  /** 말풍선이 붙을 대상. 없으면 화면 가운데 카드 */
+  anchor?: (taskId: string) => string;
+  /** 어둡지 않게 뚫어 둘 곳. 없으면 화면 전체가 어둡다. dim=false면 막이 없다 */
+  holes?: (taskId: string) => string[];
+  dim: boolean;
+  placement?: CoachMarkPlacement;
+  /** 버튼: skip · next 글자 (없으면 그 버튼을 보이지 않는다) */
+  skip?: string;
+  next?: string;
 };
 
-export const ONBOARDING_STEPS = [
-  {
-    id: "tab",
-    title: "Tab 키를 눌러 보세요",
-    description: "컨트롤과 인박스를 오갈 수 있어요.",
-    selector: '[data-onboarding="tab"]',
-    placement: "right",
+/** 동작 단계 수 (Coach Mark "1/4"의 4) */
+export const ONBOARDING_ACTION_TOTAL = 4;
+
+export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
+  start: {
+    title: "떠오른 일 하나로 30초만 따라 해 볼까요?",
+    description: "적고, 오늘로 옮기고, 시간에 놓아요.",
+    dim: true,
+    skip: "나중에",
+    next: "시작하기",
   },
-  {
-    id: "inbox",
+  write: {
     title: "떠오른 일을 적고 Enter",
     description: "날짜는 나중에 정해도 돼요.",
-    selector: '[data-onboarding="input"]',
+    number: 1,
+    anchor: () => '[data-onboarding="input"]',
+    holes: () => ['[data-onboarding="input"]'],
+    dim: true,
     placement: "top",
+    skip: "건너뛰기",
   },
-  {
-    id: "drag",
-    title: "일정을 끌어다 놓아 보세요",
-    description: "투두리스트는 오늘 할 일, 타임블록은 시간이 정해져요.",
-    selector: '[data-onboarding="inbox-row"]',
-    placement: "right",
+  today: {
+    title: "오늘 할 거면 투두로 끌어 놓기",
+    description: "날짜는 오늘로 정해져요.",
+    number: 2,
+    anchor: inboxRow,
+    holes: (id) => [inboxRow(id), '[data-onboarding="today-panel"]'],
+    dim: true,
+    // 놓을 투두리스트를 가리지 않게 행 아래에
+    placement: "bottom",
+    skip: "건너뛰기",
   },
-  {
-    id: "progress",
-    title: "체크박스를 한 번 눌러 보세요",
-    description: "한 번 누르면 진행중, 한 번 더 누르면 완료예요.",
-    selector: '[data-onboarding="today-row"]',
-    placement: "right",
+  time: {
+    title: "언제 할지 시간표에 툭",
+    description: "1시간짜리로 놓여요.",
+    number: 3,
+    anchor: todayRow,
+    holes: (id) => [todayRow(id), '[data-onboarding="timeblock-panel"]'],
+    dim: true,
+    placement: "bottom",
+    skip: "건너뛰기",
   },
-  {
-    id: "resize",
-    title: "블록 아래 끝을 당겨 보세요",
-    description: "15분 단위로 길이가 바뀌어요.",
-    selector: '[data-onboarding="timeblock"]',
+  check: {
+    title: "시작했으면 체크 한 번",
+    description: "진행중이면 끝낼 때까지 다음 날에도 따라와요.",
+    number: 4,
+    anchor: (id) => `${todayRow(id)} [role="checkbox"]`,
+    holes: (id) => [todayRow(id)],
+    dim: true,
+    // 아래에 두면 행의 보조 문구(시간 · 설명)를 가린다. 왼쪽은 어두운 인박스 위
     placement: "left",
+    skip: "건너뛰기",
   },
-] as const satisfies readonly OnboardingStep[];
-
-export type OnboardingStepId = (typeof ONBOARDING_STEPS)[number]["id"];
+  finish: {
+    title: "이제 마음껏 쏟아내세요",
+    description: "일정을 누르면 상세를 고쳐요.\n블록 아래 끝을 당기면 길이가 바뀌어요.\nTab으로 컨트롤과 인박스를 오가요.",
+    dim: true,
+    next: "완료",
+  },
+  help: {
+    title: "여기서 다시 볼 수 있어요",
+    anchor: () => '[data-onboarding="help"]',
+    dim: false,
+    placement: "right",
+  },
+};
 
 type OnboardingProps = {
   /** 지금 단계. null이면 아무것도 그리지 않는다 */
   step: OnboardingStepId | null;
-  /** "건너뛰기"를 눌렀을 때 (온보딩 끝내기) */
+  /** 주인공 일정 id. 단계 today·time·check가 이 일정을 가리킨다 */
+  taskId?: string | null;
+  /** 나중에 · 건너뛰기 (온보딩 끝내기) */
   onSkip: () => void;
-  /** "다음"을 눌렀을 때 (동작을 하지 않고 넘기기) */
+  /** 시작하기 · 완료 */
   onNext: () => void;
 };
 
@@ -79,39 +133,56 @@ type OnboardingProps = {
 const MEASURE_INTERVAL = 300;
 const MISS_LIMIT = 2;
 
-/** 잰 결과. 어느 단계의 것인지 같이 둬서, 단계가 바뀐 직후 이전 단계의 자리에 그리지 않는다 */
-type Measured = { step: OnboardingStepId; anchor: CoachMarkAnchor | null };
+type Hole = CoachMarkAnchor & { radius: number };
+/** 잰 결과. 어느 단계·주인공의 것인지 같이 둬서, 단계가 바뀐 직후 이전 단계의 자리에 그리지 않는다 */
+type Measured = { key: string; anchor: CoachMarkAnchor | null; holes: Hole[] };
 
-function measure(selector: string): CoachMarkAnchor | null {
-  const el = document.querySelector(selector);
-  if (!el) return null;
+function rectOf(el: Element): CoachMarkAnchor | null {
   const r = el.getBoundingClientRect();
   // 숨겨진 요소(크기 0)는 없는 것으로 본다
   if (r.width === 0 && r.height === 0) return null;
   return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) };
 }
 
-const sameAnchor = (a: CoachMarkAnchor | null, b: CoachMarkAnchor | null) =>
-  a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+function measureAnchor(selector: string | undefined): CoachMarkAnchor | null {
+  const el = selector ? document.querySelector(selector) : null;
+  return el ? rectOf(el) : null;
+}
 
-export function Onboarding({ step, onSkip, onNext }: OnboardingProps) {
+function measureHoles(selectors: string[]): Hole[] {
+  return selectors.flatMap((selector) => {
+    const el = document.querySelector(selector);
+    const rect = el && rectOf(el);
+    if (!el || !rect) return [];
+    return [{ ...rect, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 }];
+  });
+}
+
+const sameRect = (a: CoachMarkAnchor | null, b: CoachMarkAnchor | null) =>
+  a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+const sameHoles = (a: Hole[], b: Hole[]) => a.length === b.length && a.every((h, i) => sameRect(h, b[i]) && h.radius === b[i].radius);
+
+export function Onboarding({ step, taskId = null, onSkip, onNext }: OnboardingProps) {
   const [measured, setMeasured] = useState<Measured | null>(null);
-  const index = ONBOARDING_STEPS.findIndex((s) => s.id === step);
-  const current = index >= 0 ? ONBOARDING_STEPS[index] : null;
-  const selector = current?.selector;
+  const def = step ? ONBOARDING_STEPS[step] : null;
+  const id = taskId ?? "";
+  const anchorSelector = def?.anchor?.(id);
+  const holeSelectors = def?.holes?.(id).join("\n") ?? "";
+  const key = `${step}:${id}`;
 
   useLayoutEffect(() => {
-    if (!step || !selector) return;
+    if (!step) return;
     let misses = 0;
     const update = () => {
-      const anchor = measure(selector);
-      misses = anchor ? 0 : misses + 1;
+      const anchor = measureAnchor(anchorSelector);
+      const holes = holeSelectors ? measureHoles(holeSelectors.split("\n")) : [];
+      misses = anchor || !anchorSelector ? 0 : misses + 1;
       setMeasured((prev) => {
-        const same = prev?.step === step;
+        const same = prev?.key === key;
         // 대상이 잠깐 사라진 동안은 직전 자리를 지킨다
-        if (!anchor && same && prev.anchor && misses <= MISS_LIMIT) return prev;
-        if (same && sameAnchor(prev.anchor, anchor)) return prev;
-        return { step, anchor };
+        if (!anchor && anchorSelector && same && prev.anchor && misses <= MISS_LIMIT) return prev;
+        if (same && sameRect(prev.anchor, anchor) && sameHoles(prev.holes, holes)) return prev;
+        return { key, anchor, holes };
       });
     };
     // 그리기 전에 한 번 재서 단계가 바뀔 때 빈 화면이 끼지 않게 한다
@@ -124,20 +195,82 @@ export function Onboarding({ step, onSkip, onNext }: OnboardingProps) {
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
     };
-  }, [step, selector]);
+  }, [step, key, anchorSelector, holeSelectors]);
 
-  // 이 단계의 자리를 잰 뒤에만 그린다 (서버에서는 그리지 않는다)
-  if (!current || !measured || measured.step !== current.id) return null;
+  // 서버에서는 그리지 않는다
+  if (!def || !step || typeof document === "undefined") return null;
+  const ready = measured?.key === key;
+  // 말풍선 하나: anchor를 주면 대상 옆, 안 주면 제자리
+  const renderMark = (anchor?: CoachMarkAnchor) => (
+    <CoachMark
+      key={step}
+      title={def.title}
+      description={def.description}
+      step={def.number}
+      total={def.number ? ONBOARDING_ACTION_TOTAL : undefined}
+      placement={anchor ? def.placement : undefined}
+      anchor={anchor}
+      onSkip={def.skip ? onSkip : undefined}
+      onNext={def.next ? onNext : undefined}
+      skipLabel={def.skip}
+      nextLabel={def.next}
+    />
+  );
 
-  const content = { title: current.title, description: current.description, step: index + 1, total: ONBOARDING_STEPS.length };
-  if (measured.anchor) {
-    return <CoachMark key={current.id} title={content.title} description={content.description} step={content.step} total={content.total} placement={current.placement} anchor={measured.anchor} onSkip={onSkip} onNext={onNext} />;
+  let mark = null;
+  if (ready && measured.anchor) {
+    mark = renderMark(measured.anchor);
+  } else if (ready || !anchorSelector) {
+    // 가운데 카드(시작·끝), 또는 대상이 아직 없을 때(화면 아래 가운데). 둘레는 포인터를 받지 않아 뒤 화면을 그대로 조작한다
+    mark = createPortal(
+      <div
+        className={cn(
+          "pointer-events-none fixed inset-x-0 z-40 flex justify-center",
+          anchorSelector ? "bottom-xl" : "inset-y-0 items-center",
+        )}
+      >
+        {renderMark()}
+      </div>,
+      document.body,
+    );
   }
-  // 대상이 아직 없을 때: 화면 아래 가운데. 둘레는 포인터를 받지 않아 뒤 화면을 그대로 조작한다
+
+  return (
+    <>
+      {def.dim && <Dim holes={ready ? measured.holes : []} />}
+      {mark}
+    </>
+  );
+}
+
+/** Dim: 화면을 덮는 막. 구멍 자리만 뚫는다. 단계가 바뀌어도 같은 요소로 남아 다시 나타나지 않는다 */
+function Dim({ holes }: { holes: Hole[] }) {
+  // useId의 ":"는 url(#…) 안에서 깨질 수 있어 뺀다
+  const maskId = `onboarding-dim${useId().replace(/:/g, "")}`;
+  const [shown, setShown] = useState(false);
+  // 처음 그린 다음 프레임에 보이게 해서 opacity가 0에서 오른다
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return createPortal(
-    <div className="pointer-events-none fixed inset-x-0 bottom-xl z-40 flex justify-center">
-      <CoachMark key={current.id} title={content.title} description={content.description} step={content.step} total={content.total} onSkip={onSkip} onNext={onNext} />
-    </div>,
+    <svg
+      aria-hidden
+      className={cn(
+        "pointer-events-none fixed inset-0 z-30 size-full transition-opacity duration-inbox-filter",
+        shown ? "opacity-100" : "opacity-0",
+      )}
+    >
+      <defs>
+        <mask id={maskId}>
+          <rect width="100%" height="100%" fill="white" />
+          {holes.map((h, i) => (
+            <rect key={i} x={h.x} y={h.y} width={h.width} height={h.height} rx={h.radius} fill="black" />
+          ))}
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" className="fill-overlay-dimmer" mask={`url(#${maskId})`} />
+    </svg>,
     document.body,
   );
 }

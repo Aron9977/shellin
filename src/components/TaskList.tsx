@@ -232,6 +232,7 @@ export function TaskList({ categories, tasks, date, today: todayProp, addCategor
             // 놓을 자리는 회색 칸이 따로 보여 준다. GNB나 다른 날짜로 옮기면 놓는 순간 데이터가 바뀌어 사라진다
             className="relative"
             data-onboarding="today-row"
+            data-task-id={task.id}
           >
             {editingId === task.id ? (
               // 더블클릭: 행 자리에 TextField(Underline). "제목/설명", 세 줄 넘으면 안에서 스크롤

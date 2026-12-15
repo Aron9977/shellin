@@ -619,6 +619,7 @@ export function Gnb({
           <IconButton
             variant="tertiary"
             ariaLabel="도움말"
+            data-onboarding="help"
             onClick={onHelp}
             icon="question"
             opacity={52}
@@ -642,7 +643,6 @@ export function Gnb({
       >
         <header className="flex items-center justify-between px-sm">
           <SegmentedControl
-            data-onboarding="tab"
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
             ariaLabel="패널 전환"
             value={tab}
@@ -733,6 +733,7 @@ export function Gnb({
                 <li
                   key={task.id}
                   data-onboarding="inbox-row"
+                  data-task-id={task.id}
                   ref={(el) => {
                     if (el) rowRefs.current.set(task.id, el);
                     else rowRefs.current.delete(task.id);

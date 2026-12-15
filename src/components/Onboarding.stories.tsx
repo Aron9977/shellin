@@ -1,29 +1,42 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { CoachMark } from "./ui/CoachMark";
-import { Onboarding, ONBOARDING_STEPS, type OnboardingStepId } from "./Onboarding";
+import { Onboarding, ONBOARDING_ACTION_TOTAL, ONBOARDING_STEPS, type OnboardingStepId } from "./Onboarding";
 
 /**
- * Onboarding (Figma에 아직 없음 → 코드 먼저, 2026-12-14). 홈 화면 첫 사용자 안내.
- * Step = 지금 단계. 그 단계의 대상(`data-onboarding` 속성) 옆에 Coach Mark가 뜬다.
- * 여기서는 홈 화면 자리를 흉내 낸 가짜 대상 상자 다섯 개로 말풍선이 따라가는 것을 본다.
+ * Onboarding (Figma에 아직 없음 → 코드 먼저, 2026-12-14. 흐름은 2026-12-15 PRD 5장 "첫 사용 안내").
+ * Step = 지금 단계. 그 단계의 대상(`data-onboarding` 속성, 주인공 행은 `data-task-id`까지) 옆에 Coach Mark가 뜨고,
+ * 나머지 화면은 Dim으로 어두워진다(밝게 보이는 곳만 뚫림).
+ * 여기서는 홈 화면 자리를 흉내 낸 가짜 대상 상자로 말풍선과 막이 따라가는 것을 본다. 실제 홈 위에서는 Screens/Home의 Onboarding으로 본다.
  */
-type Args = Omit<React.ComponentProps<typeof Onboarding>, "step"> & {
+type Args = Omit<React.ComponentProps<typeof Onboarding>, "step" | "taskId"> & {
   /** 보기용: 없음 = null */
   step: OnboardingStepId | "none";
 };
 
-const STEP_IDS = ONBOARDING_STEPS.map((s) => s.id);
+const STEP_IDS = Object.keys(ONBOARDING_STEPS) as OnboardingStepId[];
+const STEP_LABELS: Record<OnboardingStepId, string> = {
+  start: "Start (시작 카드)",
+  write: "Write (적기)",
+  today: "Today (투두로)",
+  time: "Time (시간표로)",
+  check: "Check (체크)",
+  finish: "Finish (끝 카드)",
+  help: "Help (건너뛴 뒤 ? 안내)",
+};
+/** 가짜 주인공 일정 id */
+const HERO = "hero";
 const noop = () => {};
 
 /** 가짜 대상 상자 */
-function Target({ name, className }: { name: string; className?: string }) {
+function Target({ name, label, taskId, className }: { name: string; label?: string; taskId?: string; className?: string }) {
   return (
     <div
       data-onboarding={name}
+      data-task-id={taskId}
       className={`typo-caption-1-regular flex h-control-xl items-center rounded-md bg-fill-normal px-sm text-label-alternative ${className ?? ""}`}
     >
-      {name}
+      {label ?? name}
     </div>
   );
 }
@@ -35,33 +48,34 @@ const meta = {
   argTypes: {
     step: {
       name: "Step",
-      // 주소의 args(&args=step:drag)로도 고를 수 있게 타입을 적어 둔다
+      // 주소의 args(&args=step:today)로도 고를 수 있게 타입을 적어 둔다
       type: "string",
       options: [...STEP_IDS, "none"],
-      control: { type: "select", labels: { none: "없음 (null)" } },
+      control: { type: "select", labels: { ...STEP_LABELS, none: "없음 (null)" } },
     },
     onSkip: { table: { disable: true } },
     onNext: { table: { disable: true } },
   },
-  args: { step: "tab", onSkip: noop, onNext: noop },
+  args: { step: "start", onSkip: noop, onNext: noop },
   render: ({ step, ...args }) => (
     <>
-      {/* 홈 화면 자리: GNB(탭 · 인박스 행 · 입력창) | 투두리스트 | 타임블록 */}
+      {/* 홈 화면 자리: GNB(도움말 · 인박스 행 · 입력창) | 투두리스트(주인공 행) | 타임블록 */}
       <div className="flex h-screen gap-xs p-md">
+        <div className="flex flex-col items-center justify-end">
+          <Target name="help" label="?" />
+        </div>
         <div className="flex w-gnb flex-col gap-xs">
-          <Target name="tab" className="w-gnb-control" />
-          <Target name="inbox-row" />
+          <Target name="inbox-row" label="inbox-row (주인공)" taskId={HERO} />
           <div className="flex-1" />
           <Target name="input" />
         </div>
-        <div className="flex w-today flex-col gap-xs pt-5xl">
-          <Target name="today-row" />
+        <div data-onboarding="today-panel" className="flex w-today flex-col gap-xs rounded-2xl bg-background-normal p-sm pt-5xl">
+          <Target name="today-row" label="today-row (주인공)" taskId={HERO} />
+          <Target name="today-row" label="today-row (다른 일정)" taskId="other" />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col items-end pt-7xl">
-          <Target name="timeblock" className="w-gnb-control" />
-        </div>
+        <div data-onboarding="timeblock-panel" className="flex min-w-0 flex-1 rounded-2xl bg-background-normal" />
       </div>
-      <Onboarding {...args} step={step === "none" ? null : step} />
+      <Onboarding {...args} taskId={HERO} step={step === "none" ? null : step} />
     </>
   ),
 } satisfies Meta<Args>;
@@ -71,27 +85,32 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "Default" };
 
-/** 다섯 단계의 Coach Mark (대상 없이 제자리에) */
+/** 단계마다의 Coach Mark (대상·막 없이 제자리에) */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
   render: () => (
-    <VariantGrid columns={3}>
-      {ONBOARDING_STEPS.map((s, i) => (
-        <VariantCell key={s.id} label={`Step=${s.id}`}>
-          <div className="p-xs">
-            <CoachMark
-              title={s.title}
-              description={s.description}
-              step={i + 1}
-              total={ONBOARDING_STEPS.length}
-              placement={s.placement}
-              onSkip={noop}
-              onNext={noop}
-            />
-          </div>
-        </VariantCell>
-      ))}
+    <VariantGrid columns={4}>
+      {STEP_IDS.map((id) => {
+        const s = ONBOARDING_STEPS[id];
+        return (
+          <VariantCell key={id} label={`Step=${STEP_LABELS[id]}`}>
+            <div className="p-xs">
+              <CoachMark
+                title={s.title}
+                description={s.description}
+                step={s.number}
+                total={s.number ? ONBOARDING_ACTION_TOTAL : undefined}
+                placement={s.placement}
+                onSkip={s.skip ? noop : undefined}
+                onNext={s.next ? noop : undefined}
+                skipLabel={s.skip}
+                nextLabel={s.next}
+              />
+            </div>
+          </VariantCell>
+        );
+      })}
     </VariantGrid>
   ),
 };

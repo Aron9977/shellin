@@ -13,8 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { useTaskActions } from "@/lib/task-actions";
-import { Onboarding, ONBOARDING_STEPS } from "@/components/Onboarding";
-import type { Task } from "@/data/sample";
+import { Onboarding, type OnboardingStepId } from "@/components/Onboarding";
 import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
@@ -53,6 +52,10 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
  */
 /** 처음 로그인하면 만들어 주는 기본 카테고리 이름 (lib/db seedCategories). 이 밖의 이름이 있으면 사용자가 직접 더한 것이다 */
 const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
+/** 첫 사용 안내의 동작 단계 (주인공의 값으로 정한다) */
+const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "check"] as const;
+/** 건너뛴 뒤 도움말(?) 옆 안내가 보이는 시간 (PRD 5장 "3초") */
+const ONBOARDING_HELP_MS = 3000;
 
 type HomeProps = {
   /**
@@ -78,52 +81,40 @@ export function Home({ onboarding }: HomeProps = {}) {
   const mainRef = useRef<HTMLElement>(null);
   const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
   /**
-   * 온보딩 (2026-12-14): 첫 사용자가 직접 해 보게 한다. 한 번에 한 단계, 그 동작을 하면 다음으로 넘어간다.
-   *   tab: Tab 키로 컨트롤 ↔ 인박스 → inbox: 인박스에 일정 적기 → drag: 인박스 일정을 투두리스트·타임블록에 놓기
-   *   → progress: 체크박스로 진행중 → resize: 타임블록 길이 바꾸기. 건너뛰거나 다 하면 설정(onboardingDone)에 남긴다.
-   *   GNB 도움말(?)을 누르면 처음부터 다시 본다
+   * 첫 사용 안내 (PRD 5장, 2026-12-15 흐름 다시 정함): 사용자가 적은 일정 하나(주인공)를 따라가며 직접 해 본다.
+   *   start(시작 카드) → write(적기) → today(투두로) → time(시간표로) → check(진행중) → finish(끝 카드)
+   *   동작 단계는 주인공의 값으로 정한다: 없으면 write, 날짜 없으면 today, 시작 시각 없으면 time(시간표가 안 보이면 건너뜀),
+   *   미시작이면 check, 그 밖은 finish. 조건이 맞는 단계는 건너뛰고, 주인공이 지워지거나 인박스로 돌아가면 그 단계로 돌아간다.
+   *   나중에·건너뛰기·완료면 설정(onboardingDone)에 남긴다. 건너뛰면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
    */
-  const [onboardingIndex, setOnboardingIndex] = useState<number | null>(null);
+  const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId | null>(null);
+  const [heroId, setHeroId] = useState<string | null>(null);
   const wantsOnboarding = onboarding ?? (mode === "user" && !settings.onboardingDone);
   useEffect(() => {
-    if (wantsOnboarding) setOnboardingIndex((current) => current ?? 0);
+    if (wantsOnboarding) setOnboardingStep((current) => current ?? "start");
   }, [wantsOnboarding]);
-  const finishOnboarding = () => {
-    setOnboardingIndex(null);
+  const startOnboarding = () => {
+    setHeroId(null);
+    setOnboardingStep("start");
+  };
+  const endOnboarding = (next: OnboardingStepId | null) => {
+    setOnboardingStep(next);
+    setHeroId(null);
     if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
   };
+  const skipOnboarding = () => endOnboarding("help");
   const nextOnboarding = () => {
-    if (onboardingIndex === null) return;
-    if (onboardingIndex + 1 >= ONBOARDING_STEPS.length) finishOnboarding();
-    else setOnboardingIndex(onboardingIndex + 1);
+    if (onboardingStep === "start") setOnboardingStep("write");
+    else if (onboardingStep === "finish") endOnboarding(null);
   };
-  // 단계에 들어올 때의 모습을 기억해 두고, 그 뒤 바뀐 것으로 "했다"를 가린다
-  const onboardingStep = onboardingIndex !== null ? ONBOARDING_STEPS[onboardingIndex]?.id : undefined;
-  const onboardingBase = useRef<{ step?: string; panel: string; tasks: Task[] }>({ panel: gnbPanel, tasks });
+  // help는 몇 초 뒤 저절로 사라진다
   useEffect(() => {
-    const base = onboardingBase.current;
-    if (base.step !== onboardingStep) {
-      onboardingBase.current = { step: onboardingStep, panel: gnbPanel, tasks };
-      return;
-    }
-    if (!onboardingStep) return;
-    const before = new Map(base.tasks.map((t) => [t.id, t]));
-    const done =
-      onboardingStep === "tab"
-        ? gnbPanel !== base.panel && gnbPanel !== "collapsed"
-        : onboardingStep === "inbox"
-          ? tasks.some((t) => !t.date && !before.has(t.id))
-          : onboardingStep === "drag"
-            ? tasks.some((t) => t.date && before.has(t.id) && !before.get(t.id)!.date)
-            : onboardingStep === "progress"
-              ? tasks.some((t) => t.status === "in_progress" && before.get(t.id)?.status === "not_started")
-              : tasks.some((t) => {
-                  const prev = before.get(t.id);
-                  return !!prev?.endTime && prev.startTime === t.startTime && prev.date === t.date && prev.endTime !== t.endTime;
-                });
-    if (done) nextOnboarding();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onboardingStep, gnbPanel, tasks]);
+    if (onboardingStep !== "help") return;
+    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === "help" ? null : current)), ONBOARDING_HELP_MS);
+    return () => window.clearTimeout(timer);
+  }, [onboardingStep]);
+  // 적기 단계에 들어올 때 있던 일정. 그 뒤 새로 생긴 인박스 일정이 주인공이 된다
+  const onboardingBefore = useRef<Set<string> | null>(null);
   // 화면 가로에 따른 배치: compact(좁은 화면, GNB Overlay), timeblock(타임블록을 보일 자리가 있는지)
   const [layout, setLayout] = useState({ compact: false, timeblock: true });
   // GNB 접힘: 넓은 화면에서 사용자가 정한 값(wide)과 좁은 화면에서의 값(compact, 기본 접힘)을 따로 기억한다
@@ -131,6 +122,40 @@ export function Home({ onboarding }: HomeProps = {}) {
   // Overlay로 뜬 인박스에서 일정을 끄는 동안: Dimmer를 걷고 잠깐 접는다. 놓으면 다시 편다
   const [dragCollapsed, setDragCollapsed] = useState(false);
   const collapsed = dragCollapsed || (layout.compact ? gnbCollapsed.compact : gnbCollapsed.wide);
+  // 첫 사용 안내: 동작 단계(write~check) 동안 주인공의 값으로 단계를 정한다
+  const onboardingAction = onboardingStep !== null && (ONBOARDING_ACTION_STEPS as readonly string[]).includes(onboardingStep);
+  useEffect(() => {
+    if (!onboardingAction) {
+      onboardingBefore.current = null;
+      return;
+    }
+    let hero = heroId ? tasks.find((t) => t.id === heroId) : undefined;
+    if (!hero) {
+      // 주인공이 없거나 지워졌으면 적기부터. 지금 있는 일정을 기억해 두고, 그 뒤 새로 생긴 인박스 일정을 주인공으로 삼는다
+      if (heroId || !onboardingBefore.current) onboardingBefore.current = new Set(tasks.map((t) => t.id));
+      const before = onboardingBefore.current;
+      const fresh = tasks.find((t) => !t.date && !before.has(t.id));
+      if (heroId) setHeroId(null);
+      if (!fresh) {
+        if (onboardingStep !== "write") setOnboardingStep("write");
+        return;
+      }
+      hero = fresh;
+      setHeroId(fresh.id);
+    }
+    const next: OnboardingStepId = !hero.date
+      ? "today"
+      : !hero.startTime && layout.timeblock
+        ? "time"
+        : hero.status === "not_started"
+          ? "check"
+          : "finish";
+    if (next !== onboardingStep) setOnboardingStep(next);
+  }, [onboardingAction, onboardingStep, heroId, tasks, layout.timeblock]);
+  // 적기 단계: 패널을 펴고 인박스 탭을 연다 (GNB enterTab)
+  useEffect(() => {
+    if (onboardingStep === "write") setGnbCollapsed((prev) => ({ ...prev, wide: false, compact: false }));
+  }, [onboardingStep]);
   useLayoutEffect(() => {
     const main = mainRef.current;
     if (!main) return;
@@ -241,6 +266,12 @@ export function Home({ onboarding }: HomeProps = {}) {
     setTimelineStart(viewStart(view, date));
   };
   const timelineDays = viewDays(view, timelineStart);
+  // 첫 사용 안내: 주인공이 다른 날짜에 놓이면(시간표의 다른 날 칸) 투두리스트만 그 날짜로 옮겨 다음 단계가 가리킬 행이 보이게 한다
+  const heroDate = heroId ? tasks.find((t) => t.id === heroId)?.date : undefined;
+  useEffect(() => {
+    if (onboardingAction && heroDate && heroDate !== selectedDate) setDate(heroDate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingAction, heroDate]);
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
@@ -326,7 +357,9 @@ export function Home({ onboarding }: HomeProps = {}) {
           setLeaving(true);
           router.push("/settings/account");
         }}
-        onHelp={() => setOnboardingIndex(0)}
+        onHelp={startOnboarding}
+        // 첫 사용 안내의 적기 단계: 인박스 탭을 연다
+        enterTab={onboardingStep === "write" ? "inbox" : undefined}
         focusedIds={justAddedIds}
         // 찾아가기(Task Menu "이동", Task Search): 인박스 일정이면 인박스에서 그 행을 보여 준다
         revealId={revealedId}
@@ -424,12 +457,8 @@ export function Home({ onboarding }: HomeProps = {}) {
         }}
       />
       )}
-      {/* 온보딩: 대상 옆 말풍선. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
-      <Onboarding
-        step={onboardingIndex !== null ? (ONBOARDING_STEPS[onboardingIndex]?.id ?? null) : null}
-        onSkip={finishOnboarding}
-        onNext={nextOnboarding}
-      />
+      {/* 첫 사용 안내: 주인공 일정을 따라가는 말풍선 + 어두운 막. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
+      <Onboarding step={onboardingStep} taskId={heroId} onSkip={skipOnboarding} onNext={nextOnboarding} />
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (

@@ -110,6 +110,7 @@ export function TodayPanel({
 
   return (
     <section
+      data-onboarding="today-panel"
       data-scroll={scrolled}
       className={cn(
         "relative isolate flex h-full flex-col overflow-clip rounded-2xl bg-background-normal shadow-xlarge",

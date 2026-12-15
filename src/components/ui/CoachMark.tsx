@@ -14,11 +14,12 @@ import { TextButton } from "./TextButton";
  *     step={1} total={5} placement="right" anchor={rect} onSkip={skip} onNext={next} />
  *
  * 구조 → 코드
- *   Coach Mark > Arrow + Header(Title + Step) + Description + Actions(건너뛰기 · 다음)
+ *   Coach Mark > Arrow + Header(Title + Step) + Description + Actions(Skip · Next)
  *     판: 너비 --size-coach-mark-w, radius/lg, background/elevated, line/alternative, Shadow/Large, 안쪽 space/sm
  *     Title: Label 1/Bold, label/normal        Step("2/5"): Caption 1/Tabular - Regular, label/alternative
- *     Description: Label 2/Regular, label/alternative
- *     Actions: Text Button Assistive. 건너뛰기는 왼쪽 끝, 다음은 오른쪽 끝
+ *     Description: Label 2/Regular, label/alternative. 줄바꿈 문자(\n)로 줄을 나눈다 (끝 카드의 팁 세 줄)
+ *     Actions: Text Button Assistive. Skip은 왼쪽 끝, Next는 오른쪽 끝. 글자는 skipLabel·nextLabel (기본 건너뛰기·다음,
+ *       온보딩 시작 카드 나중에·시작하기, 끝 카드 완료. 2026-12-15)
  *     Arrow: 판과 같은 배경·테두리의 space/xs 정사각형을 45도 돌려 판의 가장자리에 반쯤 걸친다
  *   Placement = 판이 대상의 어느 쪽에 놓이는지 (Top | Bottom | Left | Right). 화살표는 그 반대쪽 가장자리에서 대상을 가리킨다
  *     주지 않으면: anchor가 없을 때는 화살표 없이 판만, anchor가 있을 때는 Bottom
@@ -47,6 +48,10 @@ type CoachMarkProps = {
   onSkip?: () => void;
   /** 주면 "다음"이 보인다 (동작을 못 하는 사용자가 넘기는 길) */
   onNext?: () => void;
+  /** 왼쪽 버튼 글자. 기본 "건너뛰기" */
+  skipLabel?: string;
+  /** 오른쪽 버튼 글자. 기본 "다음" */
+  nextLabel?: string;
 };
 
 /** 화살표가 붙는 가장자리(대상 쪽)와, 대상을 향하는 모서리의 두 변 테두리 */
@@ -124,6 +129,8 @@ export function CoachMark({
   highlight = true,
   onSkip,
   onNext,
+  skipLabel = "건너뛰기",
+  nextLabel = "다음",
 }: CoachMarkProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<Position | null>(null);
@@ -147,7 +154,7 @@ export function CoachMark({
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [anchored, x, y, width, height, preferred, title, description, step, total, onSkip, onNext]);
+  }, [anchored, x, y, width, height, preferred, title, description, step, total, onSkip, onNext, skipLabel, nextLabel]);
 
   // 화살표: anchor가 있으면 잰 쪽·자리, 없으면 placement를 줬을 때만 가장자리 가운데
   const arrowPlacement = anchored ? (position?.placement ?? preferred) : placement;
@@ -190,17 +197,17 @@ export function CoachMark({
           </span>
         )}
       </div>
-      {description && <p className="typo-label-2-regular text-label-alternative">{description}</p>}
+      {description && <p className="typo-label-2-regular whitespace-pre-line text-label-alternative">{description}</p>}
       {(onSkip || onNext) && (
         <div className="flex items-center pt-2xs">
           {onSkip && (
             <TextButton variant="assistive" onClick={onSkip}>
-              건너뛰기
+              {skipLabel}
             </TextButton>
           )}
           {onNext && (
             <TextButton variant="assistive" className="ml-auto" onClick={onNext}>
-              다음
+              {nextLabel}
             </TextButton>
           )}
         </div>

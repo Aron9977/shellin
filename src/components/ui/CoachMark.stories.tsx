@@ -5,7 +5,7 @@ import { CoachMark, type CoachMarkPlacement } from "./CoachMark";
 /**
  * Coach Mark (Figma에 아직 없음 → 코드 먼저, 2026-12-14). 온보딩 안내 말풍선.
  * Placement = Top | Bottom | Left | Right (판이 대상의 어느 쪽에 놓이는지 → 화살표는 반대쪽 가장자리)
- * 컴포넌트 속성: Title, Description, Step, Total, Skip, Next
+ * 컴포넌트 속성: Title, Description, Step, Total, Skip, Next, Skip Label, Next Label (버튼 글자, 2026-12-15)
  * 여기서는 anchor 없이 제자리에 그린다. 대상 옆에 뜨는 모습은 Compositions/Onboarding에서 본다.
  */
 type Args = Omit<React.ComponentProps<typeof CoachMark>, "placement" | "onSkip" | "onNext" | "anchor" | "highlight"> & {
@@ -36,6 +36,8 @@ const meta = {
     },
     skip: { name: "Skip", control: "boolean" },
     next: { name: "Next", control: "boolean" },
+    skipLabel: { name: "Skip Label", control: "text" },
+    nextLabel: { name: "Next Label", control: "text" },
   },
   args: {
     title: "떠오른 일을 적고 Enter",
@@ -45,6 +47,8 @@ const meta = {
     placement: "top",
     skip: true,
     next: true,
+    skipLabel: "건너뛰기",
+    nextLabel: "다음",
   },
   render: ({ placement, skip, next, ...args }) => (
     // 화살표가 판 밖으로 나오므로 둘레에 자리를 둔다
@@ -106,6 +110,28 @@ export const AllVariants: Story = {
       <VariantCell label="Skip=True, Next=False">
         <div className="p-xs">
           <CoachMark title={TITLE} description={DESCRIPTION} step={3} total={5} placement="right" onSkip={noop} />
+        </div>
+      </VariantCell>
+      <VariantCell label="Skip Label=나중에, Next Label=시작하기 (온보딩 시작 카드)">
+        <div className="p-xs">
+          <CoachMark
+            title="떠오른 일 하나로 30초만 따라 해 볼까요?"
+            description="적고, 오늘로 옮기고, 시간에 놓아요."
+            onSkip={noop}
+            onNext={noop}
+            skipLabel="나중에"
+            nextLabel="시작하기"
+          />
+        </div>
+      </VariantCell>
+      <VariantCell label="Skip=False, Next Label=완료, Description 여러 줄 (온보딩 끝 카드)">
+        <div className="p-xs">
+          <CoachMark
+            title="이제 마음껏 쏟아내세요"
+            description={"일정을 누르면 상세를 고쳐요.\n블록 아래 끝을 당기면 길이가 바뀌어요.\nTab으로 컨트롤과 인박스를 오가요."}
+            onNext={noop}
+            nextLabel="완료"
+          />
         </div>
       </VariantCell>
     </VariantGrid>

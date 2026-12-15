@@ -27,8 +27,6 @@ export type DataMode = "loading" | "demo" | "user";
 export type TrashedTask = { task: Task; /** 지운 때 (ISO) */ deletedAt: string };
 /** 휴지통에 두는 기간(일). 지나면 다음에 읽을 때 비운다 */
 export const TRASH_DAYS = 30;
-/** 첫 로그인 환영 일정 (인박스 맨 위, 2026-12-14) */
-export const WELCOME_TASK = { title: "쉘린에 오신 것을 환영합니다.", description: "일정을 쏟아내 보세요" } as const;
 
 /** 휴지통 저장 자리: 이 기기(localStorage), 계정별. DB에는 아직 열이 없다 (tasks.deleted_at을 더하면 서버로 옮긴다) */
 const trashKey = (userId: string) => `shellin.trash.${userId}`;
@@ -107,7 +105,7 @@ function localToday(): string {
  * 4단계(2026-12-03): 로그인하면 계정별로 Supabase tasks·categories에 저장한다 (lib/db). 로그인하지 않으면 더미 데이터.
  */
 export function TasksProvider({ children }: { children: ReactNode }) {
-  const { ready, user, settings, updateSettings } = useSettings();
+  const { ready, user, settings } = useSettings();
   const userId = user?.id ?? null;
   const [mode, setMode] = useState<DataMode>("loading");
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -156,11 +154,9 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         synced.current = snapshotOf(data.tasks);
         syncedCategories.current = categorySnapshotOf(data.categories);
         setCategories(data.categories);
-        // 첫 로그인(일정이 하나도 없는 새 계정): 인박스에 환영 일정 하나를 넣는다. 한 번만 (settings.welcomed)
-        const welcome = !settings.welcomed && data.tasks.length === 0 ? [createInboxTask({ ...WELCOME_TASK })] : [];
-        if (!settings.welcomed) updateSettings({ welcomed: true });
+        // 새 계정에 일정을 만들어 넣지 않는다. 첫 사용 안내(Onboarding)가 사용자가 직접 적게 한다 (2026-12-15, 이전의 환영 일정을 뺌)
         // 이월로 바뀐 일정은 아래 저장 단계가 서버에 반영한다
-        setTasks([...welcome, ...(carry ? carryOver(data.tasks, date) : data.tasks)]);
+        setTasks(carry ? carryOver(data.tasks, date) : data.tasks);
         setTrash(readTrash(userId));
         setMode("user");
       })

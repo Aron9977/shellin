@@ -42,8 +42,6 @@ export type Settings = {
    */
   inboxWidth: number;
   todayWidth: number;
-  /** 첫 로그인 환영 일정("쉘린에 오신 것을 환영합니다")을 이미 넣었는지 (2026-12-14). 한 번만 넣는다 */
-  welcomed: boolean;
   /** 온보딩(첫 사용 안내)을 끝냈거나 건너뛰었는지 (2026-12-14). GNB 도움말을 누르면 다시 본다 */
   onboardingDone: boolean;
 };
@@ -62,7 +60,6 @@ export const DEFAULT_SETTINGS: Settings = {
   keepInboxOnDrop: false,
   inboxWidth: 0,
   todayWidth: 0,
-  welcomed: false,
   onboardingDone: false,
 };
 
