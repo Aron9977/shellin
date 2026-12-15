@@ -82,7 +82,7 @@ export const AllVariants: Story = {
         <VariantCell key={s.id} label={`Step=${s.id}`}>
           <div className="flex flex-col items-start gap-md p-xs">
             <GuidePopover
-              title={s.title}
+              heading={s.title}
               description={s.description}
               step={i + 1}
               total={ONBOARDING_STEPS.length}

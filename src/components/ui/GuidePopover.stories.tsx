@@ -3,8 +3,8 @@ import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/Var
 import { GuidePopover, type GuidePopoverPlacement } from "./GuidePopover";
 
 /**
- * Guide Popover (Figma Components Library "Popover" 33710:4698, 2026-12-15). 단계별 안내 카드 (이전 이름 Coach Mark 카드).
- * Title · Description · Step/Total(단계 번호) · 닫기 · Sub/Main Action · Placement(Top | Bottom | Left | Right → 꼬리는 반대쪽 가장자리)
+ * Guide Popover (Figma Components Library "Popover" 525:228284 (Shellin-Redesign), 2026-12-15). 단계별 안내 카드 (이전 이름 Coach Mark 카드).
+ * Title(Single Line | Multi Line) · Heading(글자) · Description · Step/Total(단계 번호) · 닫기 · Sub/Main Action · Placement(Top | Bottom | Left | Right → 꼬리는 반대쪽 가장자리)
  * 여기서는 anchor 없이 제자리에 그린다. 대상 옆에 뜨는 모습은 Compositions/Onboarding에서 본다.
  */
 type Args = Omit<React.ComponentProps<typeof GuidePopover>, "placement" | "anchor" | "onClose" | "onSubAction" | "onMainAction" | "subAction" | "mainAction"> & {
@@ -26,7 +26,8 @@ const meta = {
   // placement·close 컨트롤은 보기용 선택지라 타입이 달라 맞춰 준다 (render에서 실제 값으로 바꾼다)
   component: GuidePopover as unknown as React.ComponentType<Args>,
   argTypes: {
-    title: { name: "Title", control: "text" },
+    heading: { name: "Title (글자)", control: "text" },
+    title: { name: "Title", options: ["single-line", "multi-line"], control: { type: "radio", labels: { "single-line": "Single Line", "multi-line": "Multi Line" } } },
     description: { name: "Description", control: "text" },
     step: { name: "Step", control: { type: "number", min: 1 } },
     total: { name: "Total (번호 개수)", control: { type: "number", min: 1, max: 7 } },
@@ -40,7 +41,8 @@ const meta = {
     mainAction: { name: "Main Action", control: "text" },
   },
   args: {
-    title: "떠오른 일을 적고 Enter",
+    heading: "떠오른 일을 적고 Enter",
+    title: "single-line",
     description: "날짜는 나중에 정해도 돼요.",
     step: 1,
     total: 5,
@@ -71,7 +73,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: "Default" };
 
 const TITLE = "일정을 끌어다 놓아 보세요";
-const LONG_TITLE = "인박스의 일정을 투두리스트나\n타임블록으로 끌어다 놓아 보세요";
+const LONG_TITLE = "One Line Paragraph\nTwo Line Paragraph";
 const DESCRIPTION = "투두리스트는 오늘 할 일, 타임블록은 시간이 정해져요.";
 const ACTIONS = { onClose: noop, subAction: "건너뛰기", onSubAction: noop, mainAction: "다음", onMainAction: noop };
 
@@ -86,24 +88,24 @@ export const AllVariants: Story = {
         return [
           <VariantCell key={placement} label={`Placement=${name}, Title=Single Line, Description=True`}>
             <div className="p-xs">
-              <GuidePopover title={TITLE} description={DESCRIPTION} step={3} total={5} placement={placement} {...ACTIONS} />
+              <GuidePopover heading={TITLE} description={DESCRIPTION} step={3} total={5} placement={placement} {...ACTIONS} />
             </div>
           </VariantCell>,
           <VariantCell key={placement + "d"} label={`Placement=${name}, Title=Multi Line, Description=False`}>
             <div className="p-xs">
-              <GuidePopover title={LONG_TITLE} step={3} total={5} placement={placement} {...ACTIONS} />
+              <GuidePopover heading={LONG_TITLE} title="multi-line" step={3} total={5} placement={placement} {...ACTIONS} />
             </div>
           </VariantCell>,
         ];
       })}
       <VariantCell label="Placement 없음 (꼬리 없음), Step 7">
         <div className="p-xs">
-          <GuidePopover title={TITLE} description={DESCRIPTION} step={6} total={7} {...ACTIONS} />
+          <GuidePopover heading={TITLE} description={DESCRIPTION} step={6} total={7} {...ACTIONS} />
         </div>
       </VariantCell>
       <VariantCell label="Step·Close·Sub Action 없음, Main Action만">
         <div className="p-xs">
-          <GuidePopover title={TITLE} description={DESCRIPTION} placement="top" mainAction="완료" onMainAction={noop} />
+          <GuidePopover heading={TITLE} description={DESCRIPTION} placement="top" mainAction="완료" onMainAction={noop} />
         </div>
       </VariantCell>
     </VariantGrid>

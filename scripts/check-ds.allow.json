@@ -121,6 +121,9 @@
       "resize": "Figma Resize(Hug·Fill). 제품(GNB 현황 목록)은 Hug만 쓴다 (2026-12-15 라이브러리에서 가져옴)",
       "horizontalPadding": "Figma Horizontal Padding. 제품은 쓰지 않는다",
       "disable": "표준 상태 Disable. 제품에는 아직 막는 경우가 없다"
+    },
+    "GuidePopover": {
+      "title": "Figma Title(Single Line·Multi Line, 525:228284). 온보딩 제목은 한 줄이라 Single Line만 쓴다"
     }
   },
   "spreadProps": {

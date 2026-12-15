@@ -145,7 +145,7 @@ export function Onboarding({ step, onSkip, onNext }: OnboardingProps) {
   const card = (anchor: GuidePopoverAnchor | null) => (
     <GuidePopover
       key={current.id}
-      title={current.title}
+      heading={current.title}
       description={current.description}
       step={index + 1}
       total={ONBOARDING_STEPS.length}
