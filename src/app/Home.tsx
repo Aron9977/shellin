@@ -70,6 +70,11 @@ const ONBOARDING_SLOT_HOURS = [13, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21
 const ONBOARDING_RESIZE_TO = 90;
 const ONBOARDING_RESIZE_STEP_MS = 250;
 const ONBOARDING_RESIZE_PAUSE_MS = 450;
+/** 길이 늘이기 시연의 커서: 아래 끝을 잡고 멈추는 시간, 나타나고 사라지는 시간 (2026-12-15) */
+const ONBOARDING_CURSOR_GRAB_MS = 400;
+const ONBOARDING_CURSOR_FADE_MS = 150;
+/** 커서 그림(public/assets/landing/cursor.svg, 28×28)에서 화살표 끝의 자리 */
+const CURSOR_TIP = { x: 5, y: 3.5 };
 /** 체크 단계에서 체크박스가 저절로 진행중이 되기까지 (ms) */
 const ONBOARDING_CHECK_MS = 700;
 /** 시연이 끝나지 않을 때(대상을 못 찾음 등) 막을 걷는 시간 (ms) */
@@ -405,6 +410,36 @@ export function Home({ onboarding }: HomeProps = {}) {
     onDrop: () => void;
   } | null>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
+  /** 길이 늘이기 시연의 커서: (x, y)에서 나타나 잠깐 멈췄다가 duration 동안 dy만큼 내려간다 */
+  const [demoCursor, setDemoCursor] = useState<{ x: number; y: number; dy: number; duration: number } | null>(null);
+  const cursorRef = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const el = cursorRef.current;
+    if (!demoCursor || !el) return;
+    const appear = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ONBOARDING_CURSOR_FADE_MS, fill: "forwards" });
+    const move = el.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${demoCursor.dy}px)` }], {
+      duration: demoCursor.duration,
+      delay: ONBOARDING_CURSOR_GRAB_MS,
+      easing: "linear",
+      fill: "forwards",
+    });
+    return () => {
+      appear.cancel();
+      move.cancel();
+    };
+  }, [demoCursor]);
+  /** 커서를 서서히 지운 뒤 done */
+  const hideDemoCursor = (done: () => void) => {
+    const el = cursorRef.current;
+    if (!el) {
+      setDemoCursor(null);
+      return done();
+    }
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ONBOARDING_CURSOR_FADE_MS, fill: "forwards" }).onfinish = () => {
+      setDemoCursor(null);
+      done();
+    };
+  };
   useLayoutEffect(() => {
     const el = ghostRef.current;
     if (!ghost || !el) return;
@@ -425,6 +460,7 @@ export function Home({ onboarding }: HomeProps = {}) {
       setDemo(null);
       setAutoDraft(null);
       setGhost(null);
+      setDemoCursor(null);
     }, ONBOARDING_DEMO_LIMIT_MS);
     return () => window.clearTimeout(timer);
   }, [demo]);
@@ -490,14 +526,14 @@ export function Home({ onboarding }: HomeProps = {}) {
     setDemo("time");
     const cell = document.querySelector(`[aria-label="${date} ${fromMinutes(start)}에 일정 추가"]`);
     cell?.scrollIntoView({ block: "center" });
-    // 놓은 뒤 아래 끝을 15분씩 당긴다 (실제 길이 조절처럼 15분 단위로 늘어난다)
+    // 놓은 뒤 커서가 아래 끝을 잡아 끌어 내리고, 블록은 실제 길이 조절처럼 15분씩 늘어난다
+    const finish = () => hideDemoCursor(() => setDemo(null));
     const stretch = (end: number) => {
       if (end > start + ONBOARDING_RESIZE_TO || reduceMotion()) {
         if (reduceMotion()) stretchTo(start + Math.max(length, ONBOARDING_RESIZE_TO));
-        setDemo(null);
-        return;
+        return finish();
       }
-      if (!stretchTo(end)) return setDemo(null);
+      if (!stretchTo(end)) return finish();
       window.setTimeout(() => stretch(end + 15), ONBOARDING_RESIZE_STEP_MS);
     };
     const stretchTo = (end: number) => {
@@ -509,7 +545,15 @@ export function Home({ onboarding }: HomeProps = {}) {
     };
     const commit = () => {
       setTasks(dropAt(start));
-      window.setTimeout(() => stretch(start + length + 15), ONBOARDING_RESIZE_PAUSE_MS);
+      window.setTimeout(() => {
+        const block = document.querySelector(`[data-onboarding="timeblock"][data-task-id="${hero.id}"]`);
+        const steps = Math.max(0, (start + ONBOARDING_RESIZE_TO - (start + length)) / 15);
+        if (!block || steps === 0 || reduceMotion()) return stretch(start + length + 15);
+        // 커서는 블록 아래 끝 가운데를 잡는다. 15분만큼의 거리 = 블록 높이 / 길이 × 15
+        const r = block.getBoundingClientRect();
+        setDemoCursor({ x: r.left + r.width / 2, y: r.bottom - 2, dy: (r.height / length) * 15 * steps, duration: steps * ONBOARDING_RESIZE_STEP_MS });
+        window.setTimeout(() => stretch(start + length + 15), ONBOARDING_CURSOR_GRAB_MS + ONBOARDING_RESIZE_STEP_MS);
+      }, ONBOARDING_RESIZE_PAUSE_MS);
     };
     playDrag(hero, "today", document.querySelector(`[data-onboarding="today-row"][data-task-id="${hero.id}"]`), cell, commit, (r) => r.top);
   };
@@ -752,6 +796,20 @@ export function Home({ onboarding }: HomeProps = {}) {
               color={ghost.type === "today" ? CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color && `var(--${CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color})` : undefined}
             />
           </div>,
+          document.body,
+        )}
+      {/* 길이 늘이기 시연의 마우스 커서 (랜딩과 같은 그림). 화살표 끝이 블록 아래 끝에 닿는다 */}
+      {demoCursor &&
+        createPortal(
+          // eslint-disable-next-line @next/next/no-img-element -- 고정 그림(SVG)이라 next/image 최적화가 필요 없다
+          <img
+            ref={cursorRef}
+            src="/assets/landing/cursor.svg"
+            alt=""
+            aria-hidden
+            className="pointer-events-none fixed z-50 opacity-0"
+            style={{ left: demoCursor.x - CURSOR_TIP.x, top: demoCursor.y - CURSOR_TIP.y }}
+          />,
           document.body,
         )}
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}

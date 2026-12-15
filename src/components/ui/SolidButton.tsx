@@ -14,8 +14,9 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Disable=True면 배경 fill/disable, 글자 label/disable
  * - Variant=Secondary, Size=Large (Alert의 Main Action, 2026-12-09): Tertiary와 같은 배경(fill/normal + 배경 흐림), 글자 primary/normal.
  *   Figma의 Color 레이어는 칠이 꺼져 있어 그리지 않는다
- * - Variant=Primary (2026-12-14, Figma에 아직 없음 → 코드 먼저): 배경 primary/normal, 글자 static/white, Bold. 판 아래 버튼 줄의 주 동작(Task Detail 저장·추가).
- *   Disable=True면 배경 fill/disable, 글자 label/disable
+ * - Variant=Primary (2026-12-14 코드 먼저, 2026-12-15 Figma 7:14246·7:14260·7:14274에 맞춤): 배경 primary/normal 위에 Gradient(오른쪽 아래로 짙은 초록빛),
+ *   안쪽 그림자(흰색 20%), 글자 static/white Bold, 인터랙션 레이어 static/white. 판 아래 버튼 줄의 주 동작(Task Detail 저장·추가), 온보딩 다음·시작하기.
+ *   Disable=True면 배경 fill/disable, 글자 label/assistive (Figma 그대로)
  * - Size=Medium (2026-12-15, Figma 7:14260): 높이 40(--size-control-lg), 좌우 space/lg, 라운드 radius/lg, 글자 Label 2(Small과 같은 규칙), 아이콘 16.
  *   온보딩 시작 카드의 시작하기(Primary)
  * - Negative (2026-12-09, Figma에 아직 없음 → 코드 먼저): 글자 status/negative. Alert의 삭제 버튼
@@ -81,9 +82,10 @@ const VARIANT_CLASS: Record<SolidButtonVariant, { enabled: string; disabled: str
     enabled: "bg-fill-normal backdrop-blur-[var(--blur-chrome)]",
     disabled: "bg-fill-disable text-label-disable",
   },
+  // Figma Primary: Color(primary/normal) + Gradient + 안쪽 그림자, 인터랙션 레이어 static/white. Disable은 fill/disable + 글자 label/assistive (2026-12-15)
   primary: {
-    enabled: "bg-primary-normal",
-    disabled: "bg-fill-disable text-label-disable",
+    enabled: "bg-primary-normal bg-[image:var(--solid-primary-gradient)] shadow-solid-primary [--interaction-color:var(--static-white)]",
+    disabled: "bg-fill-disable text-label-assistive",
   },
 };
 

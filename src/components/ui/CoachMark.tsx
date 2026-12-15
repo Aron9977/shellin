@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { NumberButton } from "./NumberButton";
 import { SolidButton } from "./SolidButton";
+import { POPOVER_SURFACE } from "./Popover";
 import { TextButton } from "./TextButton";
 
 /**
@@ -191,13 +192,17 @@ export function CoachMark({
       : undefined;
 
   const hasStep = step !== undefined && total !== undefined;
-  // Welcome: 온보딩 시작 카드 (Figma 522:80754). 너비 280, 여백 space/xl, 묶음 사이 space/2xl, 모서리 radius/2xl, 모두 가운데
+  // Welcome: 온보딩 시작 카드 (Figma 522:80754). 너비 280, 여백 space/xl, 묶음 사이 space/2xl, 모두 가운데.
+  // 판은 Popover와 같다 (Figma 모서리 radius/2xl 대신 Popover의 radius/lg, 2026-12-15 사용자 결정)
   if (variant === "welcome") {
     return (
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-auto flex w-[var(--size-coach-mark-w)] animate-panel-enter flex-col items-center gap-2xl rounded-2xl border border-line-alternative bg-background-elevated p-xl text-center shadow-large"
+        className={cn(
+          "pointer-events-auto flex w-[var(--size-coach-mark-w)] animate-panel-enter flex-col items-center gap-2xl p-xl text-center",
+          POPOVER_SURFACE,
+        )}
       >
         {/* Logo: Figma 525:227861에서 내보낸 SVG (85×20). 고정 그림이라 next/image 최적화가 필요 없다 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -229,7 +234,8 @@ export function CoachMark({
       role="status"
       aria-live="polite"
       className={cn(
-        "pointer-events-auto flex w-[var(--size-coach-mark-w)] animate-panel-enter flex-col gap-2xs rounded-lg border border-line-alternative bg-background-elevated p-sm shadow-large",
+        "pointer-events-auto flex w-[var(--size-coach-mark-w)] animate-panel-enter flex-col gap-2xs p-sm",
+        POPOVER_SURFACE,
         anchored ? "fixed z-40" : "relative",
         // 자리를 재기 전 한 번은 보이지 않게 (왼쪽 위에서 번쩍이지 않도록)
         anchored && !position && "invisible",

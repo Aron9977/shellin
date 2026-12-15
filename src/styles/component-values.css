@@ -49,6 +49,15 @@
   --duration-segment: 280ms;
   --ease-segment: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /*
+   * Solid Button Primary (Figma 7:14246·7:14260·7:14274, 2026-12-15)
+   *   Color(primary/normal) 위에 Gradient 레이어: #066d4f 0% → 47%. Figma 그라디언트는 위 가운데에서 오른쪽 아래로 가며
+   *   버튼 아래 끝 너머에서 끝나, CSS 각도·위치로 옮겼다(147°, 32% → 113%. Small·Medium·Large 모두 같다)
+   *   버튼 판의 안쪽 그림자: X 1.5 · Y 2 · Blur 2, 흰색 20%
+   */
+  --solid-primary-gradient: linear-gradient(147deg, #066d4f00 32%, #066d4f78 113%);
+  --shadow-solid-primary-inner: inset 1.5px 2px 2px 0 #ffffff33;
+
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;

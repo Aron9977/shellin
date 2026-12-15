@@ -164,6 +164,8 @@ type OnboardingProps = {
 /** 다시 재는 간격(ms)과, 대상이 사라져도 자리를 지키는 횟수 */
 const MEASURE_INTERVAL = 300;
 const MISS_LIMIT = 2;
+/** 자동 시연이 끝나고 말풍선이 뜨기까지 (시연과 말풍선이 겹치지 않게, 2026-12-15) */
+const MARK_DELAY_MS = 1000;
 
 type Hole = CoachMarkAnchor & { radius: number };
 /** 잰 결과. 어느 단계·주인공의 것인지 같이 둬서, 단계가 바뀐 직후 이전 단계의 자리에 그리지 않는다 */
@@ -204,6 +206,18 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   const anchorSelector = def?.anchor?.(id);
   const holeSelectors = def?.holes?.(id).join("\n") ?? "";
   const key = `${step}:${id}`;
+  // 자동 시연 중에는 말풍선을 숨기고, 끝나면 MARK_DELAY_MS 뒤에 띄운다
+  const [prevPlaying, setPrevPlaying] = useState(playing);
+  const [held, setHeld] = useState(false);
+  if (playing !== prevPlaying) {
+    setPrevPlaying(playing);
+    if (playing) setHeld(true);
+  }
+  useEffect(() => {
+    if (playing || !held) return;
+    const timer = window.setTimeout(() => setHeld(false), MARK_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [playing, held]);
 
   useLayoutEffect(() => {
     if (!step) return;
@@ -264,7 +278,9 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   );
 
   let mark = null;
-  if (ready && measured.anchor) {
+  if (playing || held) {
+    // 시연 중이거나 시연이 막 끝났다
+  } else if (ready && measured.anchor) {
     mark = renderMark(measured.anchor);
   } else if (ready || !anchorSelector) {
     // 가운데 카드(시작·끝), 또는 대상이 아직 없을 때(화면 아래 가운데). 둘레는 포인터를 받지 않아 뒤 화면을 그대로 조작한다
