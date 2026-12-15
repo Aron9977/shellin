@@ -10,6 +10,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { useTaskActions } from "@/lib/task-actions";
@@ -32,10 +33,11 @@ import {
   type DragData,
   type DropData,
 } from "@/lib/drag";
-import { addDays, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
+import { addDays, fromMinutes, newBlockMinutes, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
 import { applyPanelWidth, useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
 import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
+import type { Task } from "@/data/sample";
 
 
 /**
@@ -53,9 +55,25 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
 /** 처음 로그인하면 만들어 주는 기본 카테고리 이름 (lib/db seedCategories). 이 밖의 이름이 있으면 사용자가 직접 더한 것이다 */
 const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
 /** 첫 사용 안내의 동작 단계 (주인공의 값으로 정한다) */
-const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "check"] as const;
+const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "adjust", "check"] as const;
 /** 건너뛴 뒤 도움말(?) 옆 안내가 보이는 시간 (PRD 5장 "3초") */
 const ONBOARDING_HELP_MS = 3000;
+/** 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15) */
+/** 적기 단계에서 저절로 적는 글 (랜딩 시연과 같은 일정. 제목/설명 나눔을 보여 준다) */
+const ONBOARDING_DRAFT = "회의 자료 준비/오후 2시 전까지";
+/** 끄는 시연: 원래 자리에서 들려 있는 시간, 놓을 자리까지 움직이는 시간 (ms) */
+const ONBOARDING_LIFT_MS = 250;
+const ONBOARDING_DRAG_MS = 900;
+/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 1시간 반이 비어 있는 첫 시각 */
+const ONBOARDING_SLOT_HOURS = [13, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21];
+/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms) */
+const ONBOARDING_RESIZE_TO = 90;
+const ONBOARDING_RESIZE_STEP_MS = 250;
+const ONBOARDING_RESIZE_PAUSE_MS = 450;
+/** 체크 단계에서 체크박스가 저절로 진행중이 되기까지 (ms) */
+const ONBOARDING_CHECK_MS = 700;
+/** 시연이 끝나지 않을 때(대상을 못 찾음 등) 막을 걷는 시간 (ms) */
+const ONBOARDING_DEMO_LIMIT_MS = 8000;
 
 type HomeProps = {
   /**
@@ -82,10 +100,11 @@ export function Home({ onboarding }: HomeProps = {}) {
   const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
   /**
    * 첫 사용 안내 (PRD 5장, 2026-12-15 흐름 다시 정함): 사용자가 적은 일정 하나(주인공)를 따라가며 직접 해 본다.
-   *   start(시작 카드) → write(적기) → today(투두로) → time(시간표로) → check(진행중) → finish(끝 카드)
-   *   동작 단계는 주인공의 값으로 정한다: 없으면 write, 날짜 없으면 today, 시작 시각 없으면 time(시간표가 안 보이면 건너뜀),
-   *   미시작이면 check, 그 밖은 finish. 조건이 맞는 단계는 건너뛰고, 주인공이 지워지거나 인박스로 돌아가면 그 단계로 돌아간다.
-   *   나중에·건너뛰기·완료면 설정(onboardingDone)에 남긴다. 건너뛰면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
+   *   start(시작 카드) → write(적기) → today(투두로) → time(시간표로) → adjust(시간 조정) → check(진행중, 시작하기로 끝)
+   *   동작 단계는 주인공의 값으로 정한다: 없으면 write, 날짜 없으면 today, 시작 시각 없으면 time,
+   *   시간 조정의 다음을 아직 안 눌렀으면 adjust(시간표가 안 보이면 time·adjust를 건너뜀), 그 밖은 check.
+   *   조건이 맞는 단계는 건너뛰고, 주인공이 지워지거나 인박스로 돌아가면 그 단계로 돌아간다.
+   *   나중에·시작하기(마지막)면 설정(onboardingDone)에 남긴다. 나중에면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
    */
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId | null>(null);
   const [heroId, setHeroId] = useState<string | null>(null);
@@ -93,20 +112,25 @@ export function Home({ onboarding }: HomeProps = {}) {
   useEffect(() => {
     if (wantsOnboarding) setOnboardingStep((current) => current ?? "start");
   }, [wantsOnboarding]);
+  // 자동 시연 중인 단계 (그동안 Onboarding Blocker가 조작을 막는다). 적기 시연에서 GNB에 넘길 글. 시간 조정 단계를 넘겼는지
+  const [demo, setDemo] = useState<OnboardingStepId | null>(null);
+  const [autoDraft, setAutoDraft] = useState<string | null>(null);
+  const [adjustDone, setAdjustDone] = useState(false);
   const startOnboarding = () => {
     setHeroId(null);
+    setDemo(null);
+    setAutoDraft(null);
+    setAdjustDone(false);
     setOnboardingStep("start");
   };
   const endOnboarding = (next: OnboardingStepId | null) => {
     setOnboardingStep(next);
     setHeroId(null);
+    setDemo(null);
+    setAutoDraft(null);
     if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
   };
   const skipOnboarding = () => endOnboarding("help");
-  const nextOnboarding = () => {
-    if (onboardingStep === "start") setOnboardingStep("write");
-    else if (onboardingStep === "finish") endOnboarding(null);
-  };
   // help는 몇 초 뒤 저절로 사라진다
   useEffect(() => {
     if (onboardingStep !== "help") return;
@@ -129,6 +153,8 @@ export function Home({ onboarding }: HomeProps = {}) {
       onboardingBefore.current = null;
       return;
     }
+    // 끄는 시연·체크 시연 중에는 단계를 바꾸지 않는다 (끝난 뒤 한 번에 정한다)
+    if (demo && demo !== "write") return;
     let hero = heroId ? tasks.find((t) => t.id === heroId) : undefined;
     if (!hero) {
       // 주인공이 없거나 지워졌으면 적기부터. 지금 있는 일정을 기억해 두고, 그 뒤 새로 생긴 인박스 일정을 주인공으로 삼는다
@@ -142,16 +168,24 @@ export function Home({ onboarding }: HomeProps = {}) {
       }
       hero = fresh;
       setHeroId(fresh.id);
+      // 적기 시연이 추가한 일정이 주인공이 되면 시연이 끝난다
+      if (demo === "write") {
+        setDemo(null);
+        setAutoDraft(null);
+      }
     }
+    // 시간표가 안 보이면 시간에·시간 조정을 건너뛴다. 체크는 시작하기를 누를 때까지 머문다
     const next: OnboardingStepId = !hero.date
       ? "today"
-      : !hero.startTime && layout.timeblock
-        ? "time"
-        : hero.status === "not_started"
-          ? "check"
-          : "finish";
+      : !layout.timeblock
+        ? "check"
+        : !hero.startTime
+          ? "time"
+          : !adjustDone
+            ? "adjust"
+            : "check";
     if (next !== onboardingStep) setOnboardingStep(next);
-  }, [onboardingAction, onboardingStep, heroId, tasks, layout.timeblock]);
+  }, [onboardingAction, onboardingStep, heroId, tasks, layout.timeblock, demo, adjustDone]);
   // 적기 단계: 패널을 펴고 인박스 탭을 연다 (GNB enterTab)
   useEffect(() => {
     if (onboardingStep === "write") setGnbCollapsed((prev) => ({ ...prev, wide: false, compact: false }));
@@ -272,6 +306,145 @@ export function Home({ onboarding }: HomeProps = {}) {
     if (onboardingAction && heroDate && heroDate !== selectedDate) setDate(heroDate);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onboardingAction, heroDate]);
+
+  /**
+   * 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15): 1~3단계의 다음, 4단계 다음 뒤 체크.
+   *   write: GNB autoDraft로 입력칸에 한 글자씩 적고 보내기 → 새 인박스 일정이 주인공
+   *   today: 손에 든 일정(Task Item Inbox Pressed)이 인박스 행에서 투두리스트 기본 그룹 끝으로 움직인 뒤 그대로 옮긴다
+   *   time: 손에 든 일정(Task Item Today Pressed)이 투두 행에서 시간표 칸으로 움직인 뒤 놓고, 아래 끝을 15분씩 당겨 1시간 반으로
+   *   check: 체크박스가 저절로 진행중이 된다
+   *   놓을 자리를 못 찾거나 움직임을 줄이는 설정이면 움직임 없이 값만 바꾼다. 인박스 일정 남기기 설정과 상관없이 옮긴다
+   */
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  const [ghost, setGhost] = useState<{
+    task: Task;
+    type: "inbox" | "today";
+    from: { x: number; y: number; width: number };
+    to: { x: number; y: number; width: number };
+    onDrop: () => void;
+  } | null>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ghostRef.current;
+    if (!ghost || !el) return;
+    const animation = el.animate(
+      [
+        { transform: "translate(0px, 0px)", width: `${ghost.from.width}px` },
+        { transform: `translate(${ghost.to.x - ghost.from.x}px, ${ghost.to.y - ghost.from.y}px)`, width: `${ghost.to.width}px` },
+      ],
+      { duration: ONBOARDING_DRAG_MS, delay: ONBOARDING_LIFT_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+    );
+    animation.onfinish = ghost.onDrop;
+    return () => animation.cancel();
+  }, [ghost]);
+  // 시연이 어떤 이유로 끝나지 않아도 막은 걷힌다
+  useEffect(() => {
+    if (!demo) return;
+    const timer = window.setTimeout(() => {
+      setDemo(null);
+      setAutoDraft(null);
+      setGhost(null);
+    }, ONBOARDING_DEMO_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [demo]);
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** 끄는 시연: from 요소에서 to 자리로 손에 든 일정을 움직인 뒤 commit. 못 찾으면 바로 commit */
+  const playDrag = (task: Task, type: "inbox" | "today", source: Element | null, target: Element | null, commit: () => void, toTop: (r: DOMRect) => number) => {
+    if (!source || !target || reduceMotion()) return commit();
+    target.scrollIntoView({ block: "nearest" });
+    requestAnimationFrame(() => {
+      const s = source.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      setGhost({
+        task,
+        type,
+        from: { x: s.left, y: s.top, width: s.width },
+        to: { x: t.left, y: toTop(t), width: t.width },
+        onDrop: () => {
+          setGhost(null);
+          commit();
+        },
+      });
+    });
+  };
+  const playToday = (hero: Task) => {
+    setDemo("today");
+    const commit = () => {
+      setTasks(applyDrop(tasksRef.current, hero.id, { kind: "today", categoryId: "", beforeId: null }, selectedDate, { copy: false, from: "inbox" }));
+      setDemo(null);
+    };
+    playDrag(
+      hero,
+      "inbox",
+      document.querySelector(`[data-onboarding="inbox-row"][data-task-id="${hero.id}"]`),
+      document.querySelector('[data-onboarding="today-group"][data-category-id=""]'),
+      commit,
+      // 기본 그룹 끝(그룹 아래)에 놓인다
+      (r) => r.bottom,
+    );
+  };
+  const playTime = (hero: Task) => {
+    const date = hero.date ?? selectedDate;
+    const all = tasksRef.current;
+    const length = newBlockMinutes();
+    const dropAt = (start: number) =>
+      applyDrop(all, hero.id, { kind: "timeblock", slot: { date, start: fromMinutes(start) } }, selectedDate, { copy: false, from: "today" });
+    // 1시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각
+    const fits = (m: number, minutes: number) =>
+      !hasTimeConflict(all, dropAt(m).map((t) => (t.id === hero.id ? { ...t, endTime: fromMinutes(m + minutes) } : t)));
+    const hours = ONBOARDING_SLOT_HOURS.map((h) => h * 60);
+    const start = hours.find((m) => fits(m, Math.max(length, ONBOARDING_RESIZE_TO))) ?? hours.find((m) => fits(m, length));
+    if (start === undefined) return;
+    setDemo("time");
+    const cell = document.querySelector(`[aria-label="${date} ${fromMinutes(start)}에 일정 추가"]`);
+    cell?.scrollIntoView({ block: "center" });
+    // 놓은 뒤 아래 끝을 15분씩 당긴다 (실제 길이 조절처럼 15분 단위로 늘어난다)
+    const stretch = (end: number) => {
+      if (end > start + ONBOARDING_RESIZE_TO || reduceMotion()) {
+        if (reduceMotion()) stretchTo(start + Math.max(length, ONBOARDING_RESIZE_TO));
+        setDemo(null);
+        return;
+      }
+      if (!stretchTo(end)) return setDemo(null);
+      window.setTimeout(() => stretch(end + 15), ONBOARDING_RESIZE_STEP_MS);
+    };
+    const stretchTo = (end: number) => {
+      const current = tasksRef.current;
+      const next = current.map((t) => (t.id === hero.id ? { ...t, endTime: fromMinutes(end) } : t));
+      if (hasTimeConflict(current, next)) return false;
+      setTasks(next);
+      return true;
+    };
+    const commit = () => {
+      setTasks(dropAt(start));
+      window.setTimeout(() => stretch(start + length + 15), ONBOARDING_RESIZE_PAUSE_MS);
+    };
+    playDrag(hero, "today", document.querySelector(`[data-onboarding="today-row"][data-task-id="${hero.id}"]`), cell, commit, (r) => r.top);
+  };
+  const nextOnboarding = () => {
+    const hero = heroId ? tasks.find((t) => t.id === heroId) : undefined;
+    if (onboardingStep === "start") setOnboardingStep("write");
+    else if (onboardingStep === "write") {
+      setDemo("write");
+      setAutoDraft(ONBOARDING_DRAFT);
+    } else if (onboardingStep === "today" && hero) playToday(hero);
+    else if (onboardingStep === "time" && hero) playTime(hero);
+    else if (onboardingStep === "adjust") setAdjustDone(true);
+    else if (onboardingStep === "check") endOnboarding(null);
+  };
+  // 체크 단계에 들어오면 체크박스가 저절로 진행중이 된다 (이미 바뀌었으면 그대로)
+  const heroStatus = heroId ? tasks.find((t) => t.id === heroId)?.status : undefined;
+  useEffect(() => {
+    if (onboardingStep !== "check" || heroStatus !== "not_started" || !heroId) return;
+    setDemo("check");
+    const timer = window.setTimeout(() => {
+      cycleStatus(heroId);
+      setDemo(null);
+    }, ONBOARDING_CHECK_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingStep, heroId]);
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
@@ -360,6 +533,8 @@ export function Home({ onboarding }: HomeProps = {}) {
         onHelp={startOnboarding}
         // 첫 사용 안내의 적기 단계: 인박스 탭을 연다
         enterTab={onboardingStep === "write" ? "inbox" : undefined}
+        // 적기 단계의 자동 시연: 입력칸에 한 글자씩 적고 보낸다
+        autoDraft={autoDraft}
         focusedIds={justAddedIds}
         // 찾아가기(Task Menu "이동", Task Search): 인박스 일정이면 인박스에서 그 행을 보여 준다
         revealId={revealedId}
@@ -458,7 +633,28 @@ export function Home({ onboarding }: HomeProps = {}) {
       />
       )}
       {/* 첫 사용 안내: 주인공 일정을 따라가는 말풍선 + 어두운 막. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
-      <Onboarding step={onboardingStep} taskId={heroId} onSkip={skipOnboarding} onNext={nextOnboarding} />
+      <Onboarding step={onboardingStep} taskId={heroId} onSkip={skipOnboarding} onNext={nextOnboarding} playing={demo !== null} />
+      {/* 자동 시연의 손에 든 일정: 실제 드래그와 같은 Task Item Pressed가 원래 행에서 놓을 자리로 움직인다 */}
+      {ghost &&
+        createPortal(
+          <div
+            ref={ghostRef}
+            aria-hidden
+            className="pointer-events-none fixed z-50"
+            style={{ left: ghost.from.x, top: ghost.from.y, width: ghost.from.width }}
+          >
+            <TaskItem
+              type={ghost.type}
+              interaction="pressed"
+              status={ghost.type === "today" ? ghost.task.status : undefined}
+              title={ghost.task.title}
+              caption={taskCaption(ghost.task, TODAY)}
+              favorite={ghost.task.isStarred}
+              color={ghost.type === "today" ? CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color && `var(--${CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color})` : undefined}
+            />
+          </div>,
+          document.body,
+        )}
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (

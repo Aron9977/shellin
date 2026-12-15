@@ -338,6 +338,9 @@ function CategoryGroup({
         groupRef(el);
       }}
       className="relative flex flex-col"
+      // 첫 사용 안내 자동 시연이 끌어 놓을 그룹을 찾는다
+      data-onboarding="today-group"
+      data-category-id={categoryId}
     >
       {children}
     </section>

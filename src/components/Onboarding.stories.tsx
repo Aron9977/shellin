@@ -20,8 +20,8 @@ const STEP_LABELS: Record<OnboardingStepId, string> = {
   write: "Write (적기)",
   today: "Today (투두로)",
   time: "Time (시간표로)",
+  adjust: "Adjust (시간 조정)",
   check: "Check (체크)",
-  finish: "Finish (끝 카드)",
   help: "Help (건너뛴 뒤 ? 안내)",
 };
 /** 가짜 주인공 일정 id */
@@ -53,10 +53,11 @@ const meta = {
       options: [...STEP_IDS, "none"],
       control: { type: "select", labels: { ...STEP_LABELS, none: "없음 (null)" } },
     },
+    playing: { name: "Playing", control: "boolean" },
     onSkip: { table: { disable: true } },
     onNext: { table: { disable: true } },
   },
-  args: { step: "start", onSkip: noop, onNext: noop },
+  args: { step: "start", playing: false, onSkip: noop, onNext: noop },
   render: ({ step, ...args }) => (
     <>
       {/* 홈 화면 자리: GNB(도움말 · 인박스 행 · 입력창) | 투두리스트(주인공 행) | 타임블록 */}
@@ -67,13 +68,15 @@ const meta = {
         <div className="flex w-gnb flex-col gap-xs">
           <Target name="inbox-row" label="inbox-row (주인공)" taskId={HERO} />
           <div className="flex-1" />
-          <Target name="input" />
+          <Target name="input-field" label="input-field (입력칸)" />
         </div>
         <div data-onboarding="today-panel" className="flex w-today flex-col gap-xs rounded-2xl bg-background-normal p-sm pt-5xl">
           <Target name="today-row" label="today-row (주인공)" taskId={HERO} />
           <Target name="today-row" label="today-row (다른 일정)" taskId="other" />
         </div>
-        <div data-onboarding="timeblock-panel" className="flex min-w-0 flex-1 rounded-2xl bg-background-normal" />
+        <div data-onboarding="timeblock-panel" className="flex min-w-0 flex-1 items-start rounded-2xl bg-background-normal p-sm pt-5xl">
+          <Target name="timeblock" label="timeblock (주인공)" taskId={HERO} className="w-today" />
+        </div>
       </div>
       <Onboarding {...args} taskId={HERO} step={step === "none" ? null : step} />
     </>
@@ -106,6 +109,7 @@ export const AllVariants: Story = {
                 onNext={s.next ? noop : undefined}
                 skipLabel={s.skip}
                 nextLabel={s.next}
+                nextVariant={s.nextVariant}
               />
             </div>
           </VariantCell>

@@ -3,22 +3,23 @@
 import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
-import { CoachMark, type CoachMarkAnchor, type CoachMarkPlacement } from "./ui/CoachMark";
+import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachMarkPlacement } from "./ui/CoachMark";
 
 /**
- * Onboarding (2026-12-14 코드 먼저, 2026-12-15 흐름 다시 정함. PRD 5장 "첫 사용 안내", Figma에 아직 없음)
- * 홈 화면 첫 사용자 안내 한 단계: Dim + Coach Mark.
- * 사용자가 적은 일정 하나(주인공, taskId)를 끝까지 따라가며 적기 → 오늘로 → 시간에 → 체크를 직접 해 본다.
+ * Onboarding (2026-12-14 코드 먼저, 2026-12-15 흐름 다시 정함. PRD 5장 "첫 사용 안내", Figma 페이지 "Onboarding (첫 사용 안내)")
+ * 홈 화면 첫 사용자 안내 한 단계: Dim + Coach Mark (+ 자동 시연 중 Blocker).
+ * 일정 하나(주인공, taskId)를 끝까지 따라가며 적기 → 오늘로 → 시간에 → 시간 조정 → 체크.
+ * 1~3단계는 다음을 누르면 바깥(홈)이 그 동작을 저절로 해 보인다(자동 시연). 사용자가 직접 해도 넘어간다.
  *
  * 이 컴포넌트는 단계 정의와 표시만 맡는다. 어느 단계인지와 "동작을 했는지" 판정은 바깥(홈)이 한다.
  *   <Onboarding step={step} taskId={heroId} onSkip={skip} onNext={next} />
  *
  * 단계 (Step → step)
  *   start  시작 카드: 화면 가운데, 버튼 나중에(onSkip) · 시작하기(onNext). 화면 전체가 어둡다
- *   write · today · time · check  동작 단계: 대상 옆 Coach Mark(1/4 ~ 4/4), 버튼은 건너뛰기(onSkip)만.
- *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
- *   finish 끝 카드: 화면 가운데, 버튼 완료(onNext). 화면 전체가 어둡다
+ *   write · today · time · adjust · check  동작 단계: 대상 옆 Coach Mark, 아래 줄에 숫자 1~5, 버튼은 오른쪽에 하나(onNext).
+ *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다. 마지막 check의 시작하기는 Solid Button Primary
  *   help   건너뛴 뒤: GNB 도움말(?) 옆에 버튼 없는 Coach Mark. 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
+ *   playing  자동 시연 중: Blocker(화면 전체의 투명한 막)가 포인터를 받고 키보드도 막아 사용자는 아무것도 누를 수 없다
  *
  * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다. 주인공 행은 `data-task-id`까지 맞춘다.
  *   대상의 자리를 재서 Coach Mark의 anchor와 Dim의 구멍으로 쓴다. 스크롤·창 크기 변화와 0.3초마다 다시 잰다(끌거나 목록이 바뀌어도 따라간다)
@@ -29,11 +30,12 @@ import { CoachMark, type CoachMarkAnchor, type CoachMarkPlacement } from "./ui/C
  *   포인터를 받지 않아 막 위 어디를 눌러도 앱은 그대로 동작한다. 끄는 일정(DragOverlay)은 막보다 위에 그려진다.
  *   단계가 바뀌어도 막은 다시 그리지 않고 구멍만 옮긴다. 처음 나타날 때 opacity가 duration-inbox-filter 동안 오른다
  */
-export type OnboardingStepId = "start" | "write" | "today" | "time" | "check" | "finish" | "help";
+export type OnboardingStepId = "start" | "write" | "today" | "time" | "adjust" | "check" | "help";
 
 /** 주인공 행의 selector */
 const inboxRow = (id: string) => `[data-onboarding="inbox-row"][data-task-id="${id}"]`;
 const todayRow = (id: string) => `[data-onboarding="today-row"][data-task-id="${id}"]`;
+const timeblock = (id: string) => `[data-onboarding="timeblock"][data-task-id="${id}"]`;
 
 type StepDef = {
   title: string;
@@ -49,10 +51,11 @@ type StepDef = {
   /** 버튼: skip · next 글자 (없으면 그 버튼을 보이지 않는다) */
   skip?: string;
   next?: string;
+  nextVariant?: CoachMarkNextVariant;
 };
 
-/** 동작 단계 수 (Coach Mark "1/4"의 4) */
-export const ONBOARDING_ACTION_TOTAL = 4;
+/** 동작 단계 수 (Coach Mark 숫자 1~5) */
+export const ONBOARDING_ACTION_TOTAL = 5;
 
 export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   start: {
@@ -66,49 +69,55 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     title: "떠오른 일을 적고 Enter",
     description: "날짜는 나중에 정해도 돼요.",
     number: 1,
-    anchor: () => '[data-onboarding="input"]',
-    holes: () => ['[data-onboarding="input"]'],
+    // 입력칸(Task Input Field)만 밝게 (2026-12-15, 이전 입력 영역 전체)
+    anchor: () => '[data-onboarding="input-field"]',
+    holes: () => ['[data-onboarding="input-field"]'],
     dim: true,
     placement: "top",
-    skip: "건너뛰기",
+    next: "다음",
   },
   today: {
     title: "오늘 할 거면 투두로 끌어 놓기",
-    description: "날짜는 오늘로 정해져요.",
+    description: "'/' 표시로 제목과 설명을 나눌 수 있어요.",
     number: 2,
     anchor: inboxRow,
     holes: (id) => [inboxRow(id), '[data-onboarding="today-panel"]'],
     dim: true,
     // 놓을 투두리스트를 가리지 않게 행 아래에
     placement: "bottom",
-    skip: "건너뛰기",
+    next: "다음",
   },
   time: {
     title: "언제 할지 시간표에 툭",
-    description: "1시간짜리로 놓여요.",
+    description: "진행하고 싶은 날짜에 할 일을 툭 놓아 일정을 짜요.",
     number: 3,
     anchor: todayRow,
     holes: (id) => [todayRow(id), '[data-onboarding="timeblock-panel"]'],
     dim: true,
     placement: "bottom",
-    skip: "건너뛰기",
+    next: "다음",
+  },
+  adjust: {
+    title: "일정을 언제 할지 구체적으로 시간까지 정해 봐요",
+    description: "블록을 옮기거나 아래 끝을 당겨 길이를 바꿔요.",
+    number: 4,
+    anchor: timeblock,
+    holes: () => ['[data-onboarding="timeblock-panel"]'],
+    dim: true,
+    placement: "right",
+    next: "다음",
   },
   check: {
     title: "시작했으면 체크 한 번",
     description: "진행중이면 끝낼 때까지 다음 날에도 따라와요.",
-    number: 4,
+    number: 5,
     anchor: (id) => `${todayRow(id)} [role="checkbox"]`,
     holes: (id) => [todayRow(id)],
     dim: true,
     // 아래에 두면 행의 보조 문구(시간 · 설명)를 가린다. 왼쪽은 어두운 인박스 위
     placement: "left",
-    skip: "건너뛰기",
-  },
-  finish: {
-    title: "이제 마음껏 쏟아내세요",
-    description: "일정을 누르면 상세를 고쳐요.\n블록 아래 끝을 당기면 길이가 바뀌어요.\nTab으로 컨트롤과 인박스를 오가요.",
-    dim: true,
-    next: "완료",
+    next: "시작하기",
+    nextVariant: "primary",
   },
   help: {
     title: "여기서 다시 볼 수 있어요",
@@ -125,8 +134,10 @@ type OnboardingProps = {
   taskId?: string | null;
   /** 나중에 · 건너뛰기 (온보딩 끝내기) */
   onSkip: () => void;
-  /** 시작하기 · 완료 */
+  /** 시작하기 · 다음 */
   onNext: () => void;
+  /** 자동 시연 중: 화면 전체의 포인터·키보드를 막는다 */
+  playing?: boolean;
 };
 
 /** 다시 재는 간격(ms)과, 대상이 사라져도 자리를 지키는 횟수 */
@@ -146,7 +157,10 @@ function rectOf(el: Element): CoachMarkAnchor | null {
 
 function measureAnchor(selector: string | undefined): CoachMarkAnchor | null {
   const el = selector ? document.querySelector(selector) : null;
-  return el ? rectOf(el) : null;
+  const rect = el && rectOf(el);
+  // Highlight가 대상의 모서리를 따라가게 radius도 잰다. 모서리가 없는 대상(행)은 Highlight 기본 radius/lg 그대로
+  const radius = el ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || undefined : undefined;
+  return el && rect ? { ...rect, radius } : null;
 }
 
 function measureHoles(selectors: string[]): Hole[] {
@@ -159,10 +173,10 @@ function measureHoles(selectors: string[]): Hole[] {
 }
 
 const sameRect = (a: CoachMarkAnchor | null, b: CoachMarkAnchor | null) =>
-  a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
+  a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.radius === b.radius);
 const sameHoles = (a: Hole[], b: Hole[]) => a.length === b.length && a.every((h, i) => sameRect(h, b[i]) && h.radius === b[i].radius);
 
-export function Onboarding({ step, taskId = null, onSkip, onNext }: OnboardingProps) {
+export function Onboarding({ step, taskId = null, onSkip, onNext, playing = false }: OnboardingProps) {
   const [measured, setMeasured] = useState<Measured | null>(null);
   const def = step ? ONBOARDING_STEPS[step] : null;
   const id = taskId ?? "";
@@ -214,6 +228,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext }: OnboardingPr
       onNext={def.next ? onNext : undefined}
       skipLabel={def.skip}
       nextLabel={def.next}
+      nextVariant={def.nextVariant}
     />
   );
 
@@ -239,6 +254,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext }: OnboardingPr
     <>
       {def.dim && <Dim holes={ready ? measured.holes : []} />}
       {mark}
+      {playing && <Blocker />}
     </>
   );
 }
@@ -271,6 +287,31 @@ function Dim({ holes }: { holes: Hole[] }) {
       </defs>
       <rect width="100%" height="100%" className="fill-overlay-dimmer" mask={`url(#${maskId})`} />
     </svg>,
+    document.body,
+  );
+}
+
+/** Blocker: 자동 시연 중 화면 전체를 덮는 투명한 막. 누르기·끌기·키보드를 모두 막는다 */
+function Blocker() {
+  useEffect(() => {
+    const block = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("keydown", block, true);
+    window.addEventListener("keyup", block, true);
+    return () => {
+      window.removeEventListener("keydown", block, true);
+      window.removeEventListener("keyup", block, true);
+    };
+  }, []);
+  return createPortal(
+    <div
+      aria-hidden
+      className="fixed inset-0 z-50 cursor-wait"
+      onPointerDown={(event) => event.preventDefault()}
+      onContextMenu={(event) => event.preventDefault()}
+    />,
     document.body,
   );
 }

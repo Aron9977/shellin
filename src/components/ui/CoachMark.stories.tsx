@@ -38,6 +38,11 @@ const meta = {
     next: { name: "Next", control: "boolean" },
     skipLabel: { name: "Skip Label", control: "text" },
     nextLabel: { name: "Next Label", control: "text" },
+    nextVariant: {
+      name: "Next Variant",
+      options: ["text", "primary"],
+      control: { type: "radio", labels: { text: "Text (Text Button)", primary: "Primary (Solid Button)" } },
+    },
   },
   args: {
     title: "떠오른 일을 적고 Enter",
@@ -49,6 +54,7 @@ const meta = {
     next: true,
     skipLabel: "건너뛰기",
     nextLabel: "다음",
+    nextVariant: "text",
   },
   render: ({ placement, skip, next, ...args }) => (
     // 화살표가 판 밖으로 나오므로 둘레에 자리를 둔다
@@ -124,13 +130,17 @@ export const AllVariants: Story = {
           />
         </div>
       </VariantCell>
-      <VariantCell label="Skip=False, Next Label=완료, Description 여러 줄 (온보딩 끝 카드)">
+      <VariantCell label="Skip=False, Next Variant=Primary, Next Label=시작하기 (온보딩 체크 단계)">
         <div className="p-xs">
           <CoachMark
-            title="이제 마음껏 쏟아내세요"
-            description={"일정을 누르면 상세를 고쳐요.\n블록 아래 끝을 당기면 길이가 바뀌어요.\nTab으로 컨트롤과 인박스를 오가요."}
+            title="시작했으면 체크 한 번"
+            description="진행중이면 끝낼 때까지 다음 날에도 따라와요."
+            step={5}
+            total={5}
+            placement="left"
             onNext={noop}
-            nextLabel="완료"
+            nextLabel="시작하기"
+            nextVariant="primary"
           />
         </div>
       </VariantCell>

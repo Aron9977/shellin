@@ -82,6 +82,10 @@ import { TextField } from "./ui/TextField";
  * GNB 바깥 그림자: Shadow/Xlarge
  */
 /** Variant가 바뀔 때 배경·테두리 레이어가 흐려지며 바뀌는 속도 (너비와 같게) */
+/** 자동 시연(autoDraft) 속도: 한 글자 간격, 다 적은 뒤 보내기 전 쉼, 보내기 버튼이 눌려 보이는 시간 (ms) */
+const AUTO_DRAFT_TYPE_MS = 70;
+const AUTO_DRAFT_PAUSE_MS = 500;
+const AUTO_DRAFT_PRESSED_MS = 180;
 const GNB_FADE = "transition-opacity duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none";
 
 type GnbProps = {
@@ -146,6 +150,11 @@ type GnbProps = {
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴 아래 도움말(?)을 눌렀을 때. 홈은 온보딩을 처음부터 다시 보여 준다 (2026-12-14) */
   onHelp?: () => void;
+  /**
+   * 첫 사용 안내 적기 단계의 자동 시연 (2026-12-15): 글을 주면 인박스 입력칸에 한 글자씩 적고,
+   * 보내기 버튼이 눌린 모양을 잠깐 보인 뒤 일정을 추가한다 (Enter·보내기와 같다). null이면 아무것도 하지 않는다
+   */
+  autoDraft?: string | null;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
   onMenuSelect?: (menu: GnbMenuName) => void;
   /** 패널 상태가 바뀔 때: 인박스 탭, 컨트롤 탭, 접힘 (홈이 인박스일 때만 너비 손잡이를 켠다, 2026-12-04) */
@@ -205,6 +214,7 @@ export function Gnb({
   activeMenu = "calendar",
   onMenuSelect,
   onHelp,
+  autoDraft = null,
   controlPanel,
   statusList,
   onStatusListChange,
@@ -474,9 +484,9 @@ export function Gnb({
   }, [revealId]);
 
   // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
-  const submitDraft = () => {
+  const addDraft = (text: string) => {
     inputRef.current?.focus();
-    const parsed = parseTaskInput(draft);
+    const parsed = parseTaskInput(text);
     if (!parsed) return;
     onAddTask?.(draftStarred ? { ...parsed, isStarred: true } : parsed);
     setDraft("");
@@ -484,6 +494,39 @@ export function Gnb({
     // 새 일정은 맨 위에 오므로 목록을 맨 위로 올린다
     listRef.current?.scrollTo({ top: 0 });
   };
+  const submitDraft = () => addDraft(draft);
+
+  // 자동 시연(autoDraft): 한 글자씩 적고 → 잠깐 쉬고 → 보내기 버튼 눌림 → 추가
+  const inputAreaRef = useRef<HTMLDivElement>(null);
+  const addDraftRef = useRef(addDraft);
+  addDraftRef.current = addDraft;
+  useEffect(() => {
+    if (!autoDraft) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let typed = 0;
+    let timer = 0;
+    let button: HTMLElement | null = null;
+    const press = () => {
+      button = inputAreaRef.current?.querySelector<HTMLElement>('button[aria-label="추가"]') ?? null;
+      // Icon Button의 인터랙션 레이어를 Pressed로 (interaction 클래스의 data-interaction)
+      button?.setAttribute("data-interaction", "pressed");
+      timer = window.setTimeout(() => {
+        button?.removeAttribute("data-interaction");
+        addDraftRef.current(autoDraft);
+      }, AUTO_DRAFT_PRESSED_MS);
+    };
+    const typeNext = () => {
+      typed = reduce ? autoDraft.length : typed + 1;
+      setDraft(autoDraft.slice(0, typed));
+      timer = window.setTimeout(typed < autoDraft.length ? typeNext : press, typed < autoDraft.length ? AUTO_DRAFT_TYPE_MS : AUTO_DRAFT_PAUSE_MS);
+    };
+    inputRef.current?.focus({ preventScroll: true });
+    timer = window.setTimeout(typeNext, AUTO_DRAFT_TYPE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      button?.removeAttribute("data-interaction");
+    };
+  }, [autoDraft]);
 
   const aside = (
     <aside
@@ -884,7 +927,7 @@ export function Gnb({
               }
             />
           ) : (
-            <div data-onboarding="input" className="flex flex-col justify-end px-xs pt-xs pb-xl">
+            <div ref={inputAreaRef} data-onboarding="input" className="flex flex-col justify-end px-xs pt-xs pb-xl">
               <TaskInput
                 value={draft}
                 onValueChange={setDraft}
