@@ -5,14 +5,16 @@ import { CoachMark, type CoachMarkPlacement } from "./CoachMark";
 /**
  * Coach Mark (Figma에 아직 없음 → 코드 먼저, 2026-12-14). 온보딩 안내 말풍선.
  * Placement = Top | Bottom | Left | Right (판이 대상의 어느 쪽에 놓이는지 → 화살표는 반대쪽 가장자리)
- * 컴포넌트 속성: Title, Description, Step, Total, Skip, Next, Skip Label, Next Label (버튼 글자, 2026-12-15)
+ * 컴포넌트 속성: Title, Description, Step, Total, Skip, Prev, Next, Skip Label, Prev Label, Next Label (버튼 글자), Next Variant (2026-12-15)
+ * Step 숫자는 Number Button이라 누를 수 있다(onSelectStep, 2026-12-15)
  * 여기서는 anchor 없이 제자리에 그린다. 대상 옆에 뜨는 모습은 Compositions/Onboarding에서 본다.
  */
-type Args = Omit<React.ComponentProps<typeof CoachMark>, "placement" | "onSkip" | "onNext" | "anchor" | "highlight"> & {
+type Args = Omit<React.ComponentProps<typeof CoachMark>, "placement" | "onSkip" | "onNext" | "onPrev" | "onSelectStep" | "anchor" | "highlight"> & {
   /** 보기용: 없음이면 화살표 없이 판만 */
   placement: CoachMarkPlacement | "none";
   /** 보기용: 건너뛰기·다음 보이기 */
   skip: boolean;
+  prev: boolean;
   next: boolean;
 };
 
@@ -35,8 +37,10 @@ const meta = {
       control: { type: "radio", labels: { ...PLACEMENT_LABELS, none: "없음 (화살표 없음)" } },
     },
     skip: { name: "Skip", control: "boolean" },
+    prev: { name: "Prev", control: "boolean" },
     next: { name: "Next", control: "boolean" },
     skipLabel: { name: "Skip Label", control: "text" },
+    prevLabel: { name: "Prev Label", control: "text" },
     nextLabel: { name: "Next Label", control: "text" },
     nextVariant: {
       name: "Next Variant",
@@ -50,20 +54,24 @@ const meta = {
     step: 2,
     total: 5,
     placement: "top",
-    skip: true,
+    skip: false,
+    prev: true,
     next: true,
     skipLabel: "건너뛰기",
+    prevLabel: "이전",
     nextLabel: "다음",
-    nextVariant: "text",
+    nextVariant: "primary",
   },
-  render: ({ placement, skip, next, ...args }) => (
+  render: ({ placement, skip, prev, next, ...args }) => (
     // 화살표가 판 밖으로 나오므로 둘레에 자리를 둔다
     <div className="p-md">
       <CoachMark
         {...args}
         placement={placement === "none" ? undefined : placement}
         onSkip={skip ? noop : undefined}
+        onPrev={prev ? noop : undefined}
         onNext={next ? noop : undefined}
+        onSelectStep={noop}
       />
     </div>
   ),
@@ -127,6 +135,21 @@ export const AllVariants: Story = {
             onNext={noop}
             skipLabel="나중에"
             nextLabel="시작하기"
+            nextVariant="primary"
+          />
+        </div>
+      </VariantCell>
+      <VariantCell label="Prev=True, Next Variant=Primary (온보딩 동작 단계)">
+        <div className="p-xs">
+          <CoachMark
+            title="오늘 할 거면 투두로 끌어 놓기"
+            description="'/' 표시로 제목과 설명을 나눌 수 있어요."
+            step={2}
+            total={5}
+            placement="bottom"
+            onPrev={noop}
+            onNext={noop}
+            nextVariant="primary"
           />
         </div>
       </VariantCell>
@@ -138,6 +161,7 @@ export const AllVariants: Story = {
             step={5}
             total={5}
             placement="left"
+            onPrev={noop}
             onNext={noop}
             nextLabel="시작하기"
             nextVariant="primary"

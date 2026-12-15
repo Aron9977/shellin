@@ -56,8 +56,10 @@ const meta = {
     playing: { name: "Playing", control: "boolean" },
     onSkip: { table: { disable: true } },
     onNext: { table: { disable: true } },
+    onPrev: { table: { disable: true } },
+    onSelectStep: { table: { disable: true } },
   },
-  args: { step: "start", playing: false, onSkip: noop, onNext: noop },
+  args: { step: "start", playing: false, onSkip: noop, onNext: noop, onPrev: noop, onSelectStep: noop },
   render: ({ step, ...args }) => (
     <>
       {/* 홈 화면 자리: GNB(도움말 · 인박스 행 · 입력창) | 투두리스트(주인공 행) | 타임블록 */}
@@ -110,6 +112,8 @@ export const AllVariants: Story = {
                 skipLabel={s.skip}
                 nextLabel={s.next}
                 nextVariant={s.nextVariant}
+                onPrev={s.prev ? noop : undefined}
+                prevLabel={s.prev}
               />
             </div>
           </VariantCell>

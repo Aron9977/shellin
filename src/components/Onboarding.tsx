@@ -16,10 +16,12 @@ import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachM
  *
  * 단계 (Step → step)
  *   start  시작 카드: 화면 가운데, 버튼 나중에(onSkip) · 시작하기(onNext). 화면 전체가 어둡다
- *   write · today · time · adjust · check  동작 단계: 대상 옆 Coach Mark, 아래 줄에 숫자 1~5, 버튼은 오른쪽에 하나(onNext).
- *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다. 마지막 check의 시작하기는 Solid Button Primary
+ *   write · today · time · adjust · check  동작 단계: 대상 옆 Coach Mark, 아래 줄에 숫자 1~5,
+ *     오른쪽에 이전(onPrev, Solid Button Assistive) · 다음(onNext, Solid Button Primary). check의 다음은 시작하기.
+ *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
  *   help   건너뛴 뒤: GNB 도움말(?) 옆에 버튼 없는 Coach Mark. 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
- *   playing  자동 시연 중: Blocker(화면 전체의 투명한 막)가 포인터를 받고 키보드도 막아 사용자는 아무것도 누를 수 없다
+ *   Blocker  온보딩 동안(help 빼고) 화면 전체의 투명한 막이 뒤 화면의 누르기·키보드를 막는다. Coach Mark 버튼만 누를 수 있다.
+ *     playing(자동 시연 중)이면 Coach Mark까지 막는다
  *
  * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다. 주인공 행은 `data-task-id`까지 맞춘다.
  *   대상의 자리를 재서 Coach Mark의 anchor와 Dim의 구멍으로 쓴다. 스크롤·창 크기 변화와 0.3초마다 다시 잰다(끌거나 목록이 바뀌어도 따라간다)
@@ -52,6 +54,8 @@ type StepDef = {
   skip?: string;
   next?: string;
   nextVariant?: CoachMarkNextVariant;
+  /** 이전 버튼 글자 (주면 보인다) */
+  prev?: string;
 };
 
 /** 동작 단계 수 (Coach Mark 숫자 1~5) */
@@ -64,6 +68,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     skip: "나중에",
     next: "시작하기",
+    // Figma 시작 카드(522:80754)처럼 시작하기는 Solid Button Primary
+    nextVariant: "primary",
   },
   write: {
     title: "떠오른 일을 적고 Enter",
@@ -75,6 +81,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "top",
     next: "다음",
+    nextVariant: "primary",
+    prev: "이전",
   },
   today: {
     title: "오늘 할 거면 투두로 끌어 놓기",
@@ -86,6 +94,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     // 놓을 투두리스트를 가리지 않게 행 아래에
     placement: "bottom",
     next: "다음",
+    nextVariant: "primary",
+    prev: "이전",
   },
   time: {
     title: "언제 할지 시간표에 툭",
@@ -96,6 +106,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "bottom",
     next: "다음",
+    nextVariant: "primary",
+    prev: "이전",
   },
   adjust: {
     title: "일정을 언제 할지 구체적으로 시간까지 정해 봐요",
@@ -106,6 +118,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "right",
     next: "다음",
+    nextVariant: "primary",
+    prev: "이전",
   },
   check: {
     title: "시작했으면 체크 한 번",
@@ -118,6 +132,7 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     placement: "left",
     next: "시작하기",
     nextVariant: "primary",
+    prev: "이전",
   },
   help: {
     title: "여기서 다시 볼 수 있어요",
@@ -136,7 +151,11 @@ type OnboardingProps = {
   onSkip: () => void;
   /** 시작하기 · 다음 */
   onNext: () => void;
-  /** 자동 시연 중: 화면 전체의 포인터·키보드를 막는다 */
+  /** 이전: 앞 단계로 돌아간다 */
+  onPrev?: () => void;
+  /** Coach Mark 숫자(1~5)를 눌렀을 때: 그 단계로 간다 */
+  onSelectStep?: (step: OnboardingStepId) => void;
+  /** 자동 시연 중: Coach Mark까지 막는다 (아니면 Coach Mark만 누를 수 있다) */
   playing?: boolean;
 };
 
@@ -176,7 +195,7 @@ const sameRect = (a: CoachMarkAnchor | null, b: CoachMarkAnchor | null) =>
   a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.radius === b.radius);
 const sameHoles = (a: Hole[], b: Hole[]) => a.length === b.length && a.every((h, i) => sameRect(h, b[i]) && h.radius === b[i].radius);
 
-export function Onboarding({ step, taskId = null, onSkip, onNext, playing = false }: OnboardingProps) {
+export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSelectStep, playing = false }: OnboardingProps) {
   const [measured, setMeasured] = useState<Measured | null>(null);
   const def = step ? ONBOARDING_STEPS[step] : null;
   const id = taskId ?? "";
@@ -229,6 +248,15 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, playing = fals
       skipLabel={def.skip}
       nextLabel={def.next}
       nextVariant={def.nextVariant}
+      onPrev={def.prev ? onPrev : undefined}
+      prevLabel={def.prev}
+      onSelectStep={
+        onSelectStep &&
+        ((n) => {
+          const id = (Object.keys(ONBOARDING_STEPS) as OnboardingStepId[]).find((k) => ONBOARDING_STEPS[k].number === n);
+          if (id) onSelectStep(id);
+        })
+      }
     />
   );
 
@@ -254,7 +282,8 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, playing = fals
     <>
       {def.dim && <Dim holes={ready ? measured.holes : []} />}
       {mark}
-      {playing && <Blocker />}
+      {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help(건너뛴 뒤 안내)는 막지 않는다 */}
+      {step !== "help" && <Blocker playing={playing} />}
     </>
   );
 }
@@ -291,10 +320,16 @@ function Dim({ holes }: { holes: Hole[] }) {
   );
 }
 
-/** Blocker: 자동 시연 중 화면 전체를 덮는 투명한 막. 누르기·끌기·키보드를 모두 막는다 */
-function Blocker() {
+/**
+ * Blocker: 온보딩 동안 화면 전체를 덮는 투명한 막. 뒤 화면의 누르기·끌기·키보드를 막는다 (2026-12-15).
+ * 평소에는 Coach Mark 아래(z-30)에 있어 Coach Mark 버튼만 누를 수 있고, 자동 시연 중(playing)에는 Coach Mark 위(z-50)로 올라 모두 막는다
+ */
+function Blocker({ playing }: { playing: boolean }) {
   useEffect(() => {
     const block = (event: KeyboardEvent) => {
+      // 시연 중이 아니면 Coach Mark 안의 키(Tab·Enter·Space로 버튼 누르기)는 둔다
+      const target = event.target instanceof Element ? event.target : null;
+      if (!playing && target?.closest('[role="status"]')) return;
       event.preventDefault();
       event.stopPropagation();
     };
@@ -304,11 +339,11 @@ function Blocker() {
       window.removeEventListener("keydown", block, true);
       window.removeEventListener("keyup", block, true);
     };
-  }, []);
+  }, [playing]);
   return createPortal(
     <div
       aria-hidden
-      className="fixed inset-0 z-50 cursor-wait"
+      className={cn("fixed inset-0", playing ? "z-50 cursor-wait" : "z-30")}
       onPointerDown={(event) => event.preventDefault()}
       onContextMenu={(event) => event.preventDefault()}
     />,

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
+import { NumberButton } from "./NumberButton";
 import { SolidButton } from "./SolidButton";
 import { TextButton } from "./TextButton";
 
@@ -18,12 +19,13 @@ import { TextButton } from "./TextButton";
  *   Coach Mark > Arrow + Title + Description + Actions(Step · Skip · Next)
  *     판: 너비 --size-coach-mark-w, radius/lg, background/elevated, line/alternative, Shadow/Large, 안쪽 space/sm
  *     Title: Label 1/Bold, label/normal
- *     Step: 아래 줄 왼쪽에 숫자 1…total을 나란히(space/xs). 지금 단계는 Caption 1/Tabular - Bold label/normal,
- *       나머지는 Caption 1/Tabular - Regular label/alternative (2026-12-15, 이전 위 오른쪽 "2/5")
+ *     Step: 아래 줄 왼쪽에 숫자 1…total을 나란히. 숫자마다 Number Button(누를 수 있는 숫자, 2026-12-15):
+ *       지금 단계는 Active(fill/strong 칸), 나머지는 Disable(글자 label/alternative). onSelectStep을 주면 눌러 그 단계로 간다
  *     Description: Label 2/Regular, label/alternative. 줄바꿈 문자(\n)로 줄을 나눈다 (끝 카드의 팁 세 줄)
  *     Actions: Text Button Assistive. Step이 없으면 Skip은 왼쪽 끝, Next는 오른쪽 끝. Step이 있으면 Skip·Next 모두 오른쪽.
  *       글자는 skipLabel·nextLabel (기본 건너뛰기·다음, 온보딩 시작 카드 나중에·시작하기. 2026-12-15)
- *       nextVariant="primary"면 Next가 Solid Button Primary · Small (온보딩 마지막 단계의 시작하기, 2026-12-15)
+ *       nextVariant="primary"면 Next가 Solid Button Primary · Small (온보딩 단계의 다음·시작하기, 2026-12-15)
+ *       onPrev를 주면 Next 왼쪽에 Prev(Solid Button Assistive · Small, 글자 prevLabel 기본 "이전", 2026-12-15). Skip·Prev·Next 사이 space/xs
  *     Arrow: 판과 같은 배경·테두리의 space/xs 정사각형을 45도 돌려 판의 가장자리에 반쯤 걸친다
  *   Placement = 판이 대상의 어느 쪽에 놓이는지 (Top | Bottom | Left | Right). 화살표는 그 반대쪽 가장자리에서 대상을 가리킨다
  *     주지 않으면: anchor가 없을 때는 화살표 없이 판만, anchor가 있을 때는 Bottom
@@ -60,6 +62,12 @@ type CoachMarkProps = {
   nextLabel?: string;
   /** 오른쪽 버튼 모양: text(Text Button Assistive, 기본) | primary(Solid Button Primary · Small) */
   nextVariant?: CoachMarkNextVariant;
+  /** 숫자(1…total)를 눌렀을 때. 누른 숫자를 받는다 */
+  onSelectStep?: (step: number) => void;
+  /** 이전: 주면 Next 왼쪽에 Solid Button Assistive · Small */
+  onPrev?: () => void;
+  /** 이전 버튼 글자. 기본 "이전" */
+  prevLabel?: string;
 };
 
 /** 화살표가 붙는 가장자리(대상 쪽)와, 대상을 향하는 모서리의 두 변 테두리 */
@@ -140,6 +148,9 @@ export function CoachMark({
   skipLabel = "건너뛰기",
   nextLabel = "다음",
   nextVariant = "text",
+  onPrev,
+  prevLabel = "이전",
+  onSelectStep,
 }: CoachMarkProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<Position | null>(null);
@@ -163,7 +174,7 @@ export function CoachMark({
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [anchored, x, y, width, height, preferred, title, description, step, total, onSkip, onNext, skipLabel, nextLabel, nextVariant]);
+  }, [anchored, x, y, width, height, preferred, title, description, step, total, onSkip, onNext, skipLabel, nextLabel, nextVariant, onPrev, prevLabel, onSelectStep]);
 
   // 화살표: anchor가 있으면 잰 쪽·자리, 없으면 placement를 줬을 때만 가장자리 가운데
   const arrowPlacement = anchored ? (position?.placement ?? preferred) : placement;
@@ -201,40 +212,63 @@ export function CoachMark({
       )}
       <p className="typo-label-1-bold text-label-normal">{title}</p>
       {description && <p className="typo-label-2-regular whitespace-pre-line text-label-alternative">{description}</p>}
-      {(hasStep || onSkip || onNext) && (
+      {(hasStep || onSkip || onNext || onPrev) && (
         <div className="flex items-center gap-xs pt-2xs">
           {hasStep && (
-            <ol aria-label={`${total}단계 중 ${step}단계`} className="flex items-center gap-xs">
+            <ol aria-label={`${total}단계 중 ${step}단계`} className="flex items-center">
               {Array.from({ length: total }, (_, i) => (
-                <li
-                  key={i}
-                  aria-current={i + 1 === step ? "step" : undefined}
-                  className={
-                    i + 1 === step
-                      ? "typo-caption-1-tabular-bold text-label-normal"
-                      : "typo-caption-1-tabular-regular text-label-alternative"
-                  }
-                >
-                  {i + 1}
+                <li key={i} aria-current={i + 1 === step ? "step" : undefined}>
+                  <NumberButton
+                    active={i + 1 === step}
+                    disable={i + 1 !== step}
+                    selected={false}
+                    // 캘린더 날짜 칸처럼 버튼으로 쓴다 (Enter·Space로도 누른다)
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${i + 1}단계`}
+                    onClick={() => i + 1 !== step && onSelectStep?.(i + 1)}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault();
+                      if (i + 1 !== step) onSelectStep?.(i + 1);
+                    }}
+                  >
+                    {i + 1}
+                  </NumberButton>
                 </li>
               ))}
             </ol>
           )}
-          {onSkip && (
-            <TextButton variant="assistive" className={cn(hasStep && "ml-auto")} onClick={onSkip}>
+          {/* 숫자 단계가 없으면 Skip은 왼쪽 끝. 있으면 Skip·Prev·Next 모두 오른쪽 */}
+          {onSkip && !hasStep && (
+            <TextButton variant="assistive" onClick={onSkip}>
               {skipLabel}
             </TextButton>
           )}
-          {onNext &&
-            (nextVariant === "primary" ? (
-              <SolidButton variant="primary" size="small" className="ml-auto" onClick={onNext}>
-                {nextLabel}
-              </SolidButton>
-            ) : (
-              <TextButton variant="assistive" className="ml-auto" onClick={onNext}>
-                {nextLabel}
-              </TextButton>
-            ))}
+          {(onNext || onPrev || (onSkip && hasStep)) && (
+            <div className="ml-auto flex items-center gap-xs">
+              {onSkip && hasStep && (
+                <TextButton variant="assistive" onClick={onSkip}>
+                  {skipLabel}
+                </TextButton>
+              )}
+              {onPrev && (
+                <SolidButton variant="assistive" size="small" onClick={onPrev}>
+                  {prevLabel}
+                </SolidButton>
+              )}
+              {onNext &&
+                (nextVariant === "primary" ? (
+                  <SolidButton variant="primary" size="small" onClick={onNext}>
+                    {nextLabel}
+                  </SolidButton>
+                ) : (
+                  <TextButton variant="assistive" onClick={onNext}>
+                    {nextLabel}
+                  </TextButton>
+                ))}
+            </div>
+          )}
         </div>
       )}
     </div>
