@@ -58,6 +58,14 @@
   --solid-primary-gradient: linear-gradient(147deg, #066d4f00 32%, #066d4f78 113%);
   --shadow-solid-primary-inner: inset 1.5px 2px 2px 0 #ffffff33;
 
+  /*
+   * 온보딩 Glow (2026-12-15, Figma 값 없음): 체크 단계의 체크박스 뒤로 번지는 빛.
+   * 색은 Number Button Selected의 빛 번짐과 같은 primary/normal. 세기(61% · 35% 두 겹)와 퍼짐(6px · 16px)은 코드에서 정했다
+   */
+  --shadow-coach-mark-glow:
+    0 0 6px 1px color-mix(in srgb, var(--primary-normal) var(--opacity-61), transparent),
+    0 0 16px 4px color-mix(in srgb, var(--primary-normal) var(--opacity-35), transparent);
+
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;

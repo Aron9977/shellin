@@ -49,6 +49,8 @@ type StepDef = {
   /** 어둡지 않게 뚫어 둘 곳. 없으면 화면 전체가 어둡다. dim=false면 막이 없다 */
   holes?: (taskId: string) => string[];
   dim: boolean;
+  /** 대상 뒤로 빛이 번진다 (Glow 레이어, 체크 단계. 2026-12-15) */
+  glow?: boolean;
   placement?: CoachMarkPlacement;
   /** 버튼: skip · next 글자 (없으면 그 버튼을 보이지 않는다) */
   skip?: string;
@@ -127,9 +129,11 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     title: "시작했으면 체크 한 번",
     description: "진행중이면 끝낼 때까지 다음 날에도 따라와요.",
     number: 5,
-    anchor: (id) => `${todayRow(id)} [role="checkbox"]`,
+    // 체크박스 상자(Status Toggle의 Box, radius/sm)를 가리킨다. 버튼 전체(위아래 여백 포함)를 재면 테두리가 둥근 막대가 된다
+    anchor: (id) => `${todayRow(id)} [role="checkbox"] > span`,
     holes: (id) => [todayRow(id)],
     dim: true,
+    glow: true,
     // 아래에 두면 행의 보조 문구(시간 · 설명)를 가린다. 왼쪽은 어두운 인박스 위
     placement: "left",
     next: "시작하기",
@@ -178,11 +182,26 @@ function rectOf(el: Element): CoachMarkAnchor | null {
   return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) };
 }
 
+/**
+ * 대상의 모서리. 행(Inbox Row·Today Row)처럼 감싼 요소에 모서리가 없으면 그 안을 꽉 채운 Task Item(인터랙션 모서리 radius/md)을 따른다
+ * (2026-12-15: 구멍·Highlight가 Task Item 모서리와 어긋나 네모로 보이던 것)
+ */
+function radiusOf(el: Element): number {
+  const own = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+  if (own) return own;
+  const box = el.getBoundingClientRect();
+  const inner = el.querySelector("[data-interaction]");
+  if (!inner) return 0;
+  const r = inner.getBoundingClientRect();
+  const fills = Math.abs(r.width - box.width) < 1 && Math.abs(r.height - box.height) < 1;
+  return fills ? parseFloat(getComputedStyle(inner).borderTopLeftRadius) || 0 : 0;
+}
+
 function measureAnchor(selector: string | undefined): CoachMarkAnchor | null {
   const el = selector ? document.querySelector(selector) : null;
   const rect = el && rectOf(el);
-  // Highlight가 대상의 모서리를 따라가게 radius도 잰다. 모서리가 없는 대상(행)은 Highlight 기본 radius/lg 그대로
-  const radius = el ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || undefined : undefined;
+  // Highlight가 대상의 모서리를 따라가게 radius도 잰다 (행은 안의 Task Item 모서리). 모서리가 없으면 Highlight 기본 radius/lg 그대로
+  const radius = el ? radiusOf(el) || undefined : undefined;
   return el && rect ? { ...rect, radius } : null;
 }
 
@@ -191,7 +210,7 @@ function measureHoles(selectors: string[]): Hole[] {
     const el = document.querySelector(selector);
     const rect = el && rectOf(el);
     if (!el || !rect) return [];
-    return [{ ...rect, radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 }];
+    return [{ ...rect, radius: radiusOf(el) }];
   });
 }
 
@@ -278,6 +297,24 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   );
 
   let mark = null;
+  // Glow: 대상 테두리 바깥으로 primary/normal 빛이 번져 대상이 뒤에서 빛나 보인다. 말풍선과 같이 나타난다
+  const glow =
+    def.glow && !playing && !held && ready && measured.anchor
+      ? createPortal(
+          <span
+            aria-hidden
+            className="pointer-events-none fixed z-40 animate-panel-enter shadow-coach-mark-glow"
+            style={{
+              left: measured.anchor.x,
+              top: measured.anchor.y,
+              width: measured.anchor.width,
+              height: measured.anchor.height,
+              borderRadius: measured.anchor.radius,
+            }}
+          />,
+          document.body,
+        )
+      : null;
   if (playing || held) {
     // 시연 중이거나 시연이 막 끝났다
   } else if (ready && measured.anchor) {
@@ -300,6 +337,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   return (
     <>
       {def.dim && <Dim holes={ready ? measured.holes : []} />}
+      {glow}
       {mark}
       {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help(건너뛴 뒤 안내)는 막지 않는다 */}
       {step !== "help" && <Blocker playing={playing} />}

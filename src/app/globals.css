@@ -235,6 +235,7 @@
   --shadow-segment-highlight: var(--shadow-segment-highlight);
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
   --shadow-solid-primary: var(--shadow-solid-primary-inner);
+  --shadow-coach-mark-glow: var(--shadow-coach-mark-glow);
   /* Task Input Background 레이어의 안쪽 그림자 (바깥 Shadow/Xlarge는 Field에 shadow-xlarge) */
   --shadow-task-input-inner: var(--shadow-task-input-inner);
 
