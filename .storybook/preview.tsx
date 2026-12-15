@@ -80,7 +80,7 @@ const preview: Preview = {
       storySort: (a, b) => {
         const groups = ["Components", "Compositions", "Screens", "Foundations", "Plan"];
         const order = {
-          Components: ["Icon", "Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Number", "Number Button", "Calendar_Small", "Segmented Control", "Tab Menu", "List Cell", "List Section", "Empty View", "Coach Mark", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
+          Components: ["Icon", "Solid Button", "Icon Button", "Text Button", "Scroll Bar", "Divider", "Switch", "Checkbox Item", "Avatar", "Toggle", "Favorite Toggle", "Status Toggle", "Number", "Number Button", "Calendar_Small", "Segmented Control", "Tab Menu", "List Cell", "List Section", "Empty View", "Guide Popover", "Coach Mark", "Task Item", "Today Row", "Inbox Row", "Time Table", "Month Grid"],
           Compositions: ["GNB", "Today Panel", "Timeblock Panel", "Task Detail", "Task Search", "Onboarding"],
           Screens: ["Landing", "Login", "Home", "Settings", "Proposals"],
           Foundations: ["Color", "Scale", "Typography", "Shadow", "Icons", "Guides", "Code"],

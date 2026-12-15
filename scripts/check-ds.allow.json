@@ -114,12 +114,13 @@
       "onQueryChange": "query를 바깥에서 정할 때 짝이 되는 콜백"
     },
     "CoachMark": {
-      "highlight": "2026-12-14: 대상 둘레 테두리를 끄는 값. 제품(Onboarding)은 기본 True만 쓴다"
+      "color": "Figma Color(Neutral·Blue). 온보딩은 기본 Neutral만 쓴다 (2026-12-15 라이브러리에서 가져옴)",
+      "tailDirection": "Figma Tail Direction. 온보딩은 anchor로 꼬리가 대상 가운데를 따라가 쓰지 않는다"
     },
     "TabMenu": {
-      "fillWidth": "2026-12-14: 줄을 채워 항목 너비를 같게 하는 모양. 제품(GNB 현황 목록)은 내용 너비만 쓴다",
-      "disable": "2026-12-14: 표준 상태 Disable. 제품에는 아직 막는 경우가 없다",
-      "className": "바깥 여백·위치용. 제품은 아직 넘기지 않는다"
+      "resize": "Figma Resize(Hug·Fill). 제품(GNB 현황 목록)은 Hug만 쓴다 (2026-12-15 라이브러리에서 가져옴)",
+      "horizontalPadding": "Figma Horizontal Padding. 제품은 쓰지 않는다",
+      "disable": "표준 상태 Disable. 제품에는 아직 막는 경우가 없다"
     }
   },
   "spreadProps": {
