@@ -78,6 +78,13 @@
       translate: 0 var(--space-2xs);
     }
   }
+  /* Coach Mark (2026-12-15): 꼬리 쪽(대상 쪽)으로 space/3xs 갔다 돌아오기를 되풀이한다. 방향은 Coach Mark가 --coach-mark-bob-x·y로 준다 */
+  --animate-coach-mark-bob: coach-mark-bob var(--duration-coach-mark-bob) ease-in-out infinite;
+  @keyframes coach-mark-bob {
+    50% {
+      translate: var(--coach-mark-bob-x, 0) var(--coach-mark-bob-y, 0);
+    }
+  }
   /* Status Toggle 완료: 체크박스 가운데에서 fill/alternative 원이 퍼지며 사라진다 */
   --animate-status-complete: status-complete var(--duration-status-complete) var(--ease-status-complete) both;
   /* 2026-12-15: 원이 다 퍼질 때까지(60%) 진하게 남았다가 사라진다. 처음부터 옅어지면 원이 거의 보이지 않았다 */

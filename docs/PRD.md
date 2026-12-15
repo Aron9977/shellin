@@ -280,21 +280,21 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
 
 ### 첫 사용 안내 (Onboarding, 2026-12-15 흐름 다시 정함, 같은 날 자동 시연 · 시간 조정 단계 · 끝 카드 뺌)
 
-처음 로그인한 사용자는 랜딩을 보지 않았다고 본다. 홈에서 **일정 하나("주인공 일정")를 끝까지 따라가며** 쏟아내기 → 오늘로 옮기기 → 시간에 놓기 → 시간 조정 → 체크를 본다. 한 번에 한 동작만 Coach Mark로 알려 준다. 1~3단계는 `다음`을 누르면 그 동작을 저절로 보여 주고(자동 시연, 2026-12-15), 사용자가 직접 해도 넘어간다. 5단계(체크)는 들어오면 체크박스가 저절로 진행중이 된다. 순서는 랜딩 사용 흐름(적기 · 하루의 시작 · 시간 정하기 · 체크)과 같다.
+처음 로그인한 사용자는 랜딩을 보지 않았다고 본다. 홈에서 **일정 하나("주인공 일정")를 끝까지 따라가며** 쏟아내기 → 오늘로 옮기기 → 시간에 놓기 → 시간 조정 → 체크를 본다. 한 번에 한 동작만 Guide Popover 카드로 알려 준다. 1~3단계는 `다음`을 누르면 그 동작을 저절로 보여 주고(자동 시연, 2026-12-15), 사용자가 직접 해도 넘어간다. 5단계(체크)는 들어오면 체크박스가 저절로 진행중이 된다. 순서는 랜딩 사용 흐름(적기 · 하루의 시작 · 시간 정하기 · 체크)과 같다.
 
 - **언제 뜨나**: 로그인한 사용자가 아직 끝내지 않았을 때(user_metadata `onboardingDone` = false) 홈에 들어오면 시작 카드부터. 마지막 단계의 `시작하기`를 누르거나 시작 카드의 `건너뛰기`를 누르면 `onboardingDone` = true로 남기고 다시 뜨지 않는다. GNB 아래쪽 도움말(`?`)을 누르면 언제든 시작 카드부터 다시 본다. 로그인하지 않은 데모 모드에서는 저절로 뜨지 않는다(`?`로는 볼 수 있다).
 
-| 순서 | 단계 (코드 id) | Coach Mark 문구 (제목 / 설명) | 밝게 보이는 곳 | 넘어가는 조건 |
+| 순서 | 단계 (코드 id) | 카드 문구 (제목 / 설명) | 밝게 보이는 곳 | 넘어가는 조건 |
 | --- | --- | --- | --- | --- |
-| 0 | 시작 카드 (`start`) | (위) Shellin 로고 / 환영합니다 / 간단한 사용법을 알려드릴게요 (아래) `건너뛰기`(Text Button Assistive) 그 아래 `시작하기`(Solid Button Primary · Medium, 카드 너비). 모두 가운데 정렬. Figma 522:80754 (Coach Mark Variant=Welcome, 2026-12-15) | 없음 (화면 가운데, 화살표 없음) | `시작하기` |
+| 0 | 시작 카드 (`start`) | (위) Shellin 로고 / 환영합니다 / 간단한 사용법을 알려드릴게요 (아래) `건너뛰기`(Text Button Assistive) 그 아래 `시작하기`(Solid Button Primary · Medium, 카드 너비). 모두 가운데 정렬. Figma 522:80754 (Guide Popover Variant=Welcome, 2026-12-15) | 없음 (화면 가운데, 화살표 없음) | `시작하기` |
 | 1 | 적기 (`write`) | 떠오른 일을 적고 Enter / 날짜는 나중에 정해도 돼요. | 인박스 입력창의 입력칸(Task Input Field)만. GNB가 컨트롤 탭이거나 접혀 있으면 인박스 탭을 저절로 연다 | 인박스에 새 일정이 생김 → 그 일정이 주인공. `다음`: 입력칸에 `회의 자료 준비/오후 2시 전까지`를 한 글자씩 적고 보내기 버튼이 눌려 인박스 맨 위로 올라간다 |
 | 2 | 오늘로 (`today`) | 오늘 할 거면 투두로 끌어 놓기 / '/' 표시로 제목과 설명을 나눌 수 있어요. | 인박스의 주인공 행 + 투두리스트 패널(놓을 자리) | 주인공에 `date`가 생김. `다음`: 주인공 행을 끌어 투두리스트 `기본` 그룹 끝에 놓는 움직임을 보여 주고 그대로 옮긴다 |
 | 3 | 시간에 (`time`) | 언제 할지 시간표에 툭 / 진행하고 싶은 날짜에 할 일을 툭 놓아 일정을 짜요. | 투두리스트의 주인공 행 + 시간표(놓을 자리) | 주인공에 `start_time`이 생김. `다음`: 주인공 행을 끌어 시간표의 주인공 날짜 13:00 칸에 놓는 움직임을 보여 주고 그대로 놓은 뒤, 아래 끝을 15분씩 당겨 1시간 반으로 늘인다(13:00~14:30). 13:00에 1시간 반이 비어 있지 않으면 09:00부터 한 시간씩 1시간 반이 비어 있는 첫 시각, 그것도 없으면 놓을 수만 있는 첫 시각 |
 | 4 | 시간 조정 (`adjust`) | 일정을 언제 할지 구체적으로 시간까지 정해 봐요 / 블록을 옮기거나 아래 끝을 당겨 길이를 바꿔요. | 시간표 (말풍선은 주인공 타임블록 오른쪽) | `다음` |
 | 5 | 체크 (`check`) | 시작했으면 체크 한 번 / 진행중이면 끝낼 때까지 다음 날에도 따라와요. 버튼 `시작하기`(Solid Button Primary) | 투두리스트의 주인공 행 (말풍선은 체크박스를 가리킨다) | 들어오면 잠깐 뒤 체크박스가 저절로 진행중이 된다. `시작하기`를 누르면 첫 사용 안내가 끝난다 |
 
-- **단계 번호**: 동작 단계 1~5만 Coach Mark 아래 줄 왼쪽에 숫자 `1 2 3 4 5`를 나란히 둔다(2026-12-15, 이전 위 오른쪽 `1/4`). 숫자는 Number Button이라 누를 수 있다: 지금 단계는 Active, 나머지는 Disable 모양. 앞 단계 숫자를 누르면 그 단계에 들어올 때의 모습으로 돌아가고, 뒤 단계 숫자를 누르면 그 사이 단계의 결과(적기·투두로·시간표로)를 움직임 없이 한 번에 채우고 건너간다. 시작 카드에는 번호가 없다.
-- **단계 말풍선의 버튼**: 오른쪽에 `이전`(Solid Button Assistive · Small)과 `다음`(Solid Button Primary · Small). 5단계의 다음은 `시작하기`. 1단계의 이전은 시작 카드로 간다. 이전은 앞 단계에 들어올 때의 모습(일정·주인공·투두 날짜)으로 되돌린다. 단계 말풍선에는 `건너뛰기`가 없다(그만 보려면 시작 카드의 `건너뛰기`).
+- **단계 번호**: 동작 단계 1~5만 카드(Guide Popover)의 번호 줄(Page Indicator, 오른쪽 끝)에 `1 2 3 4 5`를 둔다. 모양은 Resource/Number(지금 단계 primary/normal, 나머지 fill/normal)이고 누를 수 있다(2026-12-15). 앞 단계 숫자를 누르면 그 단계에 들어올 때의 모습으로 돌아가고, 뒤 단계 숫자를 누르면 그 사이 단계의 결과(적기·투두로·시간표로)를 움직임 없이 한 번에 채우고 건너간다. 시작 카드에는 번호가 없다.
+- **단계 카드 (2026-12-15, Guide Popover Figma 525:228284 그대로)**: 대상 옆 Guide Popover. 아래 버튼 줄 왼쪽 `이전`(Sub Action), 오른쪽 `다음`(Main Action, status/positive 글자). 5단계의 다음은 `시작하기`. 오른쪽 위 닫기(x) = 건너뛰기(온보딩을 끝내고 `?` 안내). 1단계의 이전은 시작 카드로 간다. 이전은 앞 단계에 들어올 때의 모습(일정·주인공·투두 날짜)으로 되돌린다. 대상 둘레에는 Highlight(primary/normal 테두리, 대상 모서리)를 그린다. (이전에는 Coach Mark 카드에 Solid Button 이전·다음이었다)
 - **끝 카드는 뺐다 (2026-12-15)**: 5단계의 `시작하기`가 끝이다. 끝 카드의 팁 중 길이 조절은 4단계(시간 조정)가 보여 주고, 상세 열기·Tab 전환 팁은 지금은 없다.
 - **자동 시연 (2026-12-15)**: 1~3단계에서 `다음`을 누르면(5단계는 들어오면) 그 단계의 동작을 실제 화면에서 저절로 하고, 끝나면 주인공의 값이 바뀌어 다음 단계로 넘어간다. 시연하는 동안 사용자는 아무것도 누를 수 없다(화면 전체를 덮는 투명한 막이 포인터를 받고 키보드도 막는다). 끄는 시연은 실제 드래그와 같은 모양(Task Item Pressed)이 원래 행에서 놓을 자리로 움직이고, 놓을 자리가 화면 밖이면 먼저 그 자리로 스크롤한다. 놓을 자리를 못 찾으면 움직임 없이 값만 바꾼다. 인박스 일정 남기기 설정과 상관없이 옮긴다(시연이 다음 단계로 이어지게). 움직임을 줄이는 설정이면 움직임 없이 값만 바꾼다.
   - 무엇이 움직이나: 적기는 입력칸 글자(한 글자씩)와 보내기 버튼의 눌림, 끄는 시연은 손에 든 일정(Task Item Pressed), 시간에는 놓은 뒤 블록 아래 끝(15분씩), 체크는 체크박스 상태. 마우스 커서는 길이 늘이기에만 그린다: 랜딩과 같은 화살표 커서가 블록 아래 끝 가운데에 나타나 잠깐 멈춘 뒤 끝을 잡고 부드럽게 내려가고, 블록은 커서를 따라 15분씩 늘어난다. 다 늘이면 커서가 사라진다 (2026-12-15)
@@ -302,7 +302,7 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
   - 놓을 자리: 오늘로는 `기본` 그룹 끝, 시간에는 그 시각의 한 시간 칸
   - 원래 자리: 인박스 행·투두 행은 움직이는 동안 제자리에 그대로 있고, 놓는 순간 값이 바뀌어 옮겨진다
 - **주인공 일정**: 단계 2~5는 늘 주인공만 가리키고 주인공의 값만 본다. 조건은 순서대로 보고 이미 맞는 단계는 건너뛴다(예: 2단계에서 인박스 일정을 바로 시간표에 놓으면 `date`·`start_time`이 함께 채워져 4단계로. 시간 조정은 `다음`을 눌러야 넘어간다). 주인공이 지워지거나 인박스로 돌아가면(`date` 비움) 그에 맞는 단계(지워지면 1, 인박스로 돌아가면 2)로 돌아간다.
-- **뒤 화면 막기 (2026-12-15)**: 온보딩 동안(시작 카드~5단계) 화면 전체를 투명한 막(Blocker)이 덮어 뒤 화면을 누르거나 끌 수 없고 키보드도 막는다. Coach Mark 버튼만 누를 수 있다. 자동 시연 중에는 Coach Mark도 막는다. 그래서 단계는 `다음`·`이전`·숫자로만 오간다. 건너뛴 뒤 `?` 안내에는 막이 없다.
+- **뒤 화면 막기 (2026-12-15)**: 온보딩 동안(시작 카드~5단계) 화면 전체를 투명한 막(Blocker)이 덮어 뒤 화면을 누르거나 끌 수 없고 키보드도 막는다. 카드(Guide Popover) 버튼만 누를 수 있다. 자동 시연 중에는 카드도 막는다. 그래서 단계는 `다음`·`이전`·숫자로만 오간다. 건너뛴 뒤 `?` 안내에는 막이 없다.
 - **시간표가 안 보일 때**: 화면이 좁아 타임블록 패널이 숨어 있으면 3·4단계를 건너뛴다.
 - **다른 날짜에 놓았을 때**: 주인공을 시간표의 다른 날 칸에 놓으면 투두리스트 날짜만 그 날짜로 옮겨, 다음 단계가 가리킬 행이 보이게 한다 (타임블록이 보는 기간은 그대로).
 - **어둡게 (Dim)**: 동작 단계 동안 화면 전체를 어두운 막으로 덮고 "밝게 보이는 곳"만 구멍처럼 뚫어 둔다. 시작 카드에서는 화면 전체를 덮는다. 색은 overlay/dimmer, 세기는 만들 때 보고 정한다.
@@ -312,9 +312,9 @@ Figma: Setting/Name 382:93150 (보기 / 고치기 / 오류). 검사 로직은 `s
   - 기준점: 밝은 구멍은 대상 요소의 테두리(radius 포함)를 따라가고(행처럼 모서리가 없는 요소는 안을 채운 Task Item의 모서리 radius/md, 2026-12-15), 스크롤·목록 변화·창 크기 변화에 같이 움직인다.
   - 원래 자리: 어두운 막 자체는 포인터를 받지 않고, 누르기는 그 위의 Blocker가 막는다(위 "뒤 화면 막기").
 - **체크 단계 강조 (2026-12-15)**: Highlight는 체크박스 상자(16, radius/sm) 테두리와 꼭 맞고, 그 바깥으로 primary/normal 빛(Glow)이 번져 체크박스가 뒤에서 빛나 보인다.
-- **말풍선 자리**: 끄는 단계(2·3)의 Coach Mark는 놓을 패널을 가리지 않는 쪽에 둔다(2단계: 인박스 행 아래, 3단계: 투두리스트 행 아래 또는 위). 4단계는 주인공 타임블록 오른쪽, 5단계는 체크박스 왼쪽.
-- **건너뛴 뒤**: 시작 카드의 `건너뛰기`를 누르면 GNB의 `?` 옆에 버튼 없는 Coach Mark "여기서 다시 볼 수 있어요"를 3초 띄운다(막 없음).
-- 움직임을 줄이는 설정이어도 흐름은 같고, 막과 Coach Mark가 나타나는 움직임만 뺀다.
+- **카드 자리**: 끄는 단계(2·3)의 카드는 놓을 패널을 가리지 않는 쪽에 둔다(2단계: 인박스 행 아래, 3단계: 투두리스트 행 아래 또는 위). 4단계는 주인공 타임블록 오른쪽, 5단계는 체크박스 왼쪽.
+- **건너뛴 뒤**: 시작 카드의 `건너뛰기`를 누르면 GNB의 `?` 옆에 Coach Mark(넛지, 꼬리는 `?` 쪽) "여기서 다시 볼 수 있어요"를 3초 띄운다(막 없음).
+- 움직임을 줄이는 설정이어도 흐름은 같고, 막과 카드가 나타나는 움직임만 뺀다.
 - 코드: `src/components/Onboarding.tsx`(단계 정의·표시·막), `src/components/ui/CoachMark.tsx`(말풍선), `src/app/Home.tsx`(주인공 기억과 단계 판정, 자동 시연), `src/components/Gnb.tsx`(`autoDraft`). 스토리북 `Screens/Home`의 Onboarding 컨트롤로 처음부터 본다.
 
 ### 구현 전에 정할 것
@@ -374,8 +374,9 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 
 | Figma 이름 | 코드 이름 | variant 속성 → props | 역할 |
 | --- | --- | --- | --- |
-| Onboarding | `Onboarding` | Step(Start, Write, Today, Time, Adjust, Check) → `step`(코드 값 `start`·`write`·`today`·`time`·`adjust`·`check`, 없으면 `null` = 그리지 않음. 건너뛴 뒤의 `?` 안내는 `help`. Finish는 2026-12-15에 뺐다). 코드 전용: `taskId`(주인공 일정 id. 단계 2~5가 이 일정을 가리킨다), `onSkip`(건너뛰기), `onNext`(시작하기·다음) | 홈 화면 첫 사용 안내 한 단계: Dim + Coach Mark. 어느 단계인지와 넘기기 판정은 바깥(홈)이 한다. 코드 전용 `playing`(자동 시연 중: Blocker가 Coach Mark까지 막는다. 아니면 Blocker는 Coach Mark 아래에서 뒤 화면만 막는다, 2026-12-15), `onPrev`(이전), `onSelectStep`(숫자로 단계 고르기, 2026-12-15). 스토리북 `Compositions/Onboarding` |
-| Coach Mark | `CoachMark` | Placement(Top, Bottom, Left, Right) → `placement`(없으면 화살표 없이 판만), Highlight → `highlight`(대상 둘레 primary/normal 테두리), Title → `title`, Description → `description`, Step → `step`·`total`(아래 줄 왼쪽에 숫자 1…total을 나란히, 지금 단계만 진하게. 2026-12-15, 이전 위 오른쪽 "1/4"), 코드 전용: `anchor`(대상의 화면 좌표. `radius`를 주면 Highlight 모서리가 그 값을 따른다, 2026-12-15), `onSkip`·`onNext`(주면 왼쪽·오른쪽 버튼이 보임), `skipLabel`·`nextLabel`(버튼 글자. 기본 "건너뛰기"·"다음". 시작 카드 "나중에"·"시작하기"), Next Variant(Text, Primary) → `nextVariant`(오른쪽 버튼 모양. Primary = Solid Button Primary · Small, 온보딩의 다음·시작하기. Figma에 아직 없음 → 코드 먼저), Prev → `onPrev`·`prevLabel`(Next 왼쪽 Solid Button Assistive · Small, 기본 "이전"), 코드 전용 `onSelectStep`(Step 숫자를 눌렀을 때. 숫자는 Number Button) (2026-12-15) Variant(Default, Welcome) → `variant`(2026-12-15. Welcome = 온보딩 시작 카드, Figma 522:80754: 화살표·숫자 없이 로고 · Title 1/Bold 제목 · Label 2/Regular label/neutral 설명 · Skip(Text Button) 아래 Next(Solid Button Primary · Medium, 카드 너비)를 가운데로 쌓는다. 여백 space/xl, 묶음 사이 space/2xl. 모서리는 Figma radius/2xl 대신 Popover 판 그대로 radius/lg). 판(Default·Welcome 모두)은 Popover와 같은 모양(background/elevated, 테두리 line/alternative, radius/lg, Shadow/Large, 코드 `POPOVER_SURFACE`)을 쓰고, 바깥 클릭·Esc로 닫히는 Popover 동작은 쓰지 않는다 (2026-12-15) | 공용: 대상 옆에 떠서 지금 해 볼 동작을 알려 주는 말풍선. 스토리북 `Components/Coach Mark` |
+| Onboarding | `Onboarding` | Step(Start, Write, Today, Time, Adjust, Check) → `step`(코드 값 `start`·`write`·`today`·`time`·`adjust`·`check`, 없으면 `null` = 그리지 않음. 건너뛴 뒤의 `?` 안내는 `help`. Finish는 2026-12-15에 뺐다). 코드 전용: `taskId`(주인공 일정 id. 단계 2~5가 이 일정을 가리킨다), `onSkip`(건너뛰기), `onNext`(시작하기·다음) | 홈 화면 첫 사용 안내 한 단계: Dim + Highlight + Guide Popover(건너뛴 뒤는 Coach Mark 넛지). 어느 단계인지와 넘기기 판정은 바깥(홈)이 한다. 코드 전용 `playing`(자동 시연 중: Blocker가 카드까지 막는다. 아니면 Blocker는 카드 아래에서 뒤 화면만 막는다, 2026-12-15), `onPrev`(이전), `onSelectStep`(숫자로 단계 고르기, 2026-12-15). 스토리북 `Compositions/Onboarding` |
+| Guide Popover (Figma 525:228284, 2026-12-15) | `GuidePopover` | 단계별 안내 카드(이전 이름: 2026-12-14 코드 먼저 만든 Coach Mark 카드). Title(Single Line, Multi Line) → `title`, Title 글자 → `heading`, Description → `description`, Step → `step`·`total`(Page Indicator, Resource/Number), Placement(Top, Bottom, Left, Right) → `placement`(판이 대상의 어느 쪽, 꼬리는 반대쪽), 닫기 → `onClose`, Sub Action·Main Action → `subAction`·`mainAction`(+ `onSubAction`·`onMainAction`), 코드 전용 `anchor`. 코드 먼저(2026-12-15, Figma에 아직 없음): Variant(Default, Welcome) → `variant`(Welcome = 온보딩 시작 카드, Figma 522:80754: 로고 · Title 1/Bold heading · Label 2/Regular label/neutral description · subAction(Text Button Assistive) 아래 mainAction(Solid Button Primary · Medium, 판 너비). 너비 280, 여백 space/xl, 묶음 사이 space/2xl, 판은 Guide Popover 그대로 radius/sm · Shadow/Large), 코드 전용 `onSelectStep`(번호를 눌러 그 단계로. 모양은 Resource/Number 그대로) | 온보딩 시작 카드와 동작 단계 카드. 스토리북 `Components/Guide Popover` |
+| Coach Mark (Figma Components Library 40182:9383, 2026-12-15) | `CoachMark` | Color(Neutral, Blue) → `color`, Tail Side(Bottom, Top, Left, Right) → `tailSide`, Tail Direction(Start, Center, End) → `tailDirection`, Label → `label`, 코드 전용 `anchor` | 공용: 대상에 붙는 말풍선형 넛지. 온보딩 건너뛴 뒤 `?` 옆 "여기서 다시 볼 수 있어요". 스토리북 `Components/Coach Mark` |
 
 **디자인 시스템 공용 컴포넌트 (설정 화면, 2026-12-03 추가)**
 
@@ -453,8 +454,8 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Time Table > Now | Time, Line | 17:36, Group 1 |
 | Time Cell | Quarter Slot, Weekend | Frame 2085669064\~67, weekend |
 | Day Label | Date, Weekday | 12, 화 |
-| Onboarding | Dim (화면을 덮는 어두운 막, 대상 자리는 뚫림), Blocker (자동 시연 중 조작을 막는 투명한 막), Glow (체크 단계에서 체크박스 테두리 바깥으로 번지는 primary/normal 빛, 2026-12-15) | (새 레이어, 2026-12-15) |
-| Coach Mark | Arrow, Title, Description, Actions > Step(Number Button × total) · Skip · Prev · Next | (새 레이어, 2026-12-14. Step을 Header에서 Actions로 옮김, Prev 추가, 2026-12-15) |
+| Onboarding | Dim (화면을 덮는 어두운 막, 대상 자리는 뚫림), Blocker (자동 시연 중 조작을 막는 투명한 막), Highlight (대상 둘레 primary/normal 테두리, 대상 모서리를 따름. 2026-12-15 Coach Mark에서 옮김), Glow (체크 단계에서 Highlight 바깥으로 번지는 primary/normal 빛, 2026-12-15) | (새 레이어, 2026-12-15) |
+| Guide Popover | Popover > wrapper(Title · description · 닫기 Icon Button) · Page Indicator(Resource/Number × total) · BTN(Sub Action · Divider · Main Action) · tail | (2026-12-15, Figma 525:228284. 이전 Coach Mark 카드의 Arrow·Actions를 대신함) |
 
 **prop 이름 규칙 (2026-12-09, 스토리북 정리에서 통일. `npm run check:ds`가 점검한다)**
 

@@ -1,0 +1,263 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { cn } from "@/lib/cn";
+import { placeBeside, samePlace, tokenPx, type Anchor, type AnchorPlace, type AnchorSide } from "@/lib/anchor-place";
+import { IconButton } from "./IconButton";
+import { ResourceNumber } from "./ResourceNumber";
+import { SolidButton } from "./SolidButton";
+import { TextButton } from "./TextButton";
+
+/**
+ * Guide Popover (Figma Shellin-Redesign "Popover" 525:228284, 2026-12-15. 처음에는 Components Library 33710:4698로 만들었다가 이 노드에 맞춰 고침)
+ * 단계별 안내 카드. 코드에 이미 Popover(떠 있는 빈 판)가 있어 코드 이름은 Guide Popover로 둔다 (2026-12-15 사용자 결정).
+ * 이전 이름: Coach Mark(2026-12-14 코드 먼저 만든 온보딩 카드). Coach Mark는 이제 라이브러리의 말풍선 넛지다.
+ * variant 속성: Title = Single Line | Multi Line → `title`, description(있을 때만) → `description`, step 6/7(번호 개수) → `total`
+ *   Figma의 Title 글자는 variant 이름과 겹쳐 `heading`으로 받는다 (TextField Title → heading과 같다)
+ *
+ *   <GuidePopover heading="Tab 키를 눌러 보세요" description="컨트롤과 인박스를 오갈 수 있어요." step={1} total={5}
+ *     placement="right" anchor={rect} onClose={skip} subAction="건너뛰기" onSubAction={skip} mainAction="다음" onMainAction={next} />
+ *
+ * 레이어 → 코드
+ *   Popover: 너비 --size-guide-popover-w 340, background/elevated, radius/sm, Shadow/Large
+ *   wrapper: 위 space/lg · 좌우 space/md · 아래 space/sm(Multi Line은 위아래 space/lg), 사이 space/md
+ *     wrapper(사이 space/sm) > wrapper(사이 space/2xs): Title(Single Line Body 1/Bold, Multi Line Label 1/Bold, label/normal)
+ *                                                     + description(Label 2/Regular, label/neutral)
+ *                            > Icon Button(x 18, opacity/74)
+ *     Page Indicator: 오른쪽 끝에 Resource/Number total개, 사이 space/2xs (Figma 5px → 가까운 토큰)
+ *   BTN: 높이 control-xl(48) 두 칸 + 사이 Divider(line/neutral 세로선)
+ *     Sub Action: fill/normal + 배경 흐림(blur/chrome), Body 2/Bold label/neutral
+ *     Main Action: fill/normal + 배경 흐림, Body 2/Bold status/positive
+ *     둘 다 인터랙션 레이어. 버튼 한 개면 줄을 꽉 채운다
+ *   tail: 10×6 삼각형(background/elevated) + 비스듬한 두 변의 옅은 선(fill/normal). Figma는 위 가장자리 left 17에 있다
+ *   Placement = 판이 대상의 어느 쪽에 놓이는지 (Top | Bottom | Left | Right). 꼬리는 그 반대쪽 가장자리에서 대상을 가리킨다 (코드 전용)
+ *     주지 않으면: anchor가 없을 때는 꼬리 없이 판만, anchor가 있을 때는 Bottom
+ *   anchor(대상의 화면 좌표, 코드 전용)를 주면 body에 fixed로 그려 대상 옆에 놓는다. 안 주면 제자리에 그린다(스토리 격자)
+ *     대상과 판 사이 space/xs, 화면 가장자리와 space/xs 이상. 고른 쪽에 자리가 없으면 반대쪽. 꼬리는 대상의 가운데를 따라간다
+ *   나타날 때 animate-panel-enter. 위치만 바뀔 때는 다시 나타나지 않는다
+ * 뒤 화면은 그대로 조작할 수 있다 (판만 포인터를 받는다)
+ *
+ * 코드 먼저 (2026-12-15, Figma에 아직 없음 → PRD 6장)
+ *   Variant(Default, Welcome) → `variant`. Welcome = 온보딩 시작 카드(Figma 522:80754): 판은 Guide Popover와 같고(radius/sm, Shadow/Large),
+ *     너비 --size-guide-popover-welcome-w 280, 여백 space/xl, 묶음 사이 space/2xl, 모두 가운데.
+ *     Shellin 로고 · heading(Title 1/Bold) · description(Label 2/Regular, label/neutral) · subAction(Text Button Assistive) 아래 mainAction(Solid Button Primary · Medium, 판 너비).
+ *     꼬리·번호·닫기 없음
+ *   onSelectStep(코드 전용): 주면 번호를 눌러 그 단계로 간다. 모양은 Resource/Number 그대로, 누르는 자리에 인터랙션 레이어(원)
+ */
+export type GuidePopoverPlacement = AnchorSide;
+export type GuidePopoverAnchor = Anchor;
+export type GuidePopoverTitle = "single-line" | "multi-line";
+export type GuidePopoverVariant = "default" | "welcome";
+
+type GuidePopoverProps = {
+  /** Default: 단계 카드 | Welcome: 온보딩 시작 카드 (Figma 522:80754) */
+  variant?: GuidePopoverVariant;
+  /** Figma Title 글자 */
+  heading: string;
+  /** Figma Title variant: Single Line(Body 1/Bold) | Multi Line(Label 1/Bold, 위아래 여백 같음) */
+  title?: GuidePopoverTitle;
+  /** Figma description. 주면 보인다 */
+  description?: string;
+  /** 지금 단계 (1부터). total과 함께 주면 번호 줄(Page Indicator)이 보인다 */
+  step?: number;
+  /** 단계 수 = 번호 개수 (Figma step 6/7) */
+  total?: number;
+  /** 번호를 눌렀을 때 (코드 전용). 주면 번호가 버튼이 된다 */
+  onSelectStep?: (step: number) => void;
+  /** 판이 대상의 어느 쪽에 놓이는지 → 꼬리 방향 */
+  placement?: GuidePopoverPlacement;
+  /** 대상의 화면 좌표. 주면 fixed로 그 옆에, 안 주면 제자리에 */
+  anchor?: GuidePopoverAnchor | null;
+  /** 주면 오른쪽 위 닫기(x)가 보인다 */
+  onClose?: () => void;
+  /** 왼쪽 버튼 글자 (Figma Sub Action). subAction·mainAction 중 하나라도 있으면 버튼 줄이 보인다 */
+  subAction?: string;
+  onSubAction?: () => void;
+  /** 오른쪽 버튼 글자 (Figma Main Action) */
+  mainAction?: string;
+  onMainAction?: () => void;
+};
+
+/** 꼬리 자리: 붙는 가장자리 바깥으로 꼬리 높이의 반만큼 (꼬리 상자의 가운데 기준) */
+const TAIL_EDGE: Record<GuidePopoverPlacement, string> = {
+  top: "top-[calc(100%+var(--space-6)/2)]",
+  bottom: "top-[calc(var(--space-6)/-2)]",
+  left: "left-[calc(100%+var(--space-6)/2)]",
+  right: "left-[calc(var(--space-6)/-2)]",
+};
+/** 제자리에 그릴 때 가장자리 위의 자리 = Figma left 17 (꼬리 가운데 22 ≈ space/md + 꼬리 반) */
+const TAIL_START: Record<GuidePopoverPlacement, string> = {
+  top: "left-[calc(var(--space-md)+var(--space-10)/2)]",
+  bottom: "left-[calc(var(--space-md)+var(--space-10)/2)]",
+  left: "top-[calc(var(--space-md)+var(--space-10)/2)]",
+  right: "top-[calc(var(--space-md)+var(--space-10)/2)]",
+};
+/** 꼬리(위를 가리키는 삼각형)를 대상 쪽으로 돌린다 */
+const TAIL_ROTATE: Record<GuidePopoverPlacement, string> = { top: "rotate-180", bottom: "", left: "rotate-90", right: "-rotate-90" };
+const TRIANGLE = "[clip-path:polygon(50%_0,100%_100%,0_100%)]";
+
+function Tail({ placement, style, start }: { placement: GuidePopoverPlacement; style?: CSSProperties; start: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("absolute h-6 w-10 -translate-x-1/2 -translate-y-1/2", TAIL_EDGE[placement], start && TAIL_START[placement])}
+      style={style}
+    >
+      <span className={cn("absolute inset-0", TAIL_ROTATE[placement])}>
+        {/* 비스듬한 두 변의 옅은 선 = 바깥 삼각형(fill/normal)이 안쪽 삼각형보다 한 줄 위로 보인다 */}
+        <span className={cn("absolute inset-0 bg-fill-normal", TRIANGLE)} />
+        <span className={cn("absolute inset-x-0 top-hairline bottom-0 bg-background-elevated", TRIANGLE)} />
+      </span>
+    </span>
+  );
+}
+
+const ACTION = "interaction flex h-control-xl min-w-0 flex-1 basis-0 items-center justify-center whitespace-nowrap px-xl bg-fill-normal backdrop-blur-[var(--blur-chrome)] typo-body-2-bold";
+
+export function GuidePopover({
+  variant = "default",
+  heading,
+  title = "single-line",
+  description,
+  step,
+  total,
+  onSelectStep,
+  placement,
+  anchor = null,
+  onClose,
+  subAction,
+  onSubAction,
+  mainAction,
+  onMainAction,
+}: GuidePopoverProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<AnchorPlace | null>(null);
+  const anchored = anchor !== null;
+  const { x, y, width, height } = anchor ?? { x: 0, y: 0, width: 0, height: 0 };
+  const preferred = placement ?? "bottom";
+
+  // 대상 좌표·내용·창 크기가 바뀌면 다시 잰다. 값이 같으면 다시 그리지 않는다
+  useLayoutEffect(() => {
+    if (!anchored) return;
+    const update = () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const next = placeBeside(panel, { x, y, width, height }, preferred, {
+        // 꼬리 높이만큼 더 띄운다
+        gap: tokenPx("--space-xs") + tokenPx("--space-6"),
+        edge: tokenPx("--space-xs"),
+        // 꼬리가 판의 모서리에 걸리지 않게 두는 여백
+        inset: tokenPx("--space-md"),
+      });
+      setPlace((prev) => (samePlace(prev, next) ? prev : next));
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [anchored, x, y, width, height, preferred, heading, title, description, step, total, subAction, mainAction]);
+
+  const tailSide = anchored ? (place?.side ?? preferred) : placement;
+  const tailStyle: CSSProperties | undefined =
+    anchored && place ? (tailSide === "top" || tailSide === "bottom" ? { left: place.tail } : { top: place.tail }) : undefined;
+  const showSteps = step !== undefined && total !== undefined && total > 0;
+  // Welcome: 온보딩 시작 카드 (Figma 522:80754). 제자리에 그린다(가운데에 놓는 것은 쓰는 곳)
+  if (variant === "welcome") {
+    return (
+      <div
+        role="dialog"
+        aria-label={heading}
+        className="pointer-events-auto flex w-[var(--size-guide-popover-welcome-w)] animate-panel-enter flex-col items-center gap-2xl rounded-sm bg-background-elevated p-xl text-center shadow-large"
+      >
+        {/* Logo: Figma 525:227861에서 내보낸 SVG (85×20). 고정 그림이라 next/image 최적화가 필요 없다 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/onboarding/logo.svg" alt="Shellin" />
+        <div className="flex flex-col items-center gap-2xs">
+          <p className="typo-title-1-bold text-label-normal">{heading}</p>
+          {description && <p className="typo-label-2-regular whitespace-pre-line text-label-neutral">{description}</p>}
+        </div>
+        {(subAction !== undefined || mainAction !== undefined) && (
+          <div className="flex w-full flex-col items-center gap-sm">
+            {subAction !== undefined && (
+              <TextButton variant="assistive" onClick={onSubAction}>
+                {subAction}
+              </TextButton>
+            )}
+            {mainAction !== undefined && (
+              <SolidButton variant="primary" size="medium" className="w-full" onClick={onMainAction}>
+                {mainAction}
+              </SolidButton>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+  const multi = title === "multi-line";
+
+  const panel = (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-label={heading}
+      className={cn(
+        "pointer-events-auto flex w-[var(--size-guide-popover-w)] animate-panel-enter flex-col rounded-sm bg-background-elevated shadow-large",
+        anchored ? "fixed z-40" : "relative",
+        // 자리를 재기 전 한 번은 보이지 않게 (왼쪽 위에서 번쩍이지 않도록)
+        anchored && !place && "invisible",
+      )}
+      style={anchored && place ? { left: place.left, top: place.top } : undefined}
+    >
+      {tailSide && <Tail placement={tailSide} style={tailStyle} start={!tailStyle} />}
+      <div className={cn("flex flex-col gap-md px-md pt-lg", multi ? "pb-lg" : "pb-sm")}>
+        <div className="flex items-start gap-sm">
+          <div className="flex min-w-0 flex-1 flex-col gap-2xs break-words">
+            <p className={cn("whitespace-pre-line text-label-normal", multi ? "typo-label-1-bold" : "typo-body-1-bold")}>{heading}</p>
+            {description && <p className="typo-label-2-regular text-label-neutral">{description}</p>}
+          </div>
+          {onClose && <IconButton variant="assistive" icon="x" ariaLabel="닫기" opacity={74} onClick={onClose} />}
+        </div>
+        {showSteps && (
+          <div className="flex items-start justify-end gap-2xs" aria-label={`${total}단계 중 ${step}단계`}>
+            {Array.from({ length: total }, (_, i) =>
+              onSelectStep ? (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`${i + 1}단계`}
+                  aria-current={i + 1 === step ? "step" : undefined}
+                  onClick={() => i + 1 !== step && onSelectStep(i + 1)}
+                  className="interaction rounded-full [--interaction-radius:var(--radius-full)]"
+                >
+                  <ResourceNumber label={i + 1} selected={i + 1 === step} />
+                </button>
+              ) : (
+                <ResourceNumber key={i} label={i + 1} selected={i + 1 === step} />
+              ),
+            )}
+          </div>
+        )}
+      </div>
+      {(subAction !== undefined || mainAction !== undefined) && (
+        <div className="flex w-full items-stretch overflow-clip rounded-b-sm">
+          {subAction !== undefined && (
+            <button type="button" onClick={onSubAction} className={cn(ACTION, "text-label-neutral")}>
+              {subAction}
+            </button>
+          )}
+          {subAction !== undefined && mainAction !== undefined && <span aria-hidden className="w-hairline shrink-0 bg-line-neutral" />}
+          {mainAction !== undefined && (
+            <button type="button" onClick={onMainAction} className={cn(ACTION, "text-status-positive")}>
+              {mainAction}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (!anchored) return panel;
+  // 부모의 transform·overflow에 갇히지 않게 body에 그린다 (Popover와 같다)
+  if (typeof document === "undefined") return null;
+  return createPortal(panel, document.body);
+}

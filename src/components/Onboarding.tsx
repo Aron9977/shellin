@@ -3,11 +3,15 @@
 import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
-import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachMarkPlacement, type CoachMarkVariant } from "./ui/CoachMark";
+import { CoachMark, type CoachMarkTailSide } from "./ui/CoachMark";
+import { GuidePopover, type GuidePopoverPlacement, type GuidePopoverTitle, type GuidePopoverVariant } from "./ui/GuidePopover";
+
+/** 대상의 화면 좌표와 모서리 */
+type Rect = { x: number; y: number; width: number; height: number; radius?: number };
 
 /**
  * Onboarding (2026-12-14 코드 먼저, 2026-12-15 흐름 다시 정함. PRD 5장 "첫 사용 안내", Figma 페이지 "Onboarding (첫 사용 안내)")
- * 홈 화면 첫 사용자 안내 한 단계: Dim + Coach Mark (+ 자동 시연 중 Blocker).
+ * 홈 화면 첫 사용자 안내 한 단계: Dim + Highlight + Guide Popover (+ Blocker, 건너뛴 뒤 Coach Mark).
  * 일정 하나(주인공, taskId)를 끝까지 따라가며 적기 → 오늘로 → 시간에 → 시간 조정 → 체크.
  * 1~3단계는 다음을 누르면 바깥(홈)이 그 동작을 저절로 해 보인다(자동 시연). 사용자가 직접 해도 넘어간다.
  *
@@ -15,13 +19,13 @@ import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachM
  *   <Onboarding step={step} taskId={heroId} onSkip={skip} onNext={next} />
  *
  * 단계 (Step → step)
- *   start  시작 카드(Coach Mark Welcome, Figma 522:80754): 화면 가운데, 건너뛰기(onSkip) 아래 시작하기(onNext). 화면 전체가 어둡다
- *   write · today · time · adjust · check  동작 단계: 대상 옆 Coach Mark, 아래 줄에 숫자 1~5,
- *     오른쪽에 이전(onPrev, Solid Button Assistive) · 다음(onNext, Solid Button Primary). check의 다음은 시작하기.
- *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
- *   help   건너뛴 뒤: GNB 도움말(?) 옆에 버튼 없는 Coach Mark. 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
- *   Blocker  온보딩 동안(help 빼고) 화면 전체의 투명한 막이 뒤 화면의 누르기·키보드를 막는다. Coach Mark 버튼만 누를 수 있다.
- *     playing(자동 시연 중)이면 Coach Mark까지 막는다
+ *   start  시작 카드(Guide Popover Welcome, Figma 522:80754): 화면 가운데, 건너뛰기(onSkip) 아래 시작하기(onNext). 화면 전체가 어둡다
+ *   write · today · time · adjust · check  동작 단계: 대상 옆 Guide Popover(Figma 525:228284), 번호 1~5(누르면 그 단계로),
+ *     닫기(x) = 건너뛰기, 아래 버튼 줄 이전(Sub Action, onPrev) · 다음(Main Action, onNext). check의 다음은 시작하기.
+ *     대상 둘레 Highlight(primary/normal 테두리, 대상 모서리). "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
+ *   help   건너뛴 뒤: GNB 도움말(?) 옆에 Coach Mark(넛지) "여기서 다시 볼 수 있어요". 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
+ *   Blocker  온보딩 동안(help 빼고) 화면 전체의 투명한 막이 뒤 화면의 누르기·키보드를 막는다. 카드 버튼만 누를 수 있다.
+ *     playing(자동 시연 중)이면 카드까지 막는다
  *
  * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다. 주인공 행은 `data-task-id`까지 맞춘다.
  *   대상의 자리를 재서 Coach Mark의 anchor와 Dim의 구멍으로 쓴다. 스크롤·창 크기 변화와 0.3초마다 다시 잰다(끌거나 목록이 바뀌어도 따라간다)
@@ -51,13 +55,16 @@ type StepDef = {
   dim: boolean;
   /** 대상 뒤로 빛이 번진다 (Glow 레이어, 체크 단계. 2026-12-15) */
   glow?: boolean;
-  placement?: CoachMarkPlacement;
+  placement?: GuidePopoverPlacement;
+  /** 제목이 길면 multi-line (Guide Popover Title) */
+  titleLine?: GuidePopoverTitle;
   /** 버튼: skip · next 글자 (없으면 그 버튼을 보이지 않는다) */
   skip?: string;
   next?: string;
-  nextVariant?: CoachMarkNextVariant;
-  /** 말풍선 모양 (시작 카드는 welcome) */
-  variant?: CoachMarkVariant;
+  /** 카드 모양 (시작 카드는 welcome) */
+  variant?: GuidePopoverVariant;
+  /** help: 넛지(Coach Mark)의 꼬리 쪽 = 대상이 있는 쪽 */
+  nudgeTail?: CoachMarkTailSide;
   /** 이전 버튼 글자 (주면 보인다) */
   prev?: string;
 };
@@ -85,7 +92,6 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "top",
     next: "다음",
-    nextVariant: "primary",
     prev: "이전",
   },
   today: {
@@ -98,7 +104,6 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     // 놓을 투두리스트를 가리지 않게 행 아래에
     placement: "bottom",
     next: "다음",
-    nextVariant: "primary",
     prev: "이전",
   },
   time: {
@@ -110,11 +115,11 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "bottom",
     next: "다음",
-    nextVariant: "primary",
     prev: "이전",
   },
   adjust: {
     title: "일정을 언제 할지 구체적으로 시간까지 정해 봐요",
+    titleLine: "multi-line",
     description: "블록을 옮기거나 아래 끝을 당겨 길이를 바꿔요.",
     number: 4,
     anchor: timeblock,
@@ -122,7 +127,6 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: true,
     placement: "right",
     next: "다음",
-    nextVariant: "primary",
     prev: "이전",
   },
   check: {
@@ -137,14 +141,14 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     // 아래에 두면 행의 보조 문구(시간 · 설명)를 가린다. 왼쪽은 어두운 인박스 위
     placement: "left",
     next: "시작하기",
-    nextVariant: "primary",
     prev: "이전",
   },
   help: {
     title: "여기서 다시 볼 수 있어요",
     anchor: () => '[data-onboarding="help"]',
     dim: false,
-    placement: "right",
+    // 넛지는 도움말(?) 오른쪽에, 꼬리는 왼쪽(대상 쪽)
+    nudgeTail: "left",
   },
 };
 
@@ -171,11 +175,11 @@ const MISS_LIMIT = 2;
 /** 자동 시연이 끝나고 말풍선이 뜨기까지 (시연과 말풍선이 겹치지 않게, 2026-12-15) */
 const MARK_DELAY_MS = 1000;
 
-type Hole = CoachMarkAnchor & { radius: number };
+type Hole = Rect & { radius: number };
 /** 잰 결과. 어느 단계·주인공의 것인지 같이 둬서, 단계가 바뀐 직후 이전 단계의 자리에 그리지 않는다 */
-type Measured = { key: string; anchor: CoachMarkAnchor | null; holes: Hole[] };
+type Measured = { key: string; anchor: Rect | null; holes: Hole[] };
 
-function rectOf(el: Element): CoachMarkAnchor | null {
+function rectOf(el: Element): Rect | null {
   const r = el.getBoundingClientRect();
   // 숨겨진 요소(크기 0)는 없는 것으로 본다
   if (r.width === 0 && r.height === 0) return null;
@@ -197,7 +201,7 @@ function radiusOf(el: Element): number {
   return fills ? parseFloat(getComputedStyle(inner).borderTopLeftRadius) || 0 : 0;
 }
 
-function measureAnchor(selector: string | undefined): CoachMarkAnchor | null {
+function measureAnchor(selector: string | undefined): Rect | null {
   const el = selector ? document.querySelector(selector) : null;
   const rect = el && rectOf(el);
   // Highlight가 대상의 모서리를 따라가게 radius도 잰다 (행은 안의 Task Item 모서리). 모서리가 없으면 Highlight 기본 radius/lg 그대로
@@ -214,7 +218,7 @@ function measureHoles(selectors: string[]): Hole[] {
   });
 }
 
-const sameRect = (a: CoachMarkAnchor | null, b: CoachMarkAnchor | null) =>
+const sameRect = (a: Rect | null, b: Rect | null) =>
   a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.radius === b.radius);
 const sameHoles = (a: Hole[], b: Hole[]) => a.length === b.length && a.every((h, i) => sameRect(h, b[i]) && h.radius === b[i].radius);
 
@@ -268,57 +272,59 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   // 서버에서는 그리지 않는다
   if (!def || !step || typeof document === "undefined") return null;
   const ready = measured?.key === key;
-  // 말풍선 하나: anchor를 주면 대상 옆, 안 주면 제자리
-  const renderMark = (anchor?: CoachMarkAnchor) => (
-    <CoachMark
+  const toStepId = (n: number) => (Object.keys(ONBOARDING_STEPS) as OnboardingStepId[]).find((k) => ONBOARDING_STEPS[k].number === n);
+  // 카드 하나: anchor를 주면 대상 옆, 안 주면 제자리
+  const renderCard = (anchor?: Rect) => (
+    <GuidePopover
       key={step}
       variant={def.variant}
-      title={def.title}
+      heading={def.title}
+      title={def.titleLine}
       description={def.description}
       step={def.number}
       total={def.number ? ONBOARDING_ACTION_TOTAL : undefined}
-      placement={anchor ? def.placement : undefined}
-      anchor={anchor}
-      onSkip={def.skip ? onSkip : undefined}
-      onNext={def.next ? onNext : undefined}
-      skipLabel={def.skip}
-      nextLabel={def.next}
-      nextVariant={def.nextVariant}
-      onPrev={def.prev ? onPrev : undefined}
-      prevLabel={def.prev}
       onSelectStep={
         onSelectStep &&
-        ((n) => {
-          const id = (Object.keys(ONBOARDING_STEPS) as OnboardingStepId[]).find((k) => ONBOARDING_STEPS[k].number === n);
+        ((n: number) => {
+          const id = toStepId(n);
           if (id) onSelectStep(id);
         })
       }
+      placement={anchor ? def.placement : undefined}
+      anchor={anchor}
+      // 동작 단계의 닫기(x) = 건너뛰기 (시작 카드는 건너뛰기 버튼이 따로 있다)
+      onClose={def.number ? onSkip : undefined}
+      subAction={def.variant === "welcome" ? def.skip : def.prev}
+      onSubAction={def.variant === "welcome" ? onSkip : onPrev}
+      mainAction={def.next}
+      onMainAction={onNext}
     />
   );
 
   let mark = null;
-  // Glow: 대상 테두리 바깥으로 primary/normal 빛이 번져 대상이 뒤에서 빛나 보인다. 말풍선과 같이 나타난다
-  const glow =
-    def.glow && !playing && !held && ready && measured.anchor
-      ? createPortal(
-          <span
-            aria-hidden
-            className="pointer-events-none fixed z-40 animate-panel-enter shadow-coach-mark-glow"
-            style={{
-              left: measured.anchor.x,
-              top: measured.anchor.y,
-              width: measured.anchor.width,
-              height: measured.anchor.height,
-              borderRadius: measured.anchor.radius,
-            }}
-          />,
-          document.body,
-        )
-      : null;
+  const lit = !playing && !held && ready && measured.anchor && def.number ? measured.anchor : null;
+  // Highlight: 대상 둘레 primary/normal 테두리 (대상 모서리를 따른다). 카드와 같이 나타난다. Glow 단계는 바깥으로 빛이 번진다
+  const highlight = lit
+    ? createPortal(
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none fixed z-40 animate-panel-enter border border-primary-normal",
+            !lit.radius && "rounded-lg",
+            def.glow && "shadow-coach-mark-glow",
+          )}
+          style={{ left: lit.x, top: lit.y, width: lit.width, height: lit.height, borderRadius: lit.radius || undefined }}
+        />,
+        document.body,
+      )
+    : null;
   if (playing || held) {
     // 시연 중이거나 시연이 막 끝났다
+  } else if (step === "help") {
+    // 건너뛴 뒤: 도움말(?) 옆 넛지
+    mark = ready && measured.anchor ? <CoachMark key="help" label={def.title} tailSide={def.nudgeTail} anchor={measured.anchor} /> : null;
   } else if (ready && measured.anchor) {
-    mark = renderMark(measured.anchor);
+    mark = renderCard(measured.anchor);
   } else if (ready || !anchorSelector) {
     // 가운데 카드(시작·끝), 또는 대상이 아직 없을 때(화면 아래 가운데). 둘레는 포인터를 받지 않아 뒤 화면을 그대로 조작한다
     mark = createPortal(
@@ -328,7 +334,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
           anchorSelector ? "bottom-xl" : "inset-y-0 items-center",
         )}
       >
-        {renderMark()}
+        {renderCard()}
       </div>,
       document.body,
     );
@@ -337,7 +343,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   return (
     <>
       {def.dim && <Dim holes={ready ? measured.holes : []} />}
-      {glow}
+      {highlight}
       {mark}
       {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help(건너뛴 뒤 안내)는 막지 않는다 */}
       {step !== "help" && <Blocker playing={playing} />}
@@ -386,7 +392,7 @@ function Blocker({ playing }: { playing: boolean }) {
     const block = (event: KeyboardEvent) => {
       // 시연 중이 아니면 Coach Mark 안의 키(Tab·Enter·Space로 버튼 누르기)는 둔다
       const target = event.target instanceof Element ? event.target : null;
-      if (!playing && target?.closest('[role="status"]')) return;
+      if (!playing && target?.closest('[role="dialog"]')) return;
       event.preventDefault();
       event.stopPropagation();
     };

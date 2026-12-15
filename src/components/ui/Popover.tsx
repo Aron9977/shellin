@@ -19,11 +19,6 @@ import { cn } from "@/lib/cn";
  *   겹쳐 열기: Popover 안에서 연 Popover(예: Task Detail 안 Date Picker)를 누르는 것은 바깥이 아니다.
  *     Esc는 맨 안쪽 Popover만 닫는다
  */
-/**
- * Popover 판 모양: background/elevated, 테두리 line/alternative, radius/lg, Shadow/Large.
- * 떠 있는 판을 따로 그리는 컴포넌트(Coach Mark)도 이 모양을 그대로 쓴다 (2026-12-15)
- */
-export const POPOVER_SURFACE = "rounded-lg border border-line-alternative bg-background-elevated shadow-large";
 /** 안쪽 Popover들이 자기 판을 바깥 Popover에 알린다 */
 const NestedPopovers = createContext<Set<HTMLElement> | null>(null);
 export type PopoverAnchor = { left: number; top: number; right: number; bottom: number };
@@ -160,7 +155,7 @@ export function Popover({
       className={cn(
         "fixed z-40 [color-scheme:dark]",
         // 모든 팝업의 외곽선은 line/alternative (2026-12-14)
-        surface && POPOVER_SURFACE,
+        surface && "rounded-lg border border-line-alternative bg-background-elevated shadow-large",
         // 자리를 재기 전에는 숨긴다 (왼쪽 위에서 한 번 깜박이지 않게)
         !pos && "invisible",
       )}

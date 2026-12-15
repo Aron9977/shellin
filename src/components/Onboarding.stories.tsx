@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
 import { CoachMark } from "./ui/CoachMark";
+import { GuidePopover } from "./ui/GuidePopover";
 import { Onboarding, ONBOARDING_ACTION_TOTAL, ONBOARDING_STEPS, type OnboardingStepId } from "./Onboarding";
 
 /**
  * Onboarding (Figma에 아직 없음 → 코드 먼저, 2026-12-14. 흐름은 2026-12-15 PRD 5장 "첫 사용 안내").
- * Step = 지금 단계. 그 단계의 대상(`data-onboarding` 속성, 주인공 행은 `data-task-id`까지) 옆에 Coach Mark가 뜨고,
+ * Step = 지금 단계. 그 단계의 대상(`data-onboarding` 속성, 주인공 행은 `data-task-id`까지) 옆에 Guide Popover가 뜨고(건너뛴 뒤 안내는 Coach Mark),
  * 나머지 화면은 Dim으로 어두워진다(밝게 보이는 곳만 뚫림).
  * 여기서는 홈 화면 자리를 흉내 낸 가짜 대상 상자로 말풍선과 막이 따라가는 것을 본다. 실제 홈 위에서는 Screens/Home의 Onboarding으로 본다.
  */
@@ -90,7 +91,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "Default" };
 
-/** 단계마다의 Coach Mark (대상·막 없이 제자리에) */
+/** 단계마다의 카드 (대상·막 없이 제자리에): 시작 카드 Guide Popover Welcome, 동작 단계 Guide Popover, 건너뛴 뒤 Coach Mark */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
@@ -101,20 +102,25 @@ export const AllVariants: Story = {
         return (
           <VariantCell key={id} label={`Step=${STEP_LABELS[id]}`}>
             <div className="p-xs">
-              <CoachMark
-                title={s.title}
-                description={s.description}
-                step={s.number}
-                total={s.number ? ONBOARDING_ACTION_TOTAL : undefined}
-                placement={s.placement}
-                onSkip={s.skip ? noop : undefined}
-                onNext={s.next ? noop : undefined}
-                skipLabel={s.skip}
-                nextLabel={s.next}
-                nextVariant={s.nextVariant}
-                onPrev={s.prev ? noop : undefined}
-                prevLabel={s.prev}
-              />
+              {id === "help" ? (
+                <CoachMark label={s.title} tailSide={s.nudgeTail} tailDirection="center" />
+              ) : (
+                <GuidePopover
+                  variant={s.variant}
+                  heading={s.title}
+                  title={s.titleLine}
+                  description={s.description}
+                  step={s.number}
+                  total={s.number ? ONBOARDING_ACTION_TOTAL : undefined}
+                  onSelectStep={s.number ? noop : undefined}
+                  placement={s.placement}
+                  onClose={s.number ? noop : undefined}
+                  subAction={s.variant === "welcome" ? s.skip : s.prev}
+                  onSubAction={noop}
+                  mainAction={s.next}
+                  onMainAction={noop}
+                />
+              )}
             </div>
           </VariantCell>
         );

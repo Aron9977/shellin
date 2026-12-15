@@ -24,8 +24,8 @@ const meta = {
     disable: { name: "Disable", control: "boolean" },
     opacity: {
       name: "Opacity",
-      options: [undefined, 61, 52, 28],
-      control: { type: "radio", labels: { undefined: "100", 61: "61", 52: "52", 28: "28" } },
+      options: [undefined, 74, 61, 52, 28],
+      control: { type: "radio", labels: { undefined: "100", 74: "74", 61: "61", 52: "52", 28: "28" } },
     },
     iconClassName: { table: { disable: true } },
     ariaLabel: { name: "ariaLabel (스크린리더)" },
@@ -63,6 +63,10 @@ export const AllVariants: Story = {
       {/* Task Input Disable의 보내기 버튼: 색 버튼이라 전체를 opacity/43으로 */}
       <VariantCell label="Variant=Floated, Disable=True">
         <IconButton variant="floated" icon="arrow-up" ariaLabel="추가" disable />
+      </VariantCell>
+      {/* Guide Popover 닫기 (2026-12-15) */}
+      <VariantCell label="Variant=Assistive, Opacity=74">
+        <IconButton variant="assistive" icon="x" ariaLabel="닫기" opacity={74} />
       </VariantCell>
       {/* GNB 도움말 */}
       <VariantCell label="Variant=Tertiary, Opacity=52">

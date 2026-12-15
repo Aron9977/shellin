@@ -19,7 +19,7 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" 
   /** Figma "Disable" — 아이콘 label/disable, 누를 수 없음 */
   disable?: boolean;
   /** 버튼 투명도 (scale 토큰 opacity/* 숫자). 주지 않으면 100% */
-  opacity?: Extract<Opacity, 28 | 52 | 61>;
+  opacity?: Extract<Opacity, 28 | 52 | 61 | 74>;
   /** Figma "Icon" — 등록된 아이콘 이름 (필수). 크기와 색은 variant가 정하고, 아이콘은 버튼 글자색을 상속한다 */
   icon: IconName;
   /** Figma 인스턴스에서 아이콘 색·투명도를 덮어쓴 곳만 (예: Favorite Toggle의 text-denotives-yellow) */
