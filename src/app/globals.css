@@ -176,6 +176,7 @@
   --spacing-icon-xl: var(--size-icon-xl);
   --spacing-control-sm: var(--size-control-sm);
   --spacing-control-md: var(--size-control-md);
+  --spacing-control-lg: var(--size-control-lg);
   --spacing-control-xl: var(--size-control-xl);
   --spacing-checkbox-sm: var(--size-checkbox-box-sm);
   --spacing-checkbox-md: var(--size-checkbox-box-md);

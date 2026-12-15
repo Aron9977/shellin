@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
-import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachMarkPlacement } from "./ui/CoachMark";
+import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachMarkPlacement, type CoachMarkVariant } from "./ui/CoachMark";
 
 /**
  * Onboarding (2026-12-14 코드 먼저, 2026-12-15 흐름 다시 정함. PRD 5장 "첫 사용 안내", Figma 페이지 "Onboarding (첫 사용 안내)")
@@ -15,7 +15,7 @@ import { CoachMark, type CoachMarkAnchor, type CoachMarkNextVariant, type CoachM
  *   <Onboarding step={step} taskId={heroId} onSkip={skip} onNext={next} />
  *
  * 단계 (Step → step)
- *   start  시작 카드: 화면 가운데, 버튼 나중에(onSkip) · 시작하기(onNext). 화면 전체가 어둡다
+ *   start  시작 카드(Coach Mark Welcome, Figma 522:80754): 화면 가운데, 건너뛰기(onSkip) 아래 시작하기(onNext). 화면 전체가 어둡다
  *   write · today · time · adjust · check  동작 단계: 대상 옆 Coach Mark, 아래 줄에 숫자 1~5,
  *     오른쪽에 이전(onPrev, Solid Button Assistive) · 다음(onNext, Solid Button Primary). check의 다음은 시작하기.
  *     "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
@@ -54,6 +54,8 @@ type StepDef = {
   skip?: string;
   next?: string;
   nextVariant?: CoachMarkNextVariant;
+  /** 말풍선 모양 (시작 카드는 welcome) */
+  variant?: CoachMarkVariant;
   /** 이전 버튼 글자 (주면 보인다) */
   prev?: string;
 };
@@ -63,13 +65,13 @@ export const ONBOARDING_ACTION_TOTAL = 5;
 
 export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   start: {
-    title: "떠오른 일 하나로 30초만 따라 해 볼까요?",
-    description: "적고, 오늘로 옮기고, 시간에 놓아요.",
+    // Figma 시작 카드 522:80754 (Coach Mark Variant=Welcome, 2026-12-15). Figma 글은 "알려드릴께요" → 맞춤법대로
+    variant: "welcome",
+    title: "환영합니다",
+    description: "간단한 사용법을 알려드릴게요",
     dim: true,
-    skip: "나중에",
+    skip: "건너뛰기",
     next: "시작하기",
-    // Figma 시작 카드(522:80754)처럼 시작하기는 Solid Button Primary
-    nextVariant: "primary",
   },
   write: {
     title: "떠오른 일을 적고 Enter",
@@ -147,7 +149,7 @@ type OnboardingProps = {
   step: OnboardingStepId | null;
   /** 주인공 일정 id. 단계 today·time·check가 이 일정을 가리킨다 */
   taskId?: string | null;
-  /** 나중에 · 건너뛰기 (온보딩 끝내기) */
+  /** 건너뛰기 (시작 카드, 온보딩 끝내기) */
   onSkip: () => void;
   /** 시작하기 · 다음 */
   onNext: () => void;
@@ -237,6 +239,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   const renderMark = (anchor?: CoachMarkAnchor) => (
     <CoachMark
       key={step}
+      variant={def.variant}
       title={def.title}
       description={def.description}
       step={def.number}

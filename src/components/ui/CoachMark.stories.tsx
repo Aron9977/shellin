@@ -27,6 +27,11 @@ const meta = {
   // placement·skip·next 컨트롤은 보기용 선택지라 타입이 달라 맞춰 준다 (render에서 실제 값으로 바꾼다)
   component: CoachMark as unknown as React.ComponentType<Args>,
   argTypes: {
+    variant: {
+      name: "Variant",
+      options: ["default", "welcome"],
+      control: { type: "radio", labels: { default: "Default", welcome: "Welcome" } },
+    },
     title: { name: "Title", control: "text" },
     description: { name: "Description", control: "text" },
     step: { name: "Step", control: { type: "number", min: 1 } },
@@ -49,6 +54,7 @@ const meta = {
     },
   },
   args: {
+    variant: "default",
     title: "떠오른 일을 적고 Enter",
     description: "날짜는 나중에 정해도 돼요.",
     step: 2,
@@ -126,16 +132,15 @@ export const AllVariants: Story = {
           <CoachMark title={TITLE} description={DESCRIPTION} step={3} total={5} placement="right" onSkip={noop} />
         </div>
       </VariantCell>
-      <VariantCell label="Skip Label=나중에, Next Label=시작하기 (온보딩 시작 카드)">
+      <VariantCell label="Variant=Welcome (온보딩 시작 카드, Figma 522:80754)">
         <div className="p-xs">
           <CoachMark
-            title="떠오른 일 하나로 30초만 따라 해 볼까요?"
-            description="적고, 오늘로 옮기고, 시간에 놓아요."
+            variant="welcome"
+            title="환영합니다"
+            description="간단한 사용법을 알려드릴게요"
             onSkip={noop}
             onNext={noop}
-            skipLabel="나중에"
             nextLabel="시작하기"
-            nextVariant="primary"
           />
         </div>
       </VariantCell>

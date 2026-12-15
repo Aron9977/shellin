@@ -26,6 +26,8 @@
   --size-icon-xl: 24px;
   --size-control-sm: 28px;
   --size-control-md: 32px;
+  /* Solid Button Size=Medium 높이 (Figma 7:14260, 온보딩 시작 카드의 시작하기, 2026-12-15) */
+  --size-control-lg: 40px;
   --size-control-xl: 48px;
   --size-checkbox-box-sm: 16px;
   --size-checkbox-box-md: 18px;

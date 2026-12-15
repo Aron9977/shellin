@@ -16,12 +16,14 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  *   Figma의 Color 레이어는 칠이 꺼져 있어 그리지 않는다
  * - Variant=Primary (2026-12-14, Figma에 아직 없음 → 코드 먼저): 배경 primary/normal, 글자 static/white, Bold. 판 아래 버튼 줄의 주 동작(Task Detail 저장·추가).
  *   Disable=True면 배경 fill/disable, 글자 label/disable
+ * - Size=Medium (2026-12-15, Figma 7:14260): 높이 40(--size-control-lg), 좌우 space/lg, 라운드 radius/lg, 글자 Label 2(Small과 같은 규칙), 아이콘 16.
+ *   온보딩 시작 카드의 시작하기(Primary)
  * - Negative (2026-12-09, Figma에 아직 없음 → 코드 먼저): 글자 status/negative. Alert의 삭제 버튼
  * - flush (코드 전용, 2026-12-09): 판에 붙여 쓰는 버튼(Alert 아래 버튼 줄). 모서리가 각지고(판이 자른다) 글자는 Label 2/Bold
  *   (Figma Alert 안의 Solid Button 인스턴스 그대로: 높이 48, 글자 Label 2/Bold)
  *
  * 글자: Figma는 모든 조합이 Body 2/Bold(15px)지만 Figma가 잘못돼 있어 코드는 이렇게 둔다 (2026-12-08 사용자 결정):
- *   크기 = Size: Small → Label 2, Large → Body 2
+ *   크기 = Size: Small·Medium → Label 2, Large → Body 2
  *   굵기 = Variant: Assistive → Regular, Tertiary → Medium, Secondary → Bold
  *
  * leadingIcon은 등록된 아이콘 이름(IconName) 또는 ReactElement를 받는다.
@@ -29,7 +31,7 @@ import { Icon, type IconName, type IconSize } from "./Icon";
  * 그림 요소(<img>)로 넘긴다.
  */
 export type SolidButtonVariant = "assistive" | "tertiary" | "secondary" | "primary";
-export type SolidButtonSize = "small" | "large";
+export type SolidButtonSize = "small" | "medium" | "large";
 
 type SolidButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
   variant?: SolidButtonVariant;
@@ -46,17 +48,19 @@ type SolidButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"
 };
 
 /** Size별 아이콘 크기 (Figma: Large 16, Medium 15, Small 14) */
-const ICON_SIZE: Record<SolidButtonSize, IconSize> = { small: 14, large: 16 };
+const ICON_SIZE: Record<SolidButtonSize, IconSize> = { small: 14, medium: 16, large: 16 };
 
 /** Size별 높이·좌우 여백·간격 */
 const SIZE_CLASS: Record<SolidButtonSize, string> = {
   small: "h-control-md px-sm gap-2xs",
+  medium: "h-control-lg px-lg gap-2xs",
   large: "h-control-xl px-xl gap-6",
 };
 
 /** 글자: 크기는 Size(Small Label 2, Large Body 2), 굵기는 Variant(Assistive Regular, Tertiary Medium) (2026-12-08, Figma와 다름) */
 const TEXT_CLASS: Record<SolidButtonSize, Record<SolidButtonVariant, string>> = {
   small: { assistive: "typo-label-2-regular", tertiary: "typo-label-2-medium", secondary: "typo-label-2-bold", primary: "typo-label-2-bold" },
+  medium: { assistive: "typo-label-2-regular", tertiary: "typo-label-2-medium", secondary: "typo-label-2-bold", primary: "typo-label-2-bold" },
   large: { assistive: "typo-body-2-regular", tertiary: "typo-body-2-medium", secondary: "typo-body-2-bold", primary: "typo-body-2-bold" },
 };
 function textClass(variant: SolidButtonVariant, size: SolidButtonSize) {

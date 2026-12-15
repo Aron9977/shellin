@@ -23,7 +23,7 @@ import { TextButton } from "./TextButton";
  *       지금 단계는 Active(fill/strong 칸), 나머지는 Disable(글자 label/alternative). onSelectStep을 주면 눌러 그 단계로 간다
  *     Description: Label 2/Regular, label/alternative. 줄바꿈 문자(\n)로 줄을 나눈다 (끝 카드의 팁 세 줄)
  *     Actions: Text Button Assistive. Step이 없으면 Skip은 왼쪽 끝, Next는 오른쪽 끝. Step이 있으면 Skip·Next 모두 오른쪽.
- *       글자는 skipLabel·nextLabel (기본 건너뛰기·다음, 온보딩 시작 카드 나중에·시작하기. 2026-12-15)
+ *       글자는 skipLabel·nextLabel (기본 건너뛰기·다음, 온보딩 시작 카드 건너뛰기·시작하기. 2026-12-15)
  *       nextVariant="primary"면 Next가 Solid Button Primary · Small (온보딩 단계의 다음·시작하기, 2026-12-15)
  *       onPrev를 주면 Next 왼쪽에 Prev(Solid Button Assistive · Small, 글자 prevLabel 기본 "이전", 2026-12-15). Skip·Prev·Next 사이 space/xs
  *     Arrow: 판과 같은 배경·테두리의 space/xs 정사각형을 45도 돌려 판의 가장자리에 반쯤 걸친다
@@ -39,8 +39,12 @@ import { TextButton } from "./TextButton";
 export type CoachMarkPlacement = "top" | "bottom" | "left" | "right";
 export type CoachMarkAnchor = { x: number; y: number; width: number; height: number; radius?: number };
 export type CoachMarkNextVariant = "text" | "primary";
+/** default: 대상 옆 말풍선 | welcome: 온보딩 시작 카드 (Figma 522:80754, 2026-12-15) */
+export type CoachMarkVariant = "default" | "welcome";
 
 type CoachMarkProps = {
+  /** default | welcome(시작 카드: 로고 · 큰 제목 · 설명 · Skip 아래 Next를 가운데로 쌓는다. Placement·Step은 쓰지 않는다) */
+  variant?: CoachMarkVariant;
   title: string;
   description?: string;
   /** 지금 단계 (1부터). total과 함께 주면 "2/5"로 보인다 */
@@ -136,6 +140,7 @@ function computePosition(panel: HTMLElement, anchor: CoachMarkAnchor, preferred:
 }
 
 export function CoachMark({
+  variant = "default",
   title,
   description,
   step,
@@ -186,6 +191,38 @@ export function CoachMark({
       : undefined;
 
   const hasStep = step !== undefined && total !== undefined;
+  // Welcome: 온보딩 시작 카드 (Figma 522:80754). 너비 280, 여백 space/xl, 묶음 사이 space/2xl, 모서리 radius/2xl, 모두 가운데
+  if (variant === "welcome") {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-auto flex w-[var(--size-coach-mark-w)] animate-panel-enter flex-col items-center gap-2xl rounded-2xl border border-line-alternative bg-background-elevated p-xl text-center shadow-large"
+      >
+        {/* Logo: Figma 525:227861에서 내보낸 SVG (85×20). 고정 그림이라 next/image 최적화가 필요 없다 */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/onboarding/logo.svg" alt="Shellin" />
+        <div className="flex flex-col items-center gap-2xs">
+          <p className="typo-title-1-bold text-label-normal">{title}</p>
+          {description && <p className="typo-label-2-regular whitespace-pre-line text-label-neutral">{description}</p>}
+        </div>
+        {(onSkip || onNext) && (
+          <div className="flex w-full flex-col items-center gap-sm">
+            {onSkip && (
+              <TextButton variant="assistive" onClick={onSkip}>
+                {skipLabel}
+              </TextButton>
+            )}
+            {onNext && (
+              <SolidButton variant="primary" size="medium" className="w-full" onClick={onNext}>
+                {nextLabel}
+              </SolidButton>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
   const panel = (
     <div
       ref={panelRef}

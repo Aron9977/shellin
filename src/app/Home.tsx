@@ -104,7 +104,7 @@ export function Home({ onboarding }: HomeProps = {}) {
    *   동작 단계는 주인공의 값으로 정한다: 없으면 write, 날짜 없으면 today, 시작 시각 없으면 time,
    *   시간 조정의 다음을 아직 안 눌렀으면 adjust(시간표가 안 보이면 time·adjust를 건너뜀), 그 밖은 check.
    *   조건이 맞는 단계는 건너뛰고, 주인공이 지워지거나 인박스로 돌아가면 그 단계로 돌아간다.
-   *   나중에·시작하기(마지막)면 설정(onboardingDone)에 남긴다. 나중에면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
+   *   건너뛰기(시작 카드)·시작하기(마지막)면 설정(onboardingDone)에 남긴다. 건너뛰면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
    */
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId | null>(null);
   const [heroId, setHeroId] = useState<string | null>(null);
