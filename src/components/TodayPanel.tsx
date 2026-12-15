@@ -189,36 +189,28 @@ export function TodayPanel({
         <div ref={listRef} onScroll={measure} className="h-full overflow-y-auto [scrollbar-width:none]">
           {/* 날짜가 바뀌면 목록을 새로 그린다: 이전 날짜의 행·제목 위치에서 미끄러져 오는 움직임(FLIP)이 생기지 않게 */}
           <TaskList key={date} today={today} addCategory={addCategory && !(tasks.length === 0 && categories.length === 0)} onAddCategory={onAddCategory} categories={categories} tasks={tasks} onStatusClick={onStatusClick} onToggleStar={onToggleStar} />
-          {/* 빈 상태 (2026-12-10): 이 날짜에 일정이 하나도 없으면 카테고리 그룹 아래에 안내 문구.
+          {/* 빈 상태 (2026-12-10): 이 날짜에 일정이 하나도 없고 카테고리도 기본뿐일 때 카테고리 그룹 아래에 안내 문구.
+              기본 말고 카테고리가 더 있으면 그룹이 비어 있는 것으로 충분해 문구를 띄우지 않는다 (2026-12-15).
               그룹(이름 옆 +, 끌어 놓을 자리)은 그대로 둔다 */}
-          {tasks.length === 0 && (
+          {tasks.length === 0 && categories.length === 0 && (
             <EmptyView
               className="animate-panel-enter py-3xl"
               variant="empty"
               title="일정이 없어요"
-              // 추가한 카테고리도 없으면 카테고리를 만들러 갈 수 있게 한다 (아래 "새 카테고리 추가"와 같은 동작)
+              // 카테고리를 만들러 갈 수 있게 한다 (아래 "새 카테고리 추가"와 같은 동작)
               action={
-                categories.length === 0 && addCategory ? (
+                addCategory ? (
                   <TextButton variant="assistive" onClick={onAddCategory}>
                     새 카테고리 추가
                   </TextButton>
                 ) : undefined
               }
               description={
-                categories.length === 0 ? (
-                  // 일정도, 추가한 카테고리도 없을 때 (2026-12-14)
-                  <>
-                    인박스의 일정을 끌어오거나
-                    <br />
-                    기본 옆 +로 추가해 보세요.
-                  </>
-                ) : (
-                  <>
-                    인박스의 일정을 끌어오거나
-                    <br />
-                    카테고리 옆 +로 추가해 보세요.
-                  </>
-                )
+                <>
+                  인박스의 일정을 끌어오거나
+                  <br />
+                  기본 옆 +로 추가해 보세요.
+                </>
               }
             />
           )}

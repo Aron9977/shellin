@@ -856,6 +856,7 @@ export function Gnb({
           {selecting ? (
             // 선택 모드 (2026-12-14): Task Input 자리에 Action Area. 전체 선택은 지금 목록에 보이는(검색·별로 거른) 일정을 고른다
             <ResourceActionArea
+              variant="panel"
               leadingContent={
                 <div className="flex items-center gap-sm">
                   <CheckboxItem

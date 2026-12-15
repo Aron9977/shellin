@@ -26,7 +26,7 @@ import { DayLabel } from "./DayLabel";
 import { TaskItem } from "./TaskItem";
 import { TimeCell } from "./TimeCell";
 import { Divider } from "./ui/Divider";
-import { elementAnchor } from "./ui/Popover";
+import { dismissedPopover, elementAnchor } from "./ui/Popover";
 import { ScrollBar } from "./ui/ScrollBar";
 
 /**
@@ -56,6 +56,8 @@ const SCROLL_FX_HIDE_DELAY = 150;
  */
 /** 처음 스크롤 위치(맨 위 칸에서 몇 분 아래). Figma Home 프레임 기준 */
 const INITIAL_SCROLL_MINUTES = 86.4;
+/** 시간표에 끌어 놓을 때 시작 시각의 단위(분). 정각에만 놓인다 (2026-12-15 요청, 이전 15분). 길이 조절은 15분 그대로 */
+const MOVE_MINUTES = 60;
 
 /** 시간표 위 위치: 1시간 = --layout-hour-height */
 const hours = (minutes: number) => `calc(var(--layout-hour-height) * ${minutes / 60})`;
@@ -175,10 +177,10 @@ export function TimeTable({
     return () => observer.disconnect();
   }, [measure]);
 
-  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 놓일 자리(15분 단위)가 블록 크기의 테두리로 보인다.
+  // 드래그해 놓기 (PRD 5장): 일정을 Day Columns 위로 끌면, 놓일 자리(1시간 단위, 2026-12-15. 이전 15분)가 블록 크기의 테두리로 보인다.
   // 놓으면 그 날짜·시각으로 정해진다. 놓을 자리는 droppable data(slot)로 Home에 전한다
-  //   시간표 블록: 잡은 곳을 유지한 채 15분 단위로 정한다 (가운데를 잡고 15분 내리면 15분만 내려간다)
-  //   인박스·투데이 일정: 커서가 있는 15분 칸이 블록의 시작
+  //   시간표 블록: 잡은 곳을 유지한 채 1시간 단위로 정한다 (시작이 정각에 놓인다)
+  //   인박스·투데이 일정: 커서가 있는 한 시간 칸이 블록의 시작
   //   놓일 자리는 블록 크기 그대로(시작 시각부터 길이만큼) Time Cell Guide와 같은 진한 테두리로 보인다
   //   길이: 인박스·투데이 일정은 1시간(시간이 있으면 그 길이), 시간표 블록은 원래 길이
   // 길이를 조절 중인 블록의 열. 그 날짜 열만 1시간 칸을 15분씩 4칸으로 나눠 보여 준다
@@ -203,9 +205,9 @@ export function TimeTable({
     const length = task ? blockLength(task) : newBlockMinutes();
     const cursor = gridRange().start + (y / rect.height) * gridRange().rows * 60;
     const top = cursor - grabMinutes.current;
-    const snapped = grabMinutes.current ? Math.round(top / SLOT_MINUTES) : Math.floor(top / SLOT_MINUTES);
+    const snapped = grabMinutes.current ? Math.round(top / MOVE_MINUTES) : Math.floor(top / MOVE_MINUTES);
     const last = gridRange().start + gridRange().rows * 60 - length;
-    const start = Math.min(last, Math.max(gridRange().start, snapped * SLOT_MINUTES));
+    const start = Math.min(last, Math.max(gridRange().start, snapped * MOVE_MINUTES));
     return { date: dates[col], start: fromMinutes(start) };
   };
   useDndMonitor({
@@ -234,16 +236,17 @@ export function TimeTable({
   });
   // 칸을 눌러 일정 만들기: 그 시각부터 기본 일정 길이(설정)만큼. 시간표 끝을 넘지 않는다
   const actions = useTaskActions();
+  const pressAt = useRef<number | null>(null);
   const createAt = (date: string, start: number, cell: HTMLElement) => {
     const end = Math.min(start + newBlockMinutes(), gridRange().start + gridRange().rows * 60);
     actions?.openCreate({ date, startTime: fromMinutes(start), endTime: fromMinutes(end) }, elementAnchor(cell));
   };
   // 놓일 자리(끄는 중) 또는 만들고 있는 일정의 자리(Task Detail Mode=Create가 떠 있는 동안)를 같은 테두리로 보여 준다
   const creating = actions?.creating;
-  // unit: 테두리 안 구분선 간격. 끌어 놓을 때는 15분(놓을 자리가 15분 단위), 칸을 눌러 만들 때는 1시간(한 시간 칸 단위, 2026-12-15)
+  // unit: 테두리 안 구분선 간격. 끌어 놓을 때와 칸을 눌러 만들 때 모두 1시간(놓을 자리가 1시간 단위, 2026-12-15)
   const guide: { date: string; start: number; length: number; unit: number } | null =
     isOver && drop
-      ? { date: drop.date, start: gridMinutes(drop.start), length: blockLength(drop.task), unit: SLOT_MINUTES }
+      ? { date: drop.date, start: gridMinutes(drop.start), length: blockLength(drop.task), unit: MOVE_MINUTES }
       : creating?.date && creating.startTime && creating.endTime
         ? {
             date: creating.date,
@@ -335,16 +338,28 @@ export function TimeTable({
               style={gridCols}
             >
               {dates.map((date) => (
-                <div key={date} className="flex flex-col">
+                <div
+                  key={date}
+                  className="flex flex-col"
+                  onPointerDown={(e) => {
+                    pressAt.current = e.timeStamp;
+                  }}
+                >
                   {Array.from({ length: gridRange().rows }, (_, r) => (
                     // Figma Home의 Time Cell은 Weekend=True(fill/alternative 16%)지만, 배경 없이 둔다 (사용자 요청)
                     // 칸을 누르면 그 시각부터 기본 일정 길이만큼의 일정을 만드는 Task Detail이 옆에 뜬다 (2026-12-10)
+                    // 팝업이 떠 있을 때 누르면 팝업만 닫히고, 한 번 더 눌러야 만든다 (2026-12-15)
                     <TimeCell
                       key={r}
                       edges="end"
                       interactive
                       ariaLabel={`${date} ${fromMinutes(gridRange().start + r * 60)}에 일정 추가`}
-                      onClick={(e) => createAt(date, gridRange().start + r * 60, e.currentTarget)}
+                      onClick={(e) => {
+                        const press = pressAt.current;
+                        pressAt.current = null;
+                        if (dismissedPopover(press)) return;
+                        createAt(date, gridRange().start + r * 60, e.currentTarget);
+                      }}
                     />
                   ))}
                 </div>
@@ -583,6 +598,8 @@ function DraggableBlock({
       <div
         aria-hidden
         onPointerDown={startResize}
+        // 손잡이의 click은 블록의 click(Task Detail 열기)으로 올려 보내지 않는다: 길이를 조절하고 놓아도 팝업이 뜨지 않는다 (2026-12-15)
+        onClick={(e) => e.stopPropagation()}
         onPointerEnter={() => setEdgeHover(true)}
         onPointerLeave={() => setEdgeHover(false)}
         className="absolute inset-x-0 bottom-0 h-xs cursor-ns-resize"

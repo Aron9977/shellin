@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, useLayoutEffect, useState } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./Icon";
@@ -23,7 +23,7 @@ import { SolidButton } from "./SolidButton";
  *     Main Action = Variant=Secondary (글자 primary/normal. Negative면 Negative=True)
  *     판 아래에 붙는 버튼이라 flush: 모서리 없음(판이 자른다), 글자 Label 2/Bold. 높이 48, 좌우 space/xl, fill/normal + 배경 흐림
  *   Divider: 가로 배치면 버튼 사이 세로 1px, Vertical이면 버튼 사이 가로 1px (line/neutral)
- * 동작: modal이면 [data-alert-anchor] 영역(설정 오른쪽 패널)의 정중앙, 없으면 화면 정중앙에 띄우고 뒤 전체를 overlay/dimmer로 덮는다(body에 그린다). ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
+ * 동작: modal이면 늘 화면 정중앙에 띄우고(2026-12-15, 이전에는 설정 오른쪽 패널의 정중앙) 뒤 전체를 overlay/dimmer로 덮는다(body에 그린다). ESC·바깥 클릭으로 닫힌다. 열리면 Main Action(없으면 Sub Action)에 포커스, Tab은 창 안에서 돈다.
  */
 export type AlertVariant = "single-action" | "double-action";
 
@@ -63,26 +63,6 @@ export function Alert({
   const double = variant === "double-action";
   const stacked = double && vertical;
   const rootRef = useRef<HTMLDivElement>(null);
-
-  // 띄울 자리: 화면에 [data-alert-anchor]가 있으면(설정 오른쪽 패널 등) 그 영역의 정중앙, 없으면 화면 정중앙
-  const [center, setCenter] = useState<{ x: number; y: number } | null>(null);
-  useLayoutEffect(() => {
-    if (!modal) return;
-    const anchor = document.querySelector<HTMLElement>("[data-alert-anchor]");
-    if (!anchor) return;
-    const measure = () => {
-      const r = anchor.getBoundingClientRect();
-      setCenter({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(anchor);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [modal]);
 
   // 열리면 Main Action(없으면 Sub Action)에 포커스
   useEffect(() => {
@@ -156,7 +136,7 @@ export function Alert({
   );
 
   if (!modal) return card;
-  // 뒤 전체에 overlay/dimmer. 창은 기준 영역(패널)의 정중앙, 없으면 화면 정중앙.
+  // 뒤 전체에 overlay/dimmer. 창은 늘 화면 정중앙 (2026-12-15: 설정 오른쪽 패널 가운데에 띄우던 것을 뺐다).
   // 부모에 transform(예: 나타나는 애니메이션)이 있으면 fixed가 그 안에 갇히므로 body에 그린다
   return createPortal(
     <div
@@ -165,13 +145,7 @@ export function Alert({
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
-      {center ? (
-        <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: center.x, top: center.y }}>
-          {card}
-        </div>
-      ) : (
-        card
-      )}
+      {card}
     </div>,
     document.body,
   );

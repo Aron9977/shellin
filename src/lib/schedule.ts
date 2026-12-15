@@ -161,11 +161,14 @@ export function viewDays(view: TimelineView, start: string): number {
   return view === "3day" ? 3 : view === "5day" ? 5 : 7;
 }
 
-/** 그 날짜를 보여 줄 때 보기의 첫날 */
+/**
+ * 그 날짜를 보여 줄 때 보기의 첫날.
+ * 3일·5일은 그 날짜가 두 번째 칸에 오게 하루 전부터 (2026-12-15 요청, 이전에는 그 날짜부터)
+ */
 export function viewStart(view: TimelineView, date: string): string {
   if (view === "week") return weekStartOf(date);
   if (view === "month") return `${monthOf(date)}-01`;
-  return date;
+  return addDays(date, -1);
 }
 
 /** 이전·다음: 보기 길이만큼(월은 한 달) 옮긴 첫날 */

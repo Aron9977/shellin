@@ -98,7 +98,7 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
-      <VariantCell label="Scroll=False, Empty (일정 없음)">
+      <VariantCell label="Scroll=False, Empty (일정 없음, 카테고리가 있어 안내 문구 없음)">
         <div className="h-[calc(var(--layout-home-height)-var(--layout-panel-gap)*2)]">
           <TodayPanel date={TODAY} today={TODAY} scroll={false} categories={CATEGORIES} tasks={[]} />
         </div>

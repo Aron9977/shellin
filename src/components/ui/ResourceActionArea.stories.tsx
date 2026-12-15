@@ -43,7 +43,7 @@ const meta = {
   title: "Components/Menu/Resource/Action Area",
   component: ResourceActionArea,
   argTypes: {
-    variant: { name: "Variant", options: ["default"], control: { type: "radio", labels: { default: "Default" } } },
+    variant: { name: "Variant", options: ["default", "panel"], control: { type: "radio", labels: { default: "Default", panel: "Panel" } } },
     leadingContent: slotControl("Leading Content (슬롯)"),
     trailingContent: slotControl("Trailing Content (슬롯)"),
     className: { table: { disable: true } },
@@ -86,6 +86,23 @@ export const AllVariants: Story = {
           </div>
         </VariantCell>
       ))}
+      {/* Variant=Panel: GNB 인박스 선택 모드 (2026-12-15) */}
+      <VariantCell label="Variant=Panel, Leading Content=Checkbox Item, Trailing Content=Text Button (GNB 인박스 선택)">
+        <div className="w-[var(--size-menu-w)]">
+          <ResourceActionArea
+            variant="panel"
+            leadingContent={SLOT.checkboxItem}
+            trailingContent={
+              <div className="flex items-center gap-md">
+                <TextButton variant="assistive">취소</TextButton>
+                <TextButton variant="assistive" negative>
+                  삭제
+                </TextButton>
+              </div>
+            }
+          />
+        </div>
+      </VariantCell>
     </VariantGrid>
   ),
 };

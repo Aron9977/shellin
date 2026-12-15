@@ -46,9 +46,6 @@
       "cellPadding": "Figma variant 속성 Cell Padding (363:82266). 12px는 2026-12-09 추가. 제품은 기본값 8px만 쓴다",
       "actionArea": "Figma 불린 속성 Action Area (363:82266)"
     },
-    "ResourceActionArea": {
-      "variant": "Figma variant 속성 Variant = Default (362:80801). 값이 하나뿐"
-    },
     "ResourceContent": {
       "variant": "Figma variant 속성 Variant (362:82263). 코드에는 Normal만 있다",
       "fillWidth": "List Cell의 Figma variant 속성 Fill Width를 그대로 넘긴다 (2026-12-09 사용자 요청). 제품은 기본값 False만 쓴다"

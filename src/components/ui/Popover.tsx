@@ -22,6 +22,16 @@ import { cn } from "@/lib/cn";
 /** 안쪽 Popover들이 자기 판을 바깥 Popover에 알린다 */
 const NestedPopovers = createContext<Set<HTMLElement> | null>(null);
 export type PopoverAnchor = { left: number; top: number; right: number; bottom: number };
+
+/** 바깥을 눌러 Popover를 닫은 누름(pointerdown)의 timeStamp */
+let dismissedAt = -1;
+/**
+ * 이 누름(pointerdown의 timeStamp)이 떠 있던 Popover를 닫았는지.
+ * 팝업이 떠 있을 때 누른 것은 팝업만 닫고 그 아래 동작(예: 시간표 칸을 눌러 일정 만들기)은 하지 않는다 (2026-12-15)
+ */
+export function dismissedPopover(pressTimeStamp: number | null): boolean {
+  return pressTimeStamp !== null && pressTimeStamp === dismissedAt;
+}
 export type PopoverPlacement = "side" | "below";
 
 type PopoverProps = {
@@ -121,6 +131,7 @@ export function Popover({
       for (const child of children.current) if (child.contains(target)) return;
       // 이 판을 연 버튼(열린 상태: aria-expanded=true)은 그 버튼이 직접 닫는다 (여기서 닫으면 바로 다시 열린다)
       if (target.closest?.('[aria-haspopup][aria-expanded="true"]')) return;
+      dismissedAt = e.timeStamp;
       onCloseRef.current?.();
     };
     const onKey = (e: KeyboardEvent) => {
