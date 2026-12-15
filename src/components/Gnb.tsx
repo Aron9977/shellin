@@ -1311,10 +1311,13 @@ function StatusList({
         <Number>{items.length}</Number>
       </header>
       {filterable && (
-        // 위 컨트롤·인박스 전환(Segmented Control)과 헷갈리지 않게 Tab Menu를 쓴다 (2026-12-14). 밑줄이 아래 Divider에 닿는다
+        // 위 컨트롤·인박스 전환(Segmented Control)과 헷갈리지 않게 Tab Menu를 쓴다 (2026-12-14, 2026-12-15 라이브러리 Tab Menu Small).
+        // 밑줄이 아래 Divider에 닿는다. 아래에 패널의 Divider가 이미 있어 Tab Menu 자체의 선은 끈다
         <div className="-mb-xs flex px-md">
           <TabMenu
             ariaLabel="일정 구분"
+            size="small"
+            divider={false}
             value={filter}
             onChange={onFilterChange}
             items={STATUS_LIST_FILTERS.map(({ value, label }) => ({ value, label }))}
