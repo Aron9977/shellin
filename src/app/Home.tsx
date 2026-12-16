@@ -19,7 +19,7 @@ import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
-import { TodayDateContext } from "@/components/TaskList";
+import { TodayDateContext, TodayDemoDropContext } from "@/components/TaskList";
 import { TimeblockPanel } from "@/components/TimeblockPanel";
 import { TodayPanel } from "@/components/TodayPanel";
 import {
@@ -56,7 +56,7 @@ import type { Task } from "@/data/sample";
 const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
 /** 첫 사용 안내의 동작 단계 (주인공의 값으로 정한다) */
 const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "adjust", "check"] as const;
-/** 건너뛴 뒤 도움말(?) 옆 안내가 보이는 시간 (PRD 5장 "3초") */
+/** 끝난 뒤 넛지(건너뛴 뒤 도움말(?) 옆 안내, 처음 끝낸 뒤 Tab 전환 안내)가 보이는 시간 (PRD 5장 "3초") */
 const ONBOARDING_HELP_MS = 3000;
 /** 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15) */
 /** 적기 단계에서 저절로 적는 글 (랜딩 시연과 같은 일정. 제목/설명 나눔을 보여 준다) */
@@ -64,10 +64,12 @@ const ONBOARDING_DRAFT = "회의 자료 준비/오후 2시 전까지";
 /** 끄는 시연: 원래 자리에서 들려 있는 시간, 놓을 자리까지 움직이는 시간 (ms) */
 const ONBOARDING_LIFT_MS = 250;
 const ONBOARDING_DRAG_MS = 900;
-/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 3시간 반이 비어 있는 첫 시각 */
+/** 투두로 끄는 시연에서 놓을 자리(Today Row Empty)가 펼쳐지기 시작하는 때: 움직이는 시간 중 이 비율쯤 손에 든 일정이 투두리스트에 들어선다 (2026-12-16) */
+const ONBOARDING_HOVER_AT = 0.4;
+/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 2시간 반이 비어 있는 첫 시각 */
 const ONBOARDING_SLOT_HOURS = [13, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21];
-/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms). 1시간 → 3시간 반 (2026-12-16, 끄는 모습이 잘 보이게. 이전 1시간 반) */
-const ONBOARDING_RESIZE_TO = 210;
+/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms). 1시간 → 2시간 반 (2026-12-16. 끄는 모습이 잘 보이게 1시간 반 → 3시간 반으로 늘였다가 같은 날 2시간 반으로) */
+const ONBOARDING_RESIZE_TO = 150;
 const ONBOARDING_RESIZE_STEP_MS = 250;
 const ONBOARDING_RESIZE_PAUSE_MS = 450;
 /** 길이 늘이기 시연의 커서: 아래 끝을 잡고 멈추는 시간, 나타나고 사라지는 시간 (2026-12-15) */
@@ -135,11 +137,14 @@ export function Home({ onboarding }: HomeProps = {}) {
     setAutoDraft(null);
     if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
   };
+  // 마지막 시작하기: 처음 끝냈으면 패널 전환 옆에 "Tab 버튼으로 전환"을 한 번 띄운다 (2026-12-16). ?로 다시 본 뒤에는 띄우지 않는다
+  const finishOnboarding = () => endOnboarding(settings.onboardingDone ? null : "tab");
   const skipOnboarding = () => endOnboarding("help");
-  // help는 몇 초 뒤 저절로 사라진다
+  // help·tab은 몇 초 뒤 저절로 사라진다
   useEffect(() => {
-    if (onboardingStep !== "help") return;
-    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === "help" ? null : current)), ONBOARDING_HELP_MS);
+    if (onboardingStep !== "help" && onboardingStep !== "tab") return;
+    const shown = onboardingStep;
+    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === shown ? null : current)), ONBOARDING_HELP_MS);
     return () => window.clearTimeout(timer);
   }, [onboardingStep]);
   // 적기 단계에 들어올 때 있던 일정. 그 뒤 새로 생긴 인박스 일정이 주인공이 된다
@@ -407,8 +412,16 @@ export function Home({ onboarding }: HomeProps = {}) {
     type: "inbox" | "today";
     from: { x: number; y: number; width: number };
     to: { x: number; y: number; width: number };
-    onDrop: () => void;
+    /** 손에 든 일정이 놓을 패널에 들어섰을 때 (놓을 자리를 펼친다) */
+    onHover?: () => void;
+    /** 다 움직였을 때. held = 손에 든 일정의 마지막 자리 */
+    onDrop: (held: DOMRect | undefined) => void;
   } | null>(null);
+  /** 투두로 끄는 시연의 놓을 자리와 내려앉을 자리 (TaskList TodayDemoDropContext) */
+  const [demoDrop, setDemoDrop] = useState<{ slot: { categoryId: string } | null; landing: { id: string; top: number; left: number } | null }>({
+    slot: null,
+    landing: null,
+  });
   const ghostRef = useRef<HTMLDivElement>(null);
   /** 길이 늘이기 시연의 커서: (x, y)에서 나타나 잠깐 멈췄다가 duration 동안 dy만큼 내려간다 */
   const [demoCursor, setDemoCursor] = useState<{ x: number; y: number; dy: number; duration: number } | null>(null);
@@ -450,8 +463,12 @@ export function Home({ onboarding }: HomeProps = {}) {
       ],
       { duration: ONBOARDING_DRAG_MS, delay: ONBOARDING_LIFT_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
     );
-    animation.onfinish = ghost.onDrop;
-    return () => animation.cancel();
+    animation.onfinish = () => ghost.onDrop(el.getBoundingClientRect());
+    const hover = ghost.onHover && window.setTimeout(ghost.onHover, ONBOARDING_LIFT_MS + ONBOARDING_DRAG_MS * ONBOARDING_HOVER_AT);
+    return () => {
+      animation.cancel();
+      if (hover) window.clearTimeout(hover);
+    };
   }, [ghost]);
   // 시연이 어떤 이유로 끝나지 않아도 막은 걷힌다
   useEffect(() => {
@@ -461,12 +478,21 @@ export function Home({ onboarding }: HomeProps = {}) {
       setAutoDraft(null);
       setGhost(null);
       setDemoCursor(null);
+      setDemoDrop({ slot: null, landing: null });
     }, ONBOARDING_DEMO_LIMIT_MS);
     return () => window.clearTimeout(timer);
   }, [demo]);
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** 끄는 시연: from 요소에서 to 자리로 손에 든 일정을 움직인 뒤 commit. 못 찾으면 바로 commit */
-  const playDrag = (task: Task, type: "inbox" | "today", source: Element | null, target: Element | null, commit: () => void, toTop: (r: DOMRect) => number) => {
+  const playDrag = (
+    task: Task,
+    type: "inbox" | "today",
+    source: Element | null,
+    target: Element | null,
+    commit: (held?: DOMRect) => void,
+    toTop: (r: DOMRect) => number,
+    onHover?: () => void,
+  ) => {
     if (!source || !target || reduceMotion()) return commit();
     target.scrollIntoView({ block: "nearest" });
     requestAnimationFrame(() => {
@@ -477,17 +503,20 @@ export function Home({ onboarding }: HomeProps = {}) {
         type,
         from: { x: s.left, y: s.top, width: s.width },
         to: { x: t.left, y: toTop(t), width: t.width },
-        onDrop: () => {
+        onHover,
+        onDrop: (held) => {
           setGhost(null);
-          commit();
+          commit(held);
         },
       });
     });
   };
   const playToday = (hero: Task) => {
     setDemo("today");
-    const commit = () => {
+    // 놓으면 펼쳐 둔 놓을 자리에 들어가고, 손에 들려 있던 자리에서 내려앉는다 (실제 드래그와 같다, 2026-12-16)
+    const commit = (held?: DOMRect) => {
       setTasks(applyDrop(tasksRef.current, hero.id, { kind: "today", categoryId: "", beforeId: null }, selectedDate, { copy: false, from: "inbox" }));
+      setDemoDrop({ slot: null, landing: held ? { id: hero.id, top: held.top, left: held.left } : null });
       setDemo(null);
     };
     playDrag(
@@ -496,13 +525,15 @@ export function Home({ onboarding }: HomeProps = {}) {
       document.querySelector(`[data-onboarding="inbox-row"][data-task-id="${hero.id}"]`),
       document.querySelector('[data-onboarding="today-group"][data-category-id=""]'),
       commit,
-      // 기본 그룹 끝(그룹 아래)에 놓인다
+      // 기본 그룹 끝(그룹 아래)에 놓인다. 놓을 자리는 그룹 끝에 펼쳐지니 자리의 위쪽이 지금 그룹 아래와 같다
       (r) => r.bottom,
+      // 투두리스트에 들어서면 실제 드래그처럼 그 자리에 놓을 자리(Today Row Empty)가 펼쳐지고 아래 그룹이 비켜 준다
+      () => setDemoDrop({ slot: { categoryId: "" }, landing: null }),
     );
   };
   /**
-   * 시간표에 놓을 자리: 3시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각.
-   * tasks = 그 시각에 놓고 늘일 수 있는 만큼(최대 3시간 반) 늘인 결과 (숫자로 건너뛸 때 쓴다)
+   * 시간표에 놓을 자리: 2시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각.
+   * tasks = 그 시각에 놓고 늘일 수 있는 만큼(최대 2시간 반) 늘인 결과 (숫자로 건너뛸 때 쓴다)
    */
   function onboardingSlot(all: Task[], hero: Task, fallbackDate: string) {
     const date = hero.date ?? fallbackDate;
@@ -566,7 +597,7 @@ export function Home({ onboarding }: HomeProps = {}) {
     } else if (onboardingStep === "today" && hero) playToday(hero);
     else if (onboardingStep === "time" && hero) playTime(hero);
     else if (onboardingStep === "adjust") setAdjustDone(true);
-    else if (onboardingStep === "check") endOnboarding(null);
+    else if (onboardingStep === "check") finishOnboarding();
   };
   // 체크 단계에 들어오면 체크박스가 저절로 진행중이 된다 (이미 바뀌었으면 그대로)
   const heroStatus = heroId ? tasks.find((t) => t.id === heroId)?.status : undefined;
@@ -679,7 +710,11 @@ export function Home({ onboarding }: HomeProps = {}) {
         onDeleteSelection={taskActions?.confirmDeleteMany}
         onAddTask={addTask}
         onToggleStar={toggleStar}
-        onPanelChange={setGnbPanel}
+        onPanelChange={(next) => {
+          // 패널을 바꾸면(Tab·누르기) "Tab 버튼으로 전환" 안내는 할 일을 다 했으니 바로 지운다
+          if (next !== gnbPanel) setOnboardingStep((current) => (current === "tab" ? null : current));
+          setGnbPanel(next);
+        }}
         // 화면이 좁으면 접힌 채로 시작하고, 펼치면 Dimmer 위에 뜬다
         overlay={layout.compact}
         collapsed={collapsed}
@@ -720,6 +755,7 @@ export function Home({ onboarding }: HomeProps = {}) {
       )}
       {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
       <TodayDateContext.Provider value={selectedDate}>
+      <TodayDemoDropContext.Provider value={demoDrop}>
       <TodayPanel
         // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
         className="animate-panel-enter"
@@ -739,6 +775,7 @@ export function Home({ onboarding }: HomeProps = {}) {
         onStatusClick={cycleStatus}
         onToggleStar={toggleStar}
       />
+      </TodayDemoDropContext.Provider>
       </TodayDateContext.Provider>
       {/* 투두리스트 오른쪽 끝. 타임블록을 숨겼으면 투두리스트가 가로를 채우니 손잡이도 없다 */}
       {layout.timeblock && <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />}

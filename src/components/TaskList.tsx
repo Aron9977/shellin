@@ -1,7 +1,7 @@
 "use client";
 
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Task } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
 import { dragId, TODAY_DROP_PREFIX, useCopyHeld, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
@@ -41,6 +41,16 @@ type Slot = { categoryId: string; index: number };
  * 카테고리 그룹 + 로 만드는 일정의 날짜
  */
 export const TodayDateContext = createContext<string | undefined>(undefined);
+
+/**
+ * 첫 사용 안내 2단계의 끄는 시연 (2026-12-16). 실제 드래그가 아니라 dnd-kit이 모르므로 Home이 이 값으로 알려 준다.
+ *   slot: 손에 든 일정이 투두리스트 위에 오면 그 그룹 끝에 놓을 자리(Today Row Empty)를 실제 드래그처럼 펼친다
+ *   landing: 놓은 일정(id)이 손에 들려 있던 자리(화면 좌표)에서 제자리로 내려앉게 한다 (실제 드래그의 onDragEnd와 같다)
+ */
+export const TodayDemoDropContext = createContext<{
+  slot: { categoryId: string } | null;
+  landing: { id: string; top: number; left: number } | null;
+}>({ slot: null, landing: null });
 
 /** 기본 그룹의 id. 카테고리 없는 일정이 여기 모인다 (2026-12-02 결정, PRD 5장) */
 const UNCATEGORIZED = "";
@@ -120,9 +130,33 @@ export function TaskList({ categories, tasks, date, today: todayProp, addCategor
   const pointer = usePointerPosition();
   const groupRefs = useRef(new Map<string, HTMLElement>());
   const slotRef = useRef<HTMLDivElement | null>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
+  const [dragSlot, setSlot] = useState<Slot | null>(null);
+  // 시연의 놓을 자리는 그 그룹 끝 (실제 드래그가 있으면 그쪽이 먼저)
+  const demo = useContext(TodayDemoDropContext);
+  const slot: Slot | null = dragSlot ?? (demo.slot && { categoryId: demo.slot.categoryId, index: itemsOf(demo.slot.categoryId).length });
+  // 시연에서 놓은 일정: 손에 들려 있던 자리에서 시작한 것으로 기록한다 (useFlip이 다음 레이아웃에서 쓴다)
+  const landedRef = useRef<object | null>(null);
+  if (demo.landing && landedRef.current !== demo.landing) {
+    landedRef.current = demo.landing;
+    const root = rootRef.current?.getBoundingClientRect();
+    const slotEl = slotRef.current?.getBoundingClientRect();
+    if (root) lastTops.current.set(demo.landing.id, demo.landing.top - root.top);
+    if (slotEl) startLefts.current.set(demo.landing.id, demo.landing.left - slotEl.left);
+  }
   // 놓을 자리는 처음 나타날 때만 펼쳐진다 (옮길 때마다 다시 펼쳐지지 않게, lib/flip useOpenOnce)
   useOpenOnce(slotRef, slot !== null);
+  // 놓을 자리가 처음 펼쳐질 때는 자리 높이가 0에서 커지며 아래 행을 밀어 준다. FLIP까지 돌면 아래 행이 먼저 위로 튀었다가
+  // 내려온다(2026-12-16, 온보딩 2단계에서 발견). 그래서 이때만 아래 행의 FLIP을 멈춘다
+  const slotShown = slot !== null;
+  const slotShownBefore = useRef(false);
+  useLayoutEffect(() => {
+    const appeared = slotShown && !slotShownBefore.current;
+    slotShownBefore.current = slotShown;
+    if (!appeared) return;
+    rowRefs.current.forEach((row, id) => {
+      if (id !== "drop-slot") row.getAnimations().forEach((a) => !(a instanceof CSSAnimation) && a.cancel());
+    });
+  }, [slotShown]);
   const slotAt = (categoryId: string): number => {
     const group = groupRefs.current.get(categoryId);
     const ids = itemsOf(categoryId).map((t) => t.id);

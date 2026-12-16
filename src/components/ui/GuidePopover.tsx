@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { placeBeside, samePlace, tokenPx, type Anchor, type AnchorPlace, type AnchorSide } from "@/lib/anchor-place";
@@ -30,8 +30,13 @@ import { TextButton } from "./TextButton";
  *     Page Indicator: 오른쪽 끝에 Resource/Number total개, 사이 space/2xs (Figma 5px → 가까운 토큰)
  *   BTN: 우리 Solid Button(Large, flush) 두 칸 + 사이 Divider(line/neutral 세로선). Alert 아래 버튼 줄과 같다 (2026-12-16, 이전에는 직접 그린 버튼)
  *     Sub Action = Solid Button Tertiary, Main Action = Solid Button Secondary. 버튼 한 개면 줄을 꽉 채운다
- *   tail: 10×6 삼각형. 바깥 삼각형(line/alternative)이 판 테두리와 이어지고, 안쪽은 붙는 자리의 색을 따른다:
- *     판 몸통이면 background/elevated, 버튼 줄이면 그 위에 fill/normal (2026-12-16). Figma는 위 가장자리 left 17에 있다
+ *   tail: 10×6 삼각형. 비스듬한 두 변에 판 테두리와 같은 굵기(1px, line/alternative) 선을 긋고, 안은 붙는 자리의 색을 따른다:
+ *     판 몸통이면 background/elevated, 버튼 줄이면 그 위에 fill/normal (2026-12-16). 안쪽은 판 테두리 한 줄을 덮어 꼬리와 판이 이어진다.
+ *     (2026-12-16: 이전에는 두 삼각형을 1px 어긋나게 겹쳐 선을 만들어, 비스듬한 변의 선이 0.6px쯤으로 얇아져 끊겨 보였다 → SVG 선으로)
+ *     Figma는 위 가장자리 left 17에 있다
+ *   Tail Direction(Start, Center, End) → `tailDirection` (코드 전용, Coach Mark와 같은 이름, 2026-12-16): anchor 없이 제자리에 그릴 때
+ *     꼬리가 가장자리의 어디에 붙는지. Start = 위·왼쪽 끝에서 space/md 안, Center = 가운데, End = 아래·오른쪽 끝에서 space/md 안.
+ *     anchor가 있으면 꼬리는 대상의 가운데를 따라가 이 값을 쓰지 않는다. 왼쪽·오른쪽 꼬리가 End면 버튼 줄에 붙는다(fill/normal)
  *   Placement = 판이 대상의 어느 쪽에 놓이는지 (Top | Bottom | Left | Right). 꼬리는 그 반대쪽 가장자리에서 대상을 가리킨다 (코드 전용)
  *     주지 않으면: anchor가 없을 때는 꼬리 없이 판만, anchor가 있을 때는 Bottom
  *   anchor(대상의 화면 좌표, 코드 전용)를 주면 body에 fixed로 그려 대상 옆에 놓는다. 안 주면 제자리에 그린다(스토리 격자)
@@ -54,6 +59,7 @@ export type GuidePopoverPlacement = AnchorSide;
 export type GuidePopoverAnchor = Anchor;
 export type GuidePopoverTitle = "single-line" | "multi-line";
 export type GuidePopoverVariant = "default" | "welcome";
+export type GuidePopoverTailDirection = "start" | "center" | "end";
 
 type GuidePopoverProps = {
   /** Default: 단계 카드 | Welcome: 온보딩 시작 카드 (Figma 522:80754) */
@@ -72,6 +78,8 @@ type GuidePopoverProps = {
   onSelectStep?: (step: number) => void;
   /** 판이 대상의 어느 쪽에 놓이는지 → 꼬리 방향 */
   placement?: GuidePopoverPlacement;
+  /** anchor 없이 제자리에 그릴 때 꼬리가 가장자리의 어디에 붙는지 (코드 전용, Coach Mark Tail Direction과 같은 이름) */
+  tailDirection?: GuidePopoverTailDirection;
   /** 대상의 화면 좌표. 주면 fixed로 그 옆에, 안 주면 제자리에 */
   anchor?: GuidePopoverAnchor | null;
   /** 주면 오른쪽 위 닫기(x)가 보인다 */
@@ -95,31 +103,62 @@ const TAIL_EDGE: Record<GuidePopoverPlacement, string> = {
   left: "left-[calc(100%+var(--space-6)/2)]",
   right: "left-[calc(var(--space-6)/-2)]",
 };
-/** 제자리에 그릴 때 가장자리 위의 자리 = Figma left 17 (꼬리 가운데 22 ≈ space/md + 꼬리 반) */
-const TAIL_START: Record<GuidePopoverPlacement, string> = {
-  top: "left-[calc(var(--space-md)+var(--space-10)/2)]",
-  bottom: "left-[calc(var(--space-md)+var(--space-10)/2)]",
-  left: "top-[calc(var(--space-md)+var(--space-10)/2)]",
-  right: "top-[calc(var(--space-md)+var(--space-10)/2)]",
+/** 제자리에 그릴 때 가장자리 위의 자리. Start = Figma left 17 (꼬리 가운데 22 ≈ space/md + 꼬리 반), End는 반대 끝에서 같은 거리 */
+const TAIL_DIRECTION: Record<"horizontal" | "vertical", Record<GuidePopoverTailDirection, string>> = {
+  horizontal: {
+    start: "left-[calc(var(--space-md)+var(--space-10)/2)]",
+    center: "left-1/2",
+    end: "left-[calc(100%-var(--space-md)-var(--space-10)/2)]",
+  },
+  vertical: {
+    start: "top-[calc(var(--space-md)+var(--space-10)/2)]",
+    center: "top-1/2",
+    end: "top-[calc(100%-var(--space-md)-var(--space-10)/2)]",
+  },
 };
 /** 꼬리(위를 가리키는 삼각형)를 대상 쪽으로 돌린다 */
 const TAIL_ROTATE: Record<GuidePopoverPlacement, string> = { top: "rotate-180", bottom: "", left: "rotate-90", right: "-rotate-90" };
-const TRIANGLE = "[clip-path:polygon(50%_0,100%_100%,0_100%)]";
+/**
+ * 꼬리 모양 (위를 가리키는 10×6, 그림 단위 = px). 꼬리 상자는 판 테두리 안쪽에서 재므로 판 테두리 한 줄이 y 5~6에 온다.
+ * 밑변(y 6)까지 칠해 그 테두리를 덮고, 비스듬한 두 변에만 판 테두리와 같은 굵기의 선을 긋는다.
+ * 선 끝은 테두리 줄 아래(y 6)에서 잘라 판 안으로 삐져나오지 않게 한다
+ */
+const TAIL_PATH = "M0 6 L5 0 L10 6";
 
-function Tail({ placement, style, start, onBar }: { placement: GuidePopoverPlacement; style?: CSSProperties; start: boolean; onBar: boolean }) {
+function Tail({
+  placement,
+  style,
+  direction,
+  onBar,
+}: {
+  placement: GuidePopoverPlacement;
+  style?: CSSProperties;
+  /** 제자리에 그릴 때의 자리 (style이 있으면 쓰지 않는다) */
+  direction: GuidePopoverTailDirection | null;
+  onBar: boolean;
+}) {
+  const clip = useId();
+  const horizontal = placement === "top" || placement === "bottom";
   return (
     <span
       aria-hidden
-      className={cn("absolute h-6 w-10 -translate-x-1/2 -translate-y-1/2", TAIL_EDGE[placement], start && TAIL_START[placement])}
+      className={cn(
+        "absolute h-6 w-10 -translate-x-1/2 -translate-y-1/2",
+        TAIL_EDGE[placement],
+        direction && TAIL_DIRECTION[horizontal ? "horizontal" : "vertical"][direction],
+      )}
       style={style}
     >
-      <span className={cn("absolute inset-0", TAIL_ROTATE[placement])}>
-        {/* 비스듬한 두 변의 선 = 바깥 삼각형(line/alternative, 판 테두리와 같은 색)이 안쪽 삼각형보다 한 줄 위로 보인다.
-            안쪽 삼각형은 판 테두리 한 줄만큼 판 안으로 내려가 테두리를 덮어, 꼬리와 판이 끊기지 않고 이어진다 */}
-        <span className={cn("absolute inset-0 bg-line-alternative", TRIANGLE)} />
-        <span className={cn("absolute inset-x-0 top-hairline -bottom-hairline bg-background-elevated", TRIANGLE)} />
-        {onBar && <span className={cn("absolute inset-x-0 top-hairline -bottom-hairline bg-fill-normal", TRIANGLE)} />}
-      </span>
+      <svg viewBox="0 0 10 6" className={cn("absolute inset-0 size-full overflow-visible", TAIL_ROTATE[placement])}>
+        <clipPath id={clip}>
+          <rect x="-2" y="-2" width="14" height="8" />
+        </clipPath>
+        <g clipPath={`url(#${clip})`}>
+          <path d={`${TAIL_PATH} Z`} className="fill-background-elevated" />
+          {onBar && <path d={`${TAIL_PATH} Z`} className="fill-fill-normal" />}
+          <path d={TAIL_PATH} fill="none" className="stroke-line-alternative" style={{ strokeWidth: "var(--size-hairline)" }} />
+        </g>
+      </svg>
     </span>
   );
 }
@@ -134,6 +173,7 @@ export function GuidePopover({
   total,
   onSelectStep,
   placement,
+  tailDirection = "start",
   anchor = null,
   onClose,
   subAction,
@@ -179,9 +219,12 @@ export function GuidePopover({
   const showSteps = step !== undefined && total !== undefined && total > 0;
   const hasBar = subAction !== undefined || mainAction !== undefined;
   // 꼬리가 버튼 줄에 붙는지: 아래 가장자리는 늘 버튼 줄, 왼쪽·오른쪽은 꼬리 가운데가 버튼 줄 높이에 올 때
+  // (제자리에 그릴 때는 왼쪽·오른쪽 꼬리가 End면 버튼 줄 높이다)
+  const sideTail = tailSide === "left" || tailSide === "right";
   const tailOnBar =
     hasBar &&
-    (tailSide === "top" || ((tailSide === "left" || tailSide === "right") && place !== null && barTop !== null && place.tail >= barTop));
+    (tailSide === "top" ||
+      (sideTail && (anchored ? place !== null && barTop !== null && place.tail >= barTop : tailDirection === "end")));
   // Main Action: 계속 깜빡이기(mainHighlight)와 한 번 반짝이기(nudge). nudge가 바뀌면 key가 바뀌어 애니메이션을 처음부터 다시 한다
   // 막은 ::before (::after는 인터랙션 레이어). 평소에는 투명하고, 애니메이션이 투명도만 올렸다 내린다
   const mainClass = (base: string) =>
@@ -239,7 +282,7 @@ export function GuidePopover({
       )}
       style={anchored && place ? { left: place.left, top: place.top } : undefined}
     >
-      {tailSide && <Tail placement={tailSide} style={tailStyle} start={!tailStyle} onBar={tailOnBar} />}
+      {tailSide && <Tail placement={tailSide} style={tailStyle} direction={tailStyle ? null : tailDirection} onBar={tailOnBar} />}
       <div className={cn("flex flex-col gap-lg pl-lg pr-md pt-lg", multi ? "pb-lg" : "pb-sm")}>
         <div className="flex items-start gap-sm">
           <div className="flex min-w-0 flex-1 flex-col gap-2xs break-words">

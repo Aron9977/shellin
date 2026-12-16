@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ALL_VARIANTS_PARAMETERS, VariantCell, VariantGrid } from "@/stories/VariantGrid";
-import { GuidePopover, type GuidePopoverPlacement } from "./GuidePopover";
+import { GuidePopover, type GuidePopoverPlacement, type GuidePopoverTailDirection } from "./GuidePopover";
 
 /**
  * Guide Popover (Figma Components Library "Popover" 525:228284 (Shellin-Redesign), 2026-12-15). 단계별 안내 카드 (이전 이름 Coach Mark 카드).
@@ -21,6 +21,7 @@ type Args = Omit<React.ComponentProps<typeof GuidePopover>, "placement" | "ancho
 
 const PLACEMENT_LABELS: Record<GuidePopoverPlacement, string> = { top: "Top", bottom: "Bottom", left: "Left", right: "Right" };
 const PLACEMENTS: GuidePopoverPlacement[] = ["top", "bottom", "left", "right"];
+const TAIL_DIRECTION_LABELS: Record<GuidePopoverTailDirection, string> = { start: "Start", center: "Center", end: "End" };
 const noop = () => {};
 
 const meta = {
@@ -42,6 +43,11 @@ const meta = {
       options: [...PLACEMENTS, "none"],
       control: { type: "radio", labels: { ...PLACEMENT_LABELS, none: "없음 (꼬리 없음)" } },
     },
+    tailDirection: {
+      name: "Tail Direction (코드 전용, anchor 없을 때)",
+      options: ["start", "center", "end"],
+      control: { type: "radio", labels: TAIL_DIRECTION_LABELS },
+    },
     close: { name: "Close (x)", control: "boolean" },
     subAction: { name: "Sub Action", control: "text" },
     mainAction: { name: "Main Action", control: "text" },
@@ -57,6 +63,7 @@ const meta = {
     step: 1,
     total: 5,
     placement: "bottom",
+    tailDirection: "start",
     close: true,
     subAction: "건너뛰기",
     mainAction: "다음",
@@ -88,7 +95,10 @@ const LONG_TITLE = "One Line Paragraph\nTwo Line Paragraph";
 const DESCRIPTION = "투두리스트는 오늘 할 일, 타임블록은 시간이 정해져요.";
 const ACTIONS = { onClose: noop, subAction: "건너뛰기", onSubAction: noop, mainAction: "다음", onMainAction: noop };
 
-/** 줄: Placement, 칸: 내용 (모두 있음 / Description 없음 / Title 여러 줄 / 단계 7) + 버튼·단계·닫기 없음 */
+/**
+ * 줄: Placement, 칸: 내용 (모두 있음 / Description 없음 / Title 여러 줄 / 단계 7) + 버튼·단계·닫기 없음
+ * + Placement × Tail Direction(Center, End): 꼬리가 판 몸통(background/elevated)에 붙는지 버튼 줄(fill/normal)에 붙는지
+ */
 export const AllVariants: Story = {
   name: "All Variants",
   parameters: ALL_VARIANTS_PARAMETERS,
@@ -109,6 +119,20 @@ export const AllVariants: Story = {
           </VariantCell>,
         ];
       })}
+      {PLACEMENTS.flatMap((placement) =>
+        (["center", "end"] as const).map((direction) => (
+          <VariantCell
+            key={placement + direction}
+            label={`Placement=${PLACEMENT_LABELS[placement]}, Tail Direction=${TAIL_DIRECTION_LABELS[direction]}${
+              placement === "top" || ((placement === "left" || placement === "right") && direction === "end") ? " (꼬리가 버튼 줄에)" : ""
+            }`}
+          >
+            <div className="p-xs">
+              <GuidePopover heading={TITLE} title="multi-line" step={3} total={5} placement={placement} tailDirection={direction} {...ACTIONS} />
+            </div>
+          </VariantCell>
+        )),
+      )}
       <VariantCell label="Placement 없음 (꼬리 없음), Step 7">
         <div className="p-xs">
           <GuidePopover heading={TITLE} description={DESCRIPTION} step={6} total={7} {...ACTIONS} />

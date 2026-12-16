@@ -24,7 +24,8 @@ type Rect = { x: number; y: number; width: number; height: number; radius?: numb
  *     닫기(x) = 건너뛰기, 아래 버튼 줄 이전(Sub Action, onPrev) · 다음(Main Action, onNext). check의 다음은 시작하기.
  *     대상 둘레 Highlight(primary/normal 테두리, 대상 모서리). "밝게 보이는 곳"(holes)만 뚫고 나머지는 어둡다
  *   help   건너뛴 뒤: GNB 도움말(?) 옆에 Coach Mark(넛지) "여기서 다시 볼 수 있어요". 막 없음 (몇 초 뒤 지우는 것은 바깥이 한다)
- *   Blocker  온보딩 동안(help 빼고) 화면 전체의 투명한 막이 뒤 화면의 누르기·키보드를 막는다. 카드 버튼만 누를 수 있다.
+ *   tab    처음으로 끝낸 뒤(마지막 시작하기) 한 번: GNB 패널 전환(컨트롤·인박스) 옆에 Coach Mark(넛지) "Tab 버튼으로 전환". 막 없음 (2026-12-16)
+ *   Blocker  온보딩 동안(help·tab 빼고) 화면 전체의 투명한 막이 뒤 화면의 누르기·키보드를 막는다. 카드 버튼만 누를 수 있다.
  *     playing(자동 시연 중)이면 카드까지 막는다
  *
  * 대상은 화면의 `data-onboarding="…"` 속성으로 찾는다. 주인공 행은 `data-task-id`까지 맞춘다.
@@ -36,7 +37,9 @@ type Rect = { x: number; y: number; width: number; height: number; radius?: numb
  *   포인터를 받지 않아 막 위 어디를 눌러도 앱은 그대로 동작한다. 끄는 일정(DragOverlay)은 막보다 위에 그려진다.
  *   단계가 바뀌어도 막은 다시 그리지 않고 구멍만 옮긴다. 처음 나타날 때 opacity가 duration-inbox-filter 동안 오른다
  */
-export type OnboardingStepId = "start" | "write" | "today" | "time" | "adjust" | "check" | "help";
+export type OnboardingStepId = "start" | "write" | "today" | "time" | "adjust" | "check" | "help" | "tab";
+/** 막 없이 넛지(Coach Mark)만 띄우는 단계 */
+const NUDGE_STEPS: readonly OnboardingStepId[] = ["help", "tab"];
 
 /** 주인공 행의 selector */
 const inboxRow = (id: string) => `[data-onboarding="inbox-row"][data-task-id="${id}"]`;
@@ -65,7 +68,7 @@ type StepDef = {
   next?: string;
   /** 카드 모양 (시작 카드는 welcome) */
   variant?: GuidePopoverVariant;
-  /** help: 넛지(Coach Mark)의 꼬리 쪽 = 대상이 있는 쪽 */
+  /** help·tab: 넛지(Coach Mark)의 꼬리 쪽 = 대상이 있는 쪽 */
   nudgeTail?: CoachMarkTailSide;
   /** 이전 버튼 글자 (주면 보인다) */
   prev?: string;
@@ -114,7 +117,7 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   },
   time: {
     // 2026-12-16 사용자 문구 (설명 뺌, 두 줄)
-    title: "진행할 날짜에 할 일을 툭 놓아\n하루 일정을 짜요",
+    title: "진행할 날짜에 할 일을 툭 놓아\n하루 일정을 짜요.",
     // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
     titleLine: "multi-line",
     number: 3,
@@ -127,7 +130,7 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   },
   adjust: {
     // 2026-12-16 사용자 문구 (설명 뺌)
-    title: "구체적으로 시간까지 정해 봐요",
+    title: "구체적으로 시간까지 정해 봐요.",
     // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
     titleLine: "multi-line",
     number: 4,
@@ -141,7 +144,7 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   },
   check: {
     // 2026-12-16 사용자 문구 (설명 뺌). 마지막 시작하기는 천천히 깜빡이는 강조(mainHighlight)
-    title: "진행 중으로 표시하면 다음 날에도 계속 따라와요.",
+    title: "진행 중으로 표시하면\n다음 날도 계속 따라와요.",
     // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
     titleLine: "multi-line",
     mainHighlight: true,
@@ -161,6 +164,13 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     anchor: () => '[data-onboarding="help"]',
     dim: false,
     // 넛지는 도움말(?) 오른쪽에, 꼬리는 왼쪽(대상 쪽)
+    nudgeTail: "left",
+  },
+  tab: {
+    title: "Tab 버튼으로 전환",
+    anchor: () => '[data-onboarding="panel-switch"]',
+    dim: false,
+    // 넛지는 패널 전환(컨트롤·인박스) 오른쪽에, 꼬리는 왼쪽(대상 쪽)
     nudgeTail: "left",
   },
 };
@@ -336,9 +346,9 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
     : null;
   if (playing || held) {
     // 시연 중이거나 시연이 막 끝났다
-  } else if (step === "help") {
-    // 건너뛴 뒤: 도움말(?) 옆 넛지
-    mark = ready && measured.anchor ? <CoachMark key="help" label={def.title} tailSide={def.nudgeTail} anchor={measured.anchor} /> : null;
+  } else if (NUDGE_STEPS.includes(step)) {
+    // 건너뛴 뒤: 도움말(?) 옆 넛지. 처음 끝낸 뒤: 패널 전환 옆 넛지
+    mark = ready && measured.anchor ? <CoachMark key={step} label={def.title} tailSide={def.nudgeTail} anchor={measured.anchor} /> : null;
   } else if (ready && measured.anchor) {
     mark = renderCard(measured.anchor);
   } else if (ready || !anchorSelector) {
@@ -361,8 +371,8 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
       {def.dim && <Dim holes={ready ? measured.holes : []} />}
       {highlight}
       {mark}
-      {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help(건너뛴 뒤 안내)는 막지 않는다 */}
-      {step !== "help" && <Blocker playing={playing} onBlocked={() => setBlocked((b) => ({ key, count: b.key === key ? b.count + 1 : 1 }))} />}
+      {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help·tab(끝난 뒤 넛지)은 막지 않는다 */}
+      {!NUDGE_STEPS.includes(step) && <Blocker playing={playing} onBlocked={() => setBlocked((b) => ({ key, count: b.key === key ? b.count + 1 : 1 }))} />}
     </>
   );
 }

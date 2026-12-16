@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Task } from "@/data/sample";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
 import { taskCaption } from "@/lib/task-caption";
 import { dragId, INBOX_DROP_ID, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
-import { useFlip, useOpenOnce } from "@/lib/flip";
+import { recordTops, useFlip, useOpenOnce } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -290,7 +290,9 @@ export function Gnb({
     [inbox, starredOnly, keyword, matches],
   );
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
-  const rows = useFilterRows(inbox, visibleInbox);
+  // 빠진 행을 지우기 직전에 지금 위치를 기록한다 (lib/flip recordTops). useFlip이 아래에서 만들어져 ref로 넘긴다
+  const beforePrune = useRef<() => void>(undefined);
+  const rows = useFilterRows(inbox, visibleInbox, beforePrune);
   // Task Detail·Task Menu가 떠 있는 인박스 일정: Inbox Row Focused (2026-12-04)
   const taskActions = useTaskActions();
   const activeTaskId = taskActions?.activeTaskId ?? null;
@@ -324,6 +326,7 @@ export function Gnb({
   // 커서를 따라 옮겨 다니며 다른 행은 미끄러져 비켜 준다. 놓으면 그 자리에 들어간다
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const lastTops = useFlip(listRef, rowRefs);
+  beforePrune.current = () => recordTops(listRef, rowRefs, lastTops);
   const pointer = usePointerPosition();
   const slotRef = useRef<HTMLLIElement | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
@@ -685,6 +688,8 @@ export function Gnb({
         ].join(" ")}
       >
         <header className="flex items-center justify-between px-sm">
+          {/* data-onboarding: 첫 사용 안내를 처음 끝낸 뒤 "Tab 버튼으로 전환" 넛지가 가리키는 자리 (2026-12-16) */}
+          <div data-onboarding="panel-switch" className="flex">
           <SegmentedControl
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
             ariaLabel="패널 전환"
@@ -697,6 +702,7 @@ export function Gnb({
             <Segment value="control" label="컨트롤" />
             <Segment value="inbox" label="인박스" />
           </SegmentedControl>
+          </div>
         </header>
 
         {/* 컨트롤 탭: 화면마다 내용이 다르다. 홈은 미니 캘린더·현황·필터, 설정 화면은 설정 항목 메뉴(controlPanel) */}
@@ -1010,7 +1016,7 @@ function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) 
  *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
  * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
  */
-function useFilterRows(inbox: Task[], visible: Task[]) {
+function useFilterRows(inbox: Task[], visible: Task[], beforePrune?: RefObject<(() => void) | undefined>) {
   const [list, setList] = useState<FilterRow[]>(() => visible.map((task) => ({ task, state: "stay" })));
   const knownIds = useRef(new Set(inbox.map((task) => task.id)));
 
@@ -1041,12 +1047,13 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
     knownIds.current = new Set(inbox.map((task) => task.id));
 
     // 빠지는 애니메이션이 끝날 즈음 leave 행을 지운다. 그사이 다시 들어온 일정은 leave가 아니라 남는다
-    const timer = setTimeout(
-      () => setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id))),
-      cssDuration("--duration-inbox-filter"),
-    );
+    // 지우기 전에 접힌 뒤의 위치를 기록해, 지우는 렌더의 FLIP이 접히기 전 위치에서 다시 출발하지 않게 한다
+    const timer = setTimeout(() => {
+      beforePrune?.current?.();
+      setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id)));
+    }, cssDuration("--duration-inbox-filter"));
     return () => clearTimeout(timer);
-  }, [inbox, visible]);
+  }, [inbox, visible, beforePrune]);
 
   return { list };
 }

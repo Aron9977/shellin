@@ -24,6 +24,7 @@ const STEP_LABELS: Record<OnboardingStepId, string> = {
   adjust: "Adjust (시간 조정)",
   check: "Check (체크)",
   help: "Help (건너뛴 뒤 ? 안내)",
+  tab: "Tab (처음 끝낸 뒤 Tab 전환 안내)",
 };
 /** 가짜 주인공 일정 id */
 const HERO = "hero";
@@ -69,6 +70,7 @@ const meta = {
           <Target name="help" label="?" />
         </div>
         <div className="flex w-gnb flex-col gap-xs">
+          <Target name="panel-switch" label="panel-switch (컨트롤·인박스)" className="self-start" />
           <Target name="inbox-row" label="inbox-row (주인공)" taskId={HERO} />
           <div className="flex-1" />
           <Target name="input-field" label="input-field (입력칸)" />
@@ -102,7 +104,7 @@ export const AllVariants: Story = {
         return (
           <VariantCell key={id} label={`Step=${STEP_LABELS[id]}`}>
             <div className="p-xs">
-              {id === "help" ? (
+              {id === "help" || id === "tab" ? (
                 <CoachMark label={s.title} tailSide={s.nudgeTail} tailDirection="center" />
               ) : (
                 <GuidePopover
