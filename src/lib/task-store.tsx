@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type Dispatch, 
 import { createPortal } from "react-dom";
 import { Toast, ToastAction } from "@/components/ui/Toast";
 import { CATEGORIES, SAMPLE_NOW, SAMPLE_TASKS, TODAY, type Category, type Task } from "@/data/sample";
+import { trackTaskCompleted, trackTaskCreated, trackTaskDeleted, type TaskSource } from "@/lib/analytics";
 import { categorySnapshotOf, loadUserData, snapshotOf, syncCategories, syncTasks, type SyncedCategories, type SyncedTasks } from "@/lib/db";
 import { cssDuration } from "@/lib/motion";
 import { useSettings } from "@/lib/settings-store";
@@ -85,8 +86,11 @@ type TaskStore = {
    */
   revealedId: string | null;
   revealTask: (id: string) => void;
-  /** 값을 다 정한 새 일정 (카테고리 그룹 + → Task Detail 만들기). 목록 맨 뒤에 붙는다 */
-  createTask: (task: Omit<Task, "id">) => Task;
+  /**
+   * 값을 다 정한 새 일정 (카테고리 그룹 + → Task Detail 만들기). 목록 맨 뒤에 붙는다.
+   * source: 어디서 만들었는지 (분석 이벤트 Task Created. 주지 않으면 보내지 않는다)
+   */
+  createTask: (task: Omit<Task, "id">, source?: TaskSource) => Task;
   /** 카테고리 추가·바꾸기·지우기 (설정 > 카테고리). 지우면 그 일정은 카테고리를 비워 "기본"으로 간다 */
   addCategory: (name: string, color: string) => Category;
   updateCategory: (id: string, patch: Partial<Omit<Category, "id">>) => void;
@@ -237,7 +241,17 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     return () => timers.forEach(clearTimeout);
   }, []);
 
+  /** 분석 이벤트(Task Created)의 "처음 만든 일정인지": 환영 일정 말고 만든 일정이 있거나 휴지통에 지운 일정이 있으면 처음이 아니다 */
+  const hadTasksBefore = () =>
+    trash.length > 0 || tasks.some((t) => t.title !== WELCOME_TASK.title || t.description !== WELCOME_TASK.description);
+  /** 완료로 바뀌는 일정이면 분석 이벤트(Task Completed). 시간표에 놓인(시작·종료 시간이 있는) 일정이었는지 함께 */
+  const trackIfCompleted = (id: string, nextStatus: Task["status"] | undefined) => {
+    const before = tasks.find((t) => t.id === id);
+    if (before && nextStatus === "completed" && before.status !== "completed") trackTaskCompleted(Boolean(before.startTime && before.endTime));
+  };
+
   const addTask = (draft: TaskDraft) => {
+    trackTaskCreated("inbox", hadTasksBefore());
     const task = createInboxTask(draft);
     setTasks((prev) => [task, ...prev]);
     setJustAddedIds((prev) => [...prev, task.id]);
@@ -249,16 +263,22 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   };
   const toggleStar = (id: string) =>
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isStarred: !t.isStarred } : t)));
-  const cycleStatus = (id: string) =>
+  const cycleStatus = (id: string) => {
+    const before = tasks.find((t) => t.id === id);
+    if (before) trackIfCompleted(id, NEXT_STATUS[before.status]);
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: NEXT_STATUS[t.status] } : t)));
-  const updateTask = (id: string, patch: Partial<Omit<Task, "id">>) =>
+  };
+  const updateTask = (id: string, patch: Partial<Omit<Task, "id">>) => {
+    trackIfCompleted(id, patch.status);
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  };
   // 지우기: 목록에서 빼고 휴지통 맨 위에 넣는다
   const deleteTasks = (ids: string[]) => {
     const removing = new Set(ids);
     const removed = tasks.filter((t) => removing.has(t.id));
     if (removed.length === 0) return;
     const deletedAt = new Date().toISOString();
+    removed.forEach(() => trackTaskDeleted());
     setTasks((prev) => prev.filter((t) => !removing.has(t.id)));
     setTrash((prev) => [...removed.map((task) => ({ task, deletedAt })), ...prev.filter((item) => !removing.has(item.task.id))]);
   };
@@ -282,7 +302,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     clearTimeout(revealTimer.current);
     revealTimer.current = setTimeout(() => setRevealedId(null), cssDuration("--duration-task-reveal") || 1600);
   };
-  const createTask = (draft: Omit<Task, "id">) => {
+  const createTask = (draft: Omit<Task, "id">, source?: TaskSource) => {
+    if (source) trackTaskCreated(source, hadTasksBefore());
     const task: Task = { ...draft, id: crypto.randomUUID() };
     setTasks((prev) => [...prev, task]);
     return task;
