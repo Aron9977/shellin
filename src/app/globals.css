@@ -78,7 +78,7 @@
       translate: 0 var(--space-2xs);
     }
   }
-  /* Coach Mark (2026-12-15): 꼬리 쪽(대상 쪽)으로 space/3xs 갔다 돌아오기를 되풀이한다. 방향은 Coach Mark가 --coach-mark-bob-x·y로 준다 */
+  /* Coach Mark (2026-12-15): 갔다 돌아오기를 되풀이한다. 방향·거리는 Coach Mark가 --coach-mark-bob-x·y로 준다 (2026-12-16부터 모두 위아래) */
   --animate-coach-mark-bob: coach-mark-bob var(--duration-coach-mark-bob) ease-in-out infinite;
   @keyframes coach-mark-bob {
     50% {

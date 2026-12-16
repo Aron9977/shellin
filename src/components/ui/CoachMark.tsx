@@ -18,7 +18,7 @@ import { OPPOSITE_SIDE, placeBeside, samePlace, tokenPx, type Anchor, type Ancho
  *   Color: Neutral = inverse/background + inverse/label (다크에서는 밝은 말풍선), Blue = primary/normal + static/white
  *   Tail: 말풍선과 같은 색 space/xs 정사각형을 45도 돌려 Tail Side 가장자리에 반쯤 걸친다
  *     Tail Direction: 그 가장자리의 시작(왼쪽·위) · 가운데 · 끝(오른쪽·아래). 시작·끝은 모서리에서 space/sm
- *   대상 쪽(꼬리 쪽)으로 space/3xs 갔다 돌아오기를 되풀이한다 (--duration-coach-mark-bob). 움직임 줄이기 설정이면 멈춘다
+ *   위아래로 움직이기를 되풀이한다 (--duration-coach-mark-bob): 위·아래 꼬리는 대상 쪽으로 space/3xs, 왼쪽·오른쪽 꼬리는 위로 space/2xs (2026-12-16). 움직임 줄이기 설정이면 멈춘다
  *   anchor(대상의 화면 좌표, 코드 전용)를 주면 body에 fixed로 그려 대상의 Tail Side 반대쪽에 놓는다.
  *     자리가 없으면 반대쪽으로 뒤집고(Tail Side도 같이), 꼬리는 대상의 가운데를 따라간다 (Figma 설명: 가용 공간에 따라 자동 조정)
  *     꼬리 끝과 대상 사이 space/xs(2026-12-16), 화면 가장자리와 space/xs 이상. 포인터를 받지 않아 대상을 그대로 누를 수 있다
@@ -56,12 +56,12 @@ const TAIL_DIRECTION: Record<"horizontal" | "vertical", Record<CoachMarkTailDire
   horizontal: { start: "left-sm", center: "left-1/2", end: "left-[calc(100%-var(--space-sm))]" },
   vertical: { start: "top-sm", center: "top-1/2", end: "top-[calc(100%-var(--space-sm))]" },
 };
-/** 대상 쪽으로 움직이는 방향 */
+/** 움직이는 방향: 위·아래 꼬리는 대상 쪽으로 space/3xs, 왼쪽·오른쪽 꼬리는 위로 space/2xs 떴다 내려온다 (2026-12-16, 이전에는 대상 쪽 옆으로) */
 const BOB: Record<CoachMarkTailSide, CSSProperties> = {
   top: { "--coach-mark-bob-y": "calc(-1 * var(--space-3xs))" } as CSSProperties,
   bottom: { "--coach-mark-bob-y": "var(--space-3xs)" } as CSSProperties,
-  left: { "--coach-mark-bob-x": "calc(-1 * var(--space-3xs))" } as CSSProperties,
-  right: { "--coach-mark-bob-x": "var(--space-3xs)" } as CSSProperties,
+  left: { "--coach-mark-bob-y": "calc(-1 * var(--space-2xs))" } as CSSProperties,
+  right: { "--coach-mark-bob-y": "calc(-1 * var(--space-2xs))" } as CSSProperties,
 };
 
 export function CoachMark({ label, color = "neutral", tailSide = "bottom", tailDirection = "start", anchor = null }: CoachMarkProps) {
