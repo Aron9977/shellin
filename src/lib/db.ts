@@ -190,3 +190,10 @@ export async function syncCategories(
     if (error) throw error;
   }
 }
+
+/** 개발자에게 보내는 메시지 한 건 (feedback 테이블, 넣기만 한다. 2026-12-16). 메시지는 앞뒤 공백을 지운다 */
+export const FEEDBACK_MAX_LENGTH = 1000;
+export async function sendFeedback(supabase: SupabaseClient, message: string, page: string): Promise<void> {
+  const { error } = await supabase.from("feedback").insert({ message: message.trim(), page });
+  if (error) throw error;
+}

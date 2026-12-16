@@ -85,7 +85,7 @@ Home
 
 ## 4. 데이터 구조
 
-저장하는 데이터는 일정(`tasks`)과 카테고리(`categories`) 두 가지뿐입니다. 인박스, 투데이, 타임블록은 별도 데이터가 아니라 같은 일정이 어떤 값을 가졌는지에 따라 결정됩니다.
+저장하는 일정 데이터는 일정(`tasks`)과 카테고리(`categories`) 두 가지뿐입니다. 그 밖에 개발자에게 보내는 메시지(`feedback`)만 따로 둡니다(2026-12-16, 아래 **feedback**). 인박스, 투데이, 타임블록은 별도 데이터가 아니라 같은 일정이 어떤 값을 가졌는지에 따라 결정됩니다.
 
 **어느 영역에 보이는가**
 
@@ -127,6 +127,16 @@ Home
 
 **저장 (2026-12-03)**: 테이블과 보안 규칙은 `supabase/schema.sql`(Supabase SQL Editor에서 실행). Row Level Security로 본인 행만 읽고 쓴다. 처음 로그인하면 기본 카테고리 4종을 만든다. 일정은 만들지 않는다(이전의 인박스 환영 일정 "쉘린에 오신 것을 환영합니다."는 첫 사용 안내가 대신해 2026-12-15에 뺐다). 로그인하지 않으면 모든 화면이 로그인 페이지(`/login`, Figma Login 402:101862. 배경 → 3D 그림(살짝 회전) → 로고 → 버튼 순서로 나타난다)로 간다. 홈 주소(`/`)만 예외로, 로그인하지 않고 오면 그 자리에서 랜딩 페이지를 보여 준다 (2026-12-10). 로그인 페이지에서 로그인하면 홈으로 간다. 로그아웃하면 로그인 페이지가 아니라 홈 주소(`/`)로 가서 랜딩 페이지를 보여 준다 (2026-12-14). Supabase 키가 없는 로컬 개발에서만 Figma 더미 데이터(오늘 2026-10-22)로 로그인 없이 동작한다. 로그인하면 오늘은 실제 날짜, 현재 시각 선은 실제 시각. 화면의 변경은 0.3초 뒤 바뀐 일정만 저장한다(`src/lib/db.ts`). 실패하면 Toast로 알린다. 로그인 화면은 화면 크기에 맞춘다(2026-12-10): 스크롤 없이 그림·로고가 화면 가운데에서 화면에 맞춰 줄고 커지고(최대 1.5배), 버튼은 자리가 따라가며 큰 화면에서만 같이 커진다. 위쪽 양옆 빛은 화면 맨 위에 붙어 화면 가로에 비례하고, Figma보다 더 퍼지고 옅다(흐림 150 → 230, 투명도 88% → 60%). 쌓는 순서는 그림 → 어두운 타원 → 빛 → 로고·"SHALL WE" → 버튼(빛이 타원에 가려 둥글게 끊기지 않게 빛을 타원 위로, 2026-12-10).
 
+**feedback (2026-12-16 추가)**: GNB 편지 버튼(Feedback Dialog)으로 보낸 메시지. 사용자는 자기 메시지를 넣기만 하고(읽기·고치기·지우기 없음, RLS insert만), 개발자는 Supabase 대시보드 Table Editor에서 읽는다.
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | uuid | 고유 값 |
+| `user_id` | uuid | 보낸 사람 |
+| `message` | text | 메시지. 앞뒤 공백을 지우고 1~1000자 |
+| `page` | text | 보낸 화면 주소. 예: `/`, `/settings/account` |
+| `created_at` | timestamp | 보낸 시각 |
+
 컨트롤 탭의 숫자는 저장하지 않고 일정에서 계산합니다. 중요 일정은 `is_starred`, 마감기한 임박은 `due_date`, 미시작은 `status`로 셉니다.
 
 ## 5. 화면별 동작 명세
@@ -142,6 +152,14 @@ Home
   - **빈 상태 (2026-12-10)**: 인박스에 일정이 하나도 없으면 목록 가운데에 "일정이 없어요"와 "떠오른 일을 아래 입력창에 적어 보세요. 날짜는 나중에 정해도 괜찮아요."를 보여 준다. 검색·중요 필터로 거른 결과가 없을 때는 "찾는 일정이 없어요".
 - **Inbox Row**: 별 아이콘으로 중요 표시를 켜고 끕니다. 행을 끌어 투데이나 타임블록에 놓을 수 있습니다.
 - **Tab 키**: 컨트롤과 인박스 탭을 전환합니다. 인박스로 오면 입력창이 바로 활성화됩니다.
+
+### GNB: 개발자에게 메시지 보내기 (2026-12-16 추가)
+
+- 아이콘 메뉴 맨 아래, 도움말(`?`) 아래에 편지 버튼(Figma Icon/Normal/Letter 7:6302, 코드 아이콘 `letter`. 도움말과 같은 Icon Button Tertiary 52%, 간격 space/xl). 홈과 설정 화면 모두.
+- 누르면 **Feedback Dialog**가 화면 정중앙에 뜨고 뒤를 어둡게 덮는다(Alert modal과 같음). 제목 `개발자에게 메시지 보내기`, 안내 `불편한 점이나 바라는 점을 자유롭게 적어 주세요. 메이커 팀이 모두 읽어요.`, 입력(TextField Box Large 여섯 줄, 1000자, 글자 수), 아래 오른쪽 버튼 `취소`(Solid Button Tertiary) · `전송`(Solid Button Primary).
+- `전송`은 글이 있고(공백만은 안 됨) 1000자 이하일 때만 켜진다. 보내는 중에는 `전송 중…`이고 입력·취소·닫기를 막는다.
+- 보내면 `feedback` 테이블에 넣고 창을 닫은 뒤 Toast `메시지를 보냈어요. 고마워요!`. 실패하면 창과 적은 글을 그대로 두고 Toast `메시지를 보내지 못했어요. 다시 시도해 주세요.` 로그인하지 않았으면(데모) 보내지 않고 Toast `로그인하면 메시지를 보낼 수 있어요.`
+- `취소`·Esc·바깥 클릭은 보내지 않고 닫으며 적은 글을 지운다.
 
 ### GNB: 컨트롤 탭
 
@@ -364,6 +382,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Month Grid/Month Cell (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthCell` | Variant(Default, Drop Target) → `variant`, Active(오늘) → `active`, Selected(투데이 날짜) → `selected`, Disable(다른 달) → `disable`, Label(날짜 숫자) → `label`. 코드 전용: `onSelect`(날짜 숫자·빈 곳을 눌렀을 때), 슬롯(children)에 Task Item(Type=Month) | Month Grid의 리소스. 월 뷰의 날짜 한 칸: Number Button + 그 날 일정. 칸 사이 선은 Month Grid가 그린다 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
+| Feedback Dialog (2026-12-16) | `FeedbackDialog` | (없음). 코드 전용: `message`·`onMessageChange`(적은 글), `sending`(보내는 중), `onCancel`, `onSend`, `modal`(Alert와 같음) | 개발자에게 메시지를 보내는 창. GNB 편지 버튼으로 연다. 판은 Alert와 같고 너비는 Alert 최대 너비(480). 스토리북 `Compositions/Feedback Dialog` |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Large, Small) → `size` (2026-12-09: 이전 Small(20)을 Large로, 새 12를 Small로. 제품은 Large) | 공용: 카테고리 색 견본(Color Swatch) 8개 중 하나를 고른다 |
 | Color Swatch (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `ColorSwatch` | Size(Large, Small) → `size`, Color → `color`(시맨틱 컬러 변수) | 공용: 색 한 칸(누를 수 없는 표시). Large 20 · radius/md(8) = Color Picker의 견본, Small 12 · radius/sm(4) = 월 뷰 일정 줄(Task Item Type=Month)의 카테고리 색 |
@@ -436,6 +455,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | GNB (코드 전용) | statusListFilter, onStatusListFilterChange | `all`, `inbox`, `today` | 현황 목록 페이지의 필터(전체 · 인박스 · 투데이). 주지 않으면 GNB가 스스로 기억하고(페이지를 열 때마다 전체), 주면 바깥에서 정한다 (2026-12-10) |
 | GNB (코드 전용) | control.onManageCategories | 콜백 | Category Filter 제목 옆 "관리"를 눌렀을 때. 홈은 설정 > 카테고리로 간다 (2026-12-10, 이전 `onAddCategory`) |
 | GNB (코드 전용) | autoDraft | 글자, null | 첫 사용 안내 적기 단계의 자동 시연: 주면 인박스 입력칸에 한 글자씩 적고 보내기 버튼을 눌러 일정을 추가한다 (2026-12-15) |
+| GNB (코드 전용) | onFeedback | 콜백 | 도움말 아래 편지 버튼을 눌렀을 때. 홈·설정은 Feedback Dialog를 연다 (2026-12-16) |
 | GNB (코드 전용) | onPanelChange | `inbox`, `control`, `collapsed` | 패널 상태가 바뀔 때 알린다. 홈이 인박스일 때만 너비 손잡이를 켠다 (2026-12-04) |
 | GNB (코드 전용) | drawerDisable | true, false | 패널 접기 버튼을 Icon Button Disable=True로. 설정 화면은 true (2026-12-03) |
 | GNB (코드 전용) | enterTab | `control`, `inbox` | 화면에 들어오면 바꿀 탭. 직전 페이지의 탭에서 시작해 너비가 부드럽게 바뀐다. 설정 화면은 `control` (2026-12-03) |

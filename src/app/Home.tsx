@@ -37,6 +37,7 @@ import {
 import { addDays, fromMinutes, newBlockMinutes, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
 import { applyPanelWidth, useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
+import { useFeedbackDialog } from "@/lib/feedback";
 import { ALL_STATUSES, allCategories, createInboxTask, parseTaskInput, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import type { Task } from "@/data/sample";
 
@@ -124,6 +125,8 @@ export function Home({ onboarding }: HomeProps = {}) {
   const [demo, setDemo] = useState<OnboardingStepId | null>(null);
   const [autoDraft, setAutoDraft] = useState<string | null>(null);
   const [adjustDone, setAdjustDone] = useState(false);
+  // GNB 편지 버튼: 개발자에게 메시지 보내기 (Feedback Dialog, 2026-12-16)
+  const { openFeedback, feedbackDialog } = useFeedbackDialog();
   const startOnboarding = () => {
     setHeroId(null);
     setDemo(null);
@@ -707,6 +710,7 @@ export function Home({ onboarding }: HomeProps = {}) {
     {/* 세로 (2026-12-15): 창 높이에 맞춰 패널이 늘고 준다(목록·시간표는 안에서 스크롤). --layout-home-min-height보다 낮으면 페이지가 스크롤된다.
           max-h-full: 높이가 정해진 틀(스토리북 Height) 안에서는 그 높이를 따른다. 앱(body 높이 auto)에서는 효과가 없다 */}
     <main ref={mainRef} className="relative flex h-dvh max-h-full min-h-[var(--layout-home-min-height)] gap-panel-gap bg-background-alternative p-panel-gap">
+      {feedbackDialog}
       <Gnb
         inbox={inbox}
         // 처음 표시할 탭 (설정 > 화면). 홈에 처음 들어올 때만 쓰고, 설정에서 돌아오면 직전 탭을 이어받는다
@@ -720,6 +724,7 @@ export function Home({ onboarding }: HomeProps = {}) {
           router.push("/settings/account");
         }}
         onHelp={startOnboarding}
+        onFeedback={openFeedback}
         // 첫 사용 안내의 적기 단계: 인박스 탭을 연다
         enterTab={onboardingStep === "write" ? "inbox" : undefined}
         // 적기 단계의 자동 시연: 입력칸에 한 글자씩 적고 보낸다

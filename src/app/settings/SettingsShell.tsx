@@ -10,6 +10,7 @@ import { ListCell } from "@/components/ui/ListCell";
 import { cn } from "@/lib/cn";
 import { applyDrop, pointerInside, type DragData, type DropData } from "@/lib/drag";
 import { useTaskStore } from "@/lib/task-store";
+import { useFeedbackDialog } from "@/lib/feedback";
 import { ALL_STATUSES, allCategories, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
 import { findSection, SETTINGS_SECTIONS, type SettingsSectionId } from "./sections";
 
@@ -40,6 +41,8 @@ export function SettingsShell({
   const [leaving, setLeaving] = useState(false);
   // GNB 인박스: 홈과 같은 일정 데이터(lib/task-store)를 쓴다. 여기서 적거나 별을 켜거나 순서를 바꾸면 홈에도 그대로 보인다
   const { tasks, setTasks, categories: CATEGORIES, today: TODAY, justAddedIds, addTask, toggleStar, revealedId } = useTaskStore();
+  // GNB 편지 버튼: 개발자에게 메시지 보내기 (Feedback Dialog, 2026-12-16)
+  const { openFeedback, feedbackDialog } = useFeedbackDialog();
   const inbox = tasks.filter((t) => !t.date);
   // 드래그: 이 화면에는 투데이·타임블록이 없어서 인박스 안 순서 바꾸기만 된다 (규칙은 홈과 같은 lib/drag applyDrop)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
@@ -66,12 +69,14 @@ export function SettingsShell({
         onDragEnd={handleDragEnd}
         onDragCancel={() => setDragging(null)}
       >
+        {feedbackDialog}
         <Gnb
           inbox={inbox}
           focusedIds={justAddedIds}
           revealId={revealedId}
           onAddTask={addTask}
           onToggleStar={toggleStar}
+          onFeedback={openFeedback}
           enterTab="control"
           drawerDisable
           activeMenu={leaving ? "calendar" : "setting"}

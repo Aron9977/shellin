@@ -150,6 +150,8 @@ type GnbProps = {
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴 아래 도움말(?)을 눌렀을 때. 홈은 온보딩을 처음부터 다시 보여 준다 (2026-12-14) */
   onHelp?: () => void;
+  /** 도움말(?) 아래 편지 버튼을 눌렀을 때. 개발자에게 메시지를 보내는 Feedback Dialog를 연다 (2026-12-16) */
+  onFeedback?: () => void;
   /**
    * 첫 사용 안내 적기 단계의 자동 시연 (2026-12-15): 글을 주면 인박스 입력칸에 한 글자씩 적고,
    * 보내기 버튼이 눌린 모양을 잠깐 보인 뒤 일정을 추가한다 (Enter·보내기와 같다). null이면 아무것도 하지 않는다
@@ -214,6 +216,7 @@ export function Gnb({
   activeMenu = "calendar",
   onMenuSelect,
   onHelp,
+  onFeedback,
   autoDraft = null,
   controlPanel,
   statusList,
@@ -650,7 +653,7 @@ export function Gnb({
             />
           </div>
         </div>
-        {/* Trailing Menu: Drawer(패널 접기·펼치기, Assistive 61%) 위, 도움말 아래, 간격 space/xl. 모든 GNB Variant에서 같은 자리 */}
+        {/* Trailing Menu: Drawer(패널 접기·펼치기, Assistive 61%) 위, 도움말·편지(메시지 보내기) 아래, 간격 space/xl. 모든 GNB Variant에서 같은 자리 */}
         <div className="flex flex-col items-center gap-xl">
           {/* Drawer: drawerDisable이면 Icon Button Disable=True (아이콘 label/disable, 누를 수 없음). 설정 화면은 패널을 접지 않는다 */}
           <IconButton
@@ -668,6 +671,14 @@ export function Gnb({
             data-onboarding="help"
             onClick={onHelp}
             icon="question"
+            opacity={52}
+          />
+          {/* 개발자에게 메시지 보내기 (Figma Icon/Normal/Letter 7:6302): 도움말과 같은 Tertiary 52%, 간격 space/xl (2026-12-16) */}
+          <IconButton
+            variant="tertiary"
+            ariaLabel="개발자에게 메시지 보내기"
+            onClick={onFeedback}
+            icon="letter"
             opacity={52}
           />
         </div>
