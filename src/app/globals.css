@@ -85,6 +85,13 @@
       translate: var(--coach-mark-bob-x, 0) var(--coach-mark-bob-y, 0);
     }
   }
+  /* Guide Popover Main Action (2026-12-16): 글자색을 옅게 깔았다가(--shadow-guide-popover-nudge) 돌아오기를 한 번 */
+  --animate-guide-popover-nudge: guide-popover-nudge var(--duration-guide-popover-nudge) ease-out;
+  @keyframes guide-popover-nudge {
+    30% {
+      box-shadow: var(--shadow-guide-popover-nudge);
+    }
+  }
   /* Status Toggle 완료: 체크박스 가운데에서 fill/alternative 원이 퍼지며 사라진다 */
   --animate-status-complete: status-complete var(--duration-status-complete) var(--ease-status-complete) both;
   /* 2026-12-15: 원이 다 퍼질 때까지(60%) 진하게 남았다가 사라진다. 처음부터 옅어지면 원이 거의 보이지 않았다 */
@@ -243,6 +250,7 @@
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
   --shadow-solid-primary: var(--shadow-solid-primary-inner);
   --shadow-coach-mark-glow: var(--shadow-coach-mark-glow);
+  --shadow-guide-popover-highlight: var(--shadow-guide-popover-highlight);
   /* Task Input Background 레이어의 안쪽 그림자 (바깥 Shadow/Xlarge는 Field에 shadow-xlarge) */
   --shadow-task-input-inner: var(--shadow-task-input-inner);
 

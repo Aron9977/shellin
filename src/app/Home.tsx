@@ -64,10 +64,10 @@ const ONBOARDING_DRAFT = "회의 자료 준비/오후 2시 전까지";
 /** 끄는 시연: 원래 자리에서 들려 있는 시간, 놓을 자리까지 움직이는 시간 (ms) */
 const ONBOARDING_LIFT_MS = 250;
 const ONBOARDING_DRAG_MS = 900;
-/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 1시간 반이 비어 있는 첫 시각 */
+/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 3시간 반이 비어 있는 첫 시각 */
 const ONBOARDING_SLOT_HOURS = [13, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21];
-/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms) */
-const ONBOARDING_RESIZE_TO = 90;
+/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms). 1시간 → 3시간 반 (2026-12-16, 끄는 모습이 잘 보이게. 이전 1시간 반) */
+const ONBOARDING_RESIZE_TO = 210;
 const ONBOARDING_RESIZE_STEP_MS = 250;
 const ONBOARDING_RESIZE_PAUSE_MS = 450;
 /** 길이 늘이기 시연의 커서: 아래 끝을 잡고 멈추는 시간, 나타나고 사라지는 시간 (2026-12-15) */
@@ -501,8 +501,8 @@ export function Home({ onboarding }: HomeProps = {}) {
     );
   };
   /**
-   * 시간표에 놓을 자리: 1시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각.
-   * tasks = 그 시각에 놓고 늘일 수 있는 만큼(최대 1시간 반) 늘인 결과 (숫자로 건너뛸 때 쓴다)
+   * 시간표에 놓을 자리: 3시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각.
+   * tasks = 그 시각에 놓고 늘일 수 있는 만큼(최대 3시간 반) 늘인 결과 (숫자로 건너뛸 때 쓴다)
    */
   function onboardingSlot(all: Task[], hero: Task, fallbackDate: string) {
     const date = hero.date ?? fallbackDate;

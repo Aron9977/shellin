@@ -20,17 +20,18 @@ import { TextButton } from "./TextButton";
  *     placement="right" anchor={rect} onClose={skip} subAction="건너뛰기" onSubAction={skip} mainAction="다음" onMainAction={next} />
  *
  * 레이어 → 코드
- *   Popover: 너비 --size-guide-popover-w 340, background/elevated, radius/sm, Shadow/Large
- *   wrapper: 위 space/lg · 좌우 space/md · 아래 space/sm(Multi Line은 위아래 space/lg), 사이 space/md
+ *   Popover: 너비 --size-guide-popover-w 340, background/elevated, 테두리 line/alternative, radius/xl, Shadow/Large
+ *     (2026-12-16 사용자 결정: radius/sm → radius/xl, 테두리 추가)
+ *   wrapper: 위 space/lg · 왼쪽 space/lg · 오른쪽 space/md · 아래 space/sm(Multi Line은 위아래 space/lg), 사이 space/lg
+ *     (2026-12-16: 글 왼쪽 여백과 번호 줄–글 사이를 한 단계씩 올림. 이전 좌우 space/md, 사이 space/md)
  *     wrapper(사이 space/sm) > wrapper(사이 space/2xs): Title(Single Line Body 1/Bold, Multi Line Label 1/Bold, label/normal)
  *                                                     + description(Label 2/Regular, label/neutral)
  *                            > Icon Button(x 18, opacity/74)
  *     Page Indicator: 오른쪽 끝에 Resource/Number total개, 사이 space/2xs (Figma 5px → 가까운 토큰)
- *   BTN: 높이 control-xl(48) 두 칸 + 사이 Divider(line/neutral 세로선)
- *     Sub Action: fill/normal + 배경 흐림(blur/chrome), Body 2/Bold label/neutral
- *     Main Action: fill/normal + 배경 흐림, Body 2/Bold status/positive
- *     둘 다 인터랙션 레이어. 버튼 한 개면 줄을 꽉 채운다
- *   tail: 10×6 삼각형(background/elevated) + 비스듬한 두 변의 옅은 선(fill/normal). Figma는 위 가장자리 left 17에 있다
+ *   BTN: 우리 Solid Button(Large, flush) 두 칸 + 사이 Divider(line/neutral 세로선). Alert 아래 버튼 줄과 같다 (2026-12-16, 이전에는 직접 그린 버튼)
+ *     Sub Action = Solid Button Tertiary, Main Action = Solid Button Secondary. 버튼 한 개면 줄을 꽉 채운다
+ *   tail: 10×6 삼각형. 바깥 삼각형(line/alternative)이 판 테두리와 이어지고, 안쪽은 붙는 자리의 색을 따른다:
+ *     판 몸통이면 background/elevated, 버튼 줄이면 그 위에 fill/normal (2026-12-16). Figma는 위 가장자리 left 17에 있다
  *   Placement = 판이 대상의 어느 쪽에 놓이는지 (Top | Bottom | Left | Right). 꼬리는 그 반대쪽 가장자리에서 대상을 가리킨다 (코드 전용)
  *     주지 않으면: anchor가 없을 때는 꼬리 없이 판만, anchor가 있을 때는 Bottom
  *   anchor(대상의 화면 좌표, 코드 전용)를 주면 body에 fixed로 그려 대상 옆에 놓는다. 안 주면 제자리에 그린다(스토리 격자)
@@ -44,6 +45,9 @@ import { TextButton } from "./TextButton";
  *     Shellin 로고 · heading(Title 1/Bold) · description(Label 2/Regular, label/neutral) · subAction(Text Button Assistive) 아래 mainAction(Solid Button Primary · Medium, 판 너비).
  *     꼬리·번호·닫기 없음
  *   onSelectStep(코드 전용): 주면 번호를 눌러 그 단계로 간다. 모양은 Resource/Number 그대로, 누르는 자리에 인터랙션 레이어(원)
+ *   mainHighlight(코드 전용, 2026-12-16): Main Action을 옅게 칠해 눈에 띄게 한다(--shadow-guide-popover-highlight). 온보딩 마지막 시작하기
+ *   nudge(코드 전용, 2026-12-16): 값이 바뀔 때마다 Main Action이 한 번 반짝인다(animate-guide-popover-nudge). 온보딩 중 카드 밖을 눌렀을 때
+ *   Welcome 판: radius/2xl, 테두리 line/alternative (Figma 522:80754 그대로, 2026-12-16 되돌림)
  */
 export type GuidePopoverPlacement = AnchorSide;
 export type GuidePopoverAnchor = Anchor;
@@ -77,6 +81,10 @@ type GuidePopoverProps = {
   /** 오른쪽 버튼 글자 (Figma Main Action) */
   mainAction?: string;
   onMainAction?: () => void;
+  /** Main Action을 옅게 칠해 눈에 띄게 (코드 전용) */
+  mainHighlight?: boolean;
+  /** 바뀔 때마다 Main Action이 한 번 반짝인다 (코드 전용. 0이면 반짝이지 않음) */
+  nudge?: number;
 };
 
 /** 꼬리 자리: 붙는 가장자리 바깥으로 꼬리 높이의 반만큼 (꼬리 상자의 가운데 기준) */
@@ -97,7 +105,7 @@ const TAIL_START: Record<GuidePopoverPlacement, string> = {
 const TAIL_ROTATE: Record<GuidePopoverPlacement, string> = { top: "rotate-180", bottom: "", left: "rotate-90", right: "-rotate-90" };
 const TRIANGLE = "[clip-path:polygon(50%_0,100%_100%,0_100%)]";
 
-function Tail({ placement, style, start }: { placement: GuidePopoverPlacement; style?: CSSProperties; start: boolean }) {
+function Tail({ placement, style, start, onBar }: { placement: GuidePopoverPlacement; style?: CSSProperties; start: boolean; onBar: boolean }) {
   return (
     <span
       aria-hidden
@@ -105,15 +113,16 @@ function Tail({ placement, style, start }: { placement: GuidePopoverPlacement; s
       style={style}
     >
       <span className={cn("absolute inset-0", TAIL_ROTATE[placement])}>
-        {/* 비스듬한 두 변의 옅은 선 = 바깥 삼각형(fill/normal)이 안쪽 삼각형보다 한 줄 위로 보인다 */}
-        <span className={cn("absolute inset-0 bg-fill-normal", TRIANGLE)} />
-        <span className={cn("absolute inset-x-0 top-hairline bottom-0 bg-background-elevated", TRIANGLE)} />
+        {/* 비스듬한 두 변의 선 = 바깥 삼각형(line/alternative, 판 테두리와 같은 색)이 안쪽 삼각형보다 한 줄 위로 보인다.
+            안쪽 삼각형은 판 테두리 한 줄만큼 판 안으로 내려가 테두리를 덮어, 꼬리와 판이 끊기지 않고 이어진다 */}
+        <span className={cn("absolute inset-0 bg-line-alternative", TRIANGLE)} />
+        <span className={cn("absolute inset-x-0 top-hairline -bottom-hairline bg-background-elevated", TRIANGLE)} />
+        {onBar && <span className={cn("absolute inset-x-0 top-hairline -bottom-hairline bg-fill-normal", TRIANGLE)} />}
       </span>
     </span>
   );
 }
 
-const ACTION = "interaction flex h-control-xl min-w-0 flex-1 basis-0 items-center justify-center whitespace-nowrap px-xl bg-fill-normal backdrop-blur-[var(--blur-chrome)] typo-body-2-bold";
 
 export function GuidePopover({
   variant = "default",
@@ -130,9 +139,14 @@ export function GuidePopover({
   onSubAction,
   mainAction,
   onMainAction,
+  mainHighlight = false,
+  nudge = 0,
 }: GuidePopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<AnchorPlace | null>(null);
+  // 버튼 줄이 시작하는 높이 (판 위에서부터). 왼쪽·오른쪽 꼬리가 버튼 줄 높이에 오면 그 색을 따른다
+  const [barTop, setBarTop] = useState<number | null>(null);
   const anchored = anchor !== null;
   const { x, y, width, height } = anchor ?? { x: 0, y: 0, width: 0, height: 0 };
   const preferred = placement ?? "bottom";
@@ -151,6 +165,7 @@ export function GuidePopover({
         inset: tokenPx("--space-md"),
       });
       setPlace((prev) => (samePlace(prev, next) ? prev : next));
+      setBarTop(barRef.current ? barRef.current.offsetTop : null);
     };
     update();
     window.addEventListener("resize", update);
@@ -161,13 +176,20 @@ export function GuidePopover({
   const tailStyle: CSSProperties | undefined =
     anchored && place ? (tailSide === "top" || tailSide === "bottom" ? { left: place.tail } : { top: place.tail }) : undefined;
   const showSteps = step !== undefined && total !== undefined && total > 0;
+  const hasBar = subAction !== undefined || mainAction !== undefined;
+  // 꼬리가 버튼 줄에 붙는지: 아래 가장자리는 늘 버튼 줄, 왼쪽·오른쪽은 꼬리 가운데가 버튼 줄 높이에 올 때
+  const tailOnBar =
+    hasBar &&
+    (tailSide === "top" || ((tailSide === "left" || tailSide === "right") && place !== null && barTop !== null && place.tail >= barTop));
+  // Main Action: 옅게 칠하기(mainHighlight)와 한 번 반짝이기(nudge). nudge가 바뀌면 key가 바뀌어 애니메이션을 처음부터 다시 한다
+  const mainClass = (base: string) => cn(base, mainHighlight && "shadow-guide-popover-highlight", nudge > 0 && "animate-guide-popover-nudge");
   // Welcome: 온보딩 시작 카드 (Figma 522:80754). 제자리에 그린다(가운데에 놓는 것은 쓰는 곳)
   if (variant === "welcome") {
     return (
       <div
         role="dialog"
         aria-label={heading}
-        className="pointer-events-auto flex w-[var(--size-guide-popover-welcome-w)] animate-panel-enter flex-col items-center gap-2xl rounded-sm bg-background-elevated p-xl text-center shadow-large"
+        className="pointer-events-auto flex w-[var(--size-guide-popover-welcome-w)] animate-panel-enter flex-col items-center gap-2xl rounded-2xl border border-line-alternative bg-background-elevated p-xl text-center shadow-large"
       >
         {/* Logo: Figma 525:227861에서 내보낸 SVG (85×20). 고정 그림이라 next/image 최적화가 필요 없다 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -184,7 +206,7 @@ export function GuidePopover({
               </TextButton>
             )}
             {mainAction !== undefined && (
-              <SolidButton variant="primary" size="medium" className="w-full" onClick={onMainAction}>
+              <SolidButton key={nudge} variant="primary" size="medium" className={mainClass("w-full")} onClick={onMainAction}>
                 {mainAction}
               </SolidButton>
             )}
@@ -201,15 +223,15 @@ export function GuidePopover({
       role="dialog"
       aria-label={heading}
       className={cn(
-        "pointer-events-auto flex w-[var(--size-guide-popover-w)] animate-panel-enter flex-col rounded-sm bg-background-elevated shadow-large",
+        "pointer-events-auto flex w-[var(--size-guide-popover-w)] animate-panel-enter flex-col rounded-xl border border-line-alternative bg-background-elevated shadow-large",
         anchored ? "fixed z-40" : "relative",
         // 자리를 재기 전 한 번은 보이지 않게 (왼쪽 위에서 번쩍이지 않도록)
         anchored && !place && "invisible",
       )}
       style={anchored && place ? { left: place.left, top: place.top } : undefined}
     >
-      {tailSide && <Tail placement={tailSide} style={tailStyle} start={!tailStyle} />}
-      <div className={cn("flex flex-col gap-md px-md pt-lg", multi ? "pb-lg" : "pb-sm")}>
+      {tailSide && <Tail placement={tailSide} style={tailStyle} start={!tailStyle} onBar={tailOnBar} />}
+      <div className={cn("flex flex-col gap-lg pl-lg pr-md pt-lg", multi ? "pb-lg" : "pb-sm")}>
         <div className="flex items-start gap-sm">
           <div className="flex min-w-0 flex-1 flex-col gap-2xs break-words">
             <p className={cn("whitespace-pre-line text-label-normal", multi ? "typo-label-1-bold" : "typo-body-1-bold")}>{heading}</p>
@@ -238,18 +260,26 @@ export function GuidePopover({
           </div>
         )}
       </div>
-      {(subAction !== undefined || mainAction !== undefined) && (
-        <div className="flex w-full items-stretch overflow-clip rounded-b-sm">
+      {hasBar && (
+        // 판 테두리(1px) 안쪽 모서리에 맞춰 아래 모서리를 자른다
+        <div ref={barRef} className="flex w-full items-stretch overflow-clip rounded-b-[calc(var(--radius-xl)-var(--space-1))]">
           {subAction !== undefined && (
-            <button type="button" onClick={onSubAction} className={cn(ACTION, "text-label-neutral")}>
+            <SolidButton variant="tertiary" size="large" flush onClick={onSubAction} className={mainAction !== undefined ? "min-w-0 flex-1 basis-0" : "w-full"}>
               {subAction}
-            </button>
+            </SolidButton>
           )}
           {subAction !== undefined && mainAction !== undefined && <span aria-hidden className="w-hairline shrink-0 bg-line-neutral" />}
           {mainAction !== undefined && (
-            <button type="button" onClick={onMainAction} className={cn(ACTION, "text-status-positive")}>
+            <SolidButton
+              key={nudge}
+              variant="secondary"
+              size="large"
+              flush
+              onClick={onMainAction}
+              className={mainClass(subAction !== undefined ? "min-w-0 flex-1 basis-0" : "w-full")}
+            >
               {mainAction}
-            </button>
+            </SolidButton>
           )}
         </div>
       )}

@@ -53,6 +53,8 @@ type StepDef = {
   /** 어둡지 않게 뚫어 둘 곳. 없으면 화면 전체가 어둡다. dim=false면 막이 없다 */
   holes?: (taskId: string) => string[];
   dim: boolean;
+  /** Main Action(다음·시작하기)을 옅게 칠해 눈에 띄게 (Guide Popover mainHighlight, 2026-12-16) */
+  mainHighlight?: boolean;
   /** 대상 뒤로 빛이 번진다 (Glow 레이어, 체크 단계. 2026-12-15) */
   glow?: boolean;
   placement?: GuidePopoverPlacement;
@@ -83,8 +85,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     next: "시작하기",
   },
   write: {
-    title: "떠오른 일을 적고 Enter",
-    description: "날짜는 나중에 정해도 돼요.",
+    // 2026-12-16 사용자 문구 (설명 뺌)
+    title: "언제 할지 몰라도 떠오른 일은 즉시 적고 Enter!",
     number: 1,
     // 입력칸(Task Input Field)만 밝게 (2026-12-15, 이전 입력 영역 전체)
     anchor: () => '[data-onboarding="input-field"]',
@@ -95,8 +97,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     prev: "이전",
   },
   today: {
-    title: "오늘 할 거면 투두로 끌어 놓기",
-    description: "'/' 표시로 제목과 설명을 나눌 수 있어요.",
+    // 2026-12-16 사용자 문구 (설명 뺌). 끄는 동작은 다음을 누르면 시연으로 보여 준다
+    title: "입력 시 '/' 표시로 제목과 설명을 나눌 수 있어요.",
     number: 2,
     anchor: inboxRow,
     holes: (id) => [inboxRow(id), '[data-onboarding="today-panel"]'],
@@ -107,8 +109,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     prev: "이전",
   },
   time: {
-    title: "언제 할지 시간표에 툭",
-    description: "진행하고 싶은 날짜에 할 일을 툭 놓아 일정을 짜요.",
+    // 2026-12-16 사용자 문구 (설명 뺌)
+    title: "진행할 날짜에 할 일을 툭 놓아 일정을 짜요",
     number: 3,
     anchor: todayRow,
     holes: (id) => [todayRow(id), '[data-onboarding="timeblock-panel"]'],
@@ -118,9 +120,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     prev: "이전",
   },
   adjust: {
-    title: "일정을 언제 할지 구체적으로 시간까지 정해 봐요",
-    titleLine: "multi-line",
-    description: "블록을 옮기거나 아래 끝을 당겨 길이를 바꿔요.",
+    // 2026-12-16 사용자 문구 (설명 뺌)
+    title: "구체적으로 시간까지 정해 봐요",
     number: 4,
     anchor: timeblock,
     holes: () => ['[data-onboarding="timeblock-panel"]'],
@@ -130,8 +131,10 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     prev: "이전",
   },
   check: {
-    title: "시작했으면 체크 한 번",
-    description: "진행중이면 끝낼 때까지 다음 날에도 따라와요.",
+    // 2026-12-16 사용자 문구. 마지막 시작하기는 옅게 칠해 눈에 띄게(mainHighlight)
+    title: "진행 중이면 체크 한 번으로 표시해요",
+    description: "표시하면 다음 날에도 계속 따라와요.",
+    mainHighlight: true,
     number: 5,
     // 체크박스 상자(Status Toggle의 Box, radius/sm)를 가리킨다. 버튼 전체(위아래 여백 포함)를 재면 테두리가 둥근 막대가 된다
     anchor: (id) => `${todayRow(id)} [role="checkbox"] > span`,
@@ -229,6 +232,9 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
   const anchorSelector = def?.anchor?.(id);
   const holeSelectors = def?.holes?.(id).join("\n") ?? "";
   const key = `${step}:${id}`;
+  // 카드 밖을 누른 횟수 (그 단계에서만 센다. 단계가 바뀌면 0이라 새 카드가 나타나자마자 반짝이지 않는다)
+  const [blocked, setBlocked] = useState({ key: "", count: 0 });
+  const nudge = blocked.key === key ? blocked.count : 0;
   // 자동 시연 중에는 말풍선을 숨기고, 끝나면 MARK_DELAY_MS 뒤에 띄운다
   const [prevPlaying, setPrevPlaying] = useState(playing);
   const [held, setHeld] = useState(false);
@@ -298,6 +304,8 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
       onSubAction={def.variant === "welcome" ? onSkip : onPrev}
       mainAction={def.next}
       onMainAction={onNext}
+      mainHighlight={def.mainHighlight}
+      nudge={nudge}
     />
   );
 
@@ -346,7 +354,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
       {highlight}
       {mark}
       {/* 온보딩 동안 뒤 화면은 누를 수 없다(2026-12-15). help(건너뛴 뒤 안내)는 막지 않는다 */}
-      {step !== "help" && <Blocker playing={playing} />}
+      {step !== "help" && <Blocker playing={playing} onBlocked={() => setBlocked((b) => ({ key, count: b.key === key ? b.count + 1 : 1 }))} />}
     </>
   );
 }
@@ -387,7 +395,7 @@ function Dim({ holes }: { holes: Hole[] }) {
  * Blocker: 온보딩 동안 화면 전체를 덮는 투명한 막. 뒤 화면의 누르기·끌기·키보드를 막는다 (2026-12-15).
  * 평소에는 Coach Mark 아래(z-30)에 있어 Coach Mark 버튼만 누를 수 있고, 자동 시연 중(playing)에는 Coach Mark 위(z-50)로 올라 모두 막는다
  */
-function Blocker({ playing }: { playing: boolean }) {
+function Blocker({ playing, onBlocked }: { playing: boolean; onBlocked: () => void }) {
   useEffect(() => {
     const block = (event: KeyboardEvent) => {
       // 시연 중이 아니면 Coach Mark 안의 키(Tab·Enter·Space로 버튼 누르기)는 둔다
@@ -407,7 +415,11 @@ function Blocker({ playing }: { playing: boolean }) {
     <div
       aria-hidden
       className={cn("fixed inset-0", playing ? "z-50 cursor-wait" : "z-30")}
-      onPointerDown={(event) => event.preventDefault()}
+      onPointerDown={(event) => {
+        event.preventDefault();
+        // 카드 밖을 누르면 카드의 다음(시작하기)이 한 번 반짝여 누를 곳을 알려 준다 (시연 중에는 아님, 2026-12-16)
+        if (!playing) onBlocked();
+      }}
       onContextMenu={(event) => event.preventDefault()}
     />,
     document.body,

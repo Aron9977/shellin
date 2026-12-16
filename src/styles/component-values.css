@@ -66,6 +66,13 @@
     0 0 6px 1px color-mix(in srgb, var(--primary-normal) var(--opacity-61), transparent),
     0 0 16px 4px color-mix(in srgb, var(--primary-normal) var(--opacity-35), transparent);
 
+  /*
+   * Guide Popover Main Action 강조 (2026-12-16, Figma 값 없음): 버튼 글자색(currentColor)을 옅게 깐다. 온보딩 마지막 시작하기.
+   * 세기 opacity/8. 카드 밖을 누를 때 한 번 반짝이는 세기(opacity/22)와 시간은 아래 --duration-guide-popover-nudge
+   */
+  --shadow-guide-popover-highlight: inset 0 0 0 100vmax color-mix(in srgb, currentColor var(--opacity-8), transparent);
+  --shadow-guide-popover-nudge: inset 0 0 0 100vmax color-mix(in srgb, currentColor var(--opacity-22), transparent);
+
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
   --shadow-floated-inner: inset 0.667px 0.667px 1.333px 0 #ffffff4d;
@@ -343,6 +350,8 @@
   --size-guide-popover-welcome-w: 280px;
   /* Coach Mark(라이브러리 40182:9383): 대상을 가리키며 위아래(꼬리 쪽)로 살짝 움직이는 주기 */
   --duration-coach-mark-bob: 1600ms;
+  /* Guide Popover Main Action이 한 번 반짝이는 시간 (2026-12-16, 온보딩 중 카드 밖을 눌렀을 때) */
+  --duration-guide-popover-nudge: 700ms;
   /* Tab Menu(라이브러리 33762:17581, 2026-12-15): 높이 Small 40 · Large 56 (Medium 48은 control-xl), Medium·Large 탭 사이 40 */
   --size-tab-menu-sm: 40px;
   --size-tab-menu-lg: 56px;

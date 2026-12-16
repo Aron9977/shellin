@@ -35,6 +35,8 @@ const meta = {
     step: { name: "Step", control: { type: "number", min: 1 } },
     total: { name: "Total (번호 개수)", control: { type: "number", min: 1, max: 7 } },
     selectStep: { name: "Select Step (번호 누르기, 코드 전용)", control: "boolean" },
+    mainHighlight: { name: "Main Highlight (코드 전용)", control: "boolean" },
+    nudge: { name: "Nudge (바꿀 때마다 Main Action 반짝임, 코드 전용)", control: { type: "number", min: 0 } },
     placement: {
       name: "Placement",
       options: [...PLACEMENTS, "none"],
@@ -47,6 +49,8 @@ const meta = {
   args: {
     variant: "default",
     selectStep: true,
+    mainHighlight: false,
+    nudge: 0,
     heading: "떠오른 일을 적고 Enter",
     title: "single-line",
     description: "날짜는 나중에 정해도 돼요.",
@@ -113,6 +117,11 @@ export const AllVariants: Story = {
       <VariantCell label="Select Step=True (번호를 눌러 단계 이동, 온보딩)">
         <div className="p-xs">
           <GuidePopover heading={TITLE} description={DESCRIPTION} step={2} total={5} placement="bottom" onSelectStep={noop} {...ACTIONS} subAction="이전" />
+        </div>
+      </VariantCell>
+      <VariantCell label="Main Highlight=True (온보딩 마지막 시작하기)">
+        <div className="p-xs">
+          <GuidePopover heading={TITLE} description={DESCRIPTION} step={5} total={5} placement="right" {...ACTIONS} subAction="이전" mainAction="시작하기" mainHighlight />
         </div>
       </VariantCell>
       <VariantCell label="Variant=Welcome (온보딩 시작 카드, Figma 522:80754)">
