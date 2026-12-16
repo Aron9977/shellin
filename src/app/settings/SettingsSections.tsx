@@ -79,9 +79,12 @@ function AccountSettings() {
           <Avatar size="xxl" iconBadge src={avatarUrl ?? undefined} />
           <div className="flex w-full flex-col gap-md">
             <DisplayNameField />
-            {/* 이메일: 읽기 전용. 로그인한 구글 계정 주소 */}
+            {/* 이메일: 읽기 전용. 로그인한 구글 계정 주소.
+                List Section 상자는 최소 높이 40인데 List Cell은 32라, 닉네임 보기 줄처럼 위아래 space/2xs로 감싸 가운데에 둔다 */}
             <ListSection title="이메일">
-              <ListCell label={email ?? "-"} verticalAlign="center" interactive={false} />
+              <div className="px-2xs py-2xs">
+                <ListCell label={email ?? "-"} verticalAlign="center" interactive={false} />
+              </div>
             </ListSection>
           </div>
         </div>
