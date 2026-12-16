@@ -87,6 +87,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   write: {
     // 2026-12-16 사용자 문구 (설명 뺌)
     title: "언제 할지 몰라도 떠오른 일은 즉시 적고 Enter!",
+    // 긴 제목이라 Multi Line 글자(Label 1/Bold)로 한 줄에 둔다 (Figma 온보딩 화면과 같음)
+    titleLine: "multi-line",
     number: 1,
     // 입력칸(Task Input Field)만 밝게 (2026-12-15, 이전 입력 영역 전체)
     anchor: () => '[data-onboarding="input-field"]',
@@ -99,6 +101,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   today: {
     // 2026-12-16 사용자 문구 (설명 뺌). 끄는 동작은 다음을 누르면 시연으로 보여 준다
     title: "입력 시 '/' 표시로 제목과 설명을 나눌 수 있어요.",
+    // 긴 제목이라 Multi Line 글자(Label 1/Bold)로 한 줄에 둔다 (Figma 온보딩 화면과 같음)
+    titleLine: "multi-line",
     number: 2,
     anchor: inboxRow,
     holes: (id) => [inboxRow(id), '[data-onboarding="today-panel"]'],
