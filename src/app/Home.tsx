@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { useTaskActions } from "@/lib/task-actions";
+import { trackOnboardingCompleted, trackTaskScheduled } from "@/lib/analytics";
 import { Onboarding, ONBOARDING_STEPS } from "@/components/Onboarding";
 import type { Task } from "@/data/sample";
 import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
@@ -94,8 +95,11 @@ export function Home({ onboarding }: HomeProps = {}) {
   };
   const nextOnboarding = () => {
     if (onboardingIndex === null) return;
-    if (onboardingIndex + 1 >= ONBOARDING_STEPS.length) finishOnboarding();
-    else setOnboardingIndex(onboardingIndex + 1);
+    if (onboardingIndex + 1 >= ONBOARDING_STEPS.length) {
+      // 마지막 단계까지 했다 (건너뛰기는 세지 않는다)
+      trackOnboardingCompleted();
+      finishOnboarding();
+    } else setOnboardingIndex(onboardingIndex + 1);
   };
   // 단계에 들어올 때의 모습을 기억해 두고, 그 뒤 바뀐 것으로 "했다"를 가린다
   const onboardingStep = onboardingIndex !== null ? ONBOARDING_STEPS[onboardingIndex]?.id : undefined;
@@ -289,6 +293,11 @@ export function Home({ onboarding }: HomeProps = {}) {
       return;
     }
     setTasks(next);
+    // 시간표 칸에 놓았다 (분석 이벤트 Task Scheduled). 이미 시간표에 놓인 다른 일정이 있었으면 처음이 아니다
+    if (drop.kind === "timeblock" && drop.slot && from && from !== "month") {
+      const hadScheduledBefore = tasks.some((t) => t.id !== id && t.startTime && t.endTime);
+      trackTaskScheduled(from === "timeblock" ? "timetable" : from, drop.slot.start, hadScheduledBefore);
+    }
   };
 
   return (

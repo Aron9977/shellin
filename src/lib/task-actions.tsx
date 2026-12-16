@@ -19,6 +19,7 @@ import { TaskSearch } from "@/components/TaskSearch";
 import { Alert } from "@/components/ui/Alert";
 import { elementAnchor, pointAnchor, type PopoverAnchor, type PopoverPlacement } from "@/components/ui/Popover";
 import type { Task } from "@/data/sample";
+import type { TaskSource } from "./analytics";
 import { hasTimeConflict, TIME_CONFLICT_MESSAGE } from "./drag";
 import { useTaskStore } from "./task-store";
 import { parseTaskInput } from "./tasks";
@@ -72,6 +73,8 @@ type DetailState = {
   values: TaskDetailValues;
   anchor: PopoverAnchor;
   placement: PopoverPlacement;
+  /** 만들기 모드를 어디서 열었는지 (분석 이벤트 Task Created). 시간표 칸이면 시작 시간이 미리 채워져 있다 */
+  source?: TaskSource;
 };
 
 export function TaskActionsProvider({ children }: { children: ReactNode }) {
@@ -115,6 +118,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
         values: { title: "", status: "not_started", isStarred: false, ...defaults },
         anchor,
         placement,
+        source: defaults.startTime ? "timetable" : "today",
       });
     },
     confirmDelete: (taskId) => {
@@ -162,7 +166,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
       }
     } else {
       if (hasTimeConflict(tasks, [...tasks, { ...values, id: "new" }])) return notify(TIME_CONFLICT_MESSAGE);
-      createTask(values);
+      createTask(values, detail.source);
     }
     setDetail(null);
   };
