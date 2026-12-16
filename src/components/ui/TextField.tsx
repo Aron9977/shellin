@@ -1,16 +1,17 @@
 "use client";
 
-import { useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { CharacterNumber } from "./CharacterNumber";
 import { Icon, type IconName } from "./Icon";
+import { ScrollBar } from "./ScrollBar";
 import { Text, type TextSize, type TextWeight } from "./Text";
 
 /**
  * TextField (Figma: TextField, 21:43878)
  * 코드의 props (2026-12-10에 다시 나눴다. 이름은 코드 먼저 → Figma는 나중에)
  *   Variant = Box | Underline | Box Large → variant ("box" | "underline" | "box-large")
- *     Box: 테두리 상자. Underline: 아래 밑줄만. Box Large: 여러 줄을 미리 열어 둔 큰 상자(rows 줄, Size 없음)
+ *     Box: 테두리 상자. Underline: 아래 밑줄만. Box Large: 여러 줄을 미리 열어 둔 큰 상자(rows 줄, Size 없음). 글이 넘치면 안에서 스크롤하고 막대는 Scroll Bar(2026-12-16)
  *     (상자·밑줄 없이 글자만 놓으려면 리소스 Text를 바로 쓴다. 잠깐 있던 Variant=Plain은 2026-12-10에 Text로 바꿨다)
  *   안의 글자는 리소스 Text(Figma TextField 안의 "Text" 인스턴스)다. Box · Underline이 품는다
  *   Text Display = Truncate | Wrap → textDisplay (Box · Underline)
@@ -132,6 +133,8 @@ export function TextField({
 }: TextFieldProps) {
   const ownId = useId();
   const id = idProp ?? ownId;
+  // Box Large: 글이 넘치면 안에서 스크롤하고 막대는 우리 Scroll Bar로 그린다 (브라우저 기본 막대는 숨김, 2026-12-16)
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Disable이면 Error · Active 모양을 그리지 않는다
   const error = errorProp && !disable;
   const active = activeProp && !disable;
@@ -180,8 +183,9 @@ export function TextField({
             aria-describedby={messageId}
             disabled={disable}
             rows={rows}
+            ref={textareaRef}
             className={cn(
-              "relative min-w-0 flex-1 resize-none bg-transparent py-1 typo-body-2-regular outline-none",
+              "relative min-w-0 flex-1 resize-none bg-transparent py-1 typo-body-2-regular outline-none [scrollbar-width:none]",
               textTone,
               error ? "caret-status-negative" : "caret-label-alternative",
             )}
@@ -189,6 +193,8 @@ export function TextField({
             {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
           />
           {trailing}
+          {/* Scroll Bar: 글이 넘칠 때만 상자 오른쪽 끝, 글 줄과 같은 높이(위아래 space/xs) */}
+          <ScrollBar target={textareaRef} className="py-xs" />
         </label>
       );
     }

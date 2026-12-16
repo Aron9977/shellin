@@ -156,7 +156,7 @@ Home
 ### GNB: 개발자에게 메시지 보내기 (2026-12-16 추가)
 
 - 아이콘 메뉴 맨 아래, 도움말(`?`) 아래에 편지 버튼(Figma Icon/Normal/Letter 7:6302, 코드 아이콘 `letter`. 도움말과 같은 Icon Button Tertiary 52%, 간격 space/xl). 홈과 설정 화면 모두.
-- 누르면 **Feedback Dialog**가 화면 정중앙에 뜨고 뒤를 어둡게 덮는다(Alert modal과 같음). 제목 `개발자에게 메시지 보내기`, 안내 `불편한 점이나 바라는 점을 자유롭게 적어 주세요. 메이커 팀이 모두 읽어요.`, 입력(TextField Box Large 여섯 줄, 1000자, 글자 수), 아래 오른쪽 버튼 `취소`(Solid Button Tertiary) · `전송`(Solid Button Primary).
+- 누르면 **Feedback Dialog**가 화면 정중앙에 뜨고 뒤를 어둡게 덮는다(Alert modal과 같음). 판 라운드 radius/xl(온보딩 Guide Popover 카드와 같음). 제목 `피드백 보내기`, 안내 `불편한 점이나 바라는 점을 자유롭게 적어 주세요.`, 입력(TextField Box Large 여덟 줄, 넘치면 안에서 스크롤 + Scroll Bar, 1000자, 글자 수), 아래 오른쪽 버튼 `취소`(Solid Button Tertiary Small) · `전송`(Solid Button Primary Small).
 - `전송`은 글이 있고(공백만은 안 됨) 1000자 이하일 때만 켜진다. 보내는 중에는 `전송 중…`이고 입력·취소·닫기를 막는다.
 - 보내면 `feedback` 테이블에 넣고 창을 닫은 뒤 Toast `메시지를 보냈어요. 고마워요!`. 실패하면 창과 적은 글을 그대로 두고 Toast `메시지를 보내지 못했어요. 다시 시도해 주세요.` 로그인하지 않았으면(데모) 보내지 않고 Toast `로그인하면 메시지를 보낼 수 있어요.`
 - `취소`·Esc·바깥 클릭은 보내지 않고 닫으며 적은 글을 지운다.
@@ -382,7 +382,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Month Grid/Month Cell (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `MonthCell` | Variant(Default, Drop Target) → `variant`, Active(오늘) → `active`, Selected(투데이 날짜) → `selected`, Disable(다른 달) → `disable`, Label(날짜 숫자) → `label`. 코드 전용: `onSelect`(날짜 숫자·빈 곳을 눌렀을 때), 슬롯(children)에 Task Item(Type=Month) | Month Grid의 리소스. 월 뷰의 날짜 한 칸: Number Button + 그 날 일정. 칸 사이 선은 Month Grid가 그린다 |
 | Resize Handle | `ResizeHandle` | Disable → `disable` | 공용: 패널 사이 간격에 놓는 세로 손잡이. 끌어서 왼쪽 패널 너비를 바꾼다. 호버·끄는 중 line/strong 세로선 |
 | Date Picker | `DatePicker` | (없음) | 날짜 하나 고르기. Select(Small) 모양 버튼 + Popover 안 Calendar_Small(미니 캘린더와 같은 컴포넌트), 지우기·오늘. Task Detail의 날짜·마감 |
-| Feedback Dialog (2026-12-16) | `FeedbackDialog` | (없음). 코드 전용: `message`·`onMessageChange`(적은 글), `sending`(보내는 중), `onCancel`, `onSend`, `modal`(Alert와 같음) | 개발자에게 메시지를 보내는 창. GNB 편지 버튼으로 연다. 판은 Alert와 같고 너비는 Alert 최대 너비(480). 스토리북 `Compositions/Feedback Dialog` |
+| Feedback Dialog (2026-12-16) | `FeedbackDialog` | (없음). 코드 전용: `message`·`onMessageChange`(적은 글), `sending`(보내는 중), `onCancel`, `onSend`, `modal`(Alert와 같음) | 개발자에게 메시지(피드백)를 보내는 창. GNB 편지 버튼으로 연다. 판 radius/xl, 너비는 Alert 최대 너비(480). 스토리북 `Compositions/Feedback Dialog` |
 | Popover | `Popover` | (없음) | 공용: 위치를 받아 떠 있는 판(background/elevated, radius/lg, Shadow/Large). 바깥 클릭·Esc로 닫힘 |
 | Color Picker | `ColorPicker` | Size(Large, Small) → `size` (2026-12-09: 이전 Small(20)을 Large로, 새 12를 Small로. 제품은 Large) | 공용: 카테고리 색 견본(Color Swatch) 8개 중 하나를 고른다 |
 | Color Swatch (2026-12-09, Figma에 아직 없음 → 코드 먼저) | `ColorSwatch` | Size(Large, Small) → `size`, Color → `color`(시맨틱 컬러 변수) | 공용: 색 한 칸(누를 수 없는 표시). Large 20 · radius/md(8) = Color Picker의 견본, Small 12 · radius/sm(4) = 월 뷰 일정 줄(Task Item Type=Month)의 카테고리 색 |
