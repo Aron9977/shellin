@@ -56,7 +56,7 @@ import type { Task } from "@/data/sample";
 const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
 /** 첫 사용 안내의 동작 단계 (주인공의 값으로 정한다) */
 const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "adjust", "check"] as const;
-/** 끝난 뒤 넛지(건너뛴 뒤 도움말(?) 옆 안내, 처음 끝낸 뒤 Tab 전환 안내)가 보이는 시간 (PRD 5장 "3초") */
+/** 건너뛴 뒤 도움말(?) 옆 안내가 보이는 시간 (PRD 5장 "3초"). Tab 전환 안내는 시간으로 사라지지 않는다 (2026-12-16) */
 const ONBOARDING_HELP_MS = 3000;
 /** 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15) */
 /** 적기 단계에서 저절로 적는 글 (랜딩 시연과 같은 일정. 제목/설명 나눔을 보여 준다) */
@@ -140,12 +140,25 @@ export function Home({ onboarding }: HomeProps = {}) {
   // 마지막 시작하기: 처음 끝냈으면 패널 전환 옆에 "Tab 버튼으로 전환"을 한 번 띄운다 (2026-12-16). ?로 다시 본 뒤에는 띄우지 않는다
   const finishOnboarding = () => endOnboarding(settings.onboardingDone ? null : "tab");
   const skipOnboarding = () => endOnboarding("help");
-  // help·tab은 몇 초 뒤 저절로 사라진다
+  // help는 몇 초 뒤 저절로 사라진다
   useEffect(() => {
-    if (onboardingStep !== "help" && onboardingStep !== "tab") return;
-    const shown = onboardingStep;
-    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === shown ? null : current)), ONBOARDING_HELP_MS);
+    if (onboardingStep !== "help") return;
+    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === "help" ? null : current)), ONBOARDING_HELP_MS);
     return () => window.clearTimeout(timer);
+  }, [onboardingStep]);
+  // tab은 Tab 키를 누르거나 화면 어디든 누를 때까지 남는다 (2026-12-16, 이전에는 3초)
+  useEffect(() => {
+    if (onboardingStep !== "tab") return;
+    const hide = () => setOnboardingStep((current) => (current === "tab" ? null : current));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") hide();
+    };
+    window.addEventListener("pointerdown", hide, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", hide, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
   }, [onboardingStep]);
   // 적기 단계에 들어올 때 있던 일정. 그 뒤 새로 생긴 인박스 일정이 주인공이 된다
   const onboardingBefore = useRef<Set<string> | null>(null);
