@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { CoachMark, type CoachMarkTailSide } from "./ui/CoachMark";
+import type { IconName } from "./ui/Icon";
 import { GuidePopover, type GuidePopoverPlacement, type GuidePopoverTitle, type GuidePopoverVariant } from "./ui/GuidePopover";
 
 /** 대상의 화면 좌표와 모서리 */
@@ -70,6 +71,8 @@ type StepDef = {
   variant?: GuidePopoverVariant;
   /** help·tab: 넛지(Coach Mark)의 꼬리 쪽 = 대상이 있는 쪽 */
   nudgeTail?: CoachMarkTailSide;
+  /** help·tab: 넛지 글자 앞 아이콘 (Coach Mark Leading Icon. tab은 keyboard-01, 2026-12-16) */
+  nudgeIcon?: IconName;
   /** 이전 버튼 글자 (주면 보인다) */
   prev?: string;
 };
@@ -172,6 +175,7 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     dim: false,
     // 넛지는 패널 전환(컨트롤·인박스) 오른쪽에, 꼬리는 왼쪽(대상 쪽)
     nudgeTail: "left",
+    nudgeIcon: "keyboard-01",
   },
 };
 
@@ -348,7 +352,7 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
     // 시연 중이거나 시연이 막 끝났다
   } else if (NUDGE_STEPS.includes(step)) {
     // 건너뛴 뒤: 도움말(?) 옆 넛지. 처음 끝낸 뒤: 패널 전환 옆 넛지
-    mark = ready && measured.anchor ? <CoachMark key={step} label={def.title} tailSide={def.nudgeTail} anchor={measured.anchor} /> : null;
+    mark = ready && measured.anchor ? <CoachMark key={step} label={def.title} leadingIcon={def.nudgeIcon} tailSide={def.nudgeTail} anchor={measured.anchor} /> : null;
   } else if (ready && measured.anchor) {
     mark = renderCard(measured.anchor);
   } else if (ready || !anchorSelector) {

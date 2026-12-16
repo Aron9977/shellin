@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { OPPOSITE_SIDE, placeBeside, samePlace, tokenPx, type Anchor, type AnchorPlace, type AnchorSide } from "@/lib/anchor-place";
 
 /**
@@ -10,6 +11,7 @@ import { OPPOSITE_SIDE, placeBeside, samePlace, tokenPx, type Anchor, type Ancho
  * 버튼 등 안내 대상에 붙는 말풍선형 넛지. 새 기능이나 지금 해 볼 동작("Tab", "Enter")을 짧게 가리킨다.
  * (2026-12-14에 코드 먼저 만든 같은 이름의 온보딩 카드는 Guide Popover로 이름을 바꿨다)
  * variant 속성: Color = Neutral | Blue, Tail Side = Bottom | Top | Left | Right, Tail Direction = Start | Center | End, Label
+ *   코드 먼저(2026-12-16, Figma에 아직 없음): Leading Icon → leadingIcon (주면 Label 왼쪽에 14 아이콘, 사이 space/2xs. 글자와 같은 색)
  *
  *   <CoachMark label="Tab" tailSide="top" anchor={rect} />
  *
@@ -30,6 +32,8 @@ export type CoachMarkTailDirection = "start" | "center" | "end";
 type CoachMarkProps = {
   /** Figma Label: 한 줄 글자 */
   label: string;
+  /** Leading Icon (코드 먼저): Label 왼쪽 아이콘. 등록된 이름만 */
+  leadingIcon?: IconName;
   /** Figma Color */
   color?: CoachMarkColor;
   /** Figma Tail Side: 꼬리가 붙는 가장자리 (= 대상이 있는 쪽) */
@@ -64,7 +68,7 @@ const BOB: Record<CoachMarkTailSide, CSSProperties> = {
   right: { "--coach-mark-bob-x": "var(--space-3xs)" } as CSSProperties,
 };
 
-export function CoachMark({ label, color = "neutral", tailSide = "bottom", tailDirection = "start", anchor = null }: CoachMarkProps) {
+export function CoachMark({ label, leadingIcon, color = "neutral", tailSide = "bottom", tailDirection = "start", anchor = null }: CoachMarkProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<AnchorPlace | null>(null);
   const anchored = anchor !== null;
@@ -89,7 +93,7 @@ export function CoachMark({ label, color = "neutral", tailSide = "bottom", tailD
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [anchored, x, y, width, height, tailSide, label]);
+  }, [anchored, x, y, width, height, tailSide, label, leadingIcon]);
 
   // 놓인 쪽의 반대가 꼬리 쪽
   const side: CoachMarkTailSide = anchored && place ? OPPOSITE_SIDE[place.side] : tailSide;
@@ -121,7 +125,10 @@ export function CoachMark({ label, color = "neutral", tailSide = "bottom", tailD
           )}
           style={tailStyle}
         />
-        <span className="relative block whitespace-nowrap typo-caption-2-medium">{label}</span>
+        <span className="relative flex items-center gap-2xs whitespace-nowrap typo-caption-2-medium">
+          {leadingIcon && <Icon name={leadingIcon} size={14} />}
+          {label}
+        </span>
       </div>
     </div>
   );
