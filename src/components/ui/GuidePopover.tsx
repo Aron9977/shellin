@@ -45,8 +45,9 @@ import { TextButton } from "./TextButton";
  *     Shellin 로고 · heading(Title 1/Bold) · description(Label 2/Regular, label/neutral) · subAction(Text Button Assistive) 아래 mainAction(Solid Button Primary · Medium, 판 너비).
  *     꼬리·번호·닫기 없음
  *   onSelectStep(코드 전용): 주면 번호를 눌러 그 단계로 간다. 모양은 Resource/Number 그대로, 누르는 자리에 인터랙션 레이어(원)
- *   mainHighlight(코드 전용, 2026-12-16): Main Action을 옅게 칠해 눈에 띄게 한다(--shadow-guide-popover-highlight). 온보딩 마지막 시작하기
- *   nudge(코드 전용, 2026-12-16): 값이 바뀔 때마다 Main Action이 한 번 반짝인다(animate-guide-popover-nudge). 온보딩 중 카드 밖을 눌렀을 때
+ *   mainHighlight(코드 전용, 2026-12-16): Main Action 위 막(::before, 글자색)이 옅어졌다 진해지기를 되풀이해 깜빡이며 눈에 띄게 한다
+ *     (animate-guide-popover-blink). 움직임을 줄이면 opacity/16으로 깐 채로 둔다. 온보딩 마지막 시작하기. 이미 깜빡이므로 nudge는 더하지 않는다
+ *   nudge(코드 전용, 2026-12-16): 값이 바뀔 때마다 Main Action 위 막이 한 번 반짝인다(animate-guide-popover-nudge). 온보딩 중 카드 밖을 눌렀을 때
  *   Welcome 판: radius/2xl, 테두리 line/alternative (Figma 522:80754 그대로, 2026-12-16 되돌림)
  */
 export type GuidePopoverPlacement = AnchorSide;
@@ -81,7 +82,7 @@ type GuidePopoverProps = {
   /** 오른쪽 버튼 글자 (Figma Main Action) */
   mainAction?: string;
   onMainAction?: () => void;
-  /** Main Action을 옅게 칠해 눈에 띄게 (코드 전용) */
+  /** Main Action이 천천히 깜빡이며 눈에 띄게 (코드 전용) */
   mainHighlight?: boolean;
   /** 바뀔 때마다 Main Action이 한 번 반짝인다 (코드 전용. 0이면 반짝이지 않음) */
   nudge?: number;
@@ -181,8 +182,16 @@ export function GuidePopover({
   const tailOnBar =
     hasBar &&
     (tailSide === "top" || ((tailSide === "left" || tailSide === "right") && place !== null && barTop !== null && place.tail >= barTop));
-  // Main Action: 옅게 칠하기(mainHighlight)와 한 번 반짝이기(nudge). nudge가 바뀌면 key가 바뀌어 애니메이션을 처음부터 다시 한다
-  const mainClass = (base: string) => cn(base, mainHighlight && "shadow-guide-popover-highlight", nudge > 0 && "animate-guide-popover-nudge");
+  // Main Action: 계속 깜빡이기(mainHighlight)와 한 번 반짝이기(nudge). nudge가 바뀌면 key가 바뀌어 애니메이션을 처음부터 다시 한다
+  // 막은 ::before (::after는 인터랙션 레이어). 평소에는 투명하고, 애니메이션이 투명도만 올렸다 내린다
+  const mainClass = (base: string) =>
+    cn(
+      base,
+      (mainHighlight || nudge > 0) && "before:pointer-events-none before:absolute before:inset-0 before:bg-current before:opacity-0",
+      mainHighlight
+        ? "before:animate-guide-popover-blink motion-reduce:before:animate-none motion-reduce:before:opacity-[var(--opacity-16)]"
+        : nudge > 0 && "before:animate-guide-popover-nudge",
+    );
   // Welcome: 온보딩 시작 카드 (Figma 522:80754). 제자리에 그린다(가운데에 놓는 것은 쓰는 곳)
   if (variant === "welcome") {
     return (

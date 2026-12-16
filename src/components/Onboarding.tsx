@@ -85,9 +85,9 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     next: "시작하기",
   },
   write: {
-    // 2026-12-16 사용자 문구 (설명 뺌)
-    title: "언제 할지 몰라도 떠오른 일은 즉시 적고 Enter!",
-    // 긴 제목이라 Multi Line 글자(Label 1/Bold)로 한 줄에 둔다 (Figma 온보딩 화면과 같음)
+    // 2026-12-16 사용자 문구 (설명 뺌, 두 줄)
+    title: "언제 할지 몰라도 떠오른 일은\n즉시 적고 Enter!",
+    // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
     titleLine: "multi-line",
     number: 1,
     // 입력칸(Task Input Field)만 밝게 (2026-12-15, 이전 입력 영역 전체)
@@ -100,8 +100,8 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   },
   today: {
     // 2026-12-16 사용자 문구 (설명 뺌). 끄는 동작은 다음을 누르면 시연으로 보여 준다
-    title: "입력 시 '/' 표시로 제목과 설명을 나눌 수 있어요.",
-    // 긴 제목이라 Multi Line 글자(Label 1/Bold)로 한 줄에 둔다 (Figma 온보딩 화면과 같음)
+    title: "입력 시 '/' 표시로\n제목과 설명을 나눌 수 있어요.",
+    // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
     titleLine: "multi-line",
     number: 2,
     anchor: inboxRow,
@@ -113,8 +113,10 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
     prev: "이전",
   },
   time: {
-    // 2026-12-16 사용자 문구 (설명 뺌)
-    title: "진행할 날짜에 할 일을 툭 놓아 일정을 짜요",
+    // 2026-12-16 사용자 문구 (설명 뺌, 두 줄)
+    title: "진행할 날짜에 할 일을 툭 놓아\n하루 일정을 짜요",
+    // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
+    titleLine: "multi-line",
     number: 3,
     anchor: todayRow,
     holes: (id) => [todayRow(id), '[data-onboarding="timeblock-panel"]'],
@@ -126,18 +128,22 @@ export const ONBOARDING_STEPS: Record<OnboardingStepId, StepDef> = {
   adjust: {
     // 2026-12-16 사용자 문구 (설명 뺌)
     title: "구체적으로 시간까지 정해 봐요",
+    // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
+    titleLine: "multi-line",
     number: 4,
     anchor: timeblock,
     holes: () => ['[data-onboarding="timeblock-panel"]'],
     dim: true,
-    placement: "right",
+    // 주인공 타임블록 왼쪽 (2026-12-16 사용자 결정, 이전 오른쪽)
+    placement: "left",
     next: "다음",
     prev: "이전",
   },
   check: {
-    // 2026-12-16 사용자 문구. 마지막 시작하기는 옅게 칠해 눈에 띄게(mainHighlight)
-    title: "진행 중이면 체크 한 번으로 표시해요",
-    description: "표시하면 다음 날에도 계속 따라와요.",
+    // 2026-12-16 사용자 문구 (설명 뺌). 마지막 시작하기는 천천히 깜빡이는 강조(mainHighlight)
+    title: "진행 중으로 표시하면 다음 날에도 계속 따라와요.",
+    // 제목 글자는 모든 단계 Multi Line(Label 1/Bold 14px)으로 맞춘다. Single Line(Body 1/Bold 16px)은 다른 단계보다 커 보였다 (2026-12-16)
+    titleLine: "multi-line",
     mainHighlight: true,
     number: 5,
     // 체크박스 상자(Status Toggle의 Box, radius/sm)를 가리킨다. 버튼 전체(위아래 여백 포함)를 재면 테두리가 둥근 막대가 된다
@@ -176,9 +182,8 @@ type OnboardingProps = {
   playing?: boolean;
 };
 
-/** 다시 재는 간격(ms)과, 대상이 사라져도 자리를 지키는 횟수 */
-const MEASURE_INTERVAL = 300;
-const MISS_LIMIT = 2;
+/** 대상이 사라져도 자리를 지키는 횟수 (매 프레임 재므로 약 0.3초) */
+const MISS_LIMIT = 18;
 /** 자동 시연이 끝나고 말풍선이 뜨기까지 (시연과 말풍선이 겹치지 않게, 2026-12-15) */
 const MARK_DELAY_MS = 1000;
 
@@ -269,14 +274,13 @@ export function Onboarding({ step, taskId = null, onSkip, onNext, onPrev, onSele
     };
     // 그리기 전에 한 번 재서 단계가 바뀔 때 빈 화면이 끼지 않게 한다
     update();
-    const timer = window.setInterval(update, MEASURE_INTERVAL);
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
+    // 그 뒤로는 매 프레임 잰다. 입력창이 펼쳐지는 것처럼 대상이 움직이는 동안 구멍·테두리가 따라가야 끊기지 않는다
+    // (2026-12-16, 이전 0.3초 간격은 입력창이 다 펼쳐진 뒤에 구멍이 한 번에 튀었다). 값이 같으면 다시 그리지 않는다
+    let frame = requestAnimationFrame(function tick() {
+      update();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [step, key, anchorSelector, holeSelectors]);
 
   // 서버에서는 그리지 않는다

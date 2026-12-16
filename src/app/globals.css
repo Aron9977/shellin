@@ -85,11 +85,21 @@
       translate: var(--coach-mark-bob-x, 0) var(--coach-mark-bob-y, 0);
     }
   }
-  /* Guide Popover Main Action (2026-12-16): 글자색을 옅게 깔았다가(--shadow-guide-popover-nudge) 돌아오기를 한 번 */
+  /*
+   * Guide Popover Main Action (2026-12-16, Figma 값 없음): 버튼 위 막(::before, 글자색)의 투명도를 움직인다.
+   * box-shadow 안의 color-mix(currentColor)는 브라우저가 섞지 못해 툭 바뀌어서 투명도로 한다.
+   * nudge = 카드 밖을 누르면 한 번 반짝(가장 진할 때 opacity/22), blink = 온보딩 마지막 시작하기가 계속 깜빡(opacity/16)
+   */
   --animate-guide-popover-nudge: guide-popover-nudge var(--duration-guide-popover-nudge) ease-out;
   @keyframes guide-popover-nudge {
     30% {
-      box-shadow: var(--shadow-guide-popover-nudge);
+      opacity: var(--opacity-22);
+    }
+  }
+  --animate-guide-popover-blink: guide-popover-blink var(--duration-guide-popover-blink) ease-in-out infinite;
+  @keyframes guide-popover-blink {
+    50% {
+      opacity: var(--opacity-16);
     }
   }
   /* Status Toggle 완료: 체크박스 가운데에서 fill/alternative 원이 퍼지며 사라진다 */
@@ -250,7 +260,6 @@
   --shadow-floated: var(--shadow-floated), var(--shadow-floated-inner);
   --shadow-solid-primary: var(--shadow-solid-primary-inner);
   --shadow-coach-mark-glow: var(--shadow-coach-mark-glow);
-  --shadow-guide-popover-highlight: var(--shadow-guide-popover-highlight);
   /* Task Input Background 레이어의 안쪽 그림자 (바깥 Shadow/Xlarge는 Field에 shadow-xlarge) */
   --shadow-task-input-inner: var(--shadow-task-input-inner);
 
