@@ -21,7 +21,7 @@ import { OPPOSITE_SIDE, placeBeside, samePlace, tokenPx, type Anchor, type Ancho
  *   대상 쪽(꼬리 쪽)으로 space/3xs 갔다 돌아오기를 되풀이한다 (--duration-coach-mark-bob). 움직임 줄이기 설정이면 멈춘다
  *   anchor(대상의 화면 좌표, 코드 전용)를 주면 body에 fixed로 그려 대상의 Tail Side 반대쪽에 놓는다.
  *     자리가 없으면 반대쪽으로 뒤집고(Tail Side도 같이), 꼬리는 대상의 가운데를 따라간다 (Figma 설명: 가용 공간에 따라 자동 조정)
- *     대상과 말풍선 사이 space/2xs, 화면 가장자리와 space/xs 이상. 포인터를 받지 않아 대상을 그대로 누를 수 있다
+ *     꼬리 끝과 대상 사이 space/xs(2026-12-16), 화면 가장자리와 space/xs 이상. 포인터를 받지 않아 대상을 그대로 누를 수 있다
  */
 export type CoachMarkColor = "neutral" | "blue";
 export type CoachMarkTailSide = AnchorSide;
@@ -76,8 +76,11 @@ export function CoachMark({ label, color = "neutral", tailSide = "bottom", tailD
       const el = ref.current;
       if (!el) return;
       // 말풍선은 대상의 Tail Side 반대쪽에 놓인다 (꼬리가 아래면 말풍선은 대상 위)
+      // 꼬리 끝과 대상 사이를 space/xs(8)로 띄운다 (2026-12-16, 이전에는 꼬리 끝이 대상에 닿았다).
+      // 꼬리는 space/xs 정사각형을 45도 돌려 가장자리에 반쯤 걸쳤으니 말풍선 밖으로 대각선의 반만큼 나온다
+      const tailOut = tokenPx("--space-xs") * Math.SQRT1_2;
       const next = placeBeside(el, { x, y, width, height }, OPPOSITE_SIDE[tailSide], {
-        gap: tokenPx("--space-2xs") + tokenPx("--space-3xs"),
+        gap: tokenPx("--space-xs") + tailOut,
         edge: tokenPx("--space-xs"),
         inset: tokenPx("--space-xs"),
       });
