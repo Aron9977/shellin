@@ -10,16 +10,17 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { useTaskActions } from "@/lib/task-actions";
-import { Onboarding, ONBOARDING_STEPS } from "@/components/Onboarding";
-import type { Task } from "@/data/sample";
+import { trackOnboardingCompleted, trackTaskScheduled } from "@/lib/analytics";
+import { Onboarding, type OnboardingStepId } from "@/components/Onboarding";
 import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { TaskItem } from "@/components/TaskItem";
-import { TodayDateContext } from "@/components/TaskList";
+import { TodayDateContext, TodayDemoDropContext } from "@/components/TaskList";
 import { TimeblockPanel } from "@/components/TimeblockPanel";
 import { TodayPanel } from "@/components/TodayPanel";
 import {
@@ -33,10 +34,11 @@ import {
   type DragData,
   type DropData,
 } from "@/lib/drag";
-import { addDays, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
+import { addDays, fromMinutes, newBlockMinutes, shiftView, timeRangeLabel, viewDays, viewStart, type TimelineView } from "@/lib/schedule";
 import { applyPanelWidth, useSettings } from "@/lib/settings-store";
 import { useTaskStore } from "@/lib/task-store";
-import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
+import { ALL_STATUSES, allCategories, createInboxTask, parseTaskInput, passesFilters, type CategoryFilter, type StatusFilter } from "@/lib/tasks";
+import type { Task } from "@/data/sample";
 
 
 /**
@@ -53,6 +55,33 @@ import { ALL_STATUSES, allCategories, passesFilters, type CategoryFilter, type S
  */
 /** 처음 로그인하면 만들어 주는 기본 카테고리 이름 (lib/db seedCategories). 이 밖의 이름이 있으면 사용자가 직접 더한 것이다 */
 const DEFAULT_CATEGORY_NAMES = DEFAULT_CATEGORIES.map((c) => c.name);
+/** 첫 사용 안내의 동작 단계 (주인공의 값으로 정한다) */
+const ONBOARDING_ACTION_STEPS = ["write", "today", "time", "adjust", "check"] as const;
+/** 건너뛴 뒤 도움말(?) 옆 안내가 보이는 시간 (PRD 5장 "3초"). Tab 전환 안내는 시간으로 사라지지 않는다 (2026-12-16) */
+const ONBOARDING_HELP_MS = 3000;
+/** 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15) */
+/** 적기 단계에서 저절로 적는 글 (랜딩 시연과 같은 일정. 제목/설명 나눔을 보여 준다) */
+const ONBOARDING_DRAFT = "회의 자료 준비/오후 2시 전까지";
+/** 끄는 시연: 원래 자리에서 들려 있는 시간, 놓을 자리까지 움직이는 시간 (ms) */
+const ONBOARDING_LIFT_MS = 250;
+const ONBOARDING_DRAG_MS = 900;
+/** 투두로 끄는 시연에서 놓을 자리(Today Row Empty)가 펼쳐지기 시작하는 때: 움직이는 시간 중 이 비율쯤 손에 든 일정이 투두리스트에 들어선다 (2026-12-16) */
+const ONBOARDING_HOVER_AT = 0.4;
+/** 시간표에 놓을 시각: 13:00(설명 "오후 2시 전까지"), 겹치면 09:00부터 한 시간씩 2시간 반이 비어 있는 첫 시각 */
+const ONBOARDING_SLOT_HOURS = [13, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21];
+/** 놓은 뒤 늘일 길이(분)와, 15분씩 늘이는 간격·늘이기 전 쉼 (ms). 1시간 → 2시간 반 (2026-12-16. 끄는 모습이 잘 보이게 1시간 반 → 3시간 반으로 늘였다가 같은 날 2시간 반으로) */
+const ONBOARDING_RESIZE_TO = 150;
+const ONBOARDING_RESIZE_STEP_MS = 250;
+const ONBOARDING_RESIZE_PAUSE_MS = 450;
+/** 길이 늘이기 시연의 커서: 아래 끝을 잡고 멈추는 시간, 나타나고 사라지는 시간 (2026-12-15) */
+const ONBOARDING_CURSOR_GRAB_MS = 400;
+const ONBOARDING_CURSOR_FADE_MS = 150;
+/** 커서 그림(public/assets/landing/cursor.svg, 28×28)에서 화살표 끝의 자리 */
+const CURSOR_TIP = { x: 5, y: 3.5 };
+/** 체크 단계에서 체크박스가 저절로 진행중이 되기까지 (ms) */
+const ONBOARDING_CHECK_MS = 700;
+/** 시연이 끝나지 않을 때(대상을 못 찾음 등) 막을 걷는 시간 (ms) */
+const ONBOARDING_DEMO_LIMIT_MS = 8000;
 
 type HomeProps = {
   /**
@@ -78,52 +107,66 @@ export function Home({ onboarding }: HomeProps = {}) {
   const mainRef = useRef<HTMLElement>(null);
   const [gnbPanel, setGnbPanel] = useState<GnbTab | "collapsed">(settings.firstTab);
   /**
-   * 온보딩 (2026-12-14): 첫 사용자가 직접 해 보게 한다. 한 번에 한 단계, 그 동작을 하면 다음으로 넘어간다.
-   *   tab: Tab 키로 컨트롤 ↔ 인박스 → inbox: 인박스에 일정 적기 → drag: 인박스 일정을 투두리스트·타임블록에 놓기
-   *   → progress: 체크박스로 진행중 → resize: 타임블록 길이 바꾸기. 건너뛰거나 다 하면 설정(onboardingDone)에 남긴다.
-   *   GNB 도움말(?)을 누르면 처음부터 다시 본다
+   * 첫 사용 안내 (PRD 5장, 2026-12-15 흐름 다시 정함): 사용자가 적은 일정 하나(주인공)를 따라가며 직접 해 본다.
+   *   start(시작 카드) → write(적기) → today(투두로) → time(시간표로) → adjust(시간 조정) → check(진행중, 시작하기로 끝)
+   *   동작 단계는 주인공의 값으로 정한다: 없으면 write, 날짜 없으면 today, 시작 시각 없으면 time,
+   *   시간 조정의 다음을 아직 안 눌렀으면 adjust(시간표가 안 보이면 time·adjust를 건너뜀), 그 밖은 check.
+   *   조건이 맞는 단계는 건너뛰고, 주인공이 지워지거나 인박스로 돌아가면 그 단계로 돌아간다.
+   *   건너뛰기(시작 카드)·시작하기(마지막)면 설정(onboardingDone)에 남긴다. 건너뛰면 도움말(?) 옆에 잠깐 help를 띄운다. ?를 누르면 시작 카드부터
    */
-  const [onboardingIndex, setOnboardingIndex] = useState<number | null>(null);
+  const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId | null>(null);
+  const [heroId, setHeroId] = useState<string | null>(null);
   const wantsOnboarding = onboarding ?? (mode === "user" && !settings.onboardingDone);
   useEffect(() => {
-    if (wantsOnboarding) setOnboardingIndex((current) => current ?? 0);
+    if (wantsOnboarding) setOnboardingStep((current) => current ?? "start");
   }, [wantsOnboarding]);
-  const finishOnboarding = () => {
-    setOnboardingIndex(null);
+  // 자동 시연 중인 단계 (그동안 Onboarding Blocker가 조작을 막는다). 적기 시연에서 GNB에 넘길 글. 시간 조정 단계를 넘겼는지
+  const [demo, setDemo] = useState<OnboardingStepId | null>(null);
+  const [autoDraft, setAutoDraft] = useState<string | null>(null);
+  const [adjustDone, setAdjustDone] = useState(false);
+  const startOnboarding = () => {
+    setHeroId(null);
+    setDemo(null);
+    setAutoDraft(null);
+    setAdjustDone(false);
+    setOnboardingStep("start");
+  };
+  const endOnboarding = (next: OnboardingStepId | null) => {
+    setOnboardingStep(next);
+    setHeroId(null);
+    setDemo(null);
+    setAutoDraft(null);
     if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
   };
-  const nextOnboarding = () => {
-    if (onboardingIndex === null) return;
-    if (onboardingIndex + 1 >= ONBOARDING_STEPS.length) finishOnboarding();
-    else setOnboardingIndex(onboardingIndex + 1);
+  // 마지막 시작하기: 처음 끝냈으면 패널 전환 옆에 "Tab 버튼으로 전환"을 한 번 띄운다 (2026-12-16). ?로 다시 본 뒤에는 띄우지 않는다
+  const finishOnboarding = () => {
+    // 마지막 단계까지 했다 (분석 이벤트 Onboarding Completed. 건너뛰기는 세지 않는다)
+    trackOnboardingCompleted();
+    endOnboarding(settings.onboardingDone ? null : "tab");
   };
-  // 단계에 들어올 때의 모습을 기억해 두고, 그 뒤 바뀐 것으로 "했다"를 가린다
-  const onboardingStep = onboardingIndex !== null ? ONBOARDING_STEPS[onboardingIndex]?.id : undefined;
-  const onboardingBase = useRef<{ step?: string; panel: string; tasks: Task[] }>({ panel: gnbPanel, tasks });
+  const skipOnboarding = () => endOnboarding("help");
+  // help는 몇 초 뒤 저절로 사라진다
   useEffect(() => {
-    const base = onboardingBase.current;
-    if (base.step !== onboardingStep) {
-      onboardingBase.current = { step: onboardingStep, panel: gnbPanel, tasks };
-      return;
-    }
-    if (!onboardingStep) return;
-    const before = new Map(base.tasks.map((t) => [t.id, t]));
-    const done =
-      onboardingStep === "tab"
-        ? gnbPanel !== base.panel && gnbPanel !== "collapsed"
-        : onboardingStep === "inbox"
-          ? tasks.some((t) => !t.date && !before.has(t.id))
-          : onboardingStep === "drag"
-            ? tasks.some((t) => t.date && before.has(t.id) && !before.get(t.id)!.date)
-            : onboardingStep === "progress"
-              ? tasks.some((t) => t.status === "in_progress" && before.get(t.id)?.status === "not_started")
-              : tasks.some((t) => {
-                  const prev = before.get(t.id);
-                  return !!prev?.endTime && prev.startTime === t.startTime && prev.date === t.date && prev.endTime !== t.endTime;
-                });
-    if (done) nextOnboarding();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onboardingStep, gnbPanel, tasks]);
+    if (onboardingStep !== "help") return;
+    const timer = window.setTimeout(() => setOnboardingStep((current) => (current === "help" ? null : current)), ONBOARDING_HELP_MS);
+    return () => window.clearTimeout(timer);
+  }, [onboardingStep]);
+  // tab은 Tab 키를 누르거나 화면 어디든 누를 때까지 남는다 (2026-12-16, 이전에는 3초)
+  useEffect(() => {
+    if (onboardingStep !== "tab") return;
+    const hide = () => setOnboardingStep((current) => (current === "tab" ? null : current));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") hide();
+    };
+    window.addEventListener("pointerdown", hide, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", hide, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [onboardingStep]);
+  // 적기 단계에 들어올 때 있던 일정. 그 뒤 새로 생긴 인박스 일정이 주인공이 된다
+  const onboardingBefore = useRef<Set<string> | null>(null);
   // 화면 가로에 따른 배치: compact(좁은 화면, GNB Overlay), timeblock(타임블록을 보일 자리가 있는지)
   const [layout, setLayout] = useState({ compact: false, timeblock: true });
   // GNB 접힘: 넓은 화면에서 사용자가 정한 값(wide)과 좁은 화면에서의 값(compact, 기본 접힘)을 따로 기억한다
@@ -131,6 +174,130 @@ export function Home({ onboarding }: HomeProps = {}) {
   // Overlay로 뜬 인박스에서 일정을 끄는 동안: Dimmer를 걷고 잠깐 접는다. 놓으면 다시 편다
   const [dragCollapsed, setDragCollapsed] = useState(false);
   const collapsed = dragCollapsed || (layout.compact ? gnbCollapsed.compact : gnbCollapsed.wide);
+  // 첫 사용 안내: 동작 단계(write~check) 동안 주인공의 값으로 단계를 정한다
+  const onboardingAction = onboardingStep !== null && (ONBOARDING_ACTION_STEPS as readonly string[]).includes(onboardingStep);
+  useEffect(() => {
+    if (!onboardingAction) {
+      onboardingBefore.current = null;
+      return;
+    }
+    // 끄는 시연·체크 시연 중에는 단계를 바꾸지 않는다 (끝난 뒤 한 번에 정한다)
+    if (demo && demo !== "write") return;
+    let hero = heroId ? tasks.find((t) => t.id === heroId) : undefined;
+    if (!hero) {
+      // 주인공이 없거나 지워졌으면 적기부터. 지금 있는 일정을 기억해 두고, 그 뒤 새로 생긴 인박스 일정을 주인공으로 삼는다
+      if (heroId || !onboardingBefore.current) onboardingBefore.current = new Set(tasks.map((t) => t.id));
+      const before = onboardingBefore.current;
+      const fresh = tasks.find((t) => !t.date && !before.has(t.id));
+      if (heroId) setHeroId(null);
+      if (!fresh) {
+        if (onboardingStep !== "write") setOnboardingStep("write");
+        return;
+      }
+      hero = fresh;
+      setHeroId(fresh.id);
+      // 적기 시연이 추가한 일정이 주인공이 되면 시연이 끝난다
+      if (demo === "write") {
+        setDemo(null);
+        setAutoDraft(null);
+      }
+    }
+    // 시간표가 안 보이면 시간에·시간 조정을 건너뛴다. 체크는 시작하기를 누를 때까지 머문다
+    const next: OnboardingStepId = !hero.date
+      ? "today"
+      : !layout.timeblock
+        ? "check"
+        : !hero.startTime
+          ? "time"
+          : !adjustDone
+            ? "adjust"
+            : "check";
+    if (next !== onboardingStep) setOnboardingStep(next);
+  }, [onboardingAction, onboardingStep, heroId, tasks, layout.timeblock, demo, adjustDone]);
+  /**
+   * 이전 (2026-12-15): 단계마다 들어올 때의 모습(일정·주인공·투데이 날짜)을 남겨 두고, 이전을 누르면 앞 단계의 그 모습으로 돌린다.
+   * 온보딩 동안 뒤 화면은 누를 수 없어(Blocker) 일정은 온보딩으로만 바뀌니, 되돌려도 사용자가 바꾼 것을 잃지 않는다
+   */
+  type OnboardingSnapshot = { tasks: Task[]; heroId: string | null; adjustDone: boolean; before: Set<string> | null; date: string };
+  const onboardingSnapshots = useRef<Partial<Record<OnboardingStepId, OnboardingSnapshot>>>({});
+  useEffect(() => {
+    if (!onboardingStep || !(ONBOARDING_ACTION_STEPS as readonly string[]).includes(onboardingStep)) {
+      if (!onboardingStep || onboardingStep === "help") onboardingSnapshots.current = {};
+      return;
+    }
+    onboardingSnapshots.current[onboardingStep] ??= {
+      tasks: tasksRef.current,
+      heroId,
+      adjustDone,
+      before: onboardingBefore.current,
+      date: selectedDate,
+    };
+    // 단계가 바뀔 때의 모습만 남긴다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingStep]);
+  const ONBOARDING_ORDER = ["start", ...ONBOARDING_ACTION_STEPS] as OnboardingStepId[];
+  const prevOnboarding = () => {
+    if (!onboardingStep) return;
+    const index = ONBOARDING_ORDER.indexOf(onboardingStep);
+    // 앞 단계 중 거쳐 온 단계(시간표가 안 보여 건너뛴 단계는 빼고). 적기 앞은 시작 카드
+    const target = ONBOARDING_ORDER.slice(0, index).reverse().find((s) => s === "start" || onboardingSnapshots.current[s]);
+    if (target) restoreOnboarding(target);
+  };
+  /** 앞 단계로: 그 단계에 들어올 때의 모습으로 돌린다 */
+  const restoreOnboarding = (target: OnboardingStepId) => {
+    const order = ONBOARDING_ORDER;
+    // 돌아갈 단계 뒤에 남긴 모습은 버린다 (다시 들어오면 새로 남긴다)
+    for (const s of order.slice(order.indexOf(target) + 1)) delete onboardingSnapshots.current[s];
+    const snap = target === "start" ? onboardingSnapshots.current.write : onboardingSnapshots.current[target];
+    if (target === "start") delete onboardingSnapshots.current.write;
+    if (snap) {
+      setTasks(snap.tasks);
+      setHeroId(snap.heroId);
+      setAdjustDone(snap.adjustDone);
+      onboardingBefore.current = snap.before;
+      setDate(snap.date);
+    }
+    setOnboardingStep(target);
+  };
+  /**
+   * 숫자(1~5)로 단계 고르기 (2026-12-15): 앞 단계면 그 모습으로 돌리고, 뒤 단계면 그 사이 단계들의 결과(적기·투두로·시간표로)를
+   * 움직임 없이 한 번에 채운 뒤 건너간다. 지나간 단계의 모습도 남겨 이전으로 하나씩 돌아올 수 있다
+   */
+  const selectOnboardingStep = (target: OnboardingStepId) => {
+    if (!onboardingStep || demo) return;
+    const from = ONBOARDING_ORDER.indexOf(onboardingStep);
+    const to = ONBOARDING_ORDER.indexOf(target);
+    if (to < from) return restoreOnboarding(target);
+    if (to === from) return;
+    let all = tasksRef.current;
+    let hero = heroId ? all.find((t) => t.id === heroId) : undefined;
+    const date = selectedDate;
+    const snaps = onboardingSnapshots.current;
+    for (const step of ONBOARDING_ORDER.slice(Math.max(from, 1), to)) {
+      if (step === "write" && !onboardingBefore.current) onboardingBefore.current = new Set(all.map((t) => t.id));
+      snaps[step] ??= { tasks: all, heroId: hero?.id ?? null, adjustDone: false, before: onboardingBefore.current, date };
+      if (step === "write" && !hero) {
+        hero = createInboxTask(parseTaskInput(ONBOARDING_DRAFT)!);
+        all = [hero, ...all];
+      } else if (step === "today" && hero && !hero.date) {
+        all = applyDrop(all, hero.id, { kind: "today", categoryId: "", beforeId: null }, date, { copy: false, from: "inbox" });
+      } else if (step === "time" && hero && !hero.startTime && layout.timeblock) {
+        const slot = onboardingSlot(all, hero, date);
+        if (slot) all = slot.tasks;
+      }
+      const id = hero?.id;
+      hero = all.find((t) => t.id === id);
+    }
+    if (!hero) return;
+    setTasks(all);
+    setHeroId(hero.id);
+    setAdjustDone(target === "check");
+    setOnboardingStep(target);
+  };
+  // 적기 단계: 패널을 펴고 인박스 탭을 연다 (GNB enterTab)
+  useEffect(() => {
+    if (onboardingStep === "write") setGnbCollapsed((prev) => ({ ...prev, wide: false, compact: false }));
+  }, [onboardingStep]);
   useLayoutEffect(() => {
     const main = mainRef.current;
     if (!main) return;
@@ -241,6 +408,227 @@ export function Home({ onboarding }: HomeProps = {}) {
     setTimelineStart(viewStart(view, date));
   };
   const timelineDays = viewDays(view, timelineStart);
+  // 첫 사용 안내: 주인공이 다른 날짜에 놓이면(시간표의 다른 날 칸) 투두리스트만 그 날짜로 옮겨 다음 단계가 가리킬 행이 보이게 한다
+  const heroDate = heroId ? tasks.find((t) => t.id === heroId)?.date : undefined;
+  useEffect(() => {
+    if (onboardingAction && heroDate && heroDate !== selectedDate) setDate(heroDate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingAction, heroDate]);
+
+  /**
+   * 자동 시연 (PRD 5장 "첫 사용 안내", 2026-12-15): 1~3단계의 다음, 4단계 다음 뒤 체크.
+   *   write: GNB autoDraft로 입력칸에 한 글자씩 적고 보내기 → 새 인박스 일정이 주인공
+   *   today: 손에 든 일정(Task Item Inbox Pressed)이 인박스 행에서 투두리스트 기본 그룹 끝으로 움직인 뒤 그대로 옮긴다
+   *   time: 손에 든 일정(Task Item Today Pressed)이 투두 행에서 시간표 칸으로 움직인 뒤 놓고, 아래 끝을 15분씩 당겨 1시간 반으로
+   *   check: 체크박스가 저절로 진행중이 된다
+   *   놓을 자리를 못 찾거나 움직임을 줄이는 설정이면 움직임 없이 값만 바꾼다. 인박스 일정 남기기 설정과 상관없이 옮긴다
+   */
+  const tasksRef = useRef(tasks);
+  tasksRef.current = tasks;
+  const [ghost, setGhost] = useState<{
+    task: Task;
+    type: "inbox" | "today";
+    from: { x: number; y: number; width: number };
+    to: { x: number; y: number; width: number };
+    /** 손에 든 일정이 놓을 패널에 들어섰을 때 (놓을 자리를 펼친다) */
+    onHover?: () => void;
+    /** 다 움직였을 때. held = 손에 든 일정의 마지막 자리 */
+    onDrop: (held: DOMRect | undefined) => void;
+  } | null>(null);
+  /** 투두로 끄는 시연의 놓을 자리와 내려앉을 자리 (TaskList TodayDemoDropContext) */
+  const [demoDrop, setDemoDrop] = useState<{ slot: { categoryId: string } | null; landing: { id: string; top: number; left: number } | null }>({
+    slot: null,
+    landing: null,
+  });
+  const ghostRef = useRef<HTMLDivElement>(null);
+  /** 길이 늘이기 시연의 커서: (x, y)에서 나타나 잠깐 멈췄다가 duration 동안 dy만큼 내려간다 */
+  const [demoCursor, setDemoCursor] = useState<{ x: number; y: number; dy: number; duration: number } | null>(null);
+  const cursorRef = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    const el = cursorRef.current;
+    if (!demoCursor || !el) return;
+    const appear = el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ONBOARDING_CURSOR_FADE_MS, fill: "forwards" });
+    const move = el.animate([{ transform: "translateY(0px)" }, { transform: `translateY(${demoCursor.dy}px)` }], {
+      duration: demoCursor.duration,
+      delay: ONBOARDING_CURSOR_GRAB_MS,
+      easing: "linear",
+      fill: "forwards",
+    });
+    return () => {
+      appear.cancel();
+      move.cancel();
+    };
+  }, [demoCursor]);
+  /** 커서를 서서히 지운 뒤 done */
+  const hideDemoCursor = (done: () => void) => {
+    const el = cursorRef.current;
+    if (!el) {
+      setDemoCursor(null);
+      return done();
+    }
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ONBOARDING_CURSOR_FADE_MS, fill: "forwards" }).onfinish = () => {
+      setDemoCursor(null);
+      done();
+    };
+  };
+  useLayoutEffect(() => {
+    const el = ghostRef.current;
+    if (!ghost || !el) return;
+    const animation = el.animate(
+      [
+        { transform: "translate(0px, 0px)", width: `${ghost.from.width}px` },
+        { transform: `translate(${ghost.to.x - ghost.from.x}px, ${ghost.to.y - ghost.from.y}px)`, width: `${ghost.to.width}px` },
+      ],
+      { duration: ONBOARDING_DRAG_MS, delay: ONBOARDING_LIFT_MS, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" },
+    );
+    animation.onfinish = () => ghost.onDrop(el.getBoundingClientRect());
+    const hover = ghost.onHover && window.setTimeout(ghost.onHover, ONBOARDING_LIFT_MS + ONBOARDING_DRAG_MS * ONBOARDING_HOVER_AT);
+    return () => {
+      animation.cancel();
+      if (hover) window.clearTimeout(hover);
+    };
+  }, [ghost]);
+  // 시연이 어떤 이유로 끝나지 않아도 막은 걷힌다
+  useEffect(() => {
+    if (!demo) return;
+    const timer = window.setTimeout(() => {
+      setDemo(null);
+      setAutoDraft(null);
+      setGhost(null);
+      setDemoCursor(null);
+      setDemoDrop({ slot: null, landing: null });
+    }, ONBOARDING_DEMO_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [demo]);
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** 끄는 시연: from 요소에서 to 자리로 손에 든 일정을 움직인 뒤 commit. 못 찾으면 바로 commit */
+  const playDrag = (
+    task: Task,
+    type: "inbox" | "today",
+    source: Element | null,
+    target: Element | null,
+    commit: (held?: DOMRect) => void,
+    toTop: (r: DOMRect) => number,
+    onHover?: () => void,
+  ) => {
+    if (!source || !target || reduceMotion()) return commit();
+    target.scrollIntoView({ block: "nearest" });
+    requestAnimationFrame(() => {
+      const s = source.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      setGhost({
+        task,
+        type,
+        from: { x: s.left, y: s.top, width: s.width },
+        to: { x: t.left, y: toTop(t), width: t.width },
+        onHover,
+        onDrop: (held) => {
+          setGhost(null);
+          commit(held);
+        },
+      });
+    });
+  };
+  const playToday = (hero: Task) => {
+    setDemo("today");
+    // 놓으면 펼쳐 둔 놓을 자리에 들어가고, 손에 들려 있던 자리에서 내려앉는다 (실제 드래그와 같다, 2026-12-16)
+    const commit = (held?: DOMRect) => {
+      setTasks(applyDrop(tasksRef.current, hero.id, { kind: "today", categoryId: "", beforeId: null }, selectedDate, { copy: false, from: "inbox" }));
+      setDemoDrop({ slot: null, landing: held ? { id: hero.id, top: held.top, left: held.left } : null });
+      setDemo(null);
+    };
+    playDrag(
+      hero,
+      "inbox",
+      document.querySelector(`[data-onboarding="inbox-row"][data-task-id="${hero.id}"]`),
+      document.querySelector('[data-onboarding="today-group"][data-category-id=""]'),
+      commit,
+      // 기본 그룹 끝(그룹 아래)에 놓인다. 놓을 자리는 그룹 끝에 펼쳐지니 자리의 위쪽이 지금 그룹 아래와 같다
+      (r) => r.bottom,
+      // 투두리스트에 들어서면 실제 드래그처럼 그 자리에 놓을 자리(Today Row Empty)가 펼쳐지고 아래 그룹이 비켜 준다
+      () => setDemoDrop({ slot: { categoryId: "" }, landing: null }),
+    );
+  };
+  /**
+   * 시간표에 놓을 자리: 2시간 반까지 늘여도 겹치지 않는 첫 시각, 없으면 놓을 수만 있는 첫 시각.
+   * tasks = 그 시각에 놓고 늘일 수 있는 만큼(최대 2시간 반) 늘인 결과 (숫자로 건너뛸 때 쓴다)
+   */
+  function onboardingSlot(all: Task[], hero: Task, fallbackDate: string) {
+    const date = hero.date ?? fallbackDate;
+    const length = newBlockMinutes();
+    const dropAt = (start: number) =>
+      applyDrop(all, hero.id, { kind: "timeblock", slot: { date, start: fromMinutes(start) } }, fallbackDate, { copy: false, from: "today" });
+    const withLength = (m: number, minutes: number) =>
+      dropAt(m).map((t) => (t.id === hero.id ? { ...t, endTime: fromMinutes(m + minutes) } : t));
+    const long = Math.max(length, ONBOARDING_RESIZE_TO);
+    const hours = ONBOARDING_SLOT_HOURS.map((h) => h * 60);
+    const fitLong = hours.find((m) => !hasTimeConflict(all, withLength(m, long)));
+    if (fitLong !== undefined) return { date, start: fitLong, dropAt, tasks: withLength(fitLong, long) };
+    const fit = hours.find((m) => !hasTimeConflict(all, dropAt(m)));
+    return fit === undefined ? null : { date, start: fit, dropAt, tasks: dropAt(fit) };
+  }
+  const playTime = (hero: Task) => {
+    const slot = onboardingSlot(tasksRef.current, hero, selectedDate);
+    if (!slot) return;
+    const { date, start, dropAt } = slot;
+    const length = newBlockMinutes();
+    setDemo("time");
+    const cell = document.querySelector(`[aria-label="${date} ${fromMinutes(start)}에 일정 추가"]`);
+    cell?.scrollIntoView({ block: "center" });
+    // 놓은 뒤 커서가 아래 끝을 잡아 끌어 내리고, 블록은 실제 길이 조절처럼 15분씩 늘어난다
+    const finish = () => hideDemoCursor(() => setDemo(null));
+    const stretch = (end: number) => {
+      if (end > start + ONBOARDING_RESIZE_TO || reduceMotion()) {
+        if (reduceMotion()) stretchTo(start + Math.max(length, ONBOARDING_RESIZE_TO));
+        return finish();
+      }
+      if (!stretchTo(end)) return finish();
+      window.setTimeout(() => stretch(end + 15), ONBOARDING_RESIZE_STEP_MS);
+    };
+    const stretchTo = (end: number) => {
+      const current = tasksRef.current;
+      const next = current.map((t) => (t.id === hero.id ? { ...t, endTime: fromMinutes(end) } : t));
+      if (hasTimeConflict(current, next)) return false;
+      setTasks(next);
+      return true;
+    };
+    const commit = () => {
+      setTasks(dropAt(start));
+      window.setTimeout(() => {
+        const block = document.querySelector(`[data-onboarding="timeblock"][data-task-id="${hero.id}"]`);
+        const steps = Math.max(0, (start + ONBOARDING_RESIZE_TO - (start + length)) / 15);
+        if (!block || steps === 0 || reduceMotion()) return stretch(start + length + 15);
+        // 커서는 블록 아래 끝 가운데를 잡는다. 15분만큼의 거리 = 블록 높이 / 길이 × 15
+        const r = block.getBoundingClientRect();
+        setDemoCursor({ x: r.left + r.width / 2, y: r.bottom - 2, dy: (r.height / length) * 15 * steps, duration: steps * ONBOARDING_RESIZE_STEP_MS });
+        window.setTimeout(() => stretch(start + length + 15), ONBOARDING_CURSOR_GRAB_MS + ONBOARDING_RESIZE_STEP_MS);
+      }, ONBOARDING_RESIZE_PAUSE_MS);
+    };
+    playDrag(hero, "today", document.querySelector(`[data-onboarding="today-row"][data-task-id="${hero.id}"]`), cell, commit, (r) => r.top);
+  };
+  const nextOnboarding = () => {
+    const hero = heroId ? tasks.find((t) => t.id === heroId) : undefined;
+    if (onboardingStep === "start") setOnboardingStep("write");
+    else if (onboardingStep === "write") {
+      setDemo("write");
+      setAutoDraft(ONBOARDING_DRAFT);
+    } else if (onboardingStep === "today" && hero) playToday(hero);
+    else if (onboardingStep === "time" && hero) playTime(hero);
+    else if (onboardingStep === "adjust") setAdjustDone(true);
+    else if (onboardingStep === "check") finishOnboarding();
+  };
+  // 체크 단계에 들어오면 체크박스가 저절로 진행중이 된다 (이미 바뀌었으면 그대로)
+  const heroStatus = heroId ? tasks.find((t) => t.id === heroId)?.status : undefined;
+  useEffect(() => {
+    if (onboardingStep !== "check" || heroStatus !== "not_started" || !heroId) return;
+    setDemo("check");
+    const timer = window.setTimeout(() => {
+      cycleStatus(heroId);
+      setDemo(null);
+    }, ONBOARDING_CHECK_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onboardingStep, heroId]);
   // 컨트롤 탭 필터: 켜진 상태·카테고리의 일정만 투데이와 타임블록에 보인다 (인박스는 거르지 않는다)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL_STATUSES);
   // 카테고리 필터: 끈 것만 기억한다. 새 카테고리(로그인 후 읽어 온 것 포함)는 켜진 채로 시작한다
@@ -289,6 +677,11 @@ export function Home({ onboarding }: HomeProps = {}) {
       return;
     }
     setTasks(next);
+    // 시간표 칸에 놓았다 (분석 이벤트 Task Scheduled). 이미 시간표에 놓인 다른 일정이 있었으면 처음이 아니다
+    if (drop.kind === "timeblock" && drop.slot && from && from !== "month") {
+      const hadScheduledBefore = tasks.some((t) => t.id !== id && t.startTime && t.endTime);
+      trackTaskScheduled(from === "timeblock" ? "timetable" : from, drop.slot.start, hadScheduledBefore);
+    }
   };
 
   return (
@@ -326,7 +719,11 @@ export function Home({ onboarding }: HomeProps = {}) {
           setLeaving(true);
           router.push("/settings/account");
         }}
-        onHelp={() => setOnboardingIndex(0)}
+        onHelp={startOnboarding}
+        // 첫 사용 안내의 적기 단계: 인박스 탭을 연다
+        enterTab={onboardingStep === "write" ? "inbox" : undefined}
+        // 적기 단계의 자동 시연: 입력칸에 한 글자씩 적고 보낸다
+        autoDraft={autoDraft}
         focusedIds={justAddedIds}
         // 찾아가기(Task Menu "이동", Task Search): 인박스 일정이면 인박스에서 그 행을 보여 준다
         revealId={revealedId}
@@ -336,7 +733,11 @@ export function Home({ onboarding }: HomeProps = {}) {
         onDeleteSelection={taskActions?.confirmDeleteMany}
         onAddTask={addTask}
         onToggleStar={toggleStar}
-        onPanelChange={setGnbPanel}
+        onPanelChange={(next) => {
+          // 패널을 바꾸면(Tab·누르기) "Tab 버튼으로 전환" 안내는 할 일을 다 했으니 바로 지운다
+          if (next !== gnbPanel) setOnboardingStep((current) => (current === "tab" ? null : current));
+          setGnbPanel(next);
+        }}
         // 화면이 좁으면 접힌 채로 시작하고, 펼치면 Dimmer 위에 뜬다
         overlay={layout.compact}
         collapsed={collapsed}
@@ -377,6 +778,7 @@ export function Home({ onboarding }: HomeProps = {}) {
       )}
       {/* 카테고리 그룹 + 로 만드는 일정의 날짜 (Today Panel이 Task List에 넘기지 않아 여기서 알려 준다) */}
       <TodayDateContext.Provider value={selectedDate}>
+      <TodayDemoDropContext.Provider value={demoDrop}>
       <TodayPanel
         // 화면에 들어올 때 살짝 떠오르며 나타난다 (설정 → 홈 이동이 툭 바뀌지 않게)
         className="animate-panel-enter"
@@ -396,6 +798,7 @@ export function Home({ onboarding }: HomeProps = {}) {
         onStatusClick={cycleStatus}
         onToggleStar={toggleStar}
       />
+      </TodayDemoDropContext.Provider>
       </TodayDateContext.Provider>
       {/* 투두리스트 오른쪽 끝. 타임블록을 숨겼으면 투두리스트가 가로를 채우니 손잡이도 없다 */}
       {layout.timeblock && <ResizeHandle ariaLabel="투두리스트 너비" {...handleProps("today")} />}
@@ -424,12 +827,51 @@ export function Home({ onboarding }: HomeProps = {}) {
         }}
       />
       )}
-      {/* 온보딩: 대상 옆 말풍선. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
+      {/* 첫 사용 안내: 주인공 일정을 따라가는 말풍선 + 어두운 막. 그 동작을 실제로 하면 다음 단계로 넘어간다 */}
       <Onboarding
-        step={onboardingIndex !== null ? (ONBOARDING_STEPS[onboardingIndex]?.id ?? null) : null}
-        onSkip={finishOnboarding}
+        step={onboardingStep}
+        taskId={heroId}
+        onSkip={skipOnboarding}
         onNext={nextOnboarding}
+        onPrev={prevOnboarding}
+        onSelectStep={selectOnboardingStep}
+        playing={demo !== null}
       />
+      {/* 자동 시연의 손에 든 일정: 실제 드래그와 같은 Task Item Pressed가 원래 행에서 놓을 자리로 움직인다 */}
+      {ghost &&
+        createPortal(
+          <div
+            ref={ghostRef}
+            aria-hidden
+            className="pointer-events-none fixed z-50"
+            style={{ left: ghost.from.x, top: ghost.from.y, width: ghost.from.width }}
+          >
+            <TaskItem
+              type={ghost.type}
+              interaction="pressed"
+              status={ghost.type === "today" ? ghost.task.status : undefined}
+              title={ghost.task.title}
+              caption={taskCaption(ghost.task, TODAY)}
+              favorite={ghost.task.isStarred}
+              color={ghost.type === "today" ? CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color && `var(--${CATEGORIES.find((c) => c.id === ghost.task.categoryId)?.color})` : undefined}
+            />
+          </div>,
+          document.body,
+        )}
+      {/* 길이 늘이기 시연의 마우스 커서 (랜딩과 같은 그림). 화살표 끝이 블록 아래 끝에 닿는다 */}
+      {demoCursor &&
+        createPortal(
+          // eslint-disable-next-line @next/next/no-img-element -- 고정 그림(SVG)이라 next/image 최적화가 필요 없다
+          <img
+            ref={cursorRef}
+            src="/assets/landing/cursor.svg"
+            alt=""
+            aria-hidden
+            className="pointer-events-none fixed z-50 opacity-0"
+            style={{ left: demoCursor.x - CURSOR_TIP.x, top: demoCursor.y - CURSOR_TIP.y }}
+          />,
+          document.body,
+        )}
       {/* 손에 들린 일정: Task Item Pressed (Figma 58:98246). 놓으면 그 자리로 바로 옮겨지니 되돌아가는 애니메이션은 없다 */}
       <DragOverlay dropAnimation={null}>
         {dragging?.from === "inbox" && (

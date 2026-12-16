@@ -19,8 +19,8 @@ const meta = {
     },
     size: {
       name: "Size",
-      options: ["small", "large"],
-      control: { type: "radio", labels: { small: "Small", large: "Large" } },
+      options: ["small", "medium", "large"],
+      control: { type: "radio", labels: { small: "Small", medium: "Medium", large: "Large" } },
     },
     disable: { name: "Disable", control: "boolean" },
     negative: { name: "Negative", control: "boolean" },
@@ -103,6 +103,11 @@ export const AllVariants: Story = {
       <VariantCell label="Variant=Primary, Size=Small, Disable=True">
         <SolidButton variant="primary" size="small" disable>
           저장
+        </SolidButton>
+      </VariantCell>
+      <VariantCell label="Variant=Primary, Size=Medium, Disable=False (온보딩 시작 카드)">
+        <SolidButton variant="primary" size="medium">
+          시작하기
         </SolidButton>
       </VariantCell>
       <VariantCell label="Variant=Primary, Size=Large, Disable=False">

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Task } from "@/data/sample";
 import { useDndMonitor, useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@/lib/cn";
 import { taskCaption } from "@/lib/task-caption";
 import { dragId, INBOX_DROP_ID, usePointerPosition, type DragData, type DropData } from "@/lib/drag";
-import { useFlip, useOpenOnce } from "@/lib/flip";
+import { recordTops, useFlip, useOpenOnce } from "@/lib/flip";
 import { cssDuration } from "@/lib/motion";
 import { fadeAmount, GNB_GLOW_OPACITY, glowLevel } from "@/lib/scrollGlow";
 import { findKeyword, type MatchRange } from "@/lib/search";
@@ -82,6 +82,10 @@ import { TextField } from "./ui/TextField";
  * GNB 바깥 그림자: Shadow/Xlarge
  */
 /** Variant가 바뀔 때 배경·테두리 레이어가 흐려지며 바뀌는 속도 (너비와 같게) */
+/** 자동 시연(autoDraft) 속도: 한 글자 간격, 다 적은 뒤 보내기 전 쉼, 보내기 버튼이 눌려 보이는 시간 (ms) */
+const AUTO_DRAFT_TYPE_MS = 70;
+const AUTO_DRAFT_PAUSE_MS = 500;
+const AUTO_DRAFT_PRESSED_MS = 180;
 const GNB_FADE = "transition-opacity duration-[var(--duration-gnb-width)] ease-[var(--ease-gnb-width)] motion-reduce:transition-none";
 
 type GnbProps = {
@@ -146,6 +150,11 @@ type GnbProps = {
   activeMenu?: GnbMenuName;
   /** 아이콘 메뉴 아래 도움말(?)을 눌렀을 때. 홈은 온보딩을 처음부터 다시 보여 준다 (2026-12-14) */
   onHelp?: () => void;
+  /**
+   * 첫 사용 안내 적기 단계의 자동 시연 (2026-12-15): 글을 주면 인박스 입력칸에 한 글자씩 적고,
+   * 보내기 버튼이 눌린 모양을 잠깐 보인 뒤 일정을 추가한다 (Enter·보내기와 같다). null이면 아무것도 하지 않는다
+   */
+  autoDraft?: string | null;
   /** 아이콘 메뉴를 눌렀을 때. 화면 이동은 쓰는 쪽(페이지)이 정한다 */
   onMenuSelect?: (menu: GnbMenuName) => void;
   /** 패널 상태가 바뀔 때: 인박스 탭, 컨트롤 탭, 접힘 (홈이 인박스일 때만 너비 손잡이를 켠다, 2026-12-04) */
@@ -205,6 +214,7 @@ export function Gnb({
   activeMenu = "calendar",
   onMenuSelect,
   onHelp,
+  autoDraft = null,
   controlPanel,
   statusList,
   onStatusListChange,
@@ -280,7 +290,9 @@ export function Gnb({
     [inbox, starredOnly, keyword, matches],
   );
   // 필터(별, 검색어)로 목록이 바뀔 때: 남는 일정은 그대로, 빠지는 일정만 흐려지며 접히고, 다시 들어오는 일정은 떠오른다
-  const rows = useFilterRows(inbox, visibleInbox);
+  // 빠진 행을 지우기 직전에 지금 위치를 기록한다 (lib/flip recordTops). useFlip이 아래에서 만들어져 ref로 넘긴다
+  const beforePrune = useRef<() => void>(undefined);
+  const rows = useFilterRows(inbox, visibleInbox, beforePrune);
   // Task Detail·Task Menu가 떠 있는 인박스 일정: Inbox Row Focused (2026-12-04)
   const taskActions = useTaskActions();
   const activeTaskId = taskActions?.activeTaskId ?? null;
@@ -314,6 +326,7 @@ export function Gnb({
   // 커서를 따라 옮겨 다니며 다른 행은 미끄러져 비켜 준다. 놓으면 그 자리에 들어간다
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const lastTops = useFlip(listRef, rowRefs);
+  beforePrune.current = () => recordTops(listRef, rowRefs, lastTops);
   const pointer = usePointerPosition();
   const slotRef = useRef<HTMLLIElement | null>(null);
   const [slot, setSlot] = useState<number | null>(null);
@@ -474,9 +487,9 @@ export function Gnb({
   }, [revealId]);
 
   // 추가 후에도 입력창에 포커스를 남겨 연속으로 적을 수 있게 한다 (PRD 5장)
-  const submitDraft = () => {
+  const addDraft = (text: string) => {
     inputRef.current?.focus();
-    const parsed = parseTaskInput(draft);
+    const parsed = parseTaskInput(text);
     if (!parsed) return;
     onAddTask?.(draftStarred ? { ...parsed, isStarred: true } : parsed);
     setDraft("");
@@ -484,6 +497,39 @@ export function Gnb({
     // 새 일정은 맨 위에 오므로 목록을 맨 위로 올린다
     listRef.current?.scrollTo({ top: 0 });
   };
+  const submitDraft = () => addDraft(draft);
+
+  // 자동 시연(autoDraft): 한 글자씩 적고 → 잠깐 쉬고 → 보내기 버튼 눌림 → 추가
+  const inputAreaRef = useRef<HTMLDivElement>(null);
+  const addDraftRef = useRef(addDraft);
+  addDraftRef.current = addDraft;
+  useEffect(() => {
+    if (!autoDraft) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let typed = 0;
+    let timer = 0;
+    let button: HTMLElement | null = null;
+    const press = () => {
+      button = inputAreaRef.current?.querySelector<HTMLElement>('button[aria-label="추가"]') ?? null;
+      // Icon Button의 인터랙션 레이어를 Pressed로 (interaction 클래스의 data-interaction)
+      button?.setAttribute("data-interaction", "pressed");
+      timer = window.setTimeout(() => {
+        button?.removeAttribute("data-interaction");
+        addDraftRef.current(autoDraft);
+      }, AUTO_DRAFT_PRESSED_MS);
+    };
+    const typeNext = () => {
+      typed = reduce ? autoDraft.length : typed + 1;
+      setDraft(autoDraft.slice(0, typed));
+      timer = window.setTimeout(typed < autoDraft.length ? typeNext : press, typed < autoDraft.length ? AUTO_DRAFT_TYPE_MS : AUTO_DRAFT_PAUSE_MS);
+    };
+    inputRef.current?.focus({ preventScroll: true });
+    timer = window.setTimeout(typeNext, AUTO_DRAFT_TYPE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      button?.removeAttribute("data-interaction");
+    };
+  }, [autoDraft]);
 
   const aside = (
     <aside
@@ -619,6 +665,7 @@ export function Gnb({
           <IconButton
             variant="tertiary"
             ariaLabel="도움말"
+            data-onboarding="help"
             onClick={onHelp}
             icon="question"
             opacity={52}
@@ -641,8 +688,9 @@ export function Gnb({
         ].join(" ")}
       >
         <header className="flex items-center justify-between px-sm">
+          {/* data-onboarding: 첫 사용 안내를 처음 끝낸 뒤 "Tab 버튼으로 전환" 넛지가 가리키는 자리 (2026-12-16) */}
+          <div data-onboarding="panel-switch" className="flex">
           <SegmentedControl
-            data-onboarding="tab"
             className="w-[calc(var(--size-control-md)*4-var(--space-2xs))]"
             ariaLabel="패널 전환"
             value={tab}
@@ -654,6 +702,7 @@ export function Gnb({
             <Segment value="control" label="컨트롤" />
             <Segment value="inbox" label="인박스" />
           </SegmentedControl>
+          </div>
         </header>
 
         {/* 컨트롤 탭: 화면마다 내용이 다르다. 홈은 미니 캘린더·현황·필터, 설정 화면은 설정 항목 메뉴(controlPanel) */}
@@ -733,6 +782,7 @@ export function Gnb({
                 <li
                   key={task.id}
                   data-onboarding="inbox-row"
+                  data-task-id={task.id}
                   ref={(el) => {
                     if (el) rowRefs.current.set(task.id, el);
                     else rowRefs.current.delete(task.id);
@@ -883,7 +933,7 @@ export function Gnb({
               }
             />
           ) : (
-            <div data-onboarding="input" className="flex flex-col justify-end px-xs pt-xs pb-xl">
+            <div ref={inputAreaRef} data-onboarding="input" className="flex flex-col justify-end px-xs pt-xs pb-xl">
               <TaskInput
                 value={draft}
                 onValueChange={setDraft}
@@ -966,7 +1016,7 @@ function InlineTitleField({ task, onDone }: { task: Task; onDone: () => void }) 
  *     (animationend는 탭이 가려져 있으면 늦게 오거나 안 와서 시간으로 지운다)
  * 움직임을 줄이는 설정이면 빠지는 일정을 바로 지운다.
  */
-function useFilterRows(inbox: Task[], visible: Task[]) {
+function useFilterRows(inbox: Task[], visible: Task[], beforePrune?: RefObject<(() => void) | undefined>) {
   const [list, setList] = useState<FilterRow[]>(() => visible.map((task) => ({ task, state: "stay" })));
   const knownIds = useRef(new Set(inbox.map((task) => task.id)));
 
@@ -997,12 +1047,13 @@ function useFilterRows(inbox: Task[], visible: Task[]) {
     knownIds.current = new Set(inbox.map((task) => task.id));
 
     // 빠지는 애니메이션이 끝날 즈음 leave 행을 지운다. 그사이 다시 들어온 일정은 leave가 아니라 남는다
-    const timer = setTimeout(
-      () => setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id))),
-      cssDuration("--duration-inbox-filter"),
-    );
+    // 지우기 전에 접힌 뒤의 위치를 기록해, 지우는 렌더의 FLIP이 접히기 전 위치에서 다시 출발하지 않게 한다
+    const timer = setTimeout(() => {
+      beforePrune?.current?.();
+      setList((prev) => prev.filter((row) => row.state !== "leave" || visibleIds.has(row.task.id)));
+    }, cssDuration("--duration-inbox-filter"));
     return () => clearTimeout(timer);
-  }, [inbox, visible]);
+  }, [inbox, visible, beforePrune]);
 
   return { list };
 }

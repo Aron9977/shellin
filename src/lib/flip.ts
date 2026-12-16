@@ -53,6 +53,25 @@ export function useFlip(
 }
 
 /**
+ * 지금 보이는 위치를 lastTops에 다시 기록한다 (2026-12-16). 렌더 없이 행이 옮겨진 뒤에 부른다.
+ * 예: 인박스에서 빠지는 행은 CSS로 접히며 아래 행을 끌어올리는데, 그 사이 렌더가 없어 lastTops는 접히기 전 위치로 남는다.
+ * 접힌 행을 지우는 렌더에서 순서가 바뀌어 FLIP이 돌면, 이미 올라온 행이 옛 위치로 튀었다가 다시 올라왔다(온보딩 2단계 끊김).
+ */
+export function recordTops(
+  root: RefObject<HTMLElement | null>,
+  rowRefs: RefObject<Map<string, HTMLElement>>,
+  lastTops: RefObject<Map<string, number>>,
+) {
+  const el = root.current;
+  if (!el) return;
+  const rootTop = el.getBoundingClientRect().top - el.scrollTop;
+  rowRefs.current.forEach((row, id) => {
+    const moving = new DOMMatrixReadOnly(getComputedStyle(row).transform).m42;
+    lastTops.current.set(id, row.getBoundingClientRect().top - rootTop - moving);
+  });
+}
+
+/**
  * 놓을 자리(회색 칸)가 처음 나타날 때만 펼쳐지며 나타난다 (CSS inbox-filter-in과 같은 움직임: 높이 0 → 제 높이, space/2xs 아래에서 떠오름).
  * CSS 애니메이션 클래스로 하면 안 된다: 커서를 따라 아래로 옮길 때마다 React가 그 요소를 DOM에서 다시 꽂고,
  * 그때마다 애니메이션이 처음부터 다시 돌아 칸이 접혔다 펼쳐져 커서를 못 따라온다 (2026-12-10 고침).

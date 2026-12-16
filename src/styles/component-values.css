@@ -26,6 +26,8 @@
   --size-icon-xl: 24px;
   --size-control-sm: 28px;
   --size-control-md: 32px;
+  /* Solid Button Size=Medium 높이 (Figma 7:14260, 온보딩 시작 카드의 시작하기, 2026-12-15) */
+  --size-control-lg: 40px;
   --size-control-xl: 48px;
   --size-checkbox-box-sm: 16px;
   --size-checkbox-box-md: 18px;
@@ -46,6 +48,23 @@
   /* 세그먼트 컨트롤 활성 배경이 옆 탭으로 미끄러지는 시간과 곡선 (Figma 값 없음, 코드에서 정함) */
   --duration-segment: 280ms;
   --ease-segment: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+   * Solid Button Primary (Figma 7:14246·7:14260·7:14274, 2026-12-15)
+   *   Color(primary/normal) 위에 Gradient 레이어: #066d4f 0% → 47%. Figma 그라디언트는 위 가운데에서 오른쪽 아래로 가며
+   *   버튼 아래 끝 너머에서 끝나, CSS 각도·위치로 옮겼다(147°, 32% → 113%. Small·Medium·Large 모두 같다)
+   *   버튼 판의 안쪽 그림자: X 1.5 · Y 2 · Blur 2, 흰색 20%
+   */
+  --solid-primary-gradient: linear-gradient(147deg, #066d4f00 32%, #066d4f78 113%);
+  --shadow-solid-primary-inner: inset 1.5px 2px 2px 0 #ffffff33;
+
+  /*
+   * 온보딩 Glow (2026-12-15, Figma 값 없음): 체크 단계의 체크박스 뒤로 번지는 빛.
+   * 색은 Number Button Selected의 빛 번짐과 같은 primary/normal. 세기(61% · 35% 두 겹)와 퍼짐(6px · 16px)은 코드에서 정했다
+   */
+  --shadow-coach-mark-glow:
+    0 0 6px 1px color-mix(in srgb, var(--primary-normal) var(--opacity-61), transparent),
+    0 0 16px 4px color-mix(in srgb, var(--primary-normal) var(--opacity-35), transparent);
 
   /* Icon Button Floated 그림자 (Figma 고정 값) */
   --shadow-floated: 0 2.667px 4px -0.667px #1717170f, 0 1.333px 2.667px -1.333px #1717170f;
@@ -320,8 +339,14 @@
   --size-task-search-min-h: 240px;
   /* 온보딩 단계 안내 카드(Guide Popover, 라이브러리 Popover 33710:4699) 너비 (2026-12-15, 이전 Coach Mark 카드 280) */
   --size-guide-popover-w: 340px;
+  /* Guide Popover Variant=Welcome (온보딩 시작 카드, Figma 522:80754) 너비 */
+  --size-guide-popover-welcome-w: 280px;
   /* Coach Mark(라이브러리 40182:9383): 대상을 가리키며 위아래(꼬리 쪽)로 살짝 움직이는 주기 */
   --duration-coach-mark-bob: 1600ms;
+  /* Guide Popover Main Action이 한 번 반짝이는 시간 (2026-12-16, 온보딩 중 카드 밖을 눌렀을 때) */
+  --duration-guide-popover-nudge: 700ms;
+  /* Guide Popover Main Action 깜빡임 한 번(옅게 → 진하게 → 옅게)의 시간 (2026-12-16, 온보딩 마지막 시작하기) */
+  --duration-guide-popover-blink: 1400ms;
   /* Tab Menu(라이브러리 33762:17581, 2026-12-15): 높이 Small 40 · Large 56 (Medium 48은 control-xl), Medium·Large 탭 사이 40 */
   --size-tab-menu-sm: 40px;
   --size-tab-menu-lg: 56px;

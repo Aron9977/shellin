@@ -156,8 +156,9 @@ export function TaskInput({
         className,
       )}
     >
-      {/* Field */}
+      {/* Field. 첫 사용 안내 적기 단계가 이 입력칸만 밝게 한다 (data-onboarding) */}
       <div
+        data-onboarding="input-field"
         onMouseDown={focusInput}
         className={cn(
           // Field: 바깥 그림자 Shadow/Xlarge만. 배경은 아래 Background 레이어가 그린다

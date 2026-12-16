@@ -13,7 +13,7 @@ import { Divider } from "./Divider";
  * Figma 레이어: background/elevated, 위 테두리 line/alternative 1px, 안쪽 space/sm
  *   Leading Content: 왼쪽 space/xs 안쪽 (글자만 있는 Text Button이 목록 글자와 같은 선에 온다)
  * Variant=Panel (2026-12-15, Figma에 아직 없음 → 코드 먼저): 패널 바닥에 붙여 쓰는 줄 (GNB 인박스 선택 모드의 취소·삭제).
- *   좌우 안쪽 space/xs(8)로 같고(Leading 안쪽 여백 없음), 위 선은 패널의 다른 선과 같은 Divider Opacity 28 (Default의 테두리는 더 진하다)
+ *   안쪽 왼쪽 space/sm(12) · 오른쪽 space/md(16) (2026-12-16, 이전 좌우 space/xs. Leading 안쪽 여백 없음), 위 선은 패널의 다른 선과 같은 Divider Opacity 28 (Default의 테두리는 더 진하다)
  */
 export type ResourceActionAreaVariant = "default" | "panel";
 
@@ -31,7 +31,7 @@ export function ResourceActionArea({ variant = "default", leadingContent, traili
     return (
       <div className={cn("flex w-full flex-col bg-background-elevated", className)}>
         <Divider opacity={28} />
-        <div className="flex items-center justify-between gap-xl px-xs py-sm">
+        <div className="flex items-center justify-between gap-xl py-sm pr-md pl-sm">
           {leadingContent && <div className="flex min-w-0 items-center">{leadingContent}</div>}
           {trailingContent && <div className="ml-auto flex min-w-0 items-center">{trailingContent}</div>}
         </div>

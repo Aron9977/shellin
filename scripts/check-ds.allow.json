@@ -123,7 +123,7 @@
       "disable": "표준 상태 Disable. 제품에는 아직 막는 경우가 없다"
     },
     "GuidePopover": {
-      "title": "Figma Title(Single Line·Multi Line, 525:228284). 온보딩 제목은 한 줄이라 Single Line만 쓴다"
+      "tailDirection": "2026-12-16 요청: 꼬리가 버튼 줄에 붙는 경우까지 스토리에서 보이게. 제품은 anchor로 대상 옆에 띄워 꼬리가 대상 가운데를 따라간다 (Coach Mark Tail Direction과 같은 이름)"
     }
   },
   "spreadProps": {
