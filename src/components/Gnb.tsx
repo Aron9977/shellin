@@ -634,7 +634,8 @@ export function Gnb({
                 onMenuSelect?.("calendar");
               }}
             />
-            <Toggle active={activeMenu === "view"} ariaLabel="보기" icon="grid" onClick={() => onMenuSelect?.("view")} />
+            {/* 보기: 아직 기능이 없어 Disable. 마우스를 올리면 브라우저 기본 툴팁 "Coming soon" (2026-12-16) */}
+            <Toggle disable ariaLabel="보기" icon="grid" title="Coming soon" />
             {/* 검색 (2026-12-14): 전체 일정 검색(Task Search)을 화면 가운데에 띄운다. 설정 아이콘 위 */}
             <Toggle
               active={activeMenu === "search"}

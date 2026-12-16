@@ -8,7 +8,9 @@ import { IconButton } from "./IconButton";
 /**
  * Toggle (Figma: 271:89724, Figma 이름은 아직 GNB Menu. 코드 이름 GNB Menu → Toggle Button → Toggle, 2026-12-08)
  * 켜고 끄는 아이콘 버튼 하나. GNB 왼쪽 아이콘 메뉴에서 쓴다.
- * variant 속성 (PRD 6장): Active = True | False
+ * variant 속성 (PRD 6장): Active = True | False, Disable = True | False (2026-12-16, Figma에 아직 없음 → 코드 먼저)
+ *   Disable=True: 안의 Icon Button Disable(아이콘 label/disable, 누를 수 없음), Active 배경 없음.
+ *   title을 주면 틀에 달아, 누를 수 없어도 마우스를 올리면 브라우저 기본 툴팁으로 보인다 (GNB 보기: "Coming soon")
  * Figma 레이어 (아래 → 위, 2026-12-08 대조)
  *   Toggle: 26×26, 가운데 정렬, radius/md, 내용 자르기(clip)
  *   Icon Button (Variant=Tertiary): 20, 아이콘 label/normal.
@@ -24,14 +26,18 @@ type ToggleProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "d
   icon: IconName;
   /** 스크린리더용 이름 */
   ariaLabel: string;
+  /** Figma "Disable" (코드 먼저) — 누를 수 없고 아이콘 label/disable, Active 배경 없음 */
+  disable?: boolean;
 };
 
-export function Toggle({ active: activeProp, icon, ariaLabel, className, onClick, ...rest }: ToggleProps) {
+export function Toggle({ active: activeProp, icon, ariaLabel, disable = false, title, className, onClick, ...rest }: ToggleProps) {
   const [ownActive, setOwnActive] = useState(false);
   const controlled = activeProp !== undefined;
-  const active = controlled ? activeProp : ownActive;
+  const active = (controlled ? activeProp : ownActive) && !disable;
   return (
     <div
+      // 툴팁(title)은 틀에 단다: 버튼이 Disable이어도 마우스를 올리면 보인다
+      title={title}
       className={cn(
         "relative flex size-toggle shrink-0 items-center justify-center overflow-clip rounded-md",
         className,
@@ -41,6 +47,7 @@ export function Toggle({ active: activeProp, icon, ariaLabel, className, onClick
         variant="tertiary"
         icon={icon}
         ariaLabel={ariaLabel}
+        disable={disable}
         aria-current={controlled && active ? "page" : undefined}
         aria-pressed={controlled ? undefined : active}
         className="relative"

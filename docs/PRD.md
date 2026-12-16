@@ -449,6 +449,7 @@ Figma 컴포넌트 이름에서 공백을 뺀 것이 코드 컴포넌트 이름�
 | Time Cell (코드 전용) | onClick, ariaLabel | 콜백, 글자 | 칸을 눌렀을 때(시간표에서 그 시각에 일정 추가). 주면 버튼처럼 Enter·Space로도 누른다 (2026-12-10) |
 | Day Label | State | Default, Active | 속성 1 = Defualt, Active |
 | Toggle | Active | True, False | (GNB Menu → Toggle Button → Toggle, 이름만 변경, 2026-12-08) |
+| Toggle | Disable (2026-12-16, Figma에 아직 없음 → 코드 먼저) | True, False → `disable` | 누를 수 없음(안의 Icon Button Disable), Active 배경 없음. GNB 보기(네모 4개) 버튼이 Disable이고, 마우스를 올리면 브라우저 기본 툴팁 "Coming soon"(`title`) |
 | GNB (코드 전용) | activeMenu, onMenuSelect | `calendar`, `view`, `setting` | 어느 아이콘 메뉴가 Active인지와 눌렀을 때 동작. Figma variant가 아니라 화면 상태라 코드에만 둔다 (2026-12-03) |
 | GNB (코드 전용) | controlPanel | 내용 | 컨트롤 탭에 control 대신 보여 줄 내용. 설정 화면은 설정 항목 메뉴 (2026-12-03) |
 | GNB (코드 전용) | statusList, onStatusListChange | `starred`, `dueSoon`, `notStarted`, null | 컨트롤 탭에 열어 둘 현황 목록 페이지(Status List). 주지 않으면 GNB가 스스로 기억하고(현황 메뉴를 누르면 열림), 주면 바깥에서 정한다. 스토리북에서 골라 본다 (2026-12-10) |
