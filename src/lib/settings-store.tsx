@@ -3,6 +3,7 @@
 import type { User } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { initAnalytics, markSignInStarted, setAnalyticsUser, trackSettingsChanged, type SettingName } from "./analytics";
 import { normalizeDisplayName, validateDisplayName } from "./display-name";
 import { getSupabase, supabaseConfigured } from "./supabase";
 
@@ -75,6 +76,21 @@ export function applyPanelWidth(name: "--layout-gnb-width" | "--layout-today-wid
 
 const FALLBACK_NAME = "사용자";
 
+/** 설정 화면에서 사용자가 바꾸는 값 → 분석 이벤트(Settings Changed)의 setting_name. 패널 너비·환영 일정·온보딩 표시는 세지 않는다 */
+const TRACKED_SETTINGS: Partial<Record<keyof Settings, SettingName>> = {
+  firstTab: "first_tab",
+  clock: "clock",
+  weekStart: "week_start",
+  view: "default_view",
+  blockMinutes: "block_minutes",
+  timeRange: "time_range",
+  carryOver: "carry_over",
+  completedLast: "completed_last",
+  dueSoonDays: "due_soon_days",
+  copyDrag: "copy_drag",
+  keepInboxOnDrop: "keep_inbox_on_drop",
+};
+
 /** 로그인 페이지 (임시). 로그인하지 않으면 모든 화면이 여기로 온다 */
 export const LOGIN_PATH = "/login";
 /** 홈 주소. 로그인하지 않고 오면 로그인 페이지로 보내지 않고 랜딩 페이지를 보여 준다 (app/page.tsx, 2026-12-10) */
@@ -141,6 +157,15 @@ export function SettingsProvider({
   const [localName, setLocalName] = useState<string | null>(null);
   active = settings;
 
+  // 분석 도구 시작 (Storybook처럼 로그인 없이 화면만 보는 곳은 켜지 않는다)
+  useEffect(() => {
+    if (requireLogin) initAnalytics();
+  }, [requireLogin]);
+  // 로그인하면 user id로 식별, 로그아웃하면 reset. 로그인 버튼을 누르고 돌아온 것이면 Signed In
+  useEffect(() => {
+    if (requireLogin && ready) setAnalyticsUser(user);
+  }, [requireLogin, ready, user]);
+
   useEffect(() => {
     const supabase = getSupabase();
     setConfigured(supabase !== null);
@@ -166,7 +191,15 @@ export function SettingsProvider({
       const next = { ...settings, ...patch };
       setSettings(next);
       const supabase = getSupabase();
-      if (supabase && user) void supabase.auth.updateUser({ data: { settings: next } });
+      // 저장에 성공하면 바뀐 설정 항목을 분석 도구에 알린다 (값은 보내지 않는다)
+      const changed = (Object.keys(patch) as (keyof Settings)[]).flatMap((key) => {
+        const name = TRACKED_SETTINGS[key];
+        return name && patch[key] !== settings[key] ? [name] : [];
+      });
+      if (supabase && user)
+        void supabase.auth.updateUser({ data: { settings: next } }).then(({ error }) => {
+          if (!error) changed.forEach(trackSettingsChanged);
+        });
     },
     [settings, user],
   );
@@ -183,6 +216,7 @@ export function SettingsProvider({
       });
       if (error) throw error;
       setUser(data.user);
+      trackSettingsChanged("display_name");
     },
     [user],
   );
@@ -190,6 +224,8 @@ export function SettingsProvider({
   const signIn = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
+    // 돌아와서 로그인이 확인되면 분석 도구에 Signed In을 보낸다 (lib/analytics)
+    markSignInStarted("google");
     await supabase.auth.signInWithOAuth({
       provider: "google",
       // 로그인 페이지·랜딩 페이지에서 누르면 홈으로, 다른 화면(설정 등)에서 누르면 그 화면으로 돌아온다

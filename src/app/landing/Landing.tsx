@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
+import { trackLandingDemo } from "@/lib/analytics";
 import { useSettings } from "@/lib/settings-store";
 import { LANDING_SCENE_COUNT, LandingDemo, type LandingDemoScene } from "./LandingDemo";
 
@@ -256,6 +257,7 @@ export function Landing() {
   // 재생 막대로 옮기기: 지금 단계 안의 그 위치(장면, 장면 안 ms)부터 보여 준다. 멈춰 있었으면 그 자리에서 멈춘 채로
   const seekTo = (fraction: number) => {
     if (scene < 0) return;
+    trackLandingDemo("seek", stepOf(scene) + 1);
     const { scene: target, ms } = sceneAt(sceneMs.current, stepOf(scene), fraction);
     setDone(false);
     setScene(target);
@@ -268,6 +270,8 @@ export function Landing() {
   };
   // 화면 창을 누르면 멈추고, 다시 누르면 이어 간다 (시작 전에 누르면 바로 시작)
   const togglePlay = () => {
+    // 방문자가 시연을 조작했다 (분석 이벤트. 시연이 저절로 하는 일정 추가는 세지 않는다)
+    trackLandingDemo(!playing ? "play" : userPaused ? "resume" : "pause", stepOf(scene) + 1);
     if (!playing) setPlaying(true);
     else setUserPaused((p) => !p);
   };
@@ -570,7 +574,10 @@ export function Landing() {
                     icon="arrows-left"
                     className="landing-tour-arrow"
                     disable={active === 0}
-                    onClick={() => goToStep(active - 1)}
+                    onClick={() => {
+                      trackLandingDemo("prev_step", active);
+                      goToStep(active - 1);
+                    }}
                   />
                   <IconButton
                     variant="secondary"
@@ -578,7 +585,10 @@ export function Landing() {
                     icon="arrows-right"
                     className="landing-tour-arrow"
                     disable={active === STEPS.length - 1}
-                    onClick={() => goToStep(active + 1)}
+                    onClick={() => {
+                      trackLandingDemo("next_step", active + 2);
+                      goToStep(active + 1);
+                    }}
                   />
                 </div>
               </div>
@@ -607,7 +617,10 @@ export function Landing() {
                         type="button"
                         className="landing-step"
                         aria-current={index === active ? "step" : undefined}
-                        onClick={() => goToStep(index)}
+                        onClick={() => {
+                          trackLandingDemo("select_step", index + 1);
+                          goToStep(index);
+                        }}
                       >
                         <span className="landing-step-no">{index + 1}</span>
                         <span className="landing-step-label">{s.tab}</span>

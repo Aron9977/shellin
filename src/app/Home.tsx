@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Gnb, type GnbTab } from "@/components/Gnb";
 import { useTaskActions } from "@/lib/task-actions";
+import { trackOnboardingCompleted, trackTaskScheduled } from "@/lib/analytics";
 import { Onboarding, type OnboardingStepId } from "@/components/Onboarding";
 import { CATEGORIES as DEFAULT_CATEGORIES } from "@/data/sample";
 import { taskCaption } from "@/lib/task-caption";
@@ -138,7 +139,11 @@ export function Home({ onboarding }: HomeProps = {}) {
     if (!settings.onboardingDone) updateSettings({ onboardingDone: true });
   };
   // 마지막 시작하기: 처음 끝냈으면 패널 전환 옆에 "Tab 버튼으로 전환"을 한 번 띄운다 (2026-12-16). ?로 다시 본 뒤에는 띄우지 않는다
-  const finishOnboarding = () => endOnboarding(settings.onboardingDone ? null : "tab");
+  const finishOnboarding = () => {
+    // 마지막 단계까지 했다 (분석 이벤트 Onboarding Completed. 건너뛰기는 세지 않는다)
+    trackOnboardingCompleted();
+    endOnboarding(settings.onboardingDone ? null : "tab");
+  };
   const skipOnboarding = () => endOnboarding("help");
   // help는 몇 초 뒤 저절로 사라진다
   useEffect(() => {
@@ -672,6 +677,11 @@ export function Home({ onboarding }: HomeProps = {}) {
       return;
     }
     setTasks(next);
+    // 시간표 칸에 놓았다 (분석 이벤트 Task Scheduled). 이미 시간표에 놓인 다른 일정이 있었으면 처음이 아니다
+    if (drop.kind === "timeblock" && drop.slot && from && from !== "month") {
+      const hadScheduledBefore = tasks.some((t) => t.id !== id && t.startTime && t.endTime);
+      trackTaskScheduled(from === "timeblock" ? "timetable" : from, drop.slot.start, hadScheduledBefore);
+    }
   };
 
   return (
