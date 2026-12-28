@@ -9,6 +9,7 @@
     "lint": "eslint",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "vercel-build": "node scripts/build-hosted-storybook.mjs && next build",
     "chromatic": "chromatic --exit-zero-on-changes",
     "icons": "node scripts/build-icons.mjs",
     "check:ds": "node scripts/check-ds.mjs",
